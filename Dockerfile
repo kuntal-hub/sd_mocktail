@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1.7
 # Production image for any host that runs containers (HOST-03). Vercel does not use this file.
-#   docker build -t sd-mocktail .
+#   docker build --build-arg APP_URL=https://your-domain -t sd-mocktail .
 #   docker run --env-file .env.production -p 3000:3000 sd-mocktail
 # Settings come from environment variables at run time (see .env.example and docs/SETUP.md).
 
@@ -22,7 +22,9 @@ FROM base AS build
 WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
-ENV BUILD_STANDALONE=1
+# Prerendered pages embed absolute share-image links, so the public address is needed at build time.
+ARG APP_URL
+ENV APP_URL=$APP_URL BUILD_STANDALONE=1
 RUN pnpm build
 
 # 3. Small runtime image, running as a non-root user

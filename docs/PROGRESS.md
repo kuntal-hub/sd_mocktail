@@ -25,7 +25,8 @@ Done:
 - 1B.2–1B.13 and 1B.20 done: scaffold with exact pins (one mongodb 7.9.1, TypeScript 6.0.3), scripts, ESLint layer rules, env validation, limits, core utilities with tests, DB helpers, system and business modules, Vitest unit + integration projects on a memory replica set (89 tests), seed, coverage checker. Decisions D-076…D-079.
 - 1B.14–1B.19 and 1B.21 done: translations (routing, `src/proxy.ts`, message files, key-parity test, formatters), storage interface with local provider and `/api/dev-storage`, email interface (console, SMTP, Resend), `/api/health`, `assets/` tree and README, Dockerfile and ignore files, Playwright (6 projects, console-error and horizontal-scroll checks, 30 smoke tests passing), `docs/SETUP.md`, `.env.example` (tested against the schema), start-up env validation, `pnpm db:local`. Decisions D-080…D-082.
 - **Part 1B is complete.**
-Next step: Part 1C, task 1C.1 (fonts) in `docs/phases/phase-1.md`.
+- 1C.1–1C.4 done: fonts (Anek Bangla `tnum` verified), tokens in `globals.css` with contrast and design-rule tests, three generated logo options with icons and share images (`pnpm brand:build`), `/admin` root layout and `/admin/brand-preview` (404 in production via the proxy). Decisions D-083, D-084.
+Next step: 1C.5 (alpona ornament set) in `docs/phases/phase-1.md`.
 Blocked by: nothing.
 
 ## Phase gate log

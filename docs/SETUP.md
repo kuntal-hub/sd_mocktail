@@ -96,7 +96,7 @@ All of these must pass before a phase is called done.
 | Variable | Needed | Meaning |
 |---|---|---|
 | `APP_ENV` | optional | `development`, `test` or `production`. Empty follows `NODE_ENV`. Production refuses console email, local storage and demo data. |
-| `APP_URL` | production | Public address, no trailing slash. Used in emails, links and QR codes. |
+| `APP_URL` | production | Public address, no trailing slash. Used in emails, links, QR codes and share images. Also needed **when building** (`pnpm build`, Docker `--build-arg`), because prerendered pages contain absolute share-image links. |
 | `MONGODB_URI` | always | Database connection string (section 3). |
 | `MONGODB_DB` | optional | Database name, default `sd_mocktail`. |
 | `BETTER_AUTH_SECRET` | always | 32+ random characters. Changing it signs everyone out. |
@@ -146,7 +146,7 @@ Whichever host you choose, set every production variable from section 6, and set
 ### 7.3 Docker
 
 ```bash
-docker build -t sd-mocktail .
+docker build --build-arg APP_URL=https://your-domain -t sd-mocktail .
 docker run --env-file .env.production -p 3000:3000 sd-mocktail
 ```
 

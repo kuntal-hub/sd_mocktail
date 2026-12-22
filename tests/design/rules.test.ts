@@ -1,0 +1,63 @@
+import { readdirSync, readFileSync, statSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { describe, expect, it } from "vitest";
+
+/**
+ * Design rules that a linter cannot express (DESIGN-SYSTEM §2.1, §3.2, §5.1):
+ * - `text-gold` only on dark surfaces (COL-02);
+ * - no negative letter spacing (TYPE-03);
+ * - no emoji used as icons (DES-02).
+ */
+const root = fileURLToPath(new URL("../../src/", import.meta.url));
+
+function files(dir: string): string[] {
+  return readdirSync(dir).flatMap((name) => {
+    const full = path.join(dir, name);
+    if (statSync(full).isDirectory()) return files(full);
+    return /\.(tsx|ts|css)$/.test(name) && !/\.test\.tsx?$/.test(name) ? [full] : [];
+  });
+}
+
+const sources = files(root).map((file) => ({
+  file: path.relative(root, file),
+  lines: readFileSync(file, "utf8").split(/\r?\n/),
+}));
+
+describe("design rules in source", () => {
+  it("uses text-gold only on dark surfaces (forest/emerald or marked on-dark)", () => {
+    const problems: string[] = [];
+    for (const { file, lines } of sources) {
+      lines.forEach((line, i) => {
+        if (!/\btext-gold(?![-\w])/.test(line)) return;
+        const context = `${lines[i - 1] ?? ""}\n${line}`;
+        if (/surface-(forest|emerald)|bg-(forest|emerald)|on-dark/.test(context)) return;
+        problems.push(`${file}:${i + 1}`);
+      });
+    }
+    expect(problems, "text-gold on a light surface: use text-gold-ink, or mark the line on-dark").toEqual([]);
+  });
+
+  it("never uses negative letter spacing", () => {
+    const problems: string[] = [];
+    for (const { file, lines } of sources) {
+      lines.forEach((line, i) => {
+        if (/--tracking-(tight|tighter):\s*initial/.test(line)) return; // globals.css removes them
+        if (/tracking-(tight|tighter)\b|-tracking-|letter-spacing:\s*-/.test(line)) problems.push(`${file}:${i + 1}`);
+      });
+    }
+    expect(problems).toEqual([]);
+  });
+
+  it("does not use emoji as icons in components", () => {
+    const emoji = /\p{Extended_Pictographic}/u;
+    const problems: string[] = [];
+    for (const { file, lines } of sources) {
+      if (!file.endsWith(".tsx")) continue;
+      lines.forEach((line, i) => {
+        if (emoji.test(line.replace(/[©®™]/g, ""))) problems.push(`${file}:${i + 1}`);
+      });
+    }
+    expect(problems).toEqual([]);
+  });
+});

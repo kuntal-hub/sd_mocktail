@@ -1,1 +1,222 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+/*
+ * Design tokens (docs/DESIGN-SYSTEM.md). Hex values must match src/components/brand/tokens.ts
+ * (tests/design/contrast.test.ts checks both). No dark mode: the brand uses forest surfaces instead.
+ */
+
+@theme {
+  /* Brand (§2.1) */
+  --color-forest: #123D32;
+  --color-emerald: #174B3B;
+  --color-gold: #D6B36A;
+  --color-gold-ink: #7A5C1E;
+  --color-ivory: #FAF8F2;
+  --color-ivory-deep: #F1EDE2;
+  --color-white: #FFFFFF;
+  --color-charcoal: #22282A;
+  --color-charcoal-muted: #5B6366;
+  --color-line: rgb(18 61 50 / 0.12);
+  --color-line-strong: #7B8784;
+
+  /* Status (§2.2): text colour + background, always with a label and an icon */
+  --color-success: #2F6E3B;
+  --color-success-bg: #E6F2E8;
+  --color-warning: #8A5A00;
+  --color-warning-bg: #FBF1DC;
+  --color-danger: #A3312A;
+  --color-danger-bg: #F8E5E3;
+  --color-info: #1F5A80;
+  --color-info-bg: #E4EEF5;
+
+  /* Families (§3.1); next/font defines --font-tiro and --font-anek on <html> */
+  --font-display: var(--font-tiro), "Noto Serif Bengali", Georgia, serif;
+  --font-sans: var(--font-anek), "Noto Sans Bengali", system-ui, sans-serif;
+
+  /* Type scale (§3.2), English line heights; Bengali overrides below */
+  --text-hero: clamp(3rem, 8vw, 6.5rem);
+  --text-hero--line-height: 1.02;
+  --text-display: clamp(2.25rem, 5vw, 4rem);
+  --text-display--line-height: 1.08;
+  --text-h2: clamp(1.75rem, 3.2vw, 2.75rem);
+  --text-h2--line-height: 1.12;
+  --text-h3: 1.5rem;
+  --text-h3--line-height: 1.2;
+  --text-h4: 1.25rem;
+  --text-h4--line-height: 1.3;
+  --text-lead: 1.125rem;
+  --text-lead--line-height: 1.55;
+  --text-body: 1rem;
+  --text-body--line-height: 1.55;
+  --text-small: 0.875rem;
+  --text-small--line-height: 1.5;
+  --text-caption: 0.8125rem;
+  --text-caption--line-height: 1.45;
+
+  /* No negative letter spacing anywhere (§3.2): remove Tailwind's tight tracking */
+  --tracking-tighter: initial;
+  --tracking-tight: initial;
+
+  /* Shape (§3.4): radius by role */
+  --radius-crisp: 4px;
+  --radius-panel: 16px;
+  --radius-pill: 999px;
+  --radius-arch: 999px 999px 16px 16px;
+
+  /* Elevation (§3.5): floating layers only */
+  --shadow-float: 0 1px 0 rgb(18 61 50 / 0.06), 0 12px 32px -16px rgb(18 61 50 / 0.35);
+
+  /* Motion (§5.1) */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-pour: cubic-bezier(0.65, 0, 0.35, 1);
+
+  /* Layout (§3.3) */
+  --container-content: 80rem;
+  --container-panel: 75rem;
+  --container-measure: 68ch;
+}
+
+/* shadcn/ui colour names, pointed at the brand tokens so generated components start on-brand */
+@theme inline {
+  --color-background: var(--color-ivory);
+  --color-foreground: var(--color-charcoal);
+  --color-card: var(--color-white);
+  --color-card-foreground: var(--color-charcoal);
+  --color-popover: var(--color-white);
+  --color-popover-foreground: var(--color-charcoal);
+  --color-primary: var(--color-forest);
+  --color-primary-foreground: var(--color-ivory);
+  --color-secondary: var(--color-ivory-deep);
+  --color-secondary-foreground: var(--color-forest);
+  --color-muted: var(--color-ivory-deep);
+  --color-muted-foreground: var(--color-charcoal-muted);
+  --color-accent: var(--color-ivory-deep);
+  --color-accent-foreground: var(--color-forest);
+  --color-destructive: var(--color-danger);
+  --color-border: var(--color-line);
+  --color-input: var(--color-line-strong);
+  --color-ring: var(--color-forest);
+  --color-sidebar: var(--color-forest);
+  --color-sidebar-foreground: var(--color-ivory);
+  --color-sidebar-primary: var(--color-gold);
+  --color-sidebar-primary-foreground: var(--color-forest);
+  --color-sidebar-accent: var(--color-emerald);
+  --color-sidebar-accent-foreground: var(--color-ivory);
+  --color-sidebar-border: rgb(250 248 242 / 0.12);
+  --color-sidebar-ring: var(--color-gold);
+  --color-chart-1: var(--color-forest);
+  --color-chart-2: var(--color-gold-ink);
+  --color-chart-3: var(--color-info);
+  --color-chart-4: var(--color-success);
+  --color-chart-5: var(--color-charcoal-muted);
+  --radius-sm: var(--radius-crisp);
+  --radius-md: var(--radius-crisp);
+  --radius-lg: var(--radius-panel);
+  --radius-xl: var(--radius-panel);
+}
+
+:root {
+  --dur-fast: 120ms;
+  --dur-base: 180ms;
+  --dur-panel: 240ms;
+  --dur-page: 220ms;
+  /* focus ring colour; dark surfaces switch it to gold */
+  --focus-ring: var(--color-forest);
+}
+
+/* Bengali line heights (§3.2). Custom properties inherit, so the nearest lang attribute wins. */
+[lang|="bn"] {
+  --text-hero--line-height: 1.3;
+  --text-display--line-height: 1.35;
+  --text-h2--line-height: 1.35;
+  --text-h3--line-height: 1.4;
+  --text-h4--line-height: 1.45;
+  --text-lead--line-height: 1.75;
+  --text-body--line-height: 1.7;
+  --text-small--line-height: 1.65;
+  --text-caption--line-height: 1.6;
+}
+
+[lang|="en"] {
+  --text-hero--line-height: 1.02;
+  --text-display--line-height: 1.08;
+  --text-h2--line-height: 1.12;
+  --text-h3--line-height: 1.2;
+  --text-h4--line-height: 1.3;
+  --text-lead--line-height: 1.55;
+  --text-body--line-height: 1.55;
+  --text-small--line-height: 1.5;
+  --text-caption--line-height: 1.45;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html {
+    @apply bg-ivory font-sans text-charcoal antialiased;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    min-height: 100dvh;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: var(--color-gold);
+    color: var(--color-forest);
+  }
+}
+
+@layer components {
+  /* Surfaces (§2.3). Inside the glass: forest. Above the surface: ivory. */
+  .surface-forest {
+    background-color: var(--color-forest);
+    color: var(--color-ivory);
+    --focus-ring: var(--color-gold);
+  }
+
+  .surface-emerald {
+    background-color: var(--color-emerald);
+    color: var(--color-ivory);
+    --focus-ring: var(--color-gold);
+  }
+
+  .surface-ivory {
+    background-color: var(--color-ivory);
+    color: var(--color-charcoal);
+    --focus-ring: var(--color-forest);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

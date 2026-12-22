@@ -13,6 +13,8 @@ export default defineConfig({
     },
   },
   test: {
+    // next-intl imports "next/server" without an extension; let Vite resolve it instead of Node's ESM loader.
+    server: { deps: { inline: ["next-intl"] } },
     projects: [
       {
         extends: true,
