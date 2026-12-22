@@ -30,6 +30,7 @@ describe("design rules in source", () => {
     for (const { file, lines } of sources) {
       lines.forEach((line, i) => {
         if (!/\btext-gold(?![-\w])/.test(line)) return;
+        if (/^\s*(\*|\/\/|\/\*)/.test(line)) return; // comments may mention the class
         const context = `${lines[i - 1] ?? ""}\n${line}`;
         if (/surface-(forest|emerald)|bg-(forest|emerald)|on-dark/.test(context)) return;
         problems.push(`${file}:${i + 1}`);
