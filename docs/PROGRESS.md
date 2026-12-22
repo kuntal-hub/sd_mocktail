@@ -2,7 +2,7 @@
 
 | Phase | Name | Status | Date | Commit |
 |---|---|---|---|---|
-| 1 | Plan, foundation and brand | IN PROGRESS (1A done, awaiting approval) | 2026-12-22 | phase-1: planning documents (1A) |
+| 1 | Plan, foundation and brand | IN PROGRESS (1A approved; 1B running) | 2026-12-22 | phase-1: planning documents (1A) |
 | 2 | Accounts, roles and shells | NOT STARTED | | |
 | 3 | Public website | NOT STARTED | | |
 | 4 | Catalogue and pricing engine | NOT STARTED | | |
@@ -20,8 +20,10 @@ Phase: 1
 Done:
 - 1A: planning files created and committed: `docs/ARCHITECTURE.md`, `docs/DATA-MODEL.md`, `docs/DESIGN-SYSTEM.md`, `docs/COVERAGE.md`, `docs/DECISIONS.md`, `docs/PROGRESS.md`, `docs/phases/phase-1.md` … `phase-10.md`, `CLAUDE.md`, `.claude/skills/phase/SKILL.md`.
 - Package versions checked against the npm registry; pins recorded in D-002, D-003, D-004.
-Next step: **STOP: wait for the user's approval of Part 1A** (the only planned approval stop, §23). After approval, record any answers to Q-1…Q-5 in `docs/DECISIONS.md`, then start task 1B.1 in `docs/phases/phase-1.md`.
-Blocked by: user approval of 1A.
+- 1A approved by the user on 2026-12-22. Q-1…Q-5 unanswered: build the recorded defaults.
+- 1B.1 agent skills installed (`.claude/skills/gsap-*`, `threejs-*`, `frontend-design`).
+Next step: task 1B.2 in `docs/phases/phase-1.md` (repo basics).
+Blocked by: nothing.
 
 ## Phase gate log
 | Phase | lint | typecheck | test | build | e2e (360/768/1440, en/bn) | Notes |
@@ -39,7 +41,6 @@ Blocked by: user approval of 1A.
 | | Landing first-load JS / 3D bundle size (Phase 3) | |
 
 ## Waiting for the user
-- Approval of Part 1A (summary given in chat on 2026-12-22).
 - Answers to open questions Q-1 to Q-5 in `docs/DECISIONS.md` (booking number timing, project folder outside OneDrive, cancellation charge, GST scope, tasting charge accounting).
 - Client confirmation of assumptions A-1 to A-7 (remind at the end of Phases 4, 7 and 8).
 - Real photos in `assets/` (folders created in Phase 1B).

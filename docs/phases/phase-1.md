@@ -18,11 +18,11 @@ Skills: `frontend-design`, GSAP and Three.js skills (installed in 1B.1) for 1C.
 - [x] 1A.6 `docs/DECISIONS.md`, `docs/PROGRESS.md`, `docs/phases/phase-1.md` … `phase-10.md`
 - [x] 1A.7 `CLAUDE.md` and `.claude/skills/phase/SKILL.md` (Appendix A)
 - [x] 1A.8 `git init` and commit `phase-1: planning documents (1A)`
-- [ ] 1A.9 **STOP**: user approval of the summary (structure, data model, design direction, risks). Record answers to Q-1…Q-5 in DECISIONS.md.
+- [x] 1A.9 **STOP**: user approval of the summary (structure, data model, design direction, risks). Approved 2026-12-22 ("start phase 1"); Q-1…Q-5 not answered, so the recorded defaults are built.
 
 ## 1B. Foundation
 
-- [ ] 1B.1 Install agent skills (§3.2) and commit them. Read each before relying on it. Files: `.claude/skills/*`
+- [x] 1B.1 Install agent skills (§3.2) and commit them. Read each before relying on it. Files: `.claude/skills/*`, `skills-lock.json` (8 GSAP, 17 Three.js, frontend-design; markdown only, no scripts)
   - `npx -y skills add greensock/gsap-skills --agent claude-code -y`
   - `npx -y skills add cloudai-x/threejs-skills --agent claude-code -y`
   - `npx -y skills add anthropics/skills --skill frontend-design --agent claude-code -y`
