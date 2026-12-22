@@ -140,7 +140,7 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 | TYPE-01 | Tiro Bangla display; Anek Bangla interface and body | 5.4 | 1 | DONE | `lib/fonts.ts` | visual |
 | TYPE-02 | Self-host via `next/font`; subset by script; preload first screen only | 5.4 | 1 | IN PROGRESS | `lib/fonts.ts` | Lighthouse (3) |
 | TYPE-03 | Bengali line height ~1.7 body / 1.35 headings; no negative letter spacing | 5.4 | 1 | DONE | `globals.css` `:lang(bn)` | visual |
-| TYPE-04 | No character-level animation on Bengali (word/line only) | 5.4 | 1, 3 | PLANNED | `components/motion/split-words.ts` | `split-words.test.ts` |
+| TYPE-04 | No character-level animation on Bengali (word/line only) | 5.4 | 1, 3 | IN PROGRESS | `components/motion/split-words.tsx` | `motion.test.tsx`, `rules.test.ts` |
 | TYPE-05 | Tabular figures for prices (companion font if needed) | 5.4 | 1 | DONE | `PriceDisplay` | visual |
 | TYPE-06 | Bengali up to 40% longer: no fixed-width buttons or truncation of important text | 5.4 | 1, every | IN PROGRESS | components | e2e at 320 px in `bn` |
 | LP-01 | Hero "The Pour": 3D glass, two buttons, camera sinks and page surfaces on ivory | 5.5 | 3 | PLANNED | `(site)/page.tsx`, `components/three/hero` | e2e + screenshots |
@@ -156,16 +156,16 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 | LP-11 | Final call to action: quote, contact, WhatsApp | 5.5 | 3 | PLANNED | landing section | e2e |
 | LP-12 | Footer: address, map link, service areas, social, policies | 5.5 | 3 | PLANNED | `SiteFooter` | e2e |
 | LP-13 | Always visible: header with language switch and sign-in menu, WhatsApp button, "Get a Quote" | 5.5 | 3 | PLANNED | `SiteHeader`, `WhatsAppButton` | e2e |
-| MOT-01 | Page transitions: short fade and rise, ≤250 ms delay | 5.6 | 1, 3 | PLANNED | `PageTransition` | e2e timing |
-| MOT-02 | Card entrance staggered on first view only | 5.6 | 1, 3 | PLANNED | `StaggerGroup` | visual |
+| MOT-01 | Page transitions: short fade and rise, ≤250 ms delay | 5.6 | 1, 3 | IN PROGRESS | `PageTransition` | e2e timing |
+| MOT-02 | Card entrance staggered on first view only | 5.6 | 1, 3 | IN PROGRESS | `StaggerGroup` | visual |
 | MOT-03 | Hover/button 120–200 ms, transform and opacity only | 5.6 | 1 | DONE | tokens | visual |
 | MOT-04 | Modal, drawer, expand/collapse 200–300 ms, interruptible | 5.6 | 1 | DONE | `Dialog`, `Drawer` | visual |
 | MOT-05 | Progress animation: wizard steps, booking timeline | 5.6 | 1, 6, 7 | IN PROGRESS | `Stepper`, `Timeline` | visual |
 | MOT-06 | Number counter: prices and dashboard totals animate old → new | 5.6 | 1 | DONE | `NumberCounter` | `ui/price/price.test.tsx` |
 | MOT-07 | Skeletons match final layout | 5.6 | 1, every | IN PROGRESS | `Skeleton` per page | CLS check |
 | MOT-08 | Motion intensity by area (public expressive; customer calm; vendor/admin minimal) | 5.6 | 1, every | PLANNED | DESIGN-SYSTEM §1.5 | review |
-| MOT-09 | `prefers-reduced-motion`: no scroll effects, no 3D motion, instant transitions | 5.6 | 1, 3 | PLANNED | `useReducedMotion` | `e2e/a11y/reduced-motion.spec.ts` |
-| MOT-10 | `useGSAP` with cleanup; refresh ScrollTrigger after fonts and images | 5.6 | 1, 3 | PLANNED | `components/motion` | review |
+| MOT-09 | `prefers-reduced-motion`: no scroll effects, no 3D motion, instant transitions | 5.6 | 1, 3 | IN PROGRESS | `useReducedMotion` | `e2e/a11y/reduced-motion.spec.ts` |
+| MOT-10 | `useGSAP` with cleanup; refresh ScrollTrigger after fonts and images | 5.6 | 1, 3 | IN PROGRESS | `components/motion` | review |
 | MOT-11 | 3D after main paint, capability-gated, still image fallback (data-saver, reduced motion, no WebGL) | 5.6 | 3 | PLANNED | `components/three/HeroGate` | screenshots (3) |
 | MOT-12 | Pause 3D off-screen or when hidden; pixel ratio ≤1.75 | 5.6 | 3 | PLANNED | `components/three` | unit + manual |
 | MOT-13 | All content readable and buttons working without JS animation | 5.6 | 3 | PLANNED | progressive enhancement | `e2e/site/no-js.spec.ts` |

@@ -29,7 +29,8 @@ Done:
 - 1C.5–1C.6 done: alpona set (rosette, divider, corner, frame, meniscus edge, pour line) from original polar geometry; first illustration set (6 event types) with a plan for the rest (Phase 3 task 3.1b, Phase 4 task 4.5b).
 - 1C.7 done: base UI components restyled to DESIGN-SYSTEM §6.1, plus the custom inputs, dialogs, table, stepper, timeline and states; `ui` message namespace in en and bn; new Vitest project `components` (jsdom) with 17 tests (D-085).
 - 1C.8 done: PriceDisplay, PriceBreakdown, PriceSummaryBar shell, LanguageSwitch restyle; NumberCounter and useReducedMotion (D-086).
-Next step: 1C.9 (motion helpers: GSAP registration, Reveal, StaggerGroup, PageTransition, PourLineDraw, splitWords, useInViewOnce) in `docs/phases/phase-1.md`.
+- 1C.9 done: motion helpers (GSAP set-up, Reveal, StaggerGroup, PageTransition, PourLineDraw, splitWords, in-view helpers, lazy ScrollTrigger) with tests; design rule against character splitting (D-087).
+Next step: 1C.10 (component gallery at `/[locale]/dev/components`, both languages, §18.3 string) in `docs/phases/phase-1.md`.
 Blocked by: nothing.
 
 ## Phase gate log

@@ -50,6 +50,18 @@ describe("design rules in source", () => {
     expect(problems).toEqual([]);
   });
 
+  it("never splits text into characters for animation (TYPE-04)", () => {
+    // Bengali conjuncts break when split; animate words or lines with splitWords instead.
+    const problems: string[] = [];
+    for (const { file, lines } of sources) {
+      lines.forEach((line, i) => {
+        if (/^\s*(\*|\/\/|\/\*)/.test(line)) return;
+        if (/\.split\((""|'')\)|\bSplitText\b|type:\s*["'][^"']*chars/.test(line)) problems.push(`${file}:${i + 1}`);
+      });
+    }
+    expect(problems).toEqual([]);
+  });
+
   it("does not use emoji as icons in components", () => {
     const emoji = /\p{Extended_Pictographic}/u;
     const problems: string[] = [];
