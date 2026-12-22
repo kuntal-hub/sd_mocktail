@@ -68,7 +68,7 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 |---|---|---|---|---|---|---|
 | TECH-01 | Next.js 16.5.x App Router, React 19; no separate backend | 3.1 | 1 | DONE | `package.json` | build |
 | TECH-02 | TypeScript 6.0.x strict (never 7) | 3.1 | 1 | DONE | `package.json` (6.0.3, D-002), `tsconfig.json` | `pnpm typecheck` |
-| TECH-03 | Tailwind CSS 4 + shadcn/ui, fully restyled for public/customer/vendor | 3.1 | 1 | IN PROGRESS | `globals.css`, `components/ui` | visual review |
+| TECH-03 | Tailwind CSS 4 + shadcn/ui, fully restyled for public/customer/vendor | 3.1 | 1 | DONE | `globals.css`, `components/ui` | visual review |
 | TECH-04 | MongoDB Atlas Free + Mongoose 9 | 3.1 | 1 | DONE | `lib/db` | integration tests |
 | TECH-05 | `mongodb` driver 7.x, single copy in lockfile | 3.1 | 1 | DONE | `package.json` overrides (7.9.1, D-003) | `pnpm why mongodb` in gate |
 | TECH-06 | Better Auth 1.7.x + mongo adapter + emailOTP + twoFactor | 3.1 | 2 | PLANNED | `lib/auth/server.ts` | `auth.test.ts` |
@@ -176,12 +176,12 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 | PERF-05 | Three.js absent from customer, vendor and admin bundles | 5.7 | 3, 10 | PLANNED | — | `check-bundles.mjs` |
 | A11Y-01 | WCAG 2.2 AA keyboard access | 5.7 | 1, every | IN PROGRESS | components | axe + keyboard e2e |
 | A11Y-02 | Visible focus | 5.7 | 1 | DONE | tokens | axe |
-| A11Y-03 | Labels on all controls | 5.7 | 1 | IN PROGRESS | form kit | axe |
+| A11Y-03 | Labels on all controls | 5.7 | 1 | DONE | form kit | axe |
 | A11Y-04 | Live-region announcements for price changes | 5.7 | 4, 5 | PLANNED | `PriceBreakdown` | e2e |
-| A11Y-05 | Touch targets ≥ 44 px | 5.7 | 1 | IN PROGRESS | tokens | e2e size check |
+| A11Y-05 | Touch targets ≥ 44 px | 5.7 | 1 | DONE | tokens | e2e size check |
 | RESP-01 | Works at 320, 360, 375, 390, 430, 768, 1024, 1440 px | 5.8 | every | PLANNED | — | Playwright viewports |
 | RESP-02 | Panels: bottom nav ≤5 items + "More" sheet on mobile | 5.8 | 2 | PLANNED | `PanelShell` | e2e |
-| RESP-03 | Tables become cards on mobile | 5.8 | 1 | IN PROGRESS | `ResponsiveTable` | e2e |
+| RESP-03 | Tables become cards on mobile | 5.8 | 1 | DONE | `ResponsiveTable` | e2e |
 | RESP-04 | Price summary: sticky bottom bar expanding to full breakdown | 5.8 | 1, 5 | IN PROGRESS | `PriceSummaryBar` | e2e |
 | RESP-05 | Long forms split into steps on mobile | 5.8 | 2, 6 | PLANNED | `Stepper` forms | e2e |
 

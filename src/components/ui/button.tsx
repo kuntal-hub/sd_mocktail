@@ -9,13 +9,13 @@ import { cn } from "@/lib/utils";
  * - secondary: outline. quiet: text only. danger: for destructive actions (always confirmed).
  * Heights: sm 36, md 44, lg 52 px; on touch screens every size is at least 44 px (A11Y-05).
  * Hover changes colour instantly; only transform and opacity animate (MOT-03).
- * `loading` keeps the button's width: the label stays (invisible) and a spinner sits on top.
+ * `loading` keeps the button's width and its accessible name: the label stays (transparent, not hidden) and a spinner sits on top.
  */
 const buttonVariants = cva(
   [
     "relative inline-flex shrink-0 items-center justify-center gap-2 rounded-pill font-sans font-medium whitespace-nowrap select-none",
     "transition-[transform,opacity] duration-120 ease-out active:scale-[0.98]",
-    "disabled:pointer-events-none disabled:opacity-50 aria-busy:pointer-events-none",
+    "disabled:pointer-events-none disabled:not-aria-busy:opacity-50 aria-busy:pointer-events-none",
     "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-[1.125em]",
   ],
   {
@@ -67,7 +67,7 @@ function Button({ className, variant, size, asChild = false, loading = false, ch
     >
       {loading && !asChild ? (
         <>
-          <span className="invisible inline-flex items-center gap-2">{children}</span>
+          <span className="inline-flex items-center gap-2 opacity-0">{children}</span>
           <span className="absolute inset-0 flex items-center justify-center" aria-hidden="true">
             <Spinner />
           </span>

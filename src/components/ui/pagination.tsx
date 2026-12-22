@@ -6,6 +6,8 @@ import { cn } from "@/lib/utils";
 /**
  * Page links for long lists (LIM-01: lists are always paginated). Server-rendered: every page is a
  * real link built by `hrefFor`, so it works without JavaScript. Shows first, last, current ±1.
+ * Sized by its container, not the screen, so it never wraps inside a narrow card:
+ * under 20rem only previous / current / next; page numbers from 20rem; "Previous"/"Next" words from 32rem.
  */
 export interface PaginationProps {
   page: number;
@@ -27,30 +29,30 @@ export function pageWindow(page: number, total: number): (number | "gap")[] {
   return out;
 }
 
-const item = "inline-flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-pill px-3 text-body tabular-nums";
+const item = "inline-flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-pill px-2 text-body tabular-nums";
 
 export function Pagination({ page, totalPages, hrefFor, className, linkAs: LinkEl = "a" }: PaginationProps) {
   const t = useTranslations("ui");
   if (totalPages <= 1) return null;
   return (
-    <nav aria-label={t("pagination")} className={cn("flex flex-wrap items-center justify-between gap-3", className)}>
+    <nav aria-label={t("pagination")} className={cn("@container flex flex-col gap-2", className)}>
       <p className="text-small text-charcoal-muted">{t("pageOf", { page, total: totalPages })}</p>
-      <ul className="flex flex-wrap items-center gap-1">
+      <ul className="flex flex-nowrap items-center gap-1">
         <li>
           {page > 1 ? (
-            <LinkEl href={hrefFor(page - 1)} aria-label={t("goToPreviousPage")} className={cn(item, "text-forest hover:bg-ivory-deep")}>
+            <LinkEl href={hrefFor(page - 1)} aria-label={t("goToPreviousPage")} className={cn(item, "text-forest hover:bg-ivory-deep @lg:pr-3")}>
               <ChevronLeftIcon className="size-5" aria-hidden="true" />
-              <span className="hidden sm:inline">{t("previous")}</span>
+              <span className="hidden @lg:inline">{t("previous")}</span>
             </LinkEl>
           ) : null}
         </li>
         {pageWindow(page, totalPages).map((p, i) =>
           p === "gap" ? (
-            <li key={`gap-${i}`} aria-hidden="true" className={cn(item, "text-charcoal-muted")}>
+            <li key={`gap-${i}`} aria-hidden="true" className={cn(item, "hidden text-charcoal-muted @xs:inline-flex")}>
               <span>{"…"}</span>
             </li>
           ) : (
-            <li key={p}>
+            <li key={p} className={p === page ? undefined : "hidden @xs:list-item"}>
               <LinkEl
                 href={hrefFor(p)}
                 aria-current={p === page ? "page" : undefined}
@@ -63,8 +65,8 @@ export function Pagination({ page, totalPages, hrefFor, className, linkAs: LinkE
         )}
         <li>
           {page < totalPages ? (
-            <LinkEl href={hrefFor(page + 1)} aria-label={t("goToNextPage")} className={cn(item, "text-forest hover:bg-ivory-deep")}>
-              <span className="hidden sm:inline">{t("next")}</span>
+            <LinkEl href={hrefFor(page + 1)} aria-label={t("goToNextPage")} className={cn(item, "text-forest hover:bg-ivory-deep @lg:pl-3")}>
+              <span className="hidden @lg:inline">{t("next")}</span>
               <ChevronRightIcon className="size-5" aria-hidden="true" />
             </LinkEl>
           ) : null}

@@ -35,9 +35,9 @@ export function PriceBreakdown({ lines, total, className }: { lines: PriceLine[]
           </div>
         ))}
       </dl>
-      <div className="flex items-start justify-between gap-4 border-t-2 border-forest pt-3">
-        <span className="font-medium text-forest">{t("total")}</span>
-        <PriceDisplay price={total} size="lg" animate announce className="items-end text-right" />
+      <div className="flex flex-col gap-1 border-t-2 border-forest pt-3">
+        <span className="text-small font-medium text-charcoal-muted">{t("total")}</span>
+        <PriceDisplay price={total} size="lg" animate announce />
       </div>
       <p className="text-small text-charcoal-muted">{t("estimateNote")}</p>
     </div>
