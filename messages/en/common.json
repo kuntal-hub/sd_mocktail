@@ -44,19 +44,6 @@
     "required": "Required",
     "optional": "Optional"
   },
-  "price": {
-    "onRequest": "Price on Request",
-    "partial": "+ {count, plural, one {# item} other {# items}} on request",
-    "perPlate": "per plate",
-    "total": "Total",
-    "subtotal": "Subtotal",
-    "discount": "Discount",
-    "rounding": "Rounding",
-    "tax": "Tax",
-    "showBreakdown": "Show price breakdown",
-    "hideBreakdown": "Hide price breakdown",
-    "updated": "Price updated: {amount}"
-  },
   "home": {
     "title": "SD Mocktail & Event Management",
     "lead": "Our new website is being prepared. Soon you will be able to plan your event, build your menu and ask for a quotation here.",
