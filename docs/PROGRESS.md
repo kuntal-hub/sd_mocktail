@@ -22,7 +22,9 @@ Done:
 - Package versions checked against the npm registry; pins recorded in D-002, D-003, D-004.
 - 1A approved by the user on 2026-12-22. Q-1…Q-5 unanswered: build the recorded defaults.
 - 1B.1 agent skills installed (`.claude/skills/gsap-*`, `threejs-*`, `frontend-design`).
-Next step: task 1B.2 in `docs/phases/phase-1.md` (repo basics).
+- 1B.2–1B.13 and 1B.20 done: scaffold with exact pins (one mongodb 7.9.1, TypeScript 6.0.3), scripts, ESLint layer rules, env validation, limits, core utilities with tests, DB helpers, system and business modules, Vitest unit + integration projects on a memory replica set (89 tests), seed, coverage checker. Decisions D-076…D-079.
+- 1B.14 partly done: next-intl routing, `src/proxy.ts`, request config (`next/root-params`), message files `common`, `errors`, `validation`, `dev` in en/bn, `[locale]` root layout, temporary home page, not-found and error pages, `LanguageSwitch`. Still to do: key-parity test `tests/i18n/keys.test.ts` and formatter helpers.
+Next step: finish 1B.14 (key-parity test), then 1B.15 (storage and email interfaces).
 Blocked by: nothing.
 
 ## Phase gate log

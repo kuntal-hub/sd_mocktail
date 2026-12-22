@@ -1,0 +1,40 @@
+import { fileURLToPath } from "node:url";
+import { defineConfig } from "vitest/config";
+
+const r = (p: string) => fileURLToPath(new URL(p, import.meta.url));
+
+export default defineConfig({
+  resolve: {
+    alias: {
+      "@": r("./src"),
+      "@messages": r("./messages"),
+      // "server-only" throws outside React Server Components; tests run modules directly.
+      "server-only": r("./tests/setup/empty-module.ts"),
+    },
+  },
+  test: {
+    projects: [
+      {
+        extends: true,
+        test: {
+          name: "unit",
+          environment: "node",
+          include: ["src/**/*.test.{ts,tsx}", "tests/i18n/**/*.test.ts", "tests/design/**/*.test.ts"],
+        },
+      },
+      {
+        extends: true,
+        test: {
+          name: "integration",
+          environment: "node",
+          include: ["tests/integration/**/*.test.ts"],
+          // One in-memory MongoDB replica set for the whole run (transactions need a replica set).
+          globalSetup: ["tests/setup/mongo-global.ts"],
+          setupFiles: ["tests/setup/mongo-each.ts"],
+          testTimeout: 30_000,
+          hookTimeout: 120_000,
+        },
+      },
+    ],
+  },
+});

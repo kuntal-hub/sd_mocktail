@@ -473,7 +473,7 @@ Detail lives in requirements §19.2. Implementation points:
 - CSRF: server actions use Next's origin check; route handlers that mutate check `Origin` against `APP_URL`; Better Auth `trustedOrigins`.
 - Rate limits (D-066) on sign-in, OTP, registration, contact, enquiry, RSVP, uploads and AI.
 - CSV exports prefix cells starting with `=`, `+`, `-`, `@`, tab or CR with `'` (`lib/csv.ts`).
-- User text is length-limited and stripped of HTML (`lib/sanitize.ts`); query inputs are typed by Zod, so no `$`-operator injection; Mongoose `sanitizeFilter` is on.
+- User text is length-limited and stripped of HTML (`lib/sanitize.ts`); query inputs are typed by Zod, so no `$`-operator injection; Mongoose `strictQuery: "throw"` rejects unknown filter paths (D-078; `sanitizeFilter` is not used).
 - Forbidden-field tests (SEC-03) collect every customer, vendor and public DTO and rendered page in tests and fail on keys such as `internalCost`, `vendorRate`, `cost`, `margin`, `profit`, `commission`, `partner`, or on sentinel test values (for example a cost of `₹1,234.56` seeded only in tests).
 
 ---

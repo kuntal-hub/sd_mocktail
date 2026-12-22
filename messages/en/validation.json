@@ -1,0 +1,16 @@
+{
+  "required": "Please fill this in.",
+  "invalid": "This does not look right. Please check it.",
+  "tooLong": "This is too long. Please shorten it.",
+  "phone": "Enter a 10-digit Indian mobile number, for example 98300 12345.",
+  "email": "Enter an email address, for example name@example.com.",
+  "date": "Choose a valid date.",
+  "time": "Choose a valid time.",
+  "pastDate": "Choose a date in the future.",
+  "number": "Enter a number.",
+  "wholeNumber": "Enter a whole number.",
+  "negative": "The number cannot be less than zero.",
+  "zero": "The number must be at least 1.",
+  "tooLarge": "This number is too large. Please check it.",
+  "money": "Enter an amount in rupees, for example 1,500 or 1500.50."
+}
