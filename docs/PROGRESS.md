@@ -27,7 +27,8 @@ Done:
 - **Part 1B is complete.**
 - 1C.1–1C.4 done: fonts (Anek Bangla `tnum` verified), tokens in `globals.css` with contrast and design-rule tests, three generated logo options with icons and share images (`pnpm brand:build`), `/admin` root layout and `/admin/brand-preview` (404 in production via the proxy). Decisions D-083, D-084.
 - 1C.5–1C.6 done: alpona set (rosette, divider, corner, frame, meniscus edge, pour line) from original polar geometry; first illustration set (6 event types) with a plan for the rest (Phase 3 task 3.1b, Phase 4 task 4.5b).
-Next step: 1C.7 (shadcn/ui base components, restyled) in `docs/phases/phase-1.md`.
+- 1C.7 done: base UI components restyled to DESIGN-SYSTEM §6.1, plus the custom inputs, dialogs, table, stepper, timeline and states; `ui` message namespace in en and bn; new Vitest project `components` (jsdom) with 17 tests (D-085).
+Next step: 1C.8 (PriceDisplay, PriceSummaryBar shell, LanguageSwitch restyle) in `docs/phases/phase-1.md`.
 Blocked by: nothing.
 
 ## Phase gate log

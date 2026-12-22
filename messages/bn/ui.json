@@ -1,0 +1,77 @@
+{
+  "close": "বন্ধ করুন",
+  "cancel": "বাতিল",
+  "loading": "লোড হচ্ছে",
+  "more": "আরও",
+  "morePages": "আরও পেজ",
+  "previous": "আগের",
+  "next": "পরের",
+  "goToPreviousPage": "আগের পেজে যান",
+  "goToNextPage": "পরের পেজে যান",
+  "pageOf": "{total}-এর মধ্যে পেজ {page}",
+  "breadcrumb": "আপনি এখানে আছেন",
+  "pagination": "পেজ",
+  "optional": "ঐচ্ছিক",
+  "search": "খুঁজুন",
+  "clearSearch": "খোঁজা মুছুন",
+  "noResults": "আপনার খোঁজার সঙ্গে কিছু মেলেনি।",
+  "selectPlaceholder": "একটি বেছে নিন",
+  "pickDate": "তারিখ বেছে নিন",
+  "pickDateRange": "তারিখগুলি বেছে নিন",
+  "pickTime": "সময় বেছে নিন",
+  "hour": "ঘণ্টা",
+  "minute": "মিনিট",
+  "am": "AM",
+  "pm": "PM",
+  "phone": {
+    "countryCode": "+91",
+    "hint": "10 সংখ্যার মোবাইল নম্বর"
+  },
+  "money": {
+    "symbol": "₹",
+    "hint": "টাকার অঙ্ক"
+  },
+  "confirm": {
+    "defaultConfirm": "নিশ্চিত করুন"
+  },
+  "reason": {
+    "label": "কারণ",
+    "hint": "রেকর্ডে সেভ থাকবে, যাতে সবাই কারণটি দেখতে পান।",
+    "required": "এগোনোর আগে একটি কারণ লিখুন।"
+  },
+  "upload": {
+    "choose": "একটি ফাইল বেছে নিন",
+    "drop": "অথবা এখানে ছেড়ে দিন",
+    "allowed": "{types}, সর্বোচ্চ {size}",
+    "tooLarge": "{name} ফাইলটি {size}-এর বেশি বড়। ছোট একটি ফাইল বেছে নিন।",
+    "wrongType": "{name} এই ধরনের ফাইল চলবে না। {types} ব্যবহার করুন।",
+    "remove": "{name} সরান",
+    "uploading": "{name} আপলোড হচ্ছে",
+    "notConnected": "আপলোড করার সুবিধা পরের ধাপে যোগ হবে।"
+  },
+  "status": {
+    "label": "অবস্থা"
+  },
+  "steps": {
+    "progress": "{total}টির মধ্যে ধাপ {current}",
+    "completed": "সম্পূর্ণ",
+    "current": "বর্তমান ধাপ"
+  },
+  "table": {
+    "empty": "এখনও দেখানোর মতো কিছু নেই।"
+  },
+  "help": "এর মানে কী?",
+  "error": {
+    "title": "কিছু একটা ভুল হয়েছে",
+    "retry": "আবার চেষ্টা করুন"
+  },
+  "price": {
+    "onRequest": "অনুরোধে দাম জানানো হবে",
+    "partial": "{amount} + কিছু আইটেমের দাম অনুরোধে",
+    "estimateNote": "আনুমানিক দাম। চূড়ান্ত দাম আপনার কোটেশনে নিশ্চিত করা হবে।",
+    "showBreakdown": "দামের বিস্তারিত দেখুন",
+    "hideBreakdown": "দামের বিস্তারিত লুকান",
+    "breakdown": "দামের বিস্তারিত",
+    "total": "আনুমানিক"
+  }
+}

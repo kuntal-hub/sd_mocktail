@@ -1,0 +1,77 @@
+{
+  "close": "Close",
+  "cancel": "Cancel",
+  "loading": "Loading",
+  "more": "More",
+  "morePages": "More pages",
+  "previous": "Previous",
+  "next": "Next",
+  "goToPreviousPage": "Go to the previous page",
+  "goToNextPage": "Go to the next page",
+  "pageOf": "Page {page} of {total}",
+  "breadcrumb": "You are here",
+  "pagination": "Pages",
+  "optional": "optional",
+  "search": "Search",
+  "clearSearch": "Clear search",
+  "noResults": "Nothing matches your search.",
+  "selectPlaceholder": "Choose one",
+  "pickDate": "Choose a date",
+  "pickDateRange": "Choose dates",
+  "pickTime": "Choose a time",
+  "hour": "Hour",
+  "minute": "Minute",
+  "am": "AM",
+  "pm": "PM",
+  "phone": {
+    "countryCode": "+91",
+    "hint": "10-digit mobile number"
+  },
+  "money": {
+    "symbol": "₹",
+    "hint": "Amount in rupees"
+  },
+  "confirm": {
+    "defaultConfirm": "Confirm"
+  },
+  "reason": {
+    "label": "Reason",
+    "hint": "Saved in the record so everyone can see why.",
+    "required": "Write a reason before you continue."
+  },
+  "upload": {
+    "choose": "Choose a file",
+    "drop": "or drop it here",
+    "allowed": "{types}, up to {size}",
+    "tooLarge": "{name} is larger than {size}. Choose a smaller file.",
+    "wrongType": "{name} is not an allowed file type. Use {types}.",
+    "remove": "Remove {name}",
+    "uploading": "Uploading {name}",
+    "notConnected": "Uploading is added in a later step."
+  },
+  "status": {
+    "label": "Status"
+  },
+  "steps": {
+    "progress": "Step {current} of {total}",
+    "completed": "completed",
+    "current": "current step"
+  },
+  "table": {
+    "empty": "Nothing to show yet."
+  },
+  "help": "What does this mean?",
+  "error": {
+    "title": "Something went wrong",
+    "retry": "Try again"
+  },
+  "price": {
+    "onRequest": "Price on Request",
+    "partial": "{amount} + items on request",
+    "estimateNote": "Estimate. Final price is confirmed in your quotation.",
+    "showBreakdown": "Show price breakdown",
+    "hideBreakdown": "Hide price breakdown",
+    "breakdown": "Price breakdown",
+    "total": "Estimate"
+  }
+}

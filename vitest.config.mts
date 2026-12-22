@@ -21,7 +21,17 @@ export default defineConfig({
         test: {
           name: "unit",
           environment: "node",
-          include: ["src/**/*.test.{ts,tsx}", "tests/i18n/**/*.test.ts", "tests/design/**/*.test.ts"],
+          include: ["src/**/*.test.ts", "tests/i18n/**/*.test.ts", "tests/design/**/*.test.ts"],
+        },
+      },
+      {
+        extends: true,
+        test: {
+          // React components in a browser-like DOM (jsdom), rendered with the real en/bn messages.
+          name: "components",
+          environment: "jsdom",
+          include: ["src/**/*.test.tsx"],
+          setupFiles: ["tests/setup/dom.ts"],
         },
       },
       {

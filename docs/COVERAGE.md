@@ -38,7 +38,7 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 | PD-02 | Sign-in: email OTP + password; phone collected, unverified | 1.3 | 2 | PLANNED | `lib/auth` | `auth.test.ts` |
 | PD-03 | AI only in Event Design Studio, text only, manual fallback | 1.3 | 9 | PLANNED | `modules/ai` | `ai.test.ts` |
 | PD-04 | Full EN/BN on site, customer, vendor; admin English only | 1.3 | 1, every | IN PROGRESS | `messages/`, `lib/i18n` | `tests/i18n/keys.test.ts` |
-| PD-05 | Brand palette from client document; generated logo | 1.3 | 1 | PLANNED | `globals.css`, `components/brand` | `contrast.test.ts` |
+| PD-05 | Brand palette from client document; generated logo | 1.3 | 1 | DONE | `globals.css`, `components/brand` | `contrast.test.ts` |
 | PD-06 | Real event photos from `/assets` | 1.3 | 1, 3 | IN PROGRESS | `assets/`, `scripts/import-assets.ts` | `import-assets.test.ts` |
 | PD-07 | Free services wherever possible | 1.3 | 1 | DONE | `docs/SETUP.md` | review |
 
@@ -68,7 +68,7 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 |---|---|---|---|---|---|---|
 | TECH-01 | Next.js 16.5.x App Router, React 19; no separate backend | 3.1 | 1 | DONE | `package.json` | build |
 | TECH-02 | TypeScript 6.0.x strict (never 7) | 3.1 | 1 | DONE | `package.json` (6.0.3, D-002), `tsconfig.json` | `pnpm typecheck` |
-| TECH-03 | Tailwind CSS 4 + shadcn/ui, fully restyled for public/customer/vendor | 3.1 | 1 | PLANNED | `globals.css`, `components/ui` | visual review |
+| TECH-03 | Tailwind CSS 4 + shadcn/ui, fully restyled for public/customer/vendor | 3.1 | 1 | IN PROGRESS | `globals.css`, `components/ui` | visual review |
 | TECH-04 | MongoDB Atlas Free + Mongoose 9 | 3.1 | 1 | DONE | `lib/db` | integration tests |
 | TECH-05 | `mongodb` driver 7.x, single copy in lockfile | 3.1 | 1 | DONE | `package.json` overrides (7.9.1, D-003) | `pnpm why mongodb` in gate |
 | TECH-06 | Better Auth 1.7.x + mongo adapter + emailOTP + twoFactor | 3.1 | 2 | PLANNED | `lib/auth/server.ts` | `auth.test.ts` |
@@ -125,24 +125,24 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 
 | ID | Feature | § | Phase | Status | Where | Test |
 |---|---|---|---|---|---|---|
-| DES-01 | Direction: crafted drink + Bengali celebration; pour and alpona motifs | 5.1 | 1, 3 | PLANNED | `docs/DESIGN-SYSTEM.md`, brand components | screenshot review |
-| DES-02 | Avoid list: purple gradients, glass cards, identical 3-col icon grids, centred everything, emoji icons, invented counters | 5.1 | 1, 3 | PLANNED | design review checklist | screenshot review |
-| LOGO-01 | Original SVG mark joining SD with a glass or pour shape | 5.2 | 1 | PLANNED | `components/brand/logo/*` | `/admin/brand-preview` |
-| LOGO-02 | Wordmark in English and Bengali | 5.2 | 1 | PLANNED | `components/brand/logo/*` | preview |
-| LOGO-03 | Full lockup, mark only, one-colour version | 5.2 | 1 | PLANNED | `public/brand/*` | preview |
-| LOGO-04 | Favicon set, app icon, social share image | 5.2 | 1 | PLANNED | `src/app/icon*`, `opengraph-image` | file check |
-| LOGO-05 | Three options on `/admin/brand-preview` (dev only until sign-in, then owner only) | 5.2 | 1, 2 | PLANNED | `/admin/brand-preview` | e2e |
-| LOGO-06 | Option 1 by default; user chooses | 5.2 | 1 | PLANNED | `businesses.logo.option` | — |
+| DES-01 | Direction: crafted drink + Bengali celebration; pour and alpona motifs | 5.1 | 1, 3 | IN PROGRESS | `docs/DESIGN-SYSTEM.md`, brand components | screenshot review |
+| DES-02 | Avoid list: purple gradients, glass cards, identical 3-col icon grids, centred everything, emoji icons, invented counters | 5.1 | 1, 3 | IN PROGRESS | design review checklist | screenshot review |
+| LOGO-01 | Original SVG mark joining SD with a glass or pour shape | 5.2 | 1 | DONE | `components/brand/logo/*` | `/admin/brand-preview` |
+| LOGO-02 | Wordmark in English and Bengali | 5.2 | 1 | DONE | `components/brand/logo/*` | preview |
+| LOGO-03 | Full lockup, mark only, one-colour version | 5.2 | 1 | DONE | `public/brand/*` | preview |
+| LOGO-04 | Favicon set, app icon, social share image | 5.2 | 1 | DONE | `src/app/icon*`, `opengraph-image` | file check |
+| LOGO-05 | Three options on `/admin/brand-preview` (dev only until sign-in, then owner only) | 5.2 | 1, 2 | IN PROGRESS | `/admin/brand-preview` | e2e |
+| LOGO-06 | Option 1 by default; user chooses | 5.2 | 1 | IN PROGRESS | `businesses.logo.option` | — |
 | LOGO-07 | Owner can replace the logo in Business Profile | 5.2 | 2 | PLANNED | `/admin/business-profile` | e2e |
-| COL-01 | Colour tokens from the client document | 5.3 | 1 | PLANNED | `globals.css` `@theme` | `contrast.test.ts` |
-| COL-02 | `gold` never used for text or meaningful icons on light | 5.3 | 1, every | PLANNED | lint check, components | `contrast.test.ts` |
-| COL-03 | Success, warning, danger, info pass 4.5:1 | 5.3 | 1 | PLANNED | tokens (DESIGN-SYSTEM §2.2) | `contrast.test.ts` |
-| TYPE-01 | Tiro Bangla display; Anek Bangla interface and body | 5.4 | 1 | PLANNED | `lib/fonts.ts` | visual |
-| TYPE-02 | Self-host via `next/font`; subset by script; preload first screen only | 5.4 | 1 | PLANNED | `lib/fonts.ts` | Lighthouse (3) |
-| TYPE-03 | Bengali line height ~1.7 body / 1.35 headings; no negative letter spacing | 5.4 | 1 | PLANNED | `globals.css` `:lang(bn)` | visual |
+| COL-01 | Colour tokens from the client document | 5.3 | 1 | DONE | `globals.css` `@theme` | `contrast.test.ts` |
+| COL-02 | `gold` never used for text or meaningful icons on light | 5.3 | 1, every | IN PROGRESS | lint check, components | `contrast.test.ts` |
+| COL-03 | Success, warning, danger, info pass 4.5:1 | 5.3 | 1 | DONE | tokens (DESIGN-SYSTEM §2.2) | `contrast.test.ts` |
+| TYPE-01 | Tiro Bangla display; Anek Bangla interface and body | 5.4 | 1 | DONE | `lib/fonts.ts` | visual |
+| TYPE-02 | Self-host via `next/font`; subset by script; preload first screen only | 5.4 | 1 | IN PROGRESS | `lib/fonts.ts` | Lighthouse (3) |
+| TYPE-03 | Bengali line height ~1.7 body / 1.35 headings; no negative letter spacing | 5.4 | 1 | DONE | `globals.css` `:lang(bn)` | visual |
 | TYPE-04 | No character-level animation on Bengali (word/line only) | 5.4 | 1, 3 | PLANNED | `components/motion/split-words.ts` | `split-words.test.ts` |
 | TYPE-05 | Tabular figures for prices (companion font if needed) | 5.4 | 1 | PLANNED | `PriceDisplay` | visual |
-| TYPE-06 | Bengali up to 40% longer: no fixed-width buttons or truncation of important text | 5.4 | 1, every | PLANNED | components | e2e at 320 px in `bn` |
+| TYPE-06 | Bengali up to 40% longer: no fixed-width buttons or truncation of important text | 5.4 | 1, every | IN PROGRESS | components | e2e at 320 px in `bn` |
 | LP-01 | Hero "The Pour": 3D glass, two buttons, camera sinks and page surfaces on ivory | 5.5 | 3 | PLANNED | `(site)/page.tsx`, `components/three/hero` | e2e + screenshots |
 | LP-02 | What we do: 12 categories as interactive index; swipe list on mobile | 5.5 | 3 | PLANNED | `CategoryIndex` | e2e |
 | LP-03 | Popular services | 5.5 | 3, 4 | PLANNED | landing section (hidden if none) | e2e |
@@ -158,11 +158,11 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 | LP-13 | Always visible: header with language switch and sign-in menu, WhatsApp button, "Get a Quote" | 5.5 | 3 | PLANNED | `SiteHeader`, `WhatsAppButton` | e2e |
 | MOT-01 | Page transitions: short fade and rise, ≤250 ms delay | 5.6 | 1, 3 | PLANNED | `PageTransition` | e2e timing |
 | MOT-02 | Card entrance staggered on first view only | 5.6 | 1, 3 | PLANNED | `StaggerGroup` | visual |
-| MOT-03 | Hover/button 120–200 ms, transform and opacity only | 5.6 | 1 | PLANNED | tokens | visual |
-| MOT-04 | Modal, drawer, expand/collapse 200–300 ms, interruptible | 5.6 | 1 | PLANNED | `Dialog`, `Drawer` | visual |
-| MOT-05 | Progress animation: wizard steps, booking timeline | 5.6 | 1, 6, 7 | PLANNED | `Stepper`, `Timeline` | visual |
+| MOT-03 | Hover/button 120–200 ms, transform and opacity only | 5.6 | 1 | DONE | tokens | visual |
+| MOT-04 | Modal, drawer, expand/collapse 200–300 ms, interruptible | 5.6 | 1 | DONE | `Dialog`, `Drawer` | visual |
+| MOT-05 | Progress animation: wizard steps, booking timeline | 5.6 | 1, 6, 7 | IN PROGRESS | `Stepper`, `Timeline` | visual |
 | MOT-06 | Number counter: prices and dashboard totals animate old → new | 5.6 | 1 | PLANNED | `NumberCounter` | `number-counter.test.tsx` |
-| MOT-07 | Skeletons match final layout | 5.6 | 1, every | PLANNED | `Skeleton` per page | CLS check |
+| MOT-07 | Skeletons match final layout | 5.6 | 1, every | IN PROGRESS | `Skeleton` per page | CLS check |
 | MOT-08 | Motion intensity by area (public expressive; customer calm; vendor/admin minimal) | 5.6 | 1, every | PLANNED | DESIGN-SYSTEM §1.5 | review |
 | MOT-09 | `prefers-reduced-motion`: no scroll effects, no 3D motion, instant transitions | 5.6 | 1, 3 | PLANNED | `useReducedMotion` | `e2e/a11y/reduced-motion.spec.ts` |
 | MOT-10 | `useGSAP` with cleanup; refresh ScrollTrigger after fonts and images | 5.6 | 1, 3 | PLANNED | `components/motion` | review |
@@ -174,14 +174,14 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 | PERF-03 | Landing first-load JS < 200 KB compressed (excl. lazy 3D) | 5.7 | 3 | PLANNED | — | `check-bundles.mjs` |
 | PERF-04 | 3D bundle + model < 450 KB compressed | 5.7 | 3 | PLANNED | — | `check-bundles.mjs` |
 | PERF-05 | Three.js absent from customer, vendor and admin bundles | 5.7 | 3, 10 | PLANNED | — | `check-bundles.mjs` |
-| A11Y-01 | WCAG 2.2 AA keyboard access | 5.7 | 1, every | PLANNED | components | axe + keyboard e2e |
-| A11Y-02 | Visible focus | 5.7 | 1 | PLANNED | tokens | axe |
-| A11Y-03 | Labels on all controls | 5.7 | 1 | PLANNED | form kit | axe |
+| A11Y-01 | WCAG 2.2 AA keyboard access | 5.7 | 1, every | IN PROGRESS | components | axe + keyboard e2e |
+| A11Y-02 | Visible focus | 5.7 | 1 | DONE | tokens | axe |
+| A11Y-03 | Labels on all controls | 5.7 | 1 | IN PROGRESS | form kit | axe |
 | A11Y-04 | Live-region announcements for price changes | 5.7 | 4, 5 | PLANNED | `PriceBreakdown` | e2e |
-| A11Y-05 | Touch targets ≥ 44 px | 5.7 | 1 | PLANNED | tokens | e2e size check |
+| A11Y-05 | Touch targets ≥ 44 px | 5.7 | 1 | IN PROGRESS | tokens | e2e size check |
 | RESP-01 | Works at 320, 360, 375, 390, 430, 768, 1024, 1440 px | 5.8 | every | PLANNED | — | Playwright viewports |
 | RESP-02 | Panels: bottom nav ≤5 items + "More" sheet on mobile | 5.8 | 2 | PLANNED | `PanelShell` | e2e |
-| RESP-03 | Tables become cards on mobile | 5.8 | 1 | PLANNED | `ResponsiveTable` | e2e |
+| RESP-03 | Tables become cards on mobile | 5.8 | 1 | IN PROGRESS | `ResponsiveTable` | e2e |
 | RESP-04 | Price summary: sticky bottom bar expanding to full breakdown | 5.8 | 1, 5 | PLANNED | `PriceSummaryBar` | e2e |
 | RESP-05 | Long forms split into steps on mobile | 5.8 | 2, 6 | PLANNED | `Stepper` forms | e2e |
 
@@ -198,7 +198,7 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 | AST-07 | Skip already-imported files by content hash; report added/skipped/failed | 6 | 3 | PLANNED | `contentHash` | `import-assets.test.ts` |
 | AST-08 | Handle HEIC or list files that need converting | 6 | 3 | PLANNED | D-064 | `import-assets.test.ts` |
 | AST-09 | Raw files git-ignored and excluded from deployment; README says keep a backup | 6 | 1 | DONE | `.gitignore`, `.dockerignore`, `.vercelignore` | file check |
-| AST-10 | No stock photos; branded illustration and ornament; dish category icons | 6 | 1, 3, 4 | PLANNED | `components/brand/illustrations` | review |
+| AST-10 | No stock photos; branded illustration and ornament; dish category icons | 6 | 1, 3, 4 | IN PROGRESS | `components/brand/illustrations` | review |
 | AST-11 | Owner reviews, tags and publishes imports in admin gallery, incl. bulk | 6 | 3 | PLANNED | `/admin/gallery` | e2e |
 
 ## §7 Public website

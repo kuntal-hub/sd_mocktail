@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { NextIntlClientProvider } from "next-intl";
+import { AppProviders } from "@/components/providers";
 import { fontVariables } from "@/lib/fonts";
 import "../globals.css";
 
@@ -17,7 +18,9 @@ export default function AdminLayout({ children }: LayoutProps<"/admin">) {
   return (
     <html lang="en" dir="ltr" className={fontVariables}>
       <body className="surface-ivory">
-        <NextIntlClientProvider locale="en">{children}</NextIntlClientProvider>
+        <NextIntlClientProvider locale="en">
+          <AppProviders>{children}</AppProviders>
+        </NextIntlClientProvider>
       </body>
     </html>
   );
