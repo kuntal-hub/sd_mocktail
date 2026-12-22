@@ -1,0 +1,175 @@
+# Setup
+
+How to run the project on a computer, run the tests, and put the site online.
+Commands work in PowerShell (Windows) and in a macOS or Linux terminal.
+
+## 1. What you need
+
+| Tool | Version | How to get it |
+|---|---|---|
+| Node.js | 24 or newer | https://nodejs.org (choose the LTS installer). `.nvmrc` says `24`. |
+| pnpm | 10.28.1 | After installing Node: `corepack enable` (pnpm then follows `packageManager` in `package.json`). |
+| Git | any recent | https://git-scm.com |
+| Docker Desktop | optional | Only to build the production container (section 7.3). |
+
+No MongoDB installation is needed for development: section 3 offers a free Atlas cluster or a local database that the project starts for you.
+
+## 2. Get the code and install
+
+```bash
+git clone <repository-url> sd-mocktail
+cd sd-mocktail
+pnpm install
+```
+
+The first install also downloads a MongoDB program (about 80 MB) used by the tests and by `pnpm db:local`. It is kept in `node_modules/.cache`.
+
+## 3. Choose a database
+
+The app needs a MongoDB **replica set**, because bookings, payments and accounting are saved in transactions. Both choices below are replica sets.
+
+### Option A: local database (quickest, no account)
+
+Open a second terminal and leave this running:
+
+```bash
+pnpm db:local
+```
+
+It prints a line such as `MONGODB_URI=mongodb://127.0.0.1:27017/?replicaSet=...`. Copy that line into `.env.local` (next section). Data stays in the git-ignored `.local-db/` folder between runs. If port 27017 is busy, set `LOCAL_DB_PORT` (for example `$env:LOCAL_DB_PORT=27018` in PowerShell) and use the new address it prints.
+
+### Option B: MongoDB Atlas free cluster (same as production)
+
+1. Create an account at https://www.mongodb.com/cloud/atlas and create a free **M0** cluster. Choose the Mumbai region (closest to West Bengal).
+2. **Database Access**: add a database user with a long random password.
+3. **Network Access**: add your current IP address. For a hosted site, add the host's outgoing addresses, or `0.0.0.0/0` if the host has no fixed address (the password then protects the database).
+4. **Connect → Drivers**: copy the connection string and put your password in it.
+
+The free cluster holds 512 MB. The owner panel will warn at 80% (Phase 9).
+
+## 4. Create `.env.local`
+
+Copy the example file:
+
+```bash
+cp .env.example .env.local        # PowerShell: Copy-Item .env.example .env.local
+```
+
+For development only three values are needed:
+
+```dotenv
+MONGODB_URI=...                       # from section 3
+BETTER_AUTH_SECRET=...                # 32+ random characters, see below
+BETTER_AUTH_URL=http://localhost:3000
+```
+
+Make a secret with `node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"`.
+
+Everything else has a safe development default: emails (and sign-in codes) are printed in the terminal, uploaded files go to the git-ignored `.local-storage/` folder, and the AI planner is off. `.env.example` explains every variable; the full list is in section 6.
+
+If something is missing or wrong, the app stops at start-up and lists every problem in plain words.
+
+## 5. Run it
+
+```bash
+pnpm seed        # creates the business record and its settings; safe to run again
+pnpm dev         # http://localhost:3000
+```
+
+`pnpm seed --demo` will add clearly labelled demo data once the catalogue exists (Phase 4). Demo data is refused when `APP_ENV=production`.
+
+### Checks
+
+| Command | What it does |
+|---|---|
+| `pnpm lint` | Code rules, including the layer rules in `eslint.config.mjs`. Zero warnings allowed. |
+| `pnpm typecheck` | TypeScript in strict mode. |
+| `pnpm test` | Unit tests and database tests. The database tests start their own throwaway MongoDB; nothing to set up. |
+| `pnpm e2e` | Browser tests at 360, 768 and 1440 px in English and Bengali. Builds the app, starts its own database and server on port 3100. First time only: `pnpm exec playwright install chromium`. Set `E2E_SKIP_BUILD=1` to reuse the last build. |
+| `pnpm build` | Production build. |
+| `pnpm check:coverage` | Checks that `docs/COVERAGE.md` lists every feature of `requirements.md`. |
+
+All of these must pass before a phase is called done.
+
+## 6. Environment variables
+
+| Variable | Needed | Meaning |
+|---|---|---|
+| `APP_ENV` | optional | `development`, `test` or `production`. Empty follows `NODE_ENV`. Production refuses console email, local storage and demo data. |
+| `APP_URL` | production | Public address, no trailing slash. Used in emails, links and QR codes. |
+| `MONGODB_URI` | always | Database connection string (section 3). |
+| `MONGODB_DB` | optional | Database name, default `sd_mocktail`. |
+| `BETTER_AUTH_SECRET` | always | 32+ random characters. Changing it signs everyone out. |
+| `BETTER_AUTH_URL` | always | Address the browser uses for this app. |
+| `EMAIL_PROVIDER` | production | `smtp` (default for production), `resend`, or `console` (development only). |
+| `EMAIL_FROM` | production | Sender, e.g. `SD Mocktail <hello@your-domain>`. |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` | with `smtp` | Gmail: `smtp.gmail.com`, `465`, the Gmail address, and an **app password** (Google Account → Security → 2-Step Verification → App passwords). Gmail allows about 500 emails a day. |
+| `RESEND_API_KEY` | with `resend` | From resend.com. Needs your own domain verified there. |
+| `STORAGE_PROVIDER` | production | `cloudinary` in production; `local` in development only. |
+| `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | with `cloudinary` | Cloudinary console → Settings → API Keys. Also turn on **"Allow delivery of PDF and ZIP files"** in Settings → Security, or vendor documents will not open. (The Cloudinary provider is added in Phase 2.) |
+| `AI_PROVIDER` | optional | `none` (default) or `gemini`. |
+| `GEMINI_API_KEY`, `GEMINI_MODEL` | with `gemini` | From Google AI Studio. The model name is a setting so it can change without code changes. |
+| `CRON_SECRET` | production | 32+ random characters. The daily job sends it to `POST /api/cron/daily`. |
+| `DEFAULT_LOCALE` | optional | `en` (default) or `bn`: language for visitors whose browser gives no preference. |
+
+## 7. Putting the site online
+
+### 7.1 Accounts the owner needs
+
+| Account | Why | Cost |
+|---|---|---|
+| GitHub | Holds the code; hosts deploy from it. | Free |
+| MongoDB Atlas | The database. | Free M0 cluster (512 MB) |
+| A hosting service (7.2) | Runs the website. | See 7.2 |
+| Cloudinary | Photos, videos and documents. | Free plan |
+| Gmail (app password) or Resend | Sends emails and sign-in codes. | Free |
+| A domain name | e.g. `sdmocktail.in`, from any registrar. | Yearly fee |
+| Google AI Studio | Only if the AI planner is turned on. | Free tier |
+
+### 7.2 Choosing a host
+
+**Vercel's free Hobby plan is for personal, non-commercial use only.** A business website that takes bookings is commercial, so on Vercel it needs the paid **Pro** plan. Vercel's terms also let it change the Hobby plan at any time.
+
+Alternatives checked on 2026-12-22. Prices change, so confirm them on the host's own page before signing up:
+
+| Host | How it runs this app | Notes when checked |
+|---|---|---|
+| Vercel Pro | Native Next.js support; connect the GitHub repository. | Paid per member per month. Commercial use allowed. |
+| Render | Docker (section 7.3) or Node web service. | Free services sleep after 15 minutes idle, so use a paid instance (from about $7 a month) for a business site. |
+| Railway | Docker (section 7.3). | Hobby plan about $5 a month, which includes $5 of usage; more usage is charged on top. |
+| Any VPS (e.g. a small cloud server) | Docker (section 7.3) behind a reverse proxy such as Caddy for HTTPS. | Cheapest for steady traffic; you look after updates yourself. |
+
+Whichever host you choose, set every production variable from section 6, and set `APP_ENV=production`.
+
+**Daily job.** The app needs `POST /api/cron/daily` called once a day with the header `Authorization: Bearer <CRON_SECRET>` (added in Phase 2). On Vercel this is a cron entry; on other hosts use the host's scheduler or a free external scheduler.
+
+### 7.3 Docker
+
+```bash
+docker build -t sd-mocktail .
+docker run --env-file .env.production -p 3000:3000 sd-mocktail
+```
+
+The image uses Next.js standalone output, runs as a non-root user, and checks `/api/health` every 30 seconds. Raw photos in `assets/` and all `.env` files are left out of the image (`.dockerignore`). Docker Desktop must be running before `docker build`.
+
+### 7.4 After the first deploy
+
+1. Run the seed once against the production database: set `MONGODB_URI` and the other variables in your terminal, then `pnpm seed`.
+2. Open `/api/health`: it should say `"status":"ok"`.
+3. Create the owner account (Phase 2 adds the steps).
+
+## 8. Windows and OneDrive notes
+
+- The project currently lives inside a OneDrive folder. OneDrive tries to sync `node_modules` (over 600 MB) and `.next`, which slows installs and builds and can lock files. If installs fail with "EPERM" or builds are slow, move the project to a folder outside OneDrive (for example `C:\dev\sd-mocktail`), or pause OneDrive syncing while you work. The code itself should be backed up through GitHub, not OneDrive.
+- Use PowerShell or Windows Terminal. All `pnpm` commands work there.
+- Git converts line endings automatically; the project uses LF (`.editorconfig`).
+
+## 9. Common problems
+
+| Problem | Fix |
+|---|---|
+| The app stops with "Environment settings are not valid" | Read the list it prints and fix those lines in `.env.local`. |
+| "Run `pnpm seed`" | The business record does not exist yet in this database. Run `pnpm seed`. |
+| "Transaction numbers are only allowed on a replica set" | The database is a single server, not a replica set. Use `pnpm db:local` or Atlas. |
+| `/api/health` says `degraded` | The app cannot reach the database: check `MONGODB_URI` and Atlas Network Access. |
+| `pnpm e2e` says port 3100 is in use | Another test server is still running. Close it, or set `E2E_PORT`. |

@@ -1,0 +1,8 @@
+# Raw photos and local files are never deployed (AST-09).
+assets
+.local-storage
+backups
+coverage
+test-results
+playwright-report
+e2e/.screenshots

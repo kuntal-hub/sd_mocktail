@@ -46,6 +46,9 @@ const schema = z.object({
 });
 
 type Raw = z.infer<typeof schema>;
+/** Every variable the app reads, except NODE_ENV (set by Node and Next.js). .env.example lists exactly these. */
+export const ENV_KEYS = Object.keys(schema.shape).filter((k) => k !== "NODE_ENV");
+
 export type AppEnvName = "development" | "test" | "production";
 
 export interface Env {

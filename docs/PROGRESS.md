@@ -23,8 +23,9 @@ Done:
 - 1A approved by the user on 2026-12-22. Q-1…Q-5 unanswered: build the recorded defaults.
 - 1B.1 agent skills installed (`.claude/skills/gsap-*`, `threejs-*`, `frontend-design`).
 - 1B.2–1B.13 and 1B.20 done: scaffold with exact pins (one mongodb 7.9.1, TypeScript 6.0.3), scripts, ESLint layer rules, env validation, limits, core utilities with tests, DB helpers, system and business modules, Vitest unit + integration projects on a memory replica set (89 tests), seed, coverage checker. Decisions D-076…D-079.
-- 1B.14 partly done: next-intl routing, `src/proxy.ts`, request config (`next/root-params`), message files `common`, `errors`, `validation`, `dev` in en/bn, `[locale]` root layout, temporary home page, not-found and error pages, `LanguageSwitch`. Still to do: key-parity test `tests/i18n/keys.test.ts` and formatter helpers.
-Next step: finish 1B.14 (key-parity test), then 1B.15 (storage and email interfaces).
+- 1B.14–1B.19 and 1B.21 done: translations (routing, `src/proxy.ts`, message files, key-parity test, formatters), storage interface with local provider and `/api/dev-storage`, email interface (console, SMTP, Resend), `/api/health`, `assets/` tree and README, Dockerfile and ignore files, Playwright (6 projects, console-error and horizontal-scroll checks, 30 smoke tests passing), `docs/SETUP.md`, `.env.example` (tested against the schema), start-up env validation, `pnpm db:local`. Decisions D-080…D-082.
+- **Part 1B is complete.**
+Next step: Part 1C, task 1C.1 (fonts) in `docs/phases/phase-1.md`.
 Blocked by: nothing.
 
 ## Phase gate log
@@ -34,7 +35,8 @@ Blocked by: nothing.
 ## Known gaps
 | Item | Reason | Planned phase |
 |---|---|---|
-| (none yet) | | |
+| Cloudinary storage provider | Built with signed uploads (D-081); `STORAGE_PROVIDER=cloudinary` stops with a clear message until then | 2 (task 2.11) |
+| Docker image not built yet | Docker Desktop was not running during Phase 1; the Dockerfile is written | 10 (HOST-03) |
 
 ## Measurements
 | Date | What | Result |

@@ -20,8 +20,9 @@ assets/**
 !assets/README.md
 !assets/**/.gitkeep
 
-# local development storage (STORAGE_PROVIDER=local)
+# local development storage (STORAGE_PROVIDER=local) and database (pnpm db:local)
 .local-storage/
+.local-db/
 
 # tests
 coverage/

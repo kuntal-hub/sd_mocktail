@@ -1,5 +1,6 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { EnvError, parseEnv } from "./env";
+import { ENV_KEYS, EnvError, parseEnv } from "./env";
 
 const base = {
   MONGODB_URI: "mongodb://localhost:27017",
@@ -103,5 +104,32 @@ describe("environment validation (ENV-01..03, D-008)", () => {
     const list = problems({ ...base, BETTER_AUTH_SECRET: "short", MONGODB_URI: "postgres://x" });
     expect(list.some((p) => p.startsWith("BETTER_AUTH_SECRET: must be at least 32"))).toBe(true);
     expect(list.some((p) => p.startsWith("MONGODB_URI: must start with"))).toBe(true);
+  });
+});
+
+describe(".env.example", () => {
+  const text = readFileSync(new URL("../../.env.example", import.meta.url), "utf8");
+  const lines = text.split(/\r?\n/);
+  const keys = lines.map((l) => /^([A-Z0-9_]+)=/.exec(l)?.[1]).filter((k): k is string => Boolean(k));
+
+  it("lists exactly the variables the app reads (ENV-01)", () => {
+    expect([...keys].sort()).toEqual([...ENV_KEYS].sort());
+  });
+
+  it("explains every variable with a comment above it", () => {
+    for (const key of keys) {
+      const i = lines.findIndex((l) => l.startsWith(`${key}=`));
+      // a variable may share the comment of the group it belongs to (e.g. SMTP_*), so look upwards
+      const above = lines.slice(0, i).reverse();
+      const firstNonVar = above.find((l) => !/^[A-Z0-9_]+=/.test(l));
+      expect(firstNonVar?.startsWith("#"), `${key} has no comment`).toBe(true);
+    }
+  });
+
+  it("contains no real secrets", () => {
+    for (const line of lines) {
+      const value = /^[A-Z0-9_]+=(.*)$/.exec(line)?.[1] ?? "";
+      expect(["", "console", "local", "none", "en", "http://localhost:3000"]).toContain(value);
+    }
   });
 });

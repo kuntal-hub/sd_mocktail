@@ -22,25 +22,25 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 | HON-03 | No fake/stock photos; no invented reviews, ratings, team, counts, awards | 0.4 | 3 | PLANNED | seed, `siteContent`, landing sections | `e2e/site/no-invented-content.spec.ts` |
 | HON-04 | Missing price = "Price on Request" | 0.4 | 4 | PLANNED | `core/pricing`, `PriceDisplay` | `pricing/*.test.ts` |
 | HON-05 | No dead buttons; unavailable things hidden or labelled | 0.4 | every, 10 | PLANNED | all areas | `e2e/crawl/links.spec.ts` (10) |
-| HON-06 | Demo seed data `isDemo`, refused in production, never public in production | 0.4 | 1 | PLANNED | `lib/db/base-plugin.ts`, `scripts/seed.ts`, `scoped()` | `seed-production.test.ts` |
+| HON-06 | Demo seed data `isDemo`, refused in production, never public in production | 0.4 | 1 | DONE | `lib/db/base-plugin.ts`, `scripts/seed.ts`, `scoped()` | `demo-guard.test.ts`, `scoped.test.ts` (demo hidden in production) |
 
 ## §1 Product and access
 
 | ID | Feature | § | Phase | Status | Where | Test |
 |---|---|---|---|---|---|---|
-| AREA-01 | One repo, one Next.js app, one deployment; four route areas | 1.1 | 1 | PLANNED | `src/app/[locale]/*`, `src/app/admin` | build |
+| AREA-01 | One repo, one Next.js app, one deployment; four route areas | 1.1 | 1 | IN PROGRESS | `src/app/[locale]/*`, `src/app/admin` | build |
 | ACC-01 | Only `owner` has admin access; owner created by CLI script only | 1.2 | 2 | PLANNED | `scripts/owner-create.ts`, `core/permissions.ts` | `owner-script.test.ts` |
 | ACC-02 | Customers and vendors self-register; vendor sees only "awaiting approval" until approved | 1.2 | 2 | PLANNED | `/[locale]/register`, `/[locale]/vendor-register`, `/[locale]/vendor` | `e2e/auth/vendor-pending.spec.ts` |
 | ACC-03 | Partners have no login | 1.2 | 2, 8 | PLANNED | no partner role; `partners` collection | `roles.test.ts` |
 | ACC-04 | No other business can register; not a marketplace | 1.2 | 2 | PLANNED | no such route or role | `roles.test.ts` |
 | ACC-05 | Admin login unlinked and excluded from search engines | 1.2 | 2 | PLANNED | `/admin/sign-in`, `robots.ts`, `noindex` meta | `e2e/seo/admin-hidden.spec.ts` |
-| PD-01 | Host: Vercel first, code host-neutral | 1.3 | 1 | PLANNED | `next.config.ts`, `Dockerfile` | docker build (10) |
+| PD-01 | Host: Vercel first, code host-neutral | 1.3 | 1 | IN PROGRESS | `next.config.ts`, `Dockerfile` | docker build (10) |
 | PD-02 | Sign-in: email OTP + password; phone collected, unverified | 1.3 | 2 | PLANNED | `lib/auth` | `auth.test.ts` |
 | PD-03 | AI only in Event Design Studio, text only, manual fallback | 1.3 | 9 | PLANNED | `modules/ai` | `ai.test.ts` |
-| PD-04 | Full EN/BN on site, customer, vendor; admin English only | 1.3 | 1, every | PLANNED | `messages/`, `lib/i18n` | `i18n-keys.test.ts` |
+| PD-04 | Full EN/BN on site, customer, vendor; admin English only | 1.3 | 1, every | IN PROGRESS | `messages/`, `lib/i18n` | `tests/i18n/keys.test.ts` |
 | PD-05 | Brand palette from client document; generated logo | 1.3 | 1 | PLANNED | `globals.css`, `components/brand` | `contrast.test.ts` |
-| PD-06 | Real event photos from `/assets` | 1.3 | 1, 3 | PLANNED | `assets/`, `scripts/import-assets.ts` | `import-assets.test.ts` |
-| PD-07 | Free services wherever possible | 1.3 | 1 | PLANNED | `docs/SETUP.md` | review |
+| PD-06 | Real event photos from `/assets` | 1.3 | 1, 3 | IN PROGRESS | `assets/`, `scripts/import-assets.ts` | `import-assets.test.ts` |
+| PD-07 | Free services wherever possible | 1.3 | 1 | DONE | `docs/SETUP.md` | review |
 
 ## §2 Improvements
 
@@ -60,64 +60,64 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 | IMP-12 | Blocked dates and max events/day; customer "Check availability", owner warning | 2 | 6, 7 | PLANNED | `calendarBlocks`, `settings`, availability service | `availability.test.ts` |
 | IMP-13 | Optional authenticator 2FA for owner with recovery codes | 2 | 2 | PLANNED | Better Auth `twoFactor`, `/admin/security` | `e2e/auth/owner-2fa.spec.ts` |
 | IMP-14 | Gallery "customer agreed to publish" flag required | 2 | 3 | PLANNED | `galleryItems.consent` | `gallery.test.ts` |
-| IMP-15 | Version checks on edits; idempotency keys on submissions and payments | 2 | 1, 6, 8 | PLANNED | `base-plugin`, `lib/idempotency.ts` | `concurrency.test.ts`, `idempotency.test.ts` |
+| IMP-15 | Version checks on edits; idempotency keys on submissions and payments | 2 | 1, 6, 8 | IN PROGRESS | `lib/db/versioned.ts`, `modules/system/service.ts` (`runIdempotent`) | `scoped.test.ts`, `system.test.ts` |
 
 ## §3 Technology
 
 | ID | Feature | § | Phase | Status | Where | Test |
 |---|---|---|---|---|---|---|
-| TECH-01 | Next.js 16.5.x App Router, React 19; no separate backend | 3.1 | 1 | PLANNED | `package.json` | build |
-| TECH-02 | TypeScript 6.0.x strict (never 7) | 3.1 | 1 | PLANNED | `package.json` (6.0.3, D-002), `tsconfig.json` | `pnpm typecheck` |
+| TECH-01 | Next.js 16.5.x App Router, React 19; no separate backend | 3.1 | 1 | DONE | `package.json` | build |
+| TECH-02 | TypeScript 6.0.x strict (never 7) | 3.1 | 1 | DONE | `package.json` (6.0.3, D-002), `tsconfig.json` | `pnpm typecheck` |
 | TECH-03 | Tailwind CSS 4 + shadcn/ui, fully restyled for public/customer/vendor | 3.1 | 1 | PLANNED | `globals.css`, `components/ui` | visual review |
-| TECH-04 | MongoDB Atlas Free + Mongoose 9 | 3.1 | 1 | PLANNED | `lib/db` | integration tests |
-| TECH-05 | `mongodb` driver 7.x, single copy in lockfile | 3.1 | 1 | PLANNED | `package.json` overrides (7.9.1, D-003) | `pnpm why mongodb` in gate |
+| TECH-04 | MongoDB Atlas Free + Mongoose 9 | 3.1 | 1 | DONE | `lib/db` | integration tests |
+| TECH-05 | `mongodb` driver 7.x, single copy in lockfile | 3.1 | 1 | DONE | `package.json` overrides (7.9.1, D-003) | `pnpm why mongodb` in gate |
 | TECH-06 | Better Auth 1.7.x + mongo adapter + emailOTP + twoFactor | 3.1 | 2 | PLANNED | `lib/auth/server.ts` | `auth.test.ts` |
 | TECH-07 | Redux Toolkit only for complex builders | 3.1 | 5 | PLANNED | `src/store/*` | review |
-| TECH-08 | React Hook Form + Zod 4; same schema client and server | 3.1 | 1, 2 | PLANNED | `modules/*/schema.ts`, form kit | `schema.test.ts` |
-| TECH-09 | next-intl 4 | 3.1 | 1 | PLANNED | `lib/i18n`, `proxy.ts` | `i18n-keys.test.ts` |
+| TECH-08 | React Hook Form + Zod 4; same schema client and server | 3.1 | 1, 2 | IN PROGRESS | `modules/*/schema.ts`, form kit | `schema.test.ts` |
+| TECH-09 | next-intl 4 | 3.1 | 1 | DONE | `lib/i18n`, `proxy.ts` | `tests/i18n/keys.test.ts` |
 | TECH-10 | GSAP 3 + @gsap/react; Lenis on public pages only | 3.1 | 1, 3 | PLANNED | `components/motion` | `check-bundles.mjs` |
 | TECH-11 | Three.js + R3F + drei: landing (and at most one other public moment) | 3.1 | 3 | PLANNED | `components/three` (D-047) | `check-bundles.mjs` |
 | TECH-12 | Recharts for admin and dashboards | 3.1 | 8 | PLANNED | `/admin`, `/admin/reports` | e2e |
-| TECH-13 | Cloudinary free plan behind a storage interface | 3.1 | 1, 2 | PLANNED | `lib/storage` | `storage.test.ts` |
-| TECH-14 | Nodemailer SMTP default; Resend option | 3.1 | 1, 2 | PLANNED | `lib/email` | `email.test.ts` |
+| TECH-13 | Cloudinary free plan behind a storage interface | 3.1 | 1, 2 | IN PROGRESS | `lib/storage` (local in 1; Cloudinary provider in 2.11, D-081) | `storage.test.ts` |
+| TECH-14 | Nodemailer SMTP default; Resend option | 3.1 | 1, 2 | IN PROGRESS | `lib/email` | `email.test.ts` |
 | TECH-15 | `@google/genai`, model name from env | 3.1 | 9 | PLANNED | `lib/ai` | `ai.test.ts` |
-| TECH-16 | Vitest, mongodb-memory-server replica set, Playwright | 3.1 | 1 | PLANNED | `vitest.config.ts`, `tests/setup`, `playwright.config.ts` | `transaction.test.ts` |
-| TECH-17 | pnpm | 3.1 | 1 | PLANNED | `packageManager` field | — |
-| TECH-18 | Install and commit GSAP, Three.js and frontend-design agent skills | 3.2 | 1 | PLANNED | `.claude/skills/*` | files present |
-| LIM-01 | Atlas limits: no files in DB, indexed list queries, pagination, lean reads | 3.3 | 1, every | PLANNED | `lib/db`, `config/limits.ts` | index review (10) |
+| TECH-16 | Vitest, mongodb-memory-server replica set, Playwright | 3.1 | 1 | DONE | `vitest.config.mts`, `tests/setup`, `playwright.config.ts`, `scripts/e2e-server.ts` | `transaction.test.ts` |
+| TECH-17 | pnpm | 3.1 | 1 | DONE | `packageManager` field | — |
+| TECH-18 | Install and commit GSAP, Three.js and frontend-design agent skills | 3.2 | 1 | DONE | `.claude/skills/*` | files present |
+| LIM-01 | Atlas limits: no files in DB, indexed list queries, pagination, lean reads | 3.3 | 1, every | IN PROGRESS | `lib/db`, `config/limits.ts` | index review (10) |
 | LIM-02 | One daily cron; everything else computed on read | 3.3 | 7 | PLANNED | `/api/cron/daily` | `cron.test.ts` |
 | LIM-03 | Browser uploads go directly to Cloudinary (signed) | 3.3 | 2 | PLANNED | `/api/uploads/sign` | `uploads.test.ts` |
 | LIM-04 | Email only for important events | 3.3 | 2 | PLANNED | `notificationTemplates` defaults | review |
 | LIM-05 | Never send names, phones, emails, addresses to Gemini | 3.3 | 9 | PLANNED | `lib/ai/prompt.ts` | `ai-pii.test.ts` |
-| LIM-06 | Limits kept in configuration, not scattered | 3.3 | 1 | PLANNED | `src/config/limits.ts` | review |
-| HOST-01 | No Vercel-only products | 3.4 | 1, 10 | PLANNED | dependencies | `check-production.ts` |
-| HOST-02 | Node.js runtime; no runtime writes to local disk | 3.4 | 1 | PLANNED | route configs, storage (D-062) | review |
-| HOST-03 | `output: "standalone"` + working Dockerfile | 3.4 | 1, 10 | PLANNED | `next.config.ts`, `Dockerfile` | docker build and run (10) |
+| LIM-06 | Limits kept in configuration, not scattered | 3.3 | 1 | DONE | `src/config/limits.ts` | review |
+| HOST-01 | No Vercel-only products | 3.4 | 1, 10 | IN PROGRESS | dependencies | `check-production.ts` |
+| HOST-02 | Node.js runtime; no runtime writes to local disk | 3.4 | 1 | DONE | route configs, storage (D-062) | review |
+| HOST-03 | `output: "standalone"` + working Dockerfile | 3.4 | 1, 10 | IN PROGRESS | `next.config.ts`, `Dockerfile` | docker build and run (10); Docker Desktop was not running in Phase 1, so the image is not built yet |
 | HOST-04 | Cron at `POST /api/cron/daily` with `CRON_SECRET`; `vercel.json` one caller; alternatives in SETUP | 3.4 | 7 | PLANNED | `/api/cron/daily`, `vercel.json`, `docs/SETUP.md` | `cron.test.ts` |
-| HOST-05 | All settings from env, Zod-validated at startup, readable errors | 3.4 | 1 | PLANNED | `src/lib/env.ts` | `env.test.ts` |
-| HOST-06 | SETUP says Hobby is non-commercial; ≥2 checked alternatives | 3.4 | 1, 10 | PLANNED | `docs/SETUP.md` | review |
-| ENV-01 | `.env.example` with all listed variables, each commented | 3.5 | 1 | PLANNED | `.env.example` | `env.test.ts` (keys match schema) |
-| ENV-02 | Dev runs with only `MONGODB_URI` + two auth values | 3.5 | 1 | PLANNED | `lib/env.ts` defaults | `env.test.ts` |
-| ENV-03 | `console` email and `local` storage refused in production | 3.5 | 1 | PLANNED | `lib/env.ts` (D-008) | `env.test.ts` |
+| HOST-05 | All settings from env, Zod-validated at startup, readable errors | 3.4 | 1 | DONE | `src/lib/env.ts` | `env.test.ts` |
+| HOST-06 | SETUP says Hobby is non-commercial; ≥2 checked alternatives | 3.4 | 1, 10 | IN PROGRESS | `docs/SETUP.md` | review |
+| ENV-01 | `.env.example` with all listed variables, each commented | 3.5 | 1 | DONE | `.env.example` | `env.test.ts` (keys match schema) |
+| ENV-02 | Dev runs with only `MONGODB_URI` + two auth values | 3.5 | 1 | DONE | `lib/env.ts` defaults | `env.test.ts` |
+| ENV-03 | `console` email and `local` storage refused in production | 3.5 | 1 | DONE | `lib/env.ts` (D-008) | `env.test.ts` |
 
 ## §4 Architecture
 
 | ID | Feature | § | Phase | Status | Where | Test |
 |---|---|---|---|---|---|---|
-| ARCH-01 | Folder structure with layer boundaries | 4.1 | 1 | PLANNED | `docs/ARCHITECTURE.md` §2 | ESLint zones |
-| ARCH-02 | `core/` has no DB, network or React imports; tested directly | 4.2 | 1 | PLANNED | `eslint.config.mjs` | lint |
-| ARCH-03 | Only `modules/*/service.ts` writes to the DB | 4.2 | 1, every | PLANNED | ESLint rule | lint |
+| ARCH-01 | Folder structure with layer boundaries | 4.1 | 1 | DONE | `docs/ARCHITECTURE.md` §2 | ESLint zones |
+| ARCH-02 | `core/` has no DB, network or React imports; tested directly | 4.2 | 1 | DONE | `eslint.config.mjs` | lint |
+| ARCH-03 | Only `modules/*/service.ts` writes to the DB | 4.2 | 1, every | IN PROGRESS | ESLint rule | lint |
 | ARCH-04 | Actions/handlers: session + role, Zod, service, DTO | 4.2 | 2, every | PLANNED | `actions.ts` pattern | review + security tests |
 | ARCH-05 | Every response through a DTO; separate customer and vendor DTO types | 4.2 | 2, every | PLANNED | `modules/*/dto.ts` | forbidden-field tests |
-| ARCH-06 | Multi-collection changes in MongoDB transactions | 4.2 | 1 | PLANNED | `lib/db/transaction.ts` | `transaction.test.ts` |
-| ARCH-07 | Store UTC, show Asia/Kolkata; event date = calendar date + local times | 4.2 | 1 | PLANNED | `core/dates.ts` (D-015) | `dates.test.ts` |
-| MON-01 | Integer paise everywhere | 4.3 | 1 | PLANNED | `core/money.ts` (D-014) | `money.test.ts` |
-| MON-02 | Round each line to paisa; final total to rupee; rounding line if non-zero | 4.3 | 1, 4 | PLANNED | `core/money.ts`, engine (D-036) | `money.test.ts` |
-| MON-03 | Indian grouping `₹1,14,000`; Western digits in both languages | 4.3 | 1 | PLANNED | `core/money.ts`, `lib/i18n/format.ts` | `money.test.ts` |
-| ID-01 | Readable numbers: ENQ, BK, QT (+R revision), RC, EX, VP, TS | 4.4 | 1 | PLANNED | `core/ids.ts` | `ids.test.ts` |
-| ID-02 | Atomic counters; numbers never reused; URLs use DB IDs or tokens | 4.4 | 1 | PLANNED | `counters`, `modules/system` | `counters.test.ts` |
-| FUT-01 | `businessId` on every record; seed creates one business | 4.5 | 1 | PLANNED | `base-plugin`, `scripts/seed.ts` | `scoped.test.ts` |
-| FUT-02 | All queries via a `businessId` helper; unique indexes include it | 4.5 | 1 | PLANNED | `lib/db/scoped.ts` | `scoped.test.ts` |
+| ARCH-06 | Multi-collection changes in MongoDB transactions | 4.2 | 1 | DONE | `lib/db/transaction.ts` | `transaction.test.ts` |
+| ARCH-07 | Store UTC, show Asia/Kolkata; event date = calendar date + local times | 4.2 | 1 | DONE | `core/dates.ts` (D-015) | `dates.test.ts` |
+| MON-01 | Integer paise everywhere | 4.3 | 1 | DONE | `core/money.ts` (D-014) | `money.test.ts` |
+| MON-02 | Round each line to paisa; final total to rupee; rounding line if non-zero | 4.3 | 1, 4 | IN PROGRESS | `core/money.ts`, engine (D-036) | `money.test.ts` |
+| MON-03 | Indian grouping `₹1,14,000`; Western digits in both languages | 4.3 | 1 | DONE | `core/money.ts`, `lib/i18n/format.ts` | `money.test.ts`, `format.test.ts` |
+| ID-01 | Readable numbers: ENQ, BK, QT (+R revision), RC, EX, VP, TS | 4.4 | 1 | DONE | `core/ids.ts` | `ids.test.ts` |
+| ID-02 | Atomic counters; numbers never reused; URLs use DB IDs or tokens | 4.4 | 1 | DONE | `counters`, `modules/system` | `counters.test.ts` |
+| FUT-01 | `businessId` on every record; seed creates one business | 4.5 | 1 | DONE | `base-plugin`, `scripts/seed.ts` | `scoped.test.ts` |
+| FUT-02 | All queries via a `businessId` helper; unique indexes include it | 4.5 | 1 | DONE | `lib/db/scoped.ts` | `scoped.test.ts` |
 | FUT-03 | No interface for multiple businesses, subscriptions or platform commission | 4.5 | every | PLANNED | (absence) | review (10) |
 | FUT-04 | One page in ARCHITECTURE on how each future item would be added | 4.5 | 1 | DONE | `docs/ARCHITECTURE.md` §13 | review |
 
@@ -189,7 +189,7 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 
 | ID | Feature | § | Phase | Status | Where | Test |
 |---|---|---|---|---|---|---|
-| AST-01 | `assets/` folder tree with simple-language README | 6 | 1 | PLANNED | `assets/README.md` | file check |
+| AST-01 | `assets/` folder tree with simple-language README | 6 | 1 | DONE | `assets/README.md` | file check |
 | AST-02 | Optional `info.json` per event subfolder (title EN/BN, date, guests, services, theme, budget range, consent) | 6 | 3 | PLANNED | `scripts/import-assets.ts` | `import-assets.test.ts` |
 | AST-03 | `pnpm assets:import`: category from folder name, fix rotation | 6 | 3 | PLANNED | `scripts/import-assets.ts` | `import-assets.test.ts` |
 | AST-04 | Remove GPS and personal metadata | 6 | 3 | PLANNED | sharp pipeline | test asserts no EXIF GPS |
@@ -197,7 +197,7 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 | AST-06 | Gallery item per file, unpublished, linked to category | 6 | 3 | PLANNED | `galleryItems` | `import-assets.test.ts` |
 | AST-07 | Skip already-imported files by content hash; report added/skipped/failed | 6 | 3 | PLANNED | `contentHash` | `import-assets.test.ts` |
 | AST-08 | Handle HEIC or list files that need converting | 6 | 3 | PLANNED | D-064 | `import-assets.test.ts` |
-| AST-09 | Raw files git-ignored and excluded from deployment; README says keep a backup | 6 | 1 | PLANNED | `.gitignore`, `.dockerignore`, `.vercelignore` | file check |
+| AST-09 | Raw files git-ignored and excluded from deployment; README says keep a backup | 6 | 1 | DONE | `.gitignore`, `.dockerignore`, `.vercelignore` | file check |
 | AST-10 | No stock photos; branded illustration and ornament; dish category icons | 6 | 1, 3, 4 | PLANNED | `components/brand/illustrations` | review |
 | AST-11 | Owner reviews, tags and publishes imports in admin gallery, incl. bulk | 6 | 3 | PLANNED | `/admin/gallery` | e2e |
 
@@ -226,7 +226,7 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 | PUB-18 | Navigation: Home, About, Services, Catering, Packages, Build Your Own Event, Gallery, Reviews, Contact, Customer Login, Vendor Login | 7 | 3, 6 | PLANNED | `SiteHeader` (unbuilt items hidden until their phase) | e2e |
 | PUB-19 | SEO: metadata per page and language, hreflang, sitemap, robots, LocalBusiness + FAQ structured data, share images | 7 | 3 | PLANNED | `generateMetadata`, `sitemap.ts`, `robots.ts` | `e2e/seo/*.spec.ts` |
 | PUB-20 | Spam protection: honeypot, timing check, rate limit on public forms | 7 | 3 | PLANNED | `lib/spam.ts`, `lib/rate-limit.ts` | `spam.test.ts` |
-| PUB-21 | Language in address; switcher keeps page; default EN; first-visit "বাংলায় দেখুন" prompt; cookie and account | 7 | 1, 2, 3 | PLANNED | `proxy.ts`, `LanguageSwitch`, `BengaliPrompt`, `users.locale` | `e2e/i18n/switch.spec.ts` |
+| PUB-21 | Language in address; switcher keeps page; default EN; first-visit "বাংলায় দেখুন" prompt; cookie and account | 7 | 1, 2, 3 | IN PROGRESS | `proxy.ts`, `LanguageSwitch`, `BengaliPrompt`, `users.locale` | `e2e/i18n/switch.spec.ts` |
 
 ## §8 Catalogue
 
@@ -685,8 +685,8 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 
 | ID | Feature | § | Phase | Status | Where | Test |
 |---|---|---|---|---|---|---|
-| ENT-01 | Businesses, Users, Partners, Customers, Vendors collections; customer may have no user | 19.1 | 1, 2, 8 | PLANNED | DATA-MODEL §1–3 | model tests |
-| ENT-02 | Roles fixed in code with permission map | 19.1 | 1, 2 | PLANNED | `core/permissions.ts` | `permissions.test.ts` |
+| ENT-01 | Businesses, Users, Partners, Customers, Vendors collections; customer may have no user | 19.1 | 1, 2, 8 | IN PROGRESS | DATA-MODEL §1–3 | model tests |
+| ENT-02 | Roles fixed in code with permission map | 19.1 | 1, 2 | IN PROGRESS | `core/permissions.ts` | `permissions.test.ts` |
 | ENT-03 | Service Categories (subcategories via `parentId`), Services | 19.1 | 3 | PLANNED | DATA-MODEL §4 | model tests |
 | ENT-04 | Service Pricing Rules, Vendor Rate Cards, Vendor Availability | 19.1 | 4, 7 | PLANNED | DATA-MODEL §4, §7 | model tests |
 | ENT-05 | Packages with services and rules embedded | 19.1 | 5 | PLANNED | DATA-MODEL §4 | model tests |
@@ -700,7 +700,7 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 | ENT-13 | Partner ledger with entry type + distributions | 19.1 | 8 | PLANNED | DATA-MODEL §8 | model tests |
 | ENT-14 | Gallery Items, Reviews, Notifications, Referrals | 19.1 | 2, 3, 8, 9 | PLANNED | DATA-MODEL §9–10 | model tests |
 | ENT-15 | Also: status history, audit logs, counters, idempotency, rate limits, share links, saved designs, tastings, discounts, zones, site content, contact messages, email log | 19.1 | 1–9 | PLANNED | DATA-MODEL | model tests |
-| ENT-16 | Common fields; TTL indexes for expiring data; small audit logs (changed fields only) | 19.1 | 1 | PLANNED | `base-plugin`, `core/audit.ts` | `audit.test.ts` |
+| ENT-16 | Common fields; TTL indexes for expiring data; small audit logs (changed fields only) | 19.1 | 1 | DONE | `base-plugin`, `core/audit.ts` | `audit.test.ts` |
 | SEC-01 | Every page, action and route checks session, role and ownership on the server; not `proxy.ts` alone | 19.2 | 2, every | PLANNED | `lib/auth/guards.ts` | `tests/security/access.test.ts` |
 | SEC-02 | Guessing another record's ID returns "Not found" | 19.2 | 2, every | PLANNED | guards | `access.test.ts` |
 | SEC-03 | Forbidden-field tests over all customer, vendor, public responses and rendered pages | 19.2 | 2, every | PLANNED | `tests/security/forbidden-fields.test.ts`, `e2e/security/forbidden.spec.ts` | itself |
@@ -708,12 +708,12 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 | SEC-05 | Sign-up and reset never reveal whether an email exists | 19.2 | 2 | PLANNED | D-068 | `enumeration.test.ts` |
 | SEC-06 | Secure cookies, CSRF, security headers, CSP allowing Cloudinary and map | 19.2 | 2, 3 | PLANNED | `next.config.ts`, `proxy.ts` (D-061) | `headers.spec.ts` |
 | SEC-07 | Upload type and size validated when signing; private files via expiring links | 19.2 | 2 | PLANNED | `/api/uploads/sign`, `/api/files/[id]` | `uploads.test.ts` |
-| SEC-08 | Clean user text; prevent query injection; CSV formula-injection protection | 19.2 | 1, 8 | PLANNED | `lib/sanitize.ts`, `lib/csv.ts` | `csv.test.ts`, `sanitize.test.ts` |
-| SEC-09 | Audit log: sign-ins, price changes, status corrections, payments, voids, refunds, approvals, blocks, exports, settings | 19.2 | 1, 2, every | PLANNED | `auditLogs` | `audit.test.ts` |
+| SEC-08 | Clean user text; prevent query injection; CSV formula-injection protection | 19.2 | 1, 8 | IN PROGRESS | `lib/sanitize.ts`, `lib/csv.ts` | `csv.test.ts`, `sanitize.test.ts` |
+| SEC-09 | Audit log: sign-ins, price changes, status corrections, payments, voids, refunds, approvals, blocks, exports, settings | 19.2 | 1, 2, every | IN PROGRESS | `auditLogs` | `audit.test.ts` |
 | SEC-10 | `pnpm owner:create` prompts in terminal, refuses a second owner; `pnpm owner:reset` | 19.2 | 2 | PLANNED | `scripts/owner-*.ts` | `owner-script.test.ts` |
 | SEC-11 | Blocked users signed out at once | 19.2 | 2 | PLANNED | D-067 | `block.test.ts` |
 | SEC-12 | Registration consent linked to privacy policy; deletion removes personal details, keeps financial records | 19.2 | 2 | PLANNED | register form, deletion service | `deletion.test.ts` |
-| BAK-01 | Archive, not delete; only unsent drafts permanently deleted | 19.3 | 1, every | PLANNED | `base-plugin`, services | `archive.test.ts` |
+| BAK-01 | Archive, not delete; only unsent drafts permanently deleted | 19.3 | 1, every | IN PROGRESS | `base-plugin`, services | `archive.test.ts` |
 | BAK-02 | Admin export: CSV per module + full JSON backup | 19.3 | 8 | PLANNED | `/admin/backup`, `/api/export/*` | `export.test.ts` |
 | BAK-03 | `pnpm backup` and `pnpm restore`; restore tested into an empty DB | 19.3 | 8, 10 | PLANNED | `scripts/backup.ts`, `scripts/restore.ts` | `restore.test.ts` |
 | BAK-04 | SETUP explains Atlas snapshots if the free plan offers them | 19.3 | 10 | PLANNED | `docs/SETUP.md` | review |
