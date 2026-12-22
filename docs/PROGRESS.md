@@ -2,7 +2,7 @@
 
 | Phase | Name | Status | Date | Commit |
 |---|---|---|---|---|
-| 1 | Plan, foundation and brand | IN PROGRESS (1A approved; 1B running) | 2026-12-22 | phase-1: planning documents (1A) |
+| 1 | Plan, foundation and brand | DONE | 2026-12-23 | phase-1: clean-clone test and phase gate (acceptance) |
 | 2 | Accounts, roles and shells | NOT STARTED | | |
 | 3 | Public website | NOT STARTED | | |
 | 4 | Catalogue and pricing engine | NOT STARTED | | |
@@ -16,8 +16,12 @@
 Status values: `NOT STARTED`, `IN PROGRESS`, `DONE` (phase gate passed, §0.3), `BLOCKED`.
 
 ## Current phase
-Phase: 1
-Done:
+Phase: 2
+Done: nothing yet.
+Next step: start Phase 2. Read requirements.md §0.1, §0.3 and the `### Phase 2:` entry in §23, refine `docs/phases/phase-2.md` (protocol step 6), then build its first task.
+Blocked by: nothing.
+
+## Phase 1 (DONE 2026-12-23)
 - 1A: planning files created and committed: `docs/ARCHITECTURE.md`, `docs/DATA-MODEL.md`, `docs/DESIGN-SYSTEM.md`, `docs/COVERAGE.md`, `docs/DECISIONS.md`, `docs/PROGRESS.md`, `docs/phases/phase-1.md` … `phase-10.md`, `CLAUDE.md`, `.claude/skills/phase/SKILL.md`.
 - Package versions checked against the npm registry; pins recorded in D-002, D-003, D-004.
 - 1A approved by the user on 2026-12-22. Q-1…Q-5 unanswered: build the recorded defaults.
@@ -32,12 +36,12 @@ Done:
 - 1C.9 done: motion helpers (GSAP set-up, Reveal, StaggerGroup, PageTransition, PourLineDraw, splitWords, in-view helpers, lazy ScrollTrigger) with tests; design rule against character splitting (D-087).
 - 1C.10 done: component gallery at `/[locale]/dev/components` in both languages.
 - 1C.11 done: gallery screenshots at 5 widths in en/bn, axe, touch-target, keyboard, tabular-digit and motion checks; three weakest things fixed (D-088).
-Next step: Phase 1 acceptance in `docs/phases/phase-1.md`: clean-clone test following SETUP.md, then the §0.3 phase gate (lint, typecheck, test, build, e2e), gate-log row, Phase 1 DONE.
-Blocked by: nothing.
+- Acceptance done: clean-clone test following SETUP.md (dev and production mode), money/date/ID and transaction tests, phase gate. The clean-clone test found that the share image ignored `APP_URL`; fixed (D-089).
 
 ## Phase gate log
 | Phase | lint | typecheck | test | build | e2e (360/768/1440, en/bn) | Notes |
 |---|---|---|---|---|---|---|
+| 1 | pass | pass | pass: 26 files, 203 tests (unit, components, integration) | pass: 18 pages | 57 passed, 21 skipped by design, 0 failed (6 projects) | 2026-12-23. First e2e run failed one touch-target check on hidden Radix form inputs; check corrected, 3/3 then full run green. Docker image not built (Known gaps). |
 
 ## Known gaps
 | Item | Reason | Planned phase |
@@ -55,5 +59,5 @@ Blocked by: nothing.
 - Answers to open questions Q-1 to Q-5 in `docs/DECISIONS.md` (booking number timing, project folder outside OneDrive, cancellation charge, GST scope, tasting charge accounting).
 - Client confirmation of assumptions A-1 to A-7 (remind at the end of Phases 4, 7 and 8).
 - Real photos in `assets/` (folders created in Phase 1B).
-- Logo choice from `/admin/brand-preview` (after Phase 1C).
+- Logo choice: ready now. Run `pnpm dev` and open http://localhost:3000/admin/brand-preview; option 1 is used until you choose (LOGO-06).
 - Accounts and keys when needed: MongoDB Atlas (Phase 1B for a shared dev database; local memory server works for tests), Gmail app password or SMTP (Phase 2), Cloudinary (Phase 2), Gemini key (Phase 9, optional), hosting plan before launch (Vercel Pro or another host; Phase 10).

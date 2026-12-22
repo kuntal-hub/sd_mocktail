@@ -68,11 +68,13 @@ Skills: `frontend-design`, GSAP and Three.js skills (installed in 1B.1) for 1C.
 
 ## Acceptance (§23)
 
-- [ ] App runs from a clean clone by following `docs/SETUP.md` (test it in a fresh folder).
-- [ ] Component gallery works in both languages at 320–1440 px.
-- [ ] Money, date and ID tests pass.
-- [ ] Transaction test passes on a memory replica set.
-- [ ] Phase gate (§0.3): `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build` pass; screens checked in Playwright at 360/768/1440 in en and bn; `docs/COVERAGE.md` and `docs/PROGRESS.md` updated.
+- [x] App runs from a clean clone by following `docs/SETUP.md` (test it in a fresh folder).
+  - Done 2026-12-23: fresh clone of 380f41f in a temp folder; `pnpm install` (53 s), `pnpm db:local` on another port, `.env.local` from `.env.example` with three values, `pnpm seed` twice (second run changed nothing), `pnpm dev`: `/en`, `/bn`, both galleries, `/admin/brand-preview` 200, `/api/health` `database: ok`, `/` redirects. Then `pnpm build` and `next start` with `APP_ENV=production` (placeholder SMTP and Cloudinary values): dev pages, gallery and `/api/dev-storage` 404, public pages 200. Found and fixed: the share image URL ignored `APP_URL` (D-089); SETUP now gives the real MongoDB download size.
+- [x] Component gallery works in both languages at 320–1440 px.
+  - Done: `e2e/visual/components.spec.ts` (1C.11). Touch-target check now skips the hidden native inputs Radix adds for forms (they cannot be tapped or focused); it failed once on them in the gate run and passed 3/3 after.
+- [x] Money, date and ID tests pass. (`src/core/money.test.ts`, `dates.test.ts`, `ids.test.ts`)
+- [x] Transaction test passes on a memory replica set. (`tests/integration/transaction.test.ts`, `counters.test.ts`; 43 tests across these five files)
+- [x] Phase gate (§0.3): `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build` pass; screens checked in Playwright at 360/768/1440 in en and bn; `docs/COVERAGE.md` and `docs/PROGRESS.md` updated.
 
 ## Notes for this phase
 

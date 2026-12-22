@@ -22,7 +22,7 @@ cd sd-mocktail
 pnpm install
 ```
 
-The first install also downloads a MongoDB program (about 80 MB) used by the tests and by `pnpm db:local`. It is kept in `node_modules/.cache`.
+The first time `pnpm db:local` or the tests need a database, the project downloads a MongoDB program and keeps it in a cache folder (`node_modules/.cache/mongodb-memory-server`, or `~/.cache/mongodb-binaries` in your user folder); later runs reuse it. On Windows the download is large (about 880 MB, unpacked to about 80 MB), so allow a few minutes on the first run.
 
 ## 3. Choose a database
 

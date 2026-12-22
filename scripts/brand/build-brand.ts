@@ -5,7 +5,9 @@
  * src/components/brand/logo, and copies the default option's favicon, app icons and share image to
  * where Next.js serves them:
  *   public/brand/option-N/  lockups, marks, one-colour versions, icons, favicon.ico, share image
- *   src/app/icon.svg, favicon.ico, apple-icon.png, opengraph-image.png (+ .alt.txt)
+ *   src/app/icon.svg, favicon.ico, apple-icon.png
+ *   src/app/[locale]/opengraph-image.png (+ .alt.txt): inside the locale segment, because metadataBase
+ *     (set from APP_URL in that layout) only applies to its own segment and below
  *   public/brand/icon-192.png, icon-512.png, icon-maskable-512.png (web app manifest)
  * Run `pnpm brand:wordmarks` first if the business name changes.
  */
@@ -137,12 +139,13 @@ async function main(): Promise<void> {
   copyFileSync(path.join(from, "icon.svg"), path.join(app, "icon.svg"));
   copyFileSync(path.join(from, "favicon.ico"), path.join(app, "favicon.ico"));
   copyFileSync(path.join(from, "apple-touch-icon.png"), path.join(app, "apple-icon.png"));
-  copyFileSync(path.join(from, "share-image.png"), path.join(app, "opengraph-image.png"));
-  write(path.join(app, "opengraph-image.alt.txt"), `${TITLE} logo`);
+  const site = path.join(app, "[locale]");
+  copyFileSync(path.join(from, "share-image.png"), path.join(site, "opengraph-image.png"));
+  write(path.join(site, "opengraph-image.alt.txt"), `${TITLE} logo`);
   for (const name of ["icon-192.png", "icon-512.png", "icon-maskable-512.png"]) {
     copyFileSync(path.join(from, name), path.join(root, "public/brand", name));
   }
-  console.log(`Default option ${def} copied to src/app (icon, favicon, apple icon, share image) and public/brand.`);
+  console.log(`Default option ${def} copied to src/app (icon, favicon, apple icon), src/app/[locale] (share image) and public/brand.`);
 }
 
 main().catch((error: unknown) => {

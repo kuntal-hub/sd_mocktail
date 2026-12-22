@@ -40,6 +40,17 @@ test.describe("temporary home page", () => {
   });
 });
 
+test("share image is linked and served (LOGO-04)", async ({ page, request, gotoLocale }) => {
+  await gotoLocale("/");
+  const content = await page.locator('meta[property="og:image"]').first().getAttribute("content");
+  expect(content, "og:image is absolute (metadataBase from APP_URL)").toMatch(/^https?:\/\//);
+  // The host comes from APP_URL at build time; the path must serve the image from this server.
+  const { pathname, search } = new URL(content!);
+  const res = await request.get(pathname + search);
+  expect(res.status()).toBe(200);
+  expect(res.headers()["content-type"]).toBe("image/png");
+});
+
 test("health route reports the database", async ({ request }) => {
   const res = await request.get("/api/health");
   expect(res.status()).toBe(200);

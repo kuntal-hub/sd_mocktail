@@ -66,6 +66,8 @@ test.describe("component gallery", () => {
       for (const el of targets) {
         if (el.closest(".sr-only") || el.classList.contains("sr-only")) continue;
         if (el.matches("[data-slot=breadcrumb-link]")) continue; // inline text links are exempt (WCAG 2.5.8)
+        // Radix adds hidden native inputs next to its controls for forms; they cannot be tapped or focused.
+        if (el.closest("[aria-hidden='true']") || getComputedStyle(el).pointerEvents === "none") continue;
         const r = el.getBoundingClientRect();
         if (r.width === 0 || r.height === 0) continue; // not shown at this width
         let w = r.width;

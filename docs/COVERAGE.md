@@ -28,13 +28,13 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 
 | ID | Feature | § | Phase | Status | Where | Test |
 |---|---|---|---|---|---|---|
-| AREA-01 | One repo, one Next.js app, one deployment; four route areas | 1.1 | 1 | IN PROGRESS | `src/app/[locale]/*`, `src/app/admin` | build |
+| AREA-01 | One repo, one Next.js app, one deployment; four route areas | 1.1 | 1, 2 | IN PROGRESS | `src/app/[locale]/*`, `src/app/admin` | build |
 | ACC-01 | Only `owner` has admin access; owner created by CLI script only | 1.2 | 2 | PLANNED | `scripts/owner-create.ts`, `core/permissions.ts` | `owner-script.test.ts` |
 | ACC-02 | Customers and vendors self-register; vendor sees only "awaiting approval" until approved | 1.2 | 2 | PLANNED | `/[locale]/register`, `/[locale]/vendor-register`, `/[locale]/vendor` | `e2e/auth/vendor-pending.spec.ts` |
 | ACC-03 | Partners have no login | 1.2 | 2, 8 | PLANNED | no partner role; `partners` collection | `roles.test.ts` |
 | ACC-04 | No other business can register; not a marketplace | 1.2 | 2 | PLANNED | no such route or role | `roles.test.ts` |
 | ACC-05 | Admin login unlinked and excluded from search engines | 1.2 | 2 | PLANNED | `/admin/sign-in`, `robots.ts`, `noindex` meta | `e2e/seo/admin-hidden.spec.ts` |
-| PD-01 | Host: Vercel first, code host-neutral | 1.3 | 1 | IN PROGRESS | `next.config.ts`, `Dockerfile` | docker build (10) |
+| PD-01 | Host: Vercel first, code host-neutral | 1.3 | 1, 10 | IN PROGRESS | `next.config.ts`, `Dockerfile` | docker build (10) |
 | PD-02 | Sign-in: email OTP + password; phone collected, unverified | 1.3 | 2 | PLANNED | `lib/auth` | `auth.test.ts` |
 | PD-03 | AI only in Event Design Studio, text only, manual fallback | 1.3 | 9 | PLANNED | `modules/ai` | `ai.test.ts` |
 | PD-04 | Full EN/BN on site, customer, vendor; admin English only | 1.3 | 1, every | IN PROGRESS | `messages/`, `lib/i18n` | `tests/i18n/keys.test.ts` |
@@ -75,7 +75,7 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 | TECH-07 | Redux Toolkit only for complex builders | 3.1 | 5 | PLANNED | `src/store/*` | review |
 | TECH-08 | React Hook Form + Zod 4; same schema client and server | 3.1 | 1, 2 | IN PROGRESS | `modules/*/schema.ts`, form kit | `schema.test.ts` |
 | TECH-09 | next-intl 4 | 3.1 | 1 | DONE | `lib/i18n`, `proxy.ts` | `tests/i18n/keys.test.ts` |
-| TECH-10 | GSAP 3 + @gsap/react; Lenis on public pages only | 3.1 | 1, 3 | PLANNED | `components/motion` | `check-bundles.mjs` |
+| TECH-10 | GSAP 3 + @gsap/react; Lenis on public pages only | 3.1 | 1, 3 | IN PROGRESS | `components/motion` | `check-bundles.mjs` |
 | TECH-11 | Three.js + R3F + drei: landing (and at most one other public moment) | 3.1 | 3 | PLANNED | `components/three` (D-047) | `check-bundles.mjs` |
 | TECH-12 | Recharts for admin and dashboards | 3.1 | 8 | PLANNED | `/admin`, `/admin/reports` | e2e |
 | TECH-13 | Cloudinary free plan behind a storage interface | 3.1 | 1, 2 | IN PROGRESS | `lib/storage` (local in 1; Cloudinary provider in 2.11, D-081) | `storage.test.ts` |
@@ -132,13 +132,13 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 | LOGO-03 | Full lockup, mark only, one-colour version | 5.2 | 1 | DONE | `public/brand/*` | preview |
 | LOGO-04 | Favicon set, app icon, social share image | 5.2 | 1 | DONE | `src/app/icon*`, `opengraph-image` | file check |
 | LOGO-05 | Three options on `/admin/brand-preview` (dev only until sign-in, then owner only) | 5.2 | 1, 2 | IN PROGRESS | `/admin/brand-preview` | e2e |
-| LOGO-06 | Option 1 by default; user chooses | 5.2 | 1 | IN PROGRESS | `businesses.logo.option` | — |
+| LOGO-06 | Option 1 by default; user chooses | 5.2 | 1 | DONE | `businesses.logo.option` | — |
 | LOGO-07 | Owner can replace the logo in Business Profile | 5.2 | 2 | PLANNED | `/admin/business-profile` | e2e |
 | COL-01 | Colour tokens from the client document | 5.3 | 1 | DONE | `globals.css` `@theme` | `contrast.test.ts` |
 | COL-02 | `gold` never used for text or meaningful icons on light | 5.3 | 1, every | IN PROGRESS | lint check, components | `contrast.test.ts` |
 | COL-03 | Success, warning, danger, info pass 4.5:1 | 5.3 | 1 | DONE | tokens (DESIGN-SYSTEM §2.2) | `contrast.test.ts` |
 | TYPE-01 | Tiro Bangla display; Anek Bangla interface and body | 5.4 | 1 | DONE | `lib/fonts.ts` | visual |
-| TYPE-02 | Self-host via `next/font`; subset by script; preload first screen only | 5.4 | 1 | IN PROGRESS | `lib/fonts.ts` | Lighthouse (3) |
+| TYPE-02 | Self-host via `next/font`; subset by script; preload first screen only | 5.4 | 1 | DONE | `lib/fonts.ts` | Lighthouse (3) |
 | TYPE-03 | Bengali line height ~1.7 body / 1.35 headings; no negative letter spacing | 5.4 | 1 | DONE | `globals.css` `:lang(bn)` | visual |
 | TYPE-04 | No character-level animation on Bengali (word/line only) | 5.4 | 1, 3 | IN PROGRESS | `components/motion/split-words.tsx` | `motion.test.tsx`, `rules.test.ts` |
 | TYPE-05 | Tabular figures for prices (companion font if needed) | 5.4 | 1 | DONE | `PriceDisplay` | visual |
@@ -163,7 +163,7 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 | MOT-05 | Progress animation: wizard steps, booking timeline | 5.6 | 1, 6, 7 | IN PROGRESS | `Stepper`, `Timeline` | visual |
 | MOT-06 | Number counter: prices and dashboard totals animate old → new | 5.6 | 1 | DONE | `NumberCounter` | `ui/price/price.test.tsx` |
 | MOT-07 | Skeletons match final layout | 5.6 | 1, every | IN PROGRESS | `Skeleton` per page | CLS check |
-| MOT-08 | Motion intensity by area (public expressive; customer calm; vendor/admin minimal) | 5.6 | 1, every | PLANNED | DESIGN-SYSTEM §1.5 | review |
+| MOT-08 | Motion intensity by area (public expressive; customer calm; vendor/admin minimal) | 5.6 | 1, every | IN PROGRESS | DESIGN-SYSTEM §1.5 | review |
 | MOT-09 | `prefers-reduced-motion`: no scroll effects, no 3D motion, instant transitions | 5.6 | 1, 3 | IN PROGRESS | `useReducedMotion` | `e2e/a11y/reduced-motion.spec.ts` |
 | MOT-10 | `useGSAP` with cleanup; refresh ScrollTrigger after fonts and images | 5.6 | 1, 3 | IN PROGRESS | `components/motion` | review |
 | MOT-11 | 3D after main paint, capability-gated, still image fallback (data-saver, reduced motion, no WebGL) | 5.6 | 3 | PLANNED | `components/three/HeroGate` | screenshots (3) |
@@ -717,7 +717,7 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 | BAK-02 | Admin export: CSV per module + full JSON backup | 19.3 | 8 | PLANNED | `/admin/backup`, `/api/export/*` | `export.test.ts` |
 | BAK-03 | `pnpm backup` and `pnpm restore`; restore tested into an empty DB | 19.3 | 8, 10 | PLANNED | `scripts/backup.ts`, `scripts/restore.ts` | `restore.test.ts` |
 | BAK-04 | SETUP explains Atlas snapshots if the free plan offers them | 19.3 | 10 | PLANNED | `docs/SETUP.md` | review |
-| ERR-01 | Empty form | 19.4 | 1, 6, 10 | PLANNED | form kit | e2e |
+| ERR-01 | Empty form | 19.4 | 1, 6, 10 | IN PROGRESS | form kit | e2e |
 | ERR-02 | Invalid phone | 19.4 | 2 | PLANNED | `PhoneInput`, schema | unit |
 | ERR-03 | Invalid date | 19.4 | 6 | PLANNED | date schema | unit |
 | ERR-04 | Negative quantity | 19.4 | 4 | PLANNED | engine + schema | property test |
@@ -730,9 +730,9 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 | ERR-11 | Unauthorised access | 19.4 | 2 | PLANNED | guards | `access.test.ts` |
 | ERR-12 | Lost connection | 19.4 | 5, 6 | PLANNED | local drafts | `e2e/builder/offline.spec.ts` |
 | ERR-13 | Expired session during a long form (back to same step, data intact) | 19.4 | 6 | PLANNED | re-auth dialog | e2e |
-| ERR-14 | Two people editing | 19.4 | 1, 7 | PLANNED | version checks | `concurrency.test.ts` |
-| ERR-15 | Messages friendly, in user's language, say what to do next; keep what the user typed | 19.4 | 1, every | PLANNED | `messages/*/errors.json` | review + e2e |
-| LANG-01 | No hard-coded visible text in public/customer/vendor; key-parity test | 19.5 | 1 | PLANNED | `tests/i18n/keys.test.ts`, ESLint rule | itself |
+| ERR-14 | Two people editing | 19.4 | 1, 7 | IN PROGRESS | version checks | `concurrency.test.ts` |
+| ERR-15 | Messages friendly, in user's language, say what to do next; keep what the user typed | 19.4 | 1, every | IN PROGRESS | `messages/*/errors.json` | review + e2e |
+| LANG-01 | No hard-coded visible text in public/customer/vendor; key-parity test | 19.5 | 1 | DONE | `tests/i18n/keys.test.ts`, ESLint rule | itself |
 | LANG-02 | Natural Bengali, polite আপনি, common words | 19.5 | every, 10 | PLANNED | `messages/bn` | language review (10) |
 | LANG-03 | Catalogue content EN/BN fields; missing Bengali falls back to English | 19.5 | 3, 4 | PLANNED | `L10n` helper | unit |
 | LANG-04 | Emails, notifications, documents follow recipient language | 19.5 | 2, 7 | PLANNED | `notify()`, print pages | unit |
