@@ -26,7 +26,7 @@ Skills: `frontend-design`, GSAP and Three.js skills (installed in 1B.1) for 1C.
   - `npx -y skills add greensock/gsap-skills --agent claude-code -y`
   - `npx -y skills add cloudai-x/threejs-skills --agent claude-code -y`
   - `npx -y skills add anthropics/skills --skill frontend-design --agent claude-code -y`
-- [ ] 1B.2 Repo basics. Files: `.gitignore` (node_modules, .next, .env*, `assets/**` except README/.gitkeep, `.local-storage/`, coverage, playwright output), `.gitattributes` (LF), `.editorconfig`, `.nvmrc` (24), `README.md` (short, points to docs/SETUP.md)
+- [ ] 1B.2 Repo basics. Files: `.gitignore` (node_modules, .next, .env*, `assets/**` except README/.gitkeep, `.local-storage/`, coverage, playwright output), `.gitattributes` (LF; already added in 1A, extend if needed), `.editorconfig`, `.nvmrc` (24), `README.md` (short, points to docs/SETUP.md)
 - [ ] 1B.3 Scaffold Next.js 16.5.x App Router + TypeScript 6.0.3 strict + Tailwind 4 + `src/` layout, without the example page content. Files: `package.json`, `next.config.ts`, `tsconfig.json`, `postcss.config.mjs`, `src/app/layout.tsx`, `src/app/globals.css`
 - [ ] 1B.4 Pin **exact** versions (D-004; re-check patches); `packageManager: "pnpm@10.28.1"`; `pnpm.overrides.mongodb = "7.9.1"` (D-003); verify `pnpm why mongodb` shows one version and `typescript` is 6.0.3. Files: `package.json`, `pnpm-lock.yaml`
 - [ ] 1B.5 Scripts: `dev`, `build`, `start`, `lint` (ESLint CLI, D-005), `typecheck` (`tsc --noEmit`), `test` (vitest run), `test:watch`, `e2e` (playwright), `format`, `seed`, `check:coverage`. Later phases add `owner:create`, `owner:reset` (2), `assets:import` (3), `backup`, `restore` (8), `check:production` (10). Do not add scripts that do nothing yet.
