@@ -68,10 +68,14 @@
   "price": {
     "onRequest": "Price on Request",
     "partial": "{amount} + items on request",
+    "onRequestItems": "On request: {items}",
+    "from": "From {amount}",
+    "perPlate": "{amount} per plate",
     "estimateNote": "Estimate. Final price is confirmed in your quotation.",
     "showBreakdown": "Show price breakdown",
     "hideBreakdown": "Hide price breakdown",
     "breakdown": "Price breakdown",
-    "total": "Estimate"
+    "total": "Estimate",
+    "lineOnRequest": "On request"
   }
 }

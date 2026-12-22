@@ -141,7 +141,7 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 | TYPE-02 | Self-host via `next/font`; subset by script; preload first screen only | 5.4 | 1 | IN PROGRESS | `lib/fonts.ts` | Lighthouse (3) |
 | TYPE-03 | Bengali line height ~1.7 body / 1.35 headings; no negative letter spacing | 5.4 | 1 | DONE | `globals.css` `:lang(bn)` | visual |
 | TYPE-04 | No character-level animation on Bengali (word/line only) | 5.4 | 1, 3 | PLANNED | `components/motion/split-words.ts` | `split-words.test.ts` |
-| TYPE-05 | Tabular figures for prices (companion font if needed) | 5.4 | 1 | PLANNED | `PriceDisplay` | visual |
+| TYPE-05 | Tabular figures for prices (companion font if needed) | 5.4 | 1 | DONE | `PriceDisplay` | visual |
 | TYPE-06 | Bengali up to 40% longer: no fixed-width buttons or truncation of important text | 5.4 | 1, every | IN PROGRESS | components | e2e at 320 px in `bn` |
 | LP-01 | Hero "The Pour": 3D glass, two buttons, camera sinks and page surfaces on ivory | 5.5 | 3 | PLANNED | `(site)/page.tsx`, `components/three/hero` | e2e + screenshots |
 | LP-02 | What we do: 12 categories as interactive index; swipe list on mobile | 5.5 | 3 | PLANNED | `CategoryIndex` | e2e |
@@ -161,7 +161,7 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 | MOT-03 | Hover/button 120–200 ms, transform and opacity only | 5.6 | 1 | DONE | tokens | visual |
 | MOT-04 | Modal, drawer, expand/collapse 200–300 ms, interruptible | 5.6 | 1 | DONE | `Dialog`, `Drawer` | visual |
 | MOT-05 | Progress animation: wizard steps, booking timeline | 5.6 | 1, 6, 7 | IN PROGRESS | `Stepper`, `Timeline` | visual |
-| MOT-06 | Number counter: prices and dashboard totals animate old → new | 5.6 | 1 | PLANNED | `NumberCounter` | `number-counter.test.tsx` |
+| MOT-06 | Number counter: prices and dashboard totals animate old → new | 5.6 | 1 | DONE | `NumberCounter` | `ui/price/price.test.tsx` |
 | MOT-07 | Skeletons match final layout | 5.6 | 1, every | IN PROGRESS | `Skeleton` per page | CLS check |
 | MOT-08 | Motion intensity by area (public expressive; customer calm; vendor/admin minimal) | 5.6 | 1, every | PLANNED | DESIGN-SYSTEM §1.5 | review |
 | MOT-09 | `prefers-reduced-motion`: no scroll effects, no 3D motion, instant transitions | 5.6 | 1, 3 | PLANNED | `useReducedMotion` | `e2e/a11y/reduced-motion.spec.ts` |
@@ -182,7 +182,7 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 | RESP-01 | Works at 320, 360, 375, 390, 430, 768, 1024, 1440 px | 5.8 | every | PLANNED | — | Playwright viewports |
 | RESP-02 | Panels: bottom nav ≤5 items + "More" sheet on mobile | 5.8 | 2 | PLANNED | `PanelShell` | e2e |
 | RESP-03 | Tables become cards on mobile | 5.8 | 1 | IN PROGRESS | `ResponsiveTable` | e2e |
-| RESP-04 | Price summary: sticky bottom bar expanding to full breakdown | 5.8 | 1, 5 | PLANNED | `PriceSummaryBar` | e2e |
+| RESP-04 | Price summary: sticky bottom bar expanding to full breakdown | 5.8 | 1, 5 | IN PROGRESS | `PriceSummaryBar` | e2e |
 | RESP-05 | Long forms split into steps on mobile | 5.8 | 2, 6 | PLANNED | `Stepper` forms | e2e |
 
 ## §6 Assets
@@ -287,7 +287,7 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 | CALC-03 | Discounts: % or fixed, cap, min order, dates, event types; best single automatic; manual in quotation; total ≥ 0 | 9.4 | 4, 7 | PLANNED | `discounts`, engine | `discounts.test.ts`, case 8 |
 | CALC-04 | Tax off by default; GST rate and inclusive flag; own line | 9.4 | 4 | PLANNED | `settings.tax`, engine (D-034) | `tax.test.ts` |
 | RES-01 | Status `PRICED` / `PARTIAL` / `ON_REQUEST` | 9.5 | 4 | PLANNED | engine | unit |
-| RES-02 | PARTIAL shown as "₹1,14,000 + items on request" with items listed | 9.5 | 4, 5 | PLANNED | `PriceDisplay` | unit + e2e |
+| RES-02 | PARTIAL shown as "₹1,14,000 + items on request" with items listed | 9.5 | 4, 5 | IN PROGRESS | `PriceDisplay` | unit + e2e |
 | RES-03 | Live panel fields (items, counts, slab, per plate, guests, subtotals, counters, other, discount, final) | 9.5 | 5 | PLANNED | `PriceBreakdown` | e2e |
 | RES-04 | Every total labelled "Estimate. Final price is confirmed in your quotation." | 9.5 | 5 | PLANNED | `PriceBreakdown` | e2e |
 | PKP-01 | Package base price for a stated base set | 9.6 | 4, 5 | PLANNED | `core/pricing/package.ts` | unit |

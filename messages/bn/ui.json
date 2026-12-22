@@ -68,10 +68,14 @@
   "price": {
     "onRequest": "অনুরোধে দাম জানানো হবে",
     "partial": "{amount} + কিছু আইটেমের দাম অনুরোধে",
+    "onRequestItems": "অনুরোধে দাম: {items}",
+    "from": "{amount} থেকে শুরু",
+    "perPlate": "প্রতি প্লেট {amount}",
     "estimateNote": "আনুমানিক দাম। চূড়ান্ত দাম আপনার কোটেশনে নিশ্চিত করা হবে।",
     "showBreakdown": "দামের বিস্তারিত দেখুন",
     "hideBreakdown": "দামের বিস্তারিত লুকান",
     "breakdown": "দামের বিস্তারিত",
-    "total": "আনুমানিক"
+    "total": "আনুমানিক",
+    "lineOnRequest": "অনুরোধে"
   }
 }
