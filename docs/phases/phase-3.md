@@ -12,6 +12,7 @@ The complete public site in both languages with the 3D hero and all landing sect
 ## Tasks (outline; refine at the start of the session)
 
 - [ ] 3.1 Site layout: `SiteHeader` (nav per PUB-18, only built items; language switch; sign-in menu; Get a Quote), `SiteFooter`, floating `WhatsAppButton`, `BengaliPrompt`, page transitions, Lenis (public only, off for reduced motion). Files: `src/app/[locale]/(site)/layout.tsx`, `src/components/site/*`
+- [ ] 3.1b Illustrations, second set (deferred from 1C.6): 12 service categories and 6 themes in the event-type style (`src/components/brand/illustrations/`, README there); themes are labelled "Inspiration". Files: `src/components/brand/illustrations/{services,themes}.ts`.
 - [ ] 3.2 Seed real starting data: 12 categories, 6 event types, 6 themes, policy drafts marked "Draft: owner must review". Files: `scripts/seed.ts`, `src/modules/{catalog,themes,business}/seed.ts`
 - [ ] 3.3 Owner content management: site content blocks, team, FAQ, why-choose-us, policies (with to-do in setup guide), contact hours. Files: `src/app/admin/business-profile/*`, `src/modules/content/*`
 - [ ] 3.4 Categories and basic services admin (add, edit, reorder, activate, archive; subcategories). Files: `src/app/admin/{service-categories,services}/*`, `src/modules/catalog/*`
