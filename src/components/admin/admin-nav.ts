@@ -1,0 +1,71 @@
+/**
+ * The owner panel's 8 groups and 30 items (§15.1). An item without `href` is not built yet: it is
+ * shown as "Soon" and is not a link (HON-05). Each phase fills in its own hrefs.
+ */
+export interface AdminItem {
+  label: string;
+  href?: string;
+}
+export interface AdminGroup {
+  label: string;
+  items: AdminItem[];
+}
+
+export const ADMIN_GROUPS: AdminGroup[] = [
+  { label: "Overview", items: [{ label: "Dashboard", href: "/admin" }] },
+  {
+    label: "Sales",
+    items: [
+      { label: "Enquiries" },
+      { label: "Quotations" },
+      { label: "Bookings" },
+      { label: "Vendor Assignments" },
+      { label: "Customers" },
+    ],
+  },
+  {
+    label: "Catalogue",
+    items: [
+      { label: "Services" },
+      { label: "Service Categories" },
+      { label: "Packages" },
+      { label: "Package Builder" },
+      { label: "Menu Builder" },
+    ],
+  },
+  {
+    label: "Pricing",
+    items: [
+      { label: "Pricing Management" },
+      { label: "Catering Management" },
+      { label: "Catering Pricing Manager" },
+    ],
+  },
+  {
+    label: "Vendors",
+    items: [{ label: "Vendors" }, { label: "Featured Vendors" }, { label: "Commissions & Vendor Costs" }],
+  },
+  {
+    label: "Money",
+    items: [
+      { label: "Payments" },
+      { label: "Expenses" },
+      { label: "Partnership Financial Reports" },
+      { label: "Profit & Loss" },
+      { label: "Reports" },
+    ],
+  },
+  {
+    label: "Marketing",
+    items: [{ label: "Gallery" }, { label: "Reviews" }, { label: "Referrals" }, { label: "Notifications" }],
+  },
+  {
+    label: "System",
+    items: [
+      { label: "Settings" },
+      { label: "Business Profile" },
+      { label: "Security & Permissions" },
+      { label: "Backup & Export" },
+    ],
+  },
+];

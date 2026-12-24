@@ -48,6 +48,11 @@ export const passwordSignIn = z.object({
   password: z.string({ error: "validation.required" }).min(1, "validation.required").max(PASSWORD_MAX, "validation.tooLong"),
 });
 export const codeSignIn = z.object({ email, code: otpCode });
+/** An app code (6 digits) or one of the owner's recovery codes. */
+export const twoFactorForm = z.object({
+  code: requiredText(40).transform((v) => v.replace(/\s/g, "")),
+  recovery: z.boolean(),
+});
 export const passwordReset = z.object({ email, code: otpCode, password: newPassword });
 export const passwordChange = z.object({
   currentPassword: z.string({ error: "validation.required" }).min(1, "validation.required").max(PASSWORD_MAX, "validation.tooLong"),

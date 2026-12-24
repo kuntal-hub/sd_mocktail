@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { NextIntlClientProvider } from "next-intl";
+import { getMessages } from "next-intl/server";
 import { AppProviders } from "@/components/providers";
 import { fontVariables } from "@/lib/fonts";
 import "../globals.css";
@@ -12,13 +13,15 @@ export const metadata: Metadata = {
 /**
  * Root layout for the owner panel (/admin). English only (PD-04); shared UI components still read
  * their few built-in labels (close, loading) from the English messages.
- * Phase 2 adds owner sign-in and the panel shell.
+ * Sign-in pages are in (auth); everything else is in (panel), behind the owner guard.
  */
-export default function AdminLayout({ children }: LayoutProps<"/admin">) {
+export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
+  // Only what shared components and forms use in the browser.
+  const { ui, common, errors, validation, auth } = await getMessages({ locale: "en" });
   return (
     <html lang="en" dir="ltr" className={fontVariables}>
       <body className="surface-ivory">
-        <NextIntlClientProvider locale="en">
+        <NextIntlClientProvider locale="en" messages={{ ui, common, errors, validation, auth }}>
           <AppProviders>{children}</AppProviders>
         </NextIntlClientProvider>
       </body>

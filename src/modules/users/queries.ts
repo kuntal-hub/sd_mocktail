@@ -1,8 +1,9 @@
+import { createHash } from "node:crypto";
 import type { Types } from "mongoose";
 import type { Role } from "@/core/permissions";
 import { connectDb } from "@/lib/db/mongoose";
 import type { BusinessContext } from "@/lib/db/scoped";
-import { User } from "./model";
+import { PendingRegistration, User } from "./model";
 
 export interface AuthUser {
   id: Types.ObjectId;
@@ -33,4 +34,18 @@ export async function findAuthUserByEmail(ctx: BusinessContext, email: string): 
 export async function ownerExists(ctx: BusinessContext): Promise<boolean> {
   await connectDb();
   return (await User.exists({ businessId: ctx.businessId, role: "owner" })) !== null;
+}
+
+export const hashToken = (token: string) => createHash("sha256").update(token).digest("hex");
+
+/** The address to show on the "enter the code" page, or null when there is nothing waiting. */
+export async function findPendingRegistration(
+  token: string,
+): Promise<{ email: string; role: "customer" | "vendor" } | null> {
+  await connectDb();
+  const row = await PendingRegistration.findOne(
+    { tokenHash: hashToken(token), expiresAt: { $gt: new Date() } },
+    { email: 1, role: 1 },
+  ).lean();
+  return row ? { email: row.email, role: row.role } : null;
 }

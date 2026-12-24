@@ -14,12 +14,12 @@ All three roles can register or be created, sign in and out, and reach their own
 - [x] 2.1 Better Auth on the shared Mongo client, server only (D-092: no client, no `/api/auth` route): email+password, emailOTP (sign-in, verification, forget-password; 10 min, 5 attempts, hashed), twoFactor; `role`, `phone`, `locale`, `blockedAt`, consent fields; `usePlural`; no cookie cache; custom rate-limit storage. Files: `src/lib/auth/{server,flows,request}.ts`
 - [x] 2.2 Guards and session helpers (`requireOwner`, `requireCustomer`, `requireVendor`, ownership helpers returning NOT_FOUND). Files: `src/lib/auth/guards.ts`, `tests/security/access.test.ts`
 - [x] 2.3 Rate limiter on MongoDB (D-066). Files: `src/lib/rate-limit.ts`, `src/modules/system/{model,service}.ts`, `tests/integration/rate-limit.test.ts`
-- [ ] 2.4 Customer registration (name, email, phone +91 validation, password, consent linked to privacy policy) with non-enumerating action (D-068), email OTP verification, profile creation hook + `ensureProfile` (D-013), link owner-created profile by verified email (D-012). Files: `src/app/[locale]/(auth)/register/*`, `src/modules/customers/*`
-- [ ] 2.5 Sign-in by password or OTP; forgot password by OTP; locale applied from account. Files: `src/app/[locale]/(auth)/{login,forgot-password,verify-email}/*`
-- [ ] 2.6 Vendor registration (business info, contact, services, areas, OTP, password) → `pending`; status screen for pending/rejected/suspended. Files: `src/app/[locale]/(auth)/vendor-register/*`, `src/app/[locale]/vendor/page.tsx`, `src/modules/vendors/*`
+- [x] 2.4 Customer registration (name, email, phone +91 validation, password, consent linked to privacy policy) with non-enumerating action (D-068), email OTP verification, profile created in the same transaction (D-092), link owner-created profile by verified email (D-012). Files: `src/app/[locale]/(auth)/register/*`, `src/modules/customers/*`
+- [x] 2.5 Sign-in by password or OTP; forgot password by OTP; locale applied from account. Browser tests: `e2e/flows/accounts.spec.ts`. Files: `src/app/[locale]/(auth)/{login,forgot-password,verify-email}/*`
+- [x] 2.6 Vendor registration (business info, contact, services, areas, OTP, password) → `pending`; status screen for pending/rejected/suspended. Files: `src/app/[locale]/(auth)/vendor-register/*`, `src/app/[locale]/vendor/page.tsx`, `src/modules/vendors/*`
 - [x] 2.7 Owner scripts: `pnpm owner:create` (terminal prompts, refuses second owner), `pnpm owner:reset`. Files: `scripts/owner-create.ts`, `scripts/owner-reset.ts`, `tests/security/sign-in.test.ts`
 - [ ] 2.8 Admin sign-in (unlinked, noindex) + optional TOTP two-step with recovery codes. Files: `src/app/admin/(auth)/{sign-in,two-factor}/*`
-- [ ] 2.9 Shells and navigation: `PanelShell` (customer, vendor) and `AdminShell` (8 groups, 30 items; only built items linked), bottom nav ≤5 + More sheet. Files: `src/components/panel/*`, `src/app/[locale]/account/layout.tsx`, `src/app/[locale]/vendor/layout.tsx`, `src/app/admin/layout.tsx`
+- [x] 2.9 Shells and navigation: `PanelShell` (customer, vendor) and `AdminShell` (8 groups, 30 items; only built items linked), bottom nav ≤5 + More sheet. Files: `src/components/panel/*`, `src/app/[locale]/account/layout.tsx`, `src/app/[locale]/vendor/layout.tsx`, `src/app/admin/layout.tsx`
 - [ ] 2.10 Customer profile: details, saved addresses, language, notification choices, change password, sign out other devices, request account deletion. Files: `src/app/[locale]/account/profile/*`
 - [ ] 2.11 Media module + signed uploads (type/size validated, direct to Cloudinary or local) + private files through `/api/files/[assetId]`. Includes the **Cloudinary storage provider** (`src/lib/storage/cloudinary.ts`: upload, public URL, expiring signed URL for `authenticated` files, delete; PDFs need "Allow delivery of PDF" in Cloudinary settings) deferred from Phase 1 (D-081). Files: `src/modules/media/*`, `src/lib/storage/cloudinary.ts`, `src/app/api/uploads/sign/route.ts`, `src/app/api/files/[assetId]/route.ts`
 - [ ] 2.12 Vendor profile and private documents. Files: `src/app/[locale]/vendor/{profile,documents}/*`
@@ -29,9 +29,9 @@ All three roles can register or be created, sign in and out, and reach their own
 - [ ] 2.16 Security & Permissions: active sessions, two-step setup, sign-in history, audit log viewer, read-only role table from `core/permissions.ts`. Files: `src/app/admin/security/*`
 - [ ] 2.17 Security headers + CSP split (D-061); CSRF origin checks on mutating route handlers. Files: `next.config.ts`, `src/proxy.ts`
 - [ ] 2.18 Setup guide shell (ADM-06): profile item live; others appear as their phases land. Files: `src/app/admin/setup/*`
-- [ ] 2.19 Admin dashboard shell (no invented figures: only counts that exist, e.g. customers, vendors to approve). Files: `src/app/admin/page.tsx`
+- [x] 2.19 Admin dashboard shell (no invented figures: only counts that exist, e.g. customers, vendors to approve). Files: `src/app/admin/page.tsx`
 - [ ] 2.20 Forbidden-field test harness (SEC-03) used by every later phase. Files: `tests/security/forbidden-fields.test.ts`, `e2e/security/forbidden.spec.ts`
-- [ ] 2.21 `/admin/brand-preview` now requires the owner.
+- [x] 2.21 `/admin/brand-preview` now requires the owner.
 
 ## Acceptance (§23)
 

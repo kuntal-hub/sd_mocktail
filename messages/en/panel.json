@@ -1,0 +1,40 @@
+{
+  "sections": "Sections",
+  "signOut": "Sign out",
+  "greeting": "Namaskar, {name}",
+  "account": {
+    "home": "Home",
+    "profile": "My account",
+    "lead": "Your event plans and bookings will live here.",
+    "emptyTitle": "No event plans yet",
+    "emptyBody": "Online planning is being prepared and will open here. Until then, check that we have the right details for you.",
+    "checkProfile": "Check my details"
+  },
+  "vendor": {
+    "home": "Home",
+    "documents": "Documents",
+    "profile": "My account",
+    "lead": "Work we give you will appear here.",
+    "emptyTitle": "No work yet",
+    "emptyBody": "You are approved. When we have an event for you, it will show here. Meanwhile, add your documents.",
+    "addDocuments": "Add documents",
+    "reason": "Reason",
+    "status": {
+      "pending": {
+        "label": "Awaiting approval",
+        "title": "We are checking your registration",
+        "body": "Thank you for registering. The business owner looks at every vendor personally. We will email you when there is a decision."
+      },
+      "rejected": {
+        "label": "Not approved",
+        "title": "Your registration was not approved",
+        "body": "We cannot work together at the moment. If something has changed, please contact us."
+      },
+      "suspended": {
+        "label": "Paused",
+        "title": "Your vendor account is paused",
+        "body": "You cannot take new work for now. Please contact us to sort it out."
+      }
+    }
+  }
+}

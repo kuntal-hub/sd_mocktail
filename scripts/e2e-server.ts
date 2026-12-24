@@ -3,10 +3,15 @@
  * 1. starts a throwaway in-memory MongoDB replica set;
  * 2. creates the business record (pnpm seed logic);
  * 3. builds the app with that database and starts the production server on port 3100
- *    with APP_ENV=test, console email and local storage (D-008).
+ *    with APP_ENV=test, console email and local storage (D-008);
+ * 4. reads the console emails from the app's output and serves them on port 3101, so tests can fetch
+ *    sign-in codes without the app having a test-only route.
  * Set E2E_SKIP_BUILD=1 to reuse the last build while iterating on tests.
  */
 import { spawn } from "node:child_process";
+import { createServer } from "node:http";
+import { createInterface } from "node:readline";
+import { E2E_OWNER, OUTBOX_PORT } from "../e2e/helpers/server-config";
 import { startReplicaSet } from "./lib/memory-db";
 
 const PORT = process.env.E2E_PORT ?? "3100";
@@ -16,6 +21,30 @@ function run(command: string, args: string[], env: NodeJS.ProcessEnv): Promise<v
     const child = spawn(command, args, { env, stdio: "inherit", shell: process.platform === "win32" });
     child.on("exit", (code) => (code === 0 ? resolve() : reject(new Error(`${command} ${args.join(" ")} exited with ${code}`))));
   });
+}
+
+/** Collects the blocks printed by src/lib/email/console.ts, newest last, by address. */
+function startOutbox(output: NodeJS.ReadableStream) {
+  const mails = new Map<string, string[]>();
+  let block: string[] | null = null;
+  createInterface({ input: output }).on("line", (line) => {
+    if (line.includes("email (console, not sent)")) {
+      block = [];
+    } else if (block && /^─+$/.test(line.trim())) {
+      const to = block.find((l) => l.startsWith("To:"))?.slice(3).trim();
+      if (to) mails.set(to, [...(mails.get(to) ?? []), block.join("\n")]);
+      block = null;
+    } else if (block) {
+      block.push(line);
+    } else {
+      console.log(line);
+    }
+  });
+  return createServer((req, res) => {
+    const to = new URL(req.url ?? "/", "http://localhost").searchParams.get("to") ?? "";
+    res.setHeader("content-type", "application/json");
+    res.end(JSON.stringify(mails.get(to) ?? []));
+  }).listen(OUTBOX_PORT, "127.0.0.1");
 }
 
 async function main(): Promise<void> {
@@ -37,7 +66,9 @@ async function main(): Promise<void> {
 
   const { ensureBusiness } = await import("../src/modules/business/service");
   const { disconnectDb } = await import("../src/lib/db/mongoose");
-  await ensureBusiness();
+  const { createOwner } = await import("../src/modules/users/service");
+  const { businessId } = await ensureBusiness();
+  await createOwner({ businessId }, E2E_OWNER);
   await disconnectDb();
 
   if (process.env.E2E_SKIP_BUILD !== "1") {
@@ -45,9 +76,10 @@ async function main(): Promise<void> {
   }
   const server = spawn("pnpm", ["exec", "next", "start", "-p", PORT], {
     env: { ...env, NODE_ENV: "production" },
-    stdio: "inherit",
+    stdio: ["inherit", "pipe", "inherit"],
     shell: process.platform === "win32",
   });
+  startOutbox(server.stdout);
 
   const shutdown = async () => {
     server.kill();

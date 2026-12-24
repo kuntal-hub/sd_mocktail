@@ -4,19 +4,21 @@ import { LogoLockup } from "@/components/brand/logo/logo-lockup";
 import { LogoMark } from "@/components/brand/logo/logo-mark";
 import { LOGO_OPTIONS, type LogoOption, MARKS } from "@/components/brand/logo/marks";
 import { DEFAULT_LOGO_OPTION } from "@/config/brand";
+import { ownerPage } from "@/lib/auth/page-guards";
 
 export const metadata: Metadata = { title: "Brand preview" };
+export const instant = false;
 
 const NAME = "SD Mocktail & Event Management";
 const SMALL_SIZES = [64, 48, 32, 24, 16];
 
 /**
- * Logo options for the owner to choose from (LOGO-05). Development only until Phase 2 adds owner
- * sign-in: the proxy answers 404 here when APP_ENV=production (D-045, D-084).
+ * Logo options for the owner to choose from (LOGO-05). Owner only (D-045).
  */
-export default function BrandPreviewPage() {
+export default async function BrandPreviewPage() {
+  await ownerPage();
   return (
-    <main id="main" className="mx-auto flex max-w-panel flex-col gap-16 px-4 py-12 md:px-6">
+    <div className="flex flex-col gap-16">
       <header className="flex max-w-measure flex-col gap-3">
         <h1 className="font-display text-display text-forest">Brand preview</h1>
         <p className="text-lead">
@@ -27,7 +29,7 @@ export default function BrandPreviewPage() {
       {LOGO_OPTIONS.map((option) => (
         <OptionSection key={option} option={option} />
       ))}
-    </main>
+    </div>
   );
 }
 

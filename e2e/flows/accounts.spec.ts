@@ -1,0 +1,161 @@
+import AxeBuilder from "@axe-core/playwright";
+import type { Page, TestInfo } from "@playwright/test";
+import panel_bn from "../../messages/bn/panel.json";
+import panel_en from "../../messages/en/panel.json";
+import {
+  authText,
+  emailedCode,
+  ownAddress,
+  PASSWORD,
+  registerCustomer,
+  registerVendor,
+  signIn,
+  signInOwner,
+  uniqueEmail,
+} from "../helpers/accounts";
+import { expect, expectNoHorizontalScroll, test } from "../helpers/fixtures";
+
+const panelText = (locale: "en" | "bn") => (locale === "bn" ? panel_bn : panel_en);
+
+/** Contrast, labels and names on every screen; tests passed once with an unreadable menu. */
+async function expectAccessible(page: Page, name: string) {
+  const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
+  const found = violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`);
+  expect(found, `accessibility on ${name}`).toEqual([]);
+}
+
+async function shot(page: Page, info: TestInfo, name: string) {
+  await expectNoHorizontalScroll(page);
+  await expectAccessible(page, name);
+  await page.screenshot({ path: `e2e/.screenshots/${name}-${info.project.name}.png`, fullPage: true });
+}
+
+/** Phones and tablets sign out from the end of the page, wide screens from the header. */
+async function signOut(page: Page, locale: "en" | "bn") {
+  await page.getByRole("button", { name: panelText(locale).signOut }).filter({ visible: true }).click();
+  await expect(page).toHaveURL(new RegExp(`/${locale}/login$`));
+}
+
+/**
+ * The wrong role gets the ordinary "not found" screen (SEC-02), and nothing of the panel is in the
+ * response either: no sections, no sign-out button, no name (D-094).
+ */
+async function expectRefused(page: Page, path: string, shell: "PanelShell" | "AdminShell") {
+  const html = await (await page.request.get(path)).text();
+  expect(html, `${path} sends its panel`).not.toContain(shell === "AdminShell" ? "Business Profile" : "/account/profile");
+  expect(html, `${path} is marked noindex`).toContain("noindex");
+  await page.goto(path);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(/could not be found|খুঁজে পাওয়া যায়নি/);
+  await expect(page.getByRole("navigation")).toHaveCount(0);
+}
+
+test.beforeEach(async ({ page, consoleErrors }) => {
+  void consoleErrors;
+  await ownAddress(page);
+});
+
+test("sign-in and registration pages fit and read well", async ({ page, appLocale }, info) => {
+  for (const path of ["login", "vendor-login", "register", "vendor-register", "forgot-password", "verify-email", "privacy"]) {
+    await page.goto(`/${appLocale}/${path}`);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await shot(page, info, path);
+  }
+});
+
+test("a customer registers, signs out and signs in again", async ({ page, appLocale }, info) => {
+  const email = await registerCustomer(page, appLocale);
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Ananya Test");
+  await shot(page, info, "account-home");
+  await signOut(page, appLocale);
+
+  await page.goto(`/${appLocale}/account`);
+  await expect(page).toHaveURL(new RegExp(`/${appLocale}/login\\?next=`));
+  await signIn(page, appLocale, email);
+  await expect(page).toHaveURL(new RegExp(`/${appLocale}/account$`));
+});
+
+test("a customer signs in with an emailed code", async ({ page, appLocale }) => {
+  const t = authText(appLocale);
+  const email = await registerCustomer(page, appLocale);
+  await signOut(page, appLocale);
+  await page.getByRole("radio", { name: t.login.withCode }).click();
+  await expect(page.locator("input[type=password]"), "nothing is kept from before signing out").toHaveCount(0);
+  await page.getByLabel(t.fields.email).fill(email);
+  await page.getByRole("button", { name: t.login.sendCode }).click();
+  await page.getByLabel(t.fields.code).fill(await emailedCode(email, 2));
+  await page.getByRole("button", { name: t.login.submit, exact: true }).click();
+  await expect(page).toHaveURL(new RegExp(`/${appLocale}/account$`));
+});
+
+test("a forgotten password can be replaced", async ({ page, appLocale }, info) => {
+  const t = authText(appLocale);
+  const email = await registerCustomer(page, appLocale);
+  await signOut(page, appLocale);
+  await page.goto(`/${appLocale}/forgot-password`);
+  await page.getByLabel(t.fields.email).fill(email);
+  await page.getByRole("button", { name: t.forgot.submitEmail }).click();
+  await page.getByLabel(t.fields.code).fill(await emailedCode(email, 2));
+  await page.getByLabel(t.fields.newPassword, { exact: true }).fill("a brand new secret");
+  await shot(page, info, "forgot-password-code");
+  await page.getByRole("button", { name: t.forgot.submit }).click();
+  await expect(page.getByText(t.login.passwordChanged)).toBeVisible();
+
+  await signIn(page, appLocale, email, PASSWORD);
+  await expect(page.getByText(t.errors.invalidCredentials)).toBeVisible();
+  await signIn(page, appLocale, email, "a brand new secret");
+  await expect(page).toHaveURL(new RegExp(`/${appLocale}/account$`));
+});
+
+test("a new vendor sees only the waiting screen", async ({ page, appLocale }, info) => {
+  await registerVendor(page, appLocale);
+  const t = panelText(appLocale);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(t.vendor.status.pending.title);
+  await expect(page.getByRole("navigation", { name: t.sections })).toHaveCount(0);
+  await shot(page, info, "vendor-pending");
+  await expectRefused(page, `/${appLocale}/account`, "PanelShell");
+  await expectRefused(page, "/admin", "AdminShell");
+});
+
+test("mistakes are explained next to the field and nothing typed is lost", async ({ page, appLocale }, info) => {
+  const t = authText(appLocale);
+  await page.goto(`/${appLocale}/register`);
+  await page.getByLabel(t.fields.name).fill("Ananya Test");
+  await page.getByLabel(t.fields.phone).fill("12345");
+  await page.getByRole("button", { name: t.register.submit }).click();
+  await expect(page.getByLabel(t.fields.email)).toHaveAttribute("aria-invalid", "true");
+  await expect(page.getByLabel(t.fields.phone)).toHaveAttribute("aria-invalid", "true");
+  await expect(page.getByRole("checkbox")).toHaveAttribute("aria-invalid", "true");
+  await expect(page.getByLabel(t.fields.name)).toHaveValue("Ananya Test");
+  await shot(page, info, "register-errors");
+});
+
+test("an unknown address looks the same as a wrong password", async ({ page, appLocale }) => {
+  await signIn(page, appLocale, uniqueEmail("nobody"));
+  await expect(page.getByText(authText(appLocale).errors.invalidCredentials)).toBeVisible();
+});
+
+test("the owner signs in at the separate door and out again", async ({ page, appLocale }, info) => {
+  test.skip(appLocale !== "en", "owner panel is English only");
+  await page.goto("/admin/brand-preview");
+  await expect(page).toHaveURL(/\/admin\/sign-in\?next=%2Fadmin%2Fbrand-preview$/);
+  await shot(page, info, "owner-sign-in");
+  await signInOwner(page);
+  await expect(page.getByRole("heading", { level: 1, name: "Dashboard" })).toBeVisible();
+  await shot(page, info, "admin-dashboard");
+  const menu = page.getByRole("button", { name: "Menu" });
+  if (await menu.isVisible()) {
+    await menu.click();
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await page.waitForTimeout(400); // the sheet slides in; contrast is measured once it is still
+    await expectAccessible(page, "owner menu");
+    await page.screenshot({ path: `e2e/.screenshots/admin-menu-${info.project.name}.png` });
+  }
+  await expect(page.getByRole("navigation", { name: "Owner panel" }).filter({ visible: true })).toBeVisible();
+  for (const path of ["/en/account", "/en/vendor"]) await expectRefused(page, path, "PanelShell");
+  await page.goto("/admin");
+  if (await menu.isVisible()) await menu.click();
+  await page.getByRole("button", { name: "Sign out" }).filter({ visible: true }).click();
+  await expect(page).toHaveURL(/\/admin\/sign-in$/);
+  await page.goto("/admin");
+  await expect(page).toHaveURL(/\/admin\/sign-in$/);
+});

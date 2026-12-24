@@ -1,4 +1,4 @@
-import { createHash, createHmac, randomBytes, randomInt, timingSafeEqual } from "node:crypto";
+import { createHmac, randomBytes, randomInt, timingSafeEqual } from "node:crypto";
 import { hashPassword } from "better-auth/crypto";
 import { Types } from "mongoose";
 import { PRIVACY_POLICY_VERSION } from "@/config/legal";
@@ -16,11 +16,10 @@ import { sendAccountEmail } from "@/modules/notifications/service";
 import { recordAudit } from "@/modules/system/service";
 import { createOrLinkVendor } from "@/modules/vendors/service";
 import { Account, PendingRegistration, type PendingRegistrationDoc, Session, User } from "./model";
+import { hashToken } from "./queries";
 import type { CustomerRegistration, VendorRegistration } from "./schema";
 
 const PENDING_LIFETIME_MS = 60 * 60 * 1000;
-
-const hashToken = (token: string) => createHash("sha256").update(token).digest("hex");
 
 /** Six digits are easy to guess from a plain hash, so the stored hash is keyed with the app secret. */
 function hashCode(tokenHash: string, code: string): string {
@@ -101,17 +100,6 @@ export async function startRegistration(
 const registrationExpired = () =>
   new AppError("NOT_FOUND", { messageKey: "auth.errors.registrationExpired" });
 
-/** The address to show on the "enter the code" page, or null when there is nothing waiting. */
-export async function getPendingRegistration(
-  token: string,
-): Promise<{ email: string; role: "customer" | "vendor" } | null> {
-  await connectDb();
-  const row = await PendingRegistration.findOne(
-    { tokenHash: hashToken(token), expiresAt: { $gt: new Date() } },
-    { email: 1, role: 1 },
-  ).lean();
-  return row ? { email: row.email, role: row.role } : null;
-}
 
 /** Sends a fresh code; the old one stops working. Behaves the same for an address with an account. */
 export async function resendRegistrationCode(ctx: BusinessContext, token: string): Promise<void> {

@@ -18,3 +18,8 @@ export async function findVendorAccessByUser(
   const row = await scoped(Vendor, ctx).findOne({ userId });
   return row ? { id: row._id, status: row.status, statusReason: row.statusReason ?? null } : null;
 }
+
+export async function countVendors(ctx: BusinessContext, status: VendorStatus): Promise<number> {
+  await connectDb();
+  return scoped(Vendor, ctx).countDocuments({ status });
+}

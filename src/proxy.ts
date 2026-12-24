@@ -1,5 +1,6 @@
-import { type NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import createMiddleware from "next-intl/middleware";
+import { hasSessionCookie, PATH_HEADER, signInPathFor } from "@/lib/auth/paths";
 import { isDevOnlyPath } from "@/lib/dev-only";
 import { currentAppEnv } from "@/lib/env";
 import { routing } from "@/lib/i18n/routing";
@@ -10,7 +11,7 @@ import { routing } from "@/lib/i18n/routing";
  *   This runs per request, so a page prerendered at build time can never leak (D-084).
  * - Language routing for public, auth, customer and vendor pages (/en/…, /bn/…). The owner panel
  *   (/admin) is English only and skips it.
- * Phase 2 adds the nonce-based CSP for panels and cheap session-presence redirects (D-061).
+ * - Panel pages without a session cookie go straight to the right sign-in page (D-094).
  * This is never the only access check: every page and action checks the session itself (SEC-01).
  */
 const intl = createMiddleware({
@@ -26,8 +27,17 @@ export default function proxy(request: NextRequest) {
   if (isDevOnlyPath(pathname) && currentAppEnv() === "production") {
     return NextResponse.rewrite(new URL(NOT_FOUND_PATH, request.url));
   }
-  if (pathname === "/admin" || pathname.startsWith("/admin/")) return NextResponse.next();
-  return intl(request);
+  const signIn = signInPathFor(pathname);
+  if (signIn && !hasSessionCookie(request.cookies.getAll())) {
+    return NextResponse.redirect(new URL(signIn, request.url));
+  }
+  // Always overwritten here, so a visitor cannot choose the value.
+  const headers = new Headers(request.headers);
+  headers.set(PATH_HEADER, pathname);
+  if (pathname === "/admin" || pathname.startsWith("/admin/")) {
+    return NextResponse.next({ request: { headers } });
+  }
+  return intl(new NextRequest(request, { headers }));
 }
 
 export const config = {

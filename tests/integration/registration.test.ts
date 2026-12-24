@@ -4,9 +4,9 @@ import { Customer } from "@/modules/customers/model";
 import { EmailLog } from "@/modules/notifications/model";
 import { AuditLog } from "@/modules/system/model";
 import { Account, PendingRegistration, User } from "@/modules/users/model";
+import { findPendingRegistration } from "@/modules/users/queries";
 import {
   completeRegistration,
-  getPendingRegistration,
   resendRegistrationCode,
   startRegistration,
 } from "@/modules/users/service";
@@ -45,7 +45,7 @@ describe("registration (CUS-01, VEN-01, D-092)", () => {
     const { token } = await start("a@example.com", "bn");
     expect(await User.countDocuments()).toBe(0);
     expect(await Customer.countDocuments()).toBe(0);
-    expect(await getPendingRegistration(token)).toEqual({ email: "a@example.com", role: "customer" });
+    expect(await findPendingRegistration(token)).toEqual({ email: "a@example.com", role: "customer" });
 
     const account = await completeRegistration(ctx, token, lastCode("a@example.com"));
     const user = await User.findById(account.userId).lean();
@@ -134,7 +134,7 @@ describe("an address that already has an account (SEC-05)", () => {
     const fresh = await start("fresh@example.com");
     expect(Object.keys(known)).toEqual(Object.keys(fresh));
     expect(known.token).toHaveLength(fresh.token.length);
-    expect(await getPendingRegistration(known.token)).toEqual({ email: "known@example.com", role: "customer" });
+    expect(await findPendingRegistration(known.token)).toEqual({ email: "known@example.com", role: "customer" });
     for (const { token } of [known, fresh]) {
       expect(await failure(completeRegistration(ctx, token, "12345x"))).toBe("auth.errors.codeInvalid");
       expect(await failure(resendRegistrationCode(ctx, token))).toBe("no error");

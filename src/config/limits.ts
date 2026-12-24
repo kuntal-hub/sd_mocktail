@@ -53,6 +53,7 @@ export const limits = {
     otpSendIp: { max: 20, windowSeconds: 10 * 60 },
     /** Tries at entering a code; each code also allows only 5 (SEC-04). */
     otpVerify: { max: 15, windowSeconds: 15 * 60 },
+    otpVerifyIp: { max: 40, windowSeconds: 15 * 60 },
     register: { max: 5, windowSeconds: 60 * 60 },
     contact: { max: 5, windowSeconds: 60 * 60 },
     enquiry: { max: 10, windowSeconds: 60 * 60 },

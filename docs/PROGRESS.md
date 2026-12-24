@@ -20,7 +20,9 @@ Phase: 2
 Done: planning read, the user's answers recorded (D-091), packages added (better-auth, react-hook-form, @hookform/resolvers, cloudinary, qrcode).
 2.3 done: MongoDB rate limiter (atomic, keyed hashes only).
 2.1, 2.2, 2.7 done: sign-in flows, registration services, role guards, owner scripts, branded en/bn account emails (D-092, D-093).
-Next step: 2.4 to 2.6, the registration and sign-in screens, on top of `src/lib/auth/flows.ts` and `src/modules/users/service.ts`.
+2.4, 2.5, 2.6, 2.9, 2.19, 2.21 done: registration, email code, sign-in, forgot password, vendor status screen, draft privacy page, customer/vendor/owner shells, dashboard counts, brand preview behind the owner guard (D-094). Browser tests in `e2e/flows/accounts.spec.ts` read emailed codes from `scripts/e2e-server.ts`.
+2.8 partly done: the sign-in and second-step screens exist; the second step is tested with 2.16, which switches it on.
+Next step: 2.10 customer profile, then 2.11 media.
 Blocked by: nothing.
 
 ## Phase 1 (DONE 2026-12-23)

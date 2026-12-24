@@ -1,0 +1,32 @@
+{
+  "draft": "Draft: the business owner still has to review this text.",
+  "version": "Version of {date}",
+  "privacy": {
+    "title": "Privacy policy",
+    "lead": "What we keep about you, why we keep it, and what you can ask us to do.",
+    "collect": {
+      "title": "What we keep",
+      "body": "Your name, email address, mobile number and password (scrambled, so nobody can read it). If you save addresses, event plans or files, we keep those too. Vendors also give us their business details, services and documents."
+    },
+    "use": {
+      "title": "Why we keep it",
+      "body": "To let you sign in, plan your event with you, send quotations and booking messages, and keep the records a business has to keep. We do not sell your details."
+    },
+    "who": {
+      "title": "Who can see it",
+      "body": "You and the business owner. A vendor sees only what is needed for the work given to them. The companies that host our website, store files and send our emails handle the data for us so that the website can work."
+    },
+    "cookies": {
+      "title": "Cookies",
+      "body": "We use cookies only to keep you signed in, to finish your registration and to remember your language. We do not use advertising cookies."
+    },
+    "safety": {
+      "title": "Safety",
+      "body": "To stop misuse, we record when and from which device an account was signed in to. Sign-in history is deleted after one year."
+    },
+    "choices": {
+      "title": "Your choices",
+      "body": "You can correct your details in your account at any time, and ask us to delete the account. We then remove your personal details, but keep payment and booking records that we are required to keep."
+    }
+  }
+}
