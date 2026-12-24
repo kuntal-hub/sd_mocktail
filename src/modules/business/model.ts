@@ -1,4 +1,5 @@
 import { Schema, type InferSchemaType, type Types } from "mongoose";
+import { DEFAULT_LOGO_OPTION } from "@/config/brand";
 import { l10nField, paiseField } from "@/lib/db/base-plugin";
 import { defineModel } from "@/lib/db/model";
 
@@ -37,7 +38,7 @@ const businessSchema = new Schema(
     },
     logo: {
       mediaAssetId: { type: Schema.Types.ObjectId, ref: "MediaAsset", default: null },
-      option: { type: Number, enum: [1, 2, 3], default: 1 },
+      option: { type: Number, enum: [1, 2, 3], default: DEFAULT_LOGO_OPTION },
     },
     upiId: { type: String, default: null },
     upiName: { type: String, default: null },

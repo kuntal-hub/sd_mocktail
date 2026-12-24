@@ -1,5 +1,5 @@
 /**
- * pnpm brand:build [--default 1|2|3]
+ * pnpm brand:build [--default 1|2|3]   (default: DEFAULT_LOGO_OPTION in src/config/brand.ts)
  *
  * Writes every logo file for the three options (LOGO-03, LOGO-04) from the shared layouts in
  * src/components/brand/logo, and copies the default option's favicon, app icons and share image to
@@ -15,6 +15,7 @@ import { copyFileSync, mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import sharp from "sharp";
 import { colors } from "../../src/components/brand/tokens";
+import { DEFAULT_LOGO_OPTION } from "../../src/config/brand";
 import { lockupLayout, svgDocument } from "../../src/components/brand/logo/lockup";
 import {
   LOGO_OPTIONS,
@@ -128,7 +129,7 @@ async function buildOption(option: LogoOption): Promise<void> {
 
 async function main(): Promise<void> {
   const flag = process.argv.indexOf("--default");
-  const chosen = flag > -1 ? Number(process.argv[flag + 1]) : 1;
+  const chosen = flag > -1 ? Number(process.argv[flag + 1]) : DEFAULT_LOGO_OPTION;
   if (!LOGO_OPTIONS.includes(chosen as LogoOption)) throw new Error("--default must be 1, 2 or 3");
   const def = chosen as LogoOption;
 

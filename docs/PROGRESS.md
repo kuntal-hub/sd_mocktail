@@ -59,5 +59,5 @@ Blocked by: nothing.
 - Answers to open questions Q-1 to Q-5 in `docs/DECISIONS.md` (booking number timing, project folder outside OneDrive, cancellation charge, GST scope, tasting charge accounting).
 - Client confirmation of assumptions A-1 to A-7 (remind at the end of Phases 4, 7 and 8).
 - Real photos in `assets/` (folders created in Phase 1B).
-- Logo choice: ready now. Run `pnpm dev` and open http://localhost:3000/admin/brand-preview; option 1 is used until you choose (LOGO-06).
+- Logo choice: answered 2026-12-24, option 3 Rim mark (LOGO-06, D-090). Nothing more needed.
 - Accounts and keys when needed: MongoDB Atlas (Phase 1B for a shared dev database; local memory server works for tests), Gmail app password or SMTP (Phase 2), Cloudinary (Phase 2), Gemini key (Phase 9, optional), hosting plan before launch (Vercel Pro or another host; Phase 10).

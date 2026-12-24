@@ -132,7 +132,7 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 | LOGO-03 | Full lockup, mark only, one-colour version | 5.2 | 1 | DONE | `public/brand/*` | preview |
 | LOGO-04 | Favicon set, app icon, social share image | 5.2 | 1 | DONE | `src/app/icon*`, `opengraph-image` | file check |
 | LOGO-05 | Three options on `/admin/brand-preview` (dev only until sign-in, then owner only) | 5.2 | 1, 2 | IN PROGRESS | `/admin/brand-preview` | e2e |
-| LOGO-06 | Option 1 by default; user chooses | 5.2 | 1 | DONE | `businesses.logo.option` | — |
+| LOGO-06 | Option 1 by default; user chooses | 5.2 | 1 | DONE | `config/brand.ts`, `businesses.logo.option` (option 3 chosen, D-090) | `logo-default.test.ts` |
 | LOGO-07 | Owner can replace the logo in Business Profile | 5.2 | 2 | PLANNED | `/admin/business-profile` | e2e |
 | COL-01 | Colour tokens from the client document | 5.3 | 1 | DONE | `globals.css` `@theme` | `contrast.test.ts` |
 | COL-02 | `gold` never used for text or meaningful icons on light | 5.3 | 1, every | IN PROGRESS | lint check, components | `contrast.test.ts` |

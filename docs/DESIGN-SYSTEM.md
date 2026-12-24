@@ -158,7 +158,7 @@ Rules:
 
 ### 4.1 Logo (Phase 1C, §5.2)
 
-No logo exists. Three original options on `/admin/brand-preview`; option 1 is the default until the user chooses.
+No logo exists. Three original options on `/admin/brand-preview`; **option 3 (Rim mark) was chosen by the user on 2026-12-24** (D-090) and is used everywhere.
 
 | Option | Concept |
 |---|---|

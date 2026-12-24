@@ -3,6 +3,7 @@ import Image from "next/image";
 import { LogoLockup } from "@/components/brand/logo/logo-lockup";
 import { LogoMark } from "@/components/brand/logo/logo-mark";
 import { LOGO_OPTIONS, type LogoOption, MARKS } from "@/components/brand/logo/marks";
+import { DEFAULT_LOGO_OPTION } from "@/config/brand";
 
 export const metadata: Metadata = { title: "Brand preview" };
 
@@ -19,8 +20,8 @@ export default function BrandPreviewPage() {
       <header className="flex max-w-measure flex-col gap-3">
         <h1 className="font-display text-display text-forest">Brand preview</h1>
         <p className="text-lead">
-          Three original logo options. Option 1 is used across the site until you choose. Choosing an
-          option is part of Settings, added in Phase 2.
+          Three original logo options. Option {DEFAULT_LOGO_OPTION} is used across the site. Changing it is
+          part of Business Profile, added in Phase 2.
         </p>
       </header>
       {LOGO_OPTIONS.map((option) => (
@@ -37,7 +38,7 @@ function OptionSection({ option }: { option: LogoOption }) {
       <div className="flex max-w-measure flex-col gap-1">
         <h2 id={`option-${option}`} className="font-display text-h2 text-forest">
           Option {option}: {mark.name}
-          {option === 1 ? <span className="ml-3 align-middle font-sans text-small text-gold-ink">(default)</span> : null}
+          {option === DEFAULT_LOGO_OPTION ? <span className="ml-3 align-middle font-sans text-small text-gold-ink">(in use)</span> : null}
         </h2>
         <p className="text-charcoal-muted">{mark.concept}</p>
       </div>

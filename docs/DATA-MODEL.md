@@ -60,7 +60,7 @@ Sign-in identity and role. Customer and vendor profiles link to it.
 ### `businesses`
 - `name` L10n, `slug` (unique), `phone`, `whatsapp`, `email`, `address` L10n, `geo { lat, lng }`, `mapUrl`, `hours [{ day, open, close, closed }]`
 - `social { facebook?, instagram?, youtube?, x?, linkedin? }` (PUB-17)
-- `logo { mediaAssetId?, option: 1|2|3 }` (§5.2: default option 1; owner may upload a replacement)
+- `logo { mediaAssetId?, option: 1|2|3 }` (§5.2: default option 3, chosen by the user, D-090; owner may upload a replacement)
 - `upiId`, `upiName` (PAY-03)
 - `pricingRevision` int (D-017)
 - `timezone: "Asia/Kolkata"`, `currency: "INR"`

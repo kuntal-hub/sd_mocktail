@@ -1,3 +1,4 @@
+import { DEFAULT_LOGO_OPTION } from "@/config/brand";
 import { cn } from "@/lib/utils";
 import { lockupLayout } from "./lockup";
 import { type LogoOption, logoColors, type Surface } from "./marks";
@@ -16,7 +17,7 @@ export interface LogoLockupProps {
  * Full lockup: mark + English + Bengali wordmarks as outlines (LOGO-02). The outlines are ~46 KB of
  * markup, so use it where the full name matters (brand preview, footer, print), not in every header.
  */
-export function LogoLockup({ option = 1, surface = "light", mono = false, label, className }: LogoLockupProps) {
+export function LogoLockup({ option = DEFAULT_LOGO_OPTION, surface = "light", mono = false, label, className }: LogoLockupProps) {
   const layout = lockupLayout(option, logoColors(surface, mono, mono ? "currentColor" : undefined));
   return <SvgParts layout={layout} label={label} className={cn("block h-auto", className)} />;
 }

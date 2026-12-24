@@ -1,3 +1,4 @@
+import { DEFAULT_LOGO_OPTION } from "@/config/brand";
 import { cn } from "@/lib/utils";
 import { type LogoOption, logoColors, markLayout, type Surface } from "./marks";
 import { SvgParts } from "./svg-parts";
@@ -16,7 +17,7 @@ export interface LogoMarkProps {
 }
 
 /** The mark only (LOGO-03). Small: no wordmark data is included. */
-export function LogoMark({ option = 1, surface = "light", mono = false, label, size, className }: LogoMarkProps) {
+export function LogoMark({ option = DEFAULT_LOGO_OPTION, surface = "light", mono = false, label, size, className }: LogoMarkProps) {
   const layout = markLayout(option, logoColors(surface, mono, mono ? "currentColor" : undefined));
   return (
     <SvgParts
