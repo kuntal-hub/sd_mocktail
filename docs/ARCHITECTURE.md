@@ -304,7 +304,6 @@ Mobile bottom navigation (5): Dashboard, Enquiries, Bookings, Payments, More (sh
 
 | Route | Method | Purpose | Phase |
 |---|---|---|---|
-| `/api/auth/[...all]` | * | Better Auth | 2 |
 | `/api/uploads/sign` | POST | Signed direct-to-Cloudinary upload params (type, size checked) | 2 |
 | `/api/files/[assetId]` | GET | Permission check, then 302 to an expiring private link | 2 |
 | `/api/dev-storage/[...key]` | GET | Serves `local` storage files (404 when `APP_ENV=production`) | 1B |
@@ -322,7 +321,7 @@ Most mutations are server actions in `modules/*/actions.ts`, not route handlers.
 
 ## 5. Authentication, roles and permissions
 
-- **Better Auth** (`lib/auth/server.ts`) with the MongoDB adapter on the **same** `MongoClient` as Mongoose (`mongoose.connection.getClient()`), `emailAndPassword`, `emailOTP` (sign-in, email verification, forget-password; 10-minute expiry, 5 attempts, hashed storage) and `twoFactor` (TOTP + backup codes, owner only in the UI).
+- **Better Auth** (`lib/auth/server.ts`), called only from our server actions (D-092), with the MongoDB adapter on the **same** `MongoClient` as Mongoose (`mongoose.connection.getClient()`), `emailAndPassword`, `emailOTP` (sign-in, email verification, forget-password; 10-minute expiry, 5 attempts, hashed storage) and `twoFactor` (TOTP + backup codes, owner only in the UI).
 - **Roles** are fixed in code (`core/permissions.ts`): `customer`, `vendor`, `owner`. `role` is a Better Auth additional field with `input: false`; only scripts and services set it. A partial unique index allows one owner per business.
 - **Guards** (`lib/auth/guards.ts`): `requireOwner()`, `requireCustomer()`, `requireVendor({ approved: true })`, `requireEventAccess(eventId, "view" | "comment" | "edit" | "owner")`, `requireBookingAccess(bookingId, role)`, `requireAssignmentAccess(assignmentId)`. Each returns a context `{ userId, role, businessId, customerId?, vendorId? }` or throws `NOT_FOUND` (SEC-02: guessing someone else's ID looks like a missing record, never "forbidden").
 - **`proxy.ts`** only routes locales, sets the panel CSP nonce and redirects visitors with no session cookie away from panels. It is **never** the protection (SEC-01).

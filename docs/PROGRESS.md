@@ -19,7 +19,8 @@ Status values: `NOT STARTED`, `IN PROGRESS`, `DONE` (phase gate passed, §0.3), 
 Phase: 2
 Done: planning read, the user's answers recorded (D-091), packages added (better-auth, react-hook-form, @hookform/resolvers, cloudinary, qrcode).
 2.3 done: MongoDB rate limiter (atomic, keyed hashes only).
-Next step: tasks 2.1 (Better Auth) and 2.2 (guards).
+2.1, 2.2, 2.7 done: sign-in flows, registration services, role guards, owner scripts, branded en/bn account emails (D-092, D-093).
+Next step: 2.4 to 2.6, the registration and sign-in screens, on top of `src/lib/auth/flows.ts` and `src/modules/users/service.ts`.
 Blocked by: nothing.
 
 ## Phase 1 (DONE 2026-12-23)

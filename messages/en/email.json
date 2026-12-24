@@ -1,0 +1,32 @@
+{
+  "brand": "SD Mocktail & Event Management",
+  "greeting": "Namaskar {name},",
+  "footer": "You received this email because this address is used on our website.",
+  "footerCode": "Never share this code. We will never ask for it by phone or WhatsApp. If you did not ask for it, you can ignore this email.",
+  "verifyEmail": {
+    "subject": "Your code to finish registering",
+    "heading": "Confirm your email address",
+    "body": "Enter this code on the registration page. It works for {minutes} minutes."
+  },
+  "signInCode": {
+    "subject": "Your sign-in code",
+    "heading": "Sign in to your account",
+    "body": "Enter this code on the sign-in page. It works for {minutes} minutes."
+  },
+  "resetCode": {
+    "subject": "Your code to set a new password",
+    "heading": "Set a new password",
+    "body": "Enter this code to choose a new password. It works for {minutes} minutes."
+  },
+  "accountExists": {
+    "subject": "You already have an account",
+    "heading": "You already have an account",
+    "body": "Someone tried to register with this email address, but it already has an account. If it was you, sign in instead. If you forgot your password, choose “Forgot password” on the sign-in page. If it was not you, there is nothing to do.",
+    "action": "Sign in"
+  },
+  "passwordChanged": {
+    "subject": "Your password was changed",
+    "heading": "Your password was changed",
+    "body": "The password for your account was just changed. If you did this, there is nothing to do. If you did not, use “Forgot password” on the sign-in page straight away and contact us."
+  }
+}

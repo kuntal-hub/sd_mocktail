@@ -53,6 +53,10 @@ Sign-in identity and role. Customer and vendor profiles link to it.
 - `twoFactors`: `userId`, `secret` [S], `backupCodes` [S].
 - These collections do not get the common-fields plugin (Better Auth owns their shape).
 
+### `pendingRegistrations` (D-092)
+- `tokenHash` [S] unique, `role`, `email`, `name`, `phone`, `locale`, `passwordHash` [S], `consentAt`, `consentVersion`, `vendor { businessName, serviceKeys, areaNotes }` | null
+- `codeHash` [S] | null (null when the address already has an account), `codeExpiresAt`, `attempts`, `expiresAt` (TTL, one hour)
+
 ---
 
 ## 2. Business and site
@@ -121,7 +125,7 @@ Keyed blocks for owner-edited text.
 
 ### `vendors` (VEN-01)
 - `userId` Ref<users>, `businessName`, `contactPerson`, `email`, `phone`, `phoneDigits`
-- `serviceCategoryIds [Ref<serviceCategories>]`, `zoneIds [Ref<serviceZones>]`, `areaNotes`
+- `serviceKeys` (the 12 fixed categories, D-093), `areaNotes`; Phase 4 adds `zoneIds [Ref<serviceZones>]`
 - `status`: `"pending" | "approved" | "rejected" | "suspended"`, `statusReason`, `statusChangedAt`, `statusChangedBy`
 - `documents [{ mediaAssetId, label, uploadedAt }]` (VEN-02: private)
 - `publicProfile { published: bool, displayName, summary L10n, fromPrices [{ serviceId, paise: Paise }], featured: bool, featuredOrder }` (§14.10, IMP-09: owner-set public prices only)

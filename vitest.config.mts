@@ -39,7 +39,7 @@ export default defineConfig({
         test: {
           name: "integration",
           environment: "node",
-          include: ["tests/integration/**/*.test.ts"],
+          include: ["tests/integration/**/*.test.ts", "tests/security/**/*.test.ts"],
           // One in-memory MongoDB replica set for the whole run (transactions need a replica set).
           globalSetup: ["tests/setup/mongo-global.ts"],
           setupFiles: ["tests/setup/mongo-each.ts"],

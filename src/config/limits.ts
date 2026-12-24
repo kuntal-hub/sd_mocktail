@@ -47,7 +47,12 @@ export const limits = {
   rateLimits: {
     /** SEC-04: attempts per window. Keys are per IP, user or email depending on the action. */
     signIn: { max: 5, windowSeconds: 15 * 60 },
+    /** Per address there is room for a family or office that shares one connection. */
+    signInIp: { max: 30, windowSeconds: 15 * 60 },
     otpSend: { max: 3, windowSeconds: 10 * 60 },
+    otpSendIp: { max: 20, windowSeconds: 10 * 60 },
+    /** Tries at entering a code; each code also allows only 5 (SEC-04). */
+    otpVerify: { max: 15, windowSeconds: 15 * 60 },
     register: { max: 5, windowSeconds: 60 * 60 },
     contact: { max: 5, windowSeconds: 60 * 60 },
     enquiry: { max: 10, windowSeconds: 60 * 60 },

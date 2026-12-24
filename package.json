@@ -17,6 +17,8 @@
     "e2e": "playwright test",
     "format": "prettier --write .",
     "seed": "tsx scripts/seed.ts",
+    "owner:create": "tsx scripts/owner-create.ts",
+    "owner:reset": "tsx scripts/owner-reset.ts",
     "db:local": "tsx scripts/local-db.ts",
     "brand:wordmarks": "tsx scripts/brand/build-wordmarks.ts",
     "brand:build": "tsx scripts/brand/build-brand.ts",

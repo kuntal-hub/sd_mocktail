@@ -11,13 +11,13 @@ All three roles can register or be created, sign in and out, and reach their own
 
 ## Tasks (outline; refine at the start of the session)
 
-- [ ] 2.1 Better Auth server and client on the shared Mongo client: email+password, emailOTP (sign-in, verification, forget-password; 10 min, 5 attempts, hashed), twoFactor; `role`, `phone`, `locale`, `blockedAt`, consent fields; `usePlural`; no cookie cache; custom rate-limit storage. Files: `src/lib/auth/{server,client}.ts`, `src/app/api/auth/[...all]/route.ts`
-- [ ] 2.2 Guards and session helpers (`requireOwner`, `requireCustomer`, `requireVendor`, ownership helpers returning NOT_FOUND). Files: `src/lib/auth/guards.ts`, `tests/security/access.test.ts`
+- [x] 2.1 Better Auth on the shared Mongo client, server only (D-092: no client, no `/api/auth` route): email+password, emailOTP (sign-in, verification, forget-password; 10 min, 5 attempts, hashed), twoFactor; `role`, `phone`, `locale`, `blockedAt`, consent fields; `usePlural`; no cookie cache; custom rate-limit storage. Files: `src/lib/auth/{server,flows,request}.ts`
+- [x] 2.2 Guards and session helpers (`requireOwner`, `requireCustomer`, `requireVendor`, ownership helpers returning NOT_FOUND). Files: `src/lib/auth/guards.ts`, `tests/security/access.test.ts`
 - [x] 2.3 Rate limiter on MongoDB (D-066). Files: `src/lib/rate-limit.ts`, `src/modules/system/{model,service}.ts`, `tests/integration/rate-limit.test.ts`
 - [ ] 2.4 Customer registration (name, email, phone +91 validation, password, consent linked to privacy policy) with non-enumerating action (D-068), email OTP verification, profile creation hook + `ensureProfile` (D-013), link owner-created profile by verified email (D-012). Files: `src/app/[locale]/(auth)/register/*`, `src/modules/customers/*`
 - [ ] 2.5 Sign-in by password or OTP; forgot password by OTP; locale applied from account. Files: `src/app/[locale]/(auth)/{login,forgot-password,verify-email}/*`
 - [ ] 2.6 Vendor registration (business info, contact, services, areas, OTP, password) → `pending`; status screen for pending/rejected/suspended. Files: `src/app/[locale]/(auth)/vendor-register/*`, `src/app/[locale]/vendor/page.tsx`, `src/modules/vendors/*`
-- [ ] 2.7 Owner scripts: `pnpm owner:create` (terminal prompts, refuses second owner), `pnpm owner:reset`. Files: `scripts/owner-create.ts`, `scripts/owner-reset.ts`, tests
+- [x] 2.7 Owner scripts: `pnpm owner:create` (terminal prompts, refuses second owner), `pnpm owner:reset`. Files: `scripts/owner-create.ts`, `scripts/owner-reset.ts`, `tests/security/sign-in.test.ts`
 - [ ] 2.8 Admin sign-in (unlinked, noindex) + optional TOTP two-step with recovery codes. Files: `src/app/admin/(auth)/{sign-in,two-factor}/*`
 - [ ] 2.9 Shells and navigation: `PanelShell` (customer, vendor) and `AdminShell` (8 groups, 30 items; only built items linked), bottom nav ≤5 + More sheet. Files: `src/components/panel/*`, `src/app/[locale]/account/layout.tsx`, `src/app/[locale]/vendor/layout.tsx`, `src/app/admin/layout.tsx`
 - [ ] 2.10 Customer profile: details, saved addresses, language, notification choices, change password, sign out other devices, request account deletion. Files: `src/app/[locale]/account/profile/*`

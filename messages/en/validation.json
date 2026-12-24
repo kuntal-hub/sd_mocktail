@@ -12,5 +12,9 @@
   "negative": "The number cannot be less than zero.",
   "zero": "The number must be at least 1.",
   "tooLarge": "This number is too large. Please check it.",
+  "passwordShort": "Use at least 8 characters.",
+  "code": "Enter the 6 digits from the email.",
+  "consent": "Please accept the privacy policy to continue.",
+  "chooseOne": "Choose at least one.",
   "money": "Enter an amount in rupees, for example 1,500 or 1500.50."
 }
