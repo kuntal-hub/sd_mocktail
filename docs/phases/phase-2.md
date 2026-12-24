@@ -35,9 +35,9 @@ All three roles can register or be created, sign in and out, and reach their own
 
 ## Acceptance (§23)
 
-- [ ] All three roles can sign in and out.
-- [ ] Every cross-role and cross-owner access attempt is refused in tests.
-- [ ] A pending vendor sees only the waiting screen.
-- [ ] Password reset works.
-- [ ] No second owner can be created.
-- [ ] Phase gate (§0.3) incl. en/bn screens at 360/768/1440.
+- [x] All three roles can sign in and out. (`e2e/flows/accounts.spec.ts`: customer, vendor, owner)
+- [x] Every cross-role and cross-owner access attempt is refused in tests. (`access.test.ts`, `uploads.test.ts`, `owner-security.test.ts`, `accounts.spec.ts`)
+- [x] A pending vendor sees only the waiting screen. (`access.test.ts`, `accounts.spec.ts`)
+- [x] Password reset works. (`sign-in.test.ts`, `accounts.spec.ts`)
+- [x] No second owner can be created. (`sign-in.test.ts`: script, two at once, and the database itself)
+- [x] Phase gate (§0.3) incl. en/bn screens at 360/768/1440. (PROGRESS.md, phase gate log)

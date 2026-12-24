@@ -3,7 +3,7 @@
 | Phase | Name | Status | Date | Commit |
 |---|---|---|---|---|
 | 1 | Plan, foundation and brand | DONE | 2026-12-23 | phase-1: clean-clone test and phase gate (acceptance) |
-| 2 | Accounts, roles and shells | IN PROGRESS | | |
+| 2 | Accounts, roles and shells | DONE | 2026-12-25 | phase-2: phase gate (acceptance) |
 | 3 | Public website | NOT STARTED | | |
 | 4 | Catalogue and pricing engine | NOT STARTED | | |
 | 5 | Menu builder and packages | NOT STARTED | | |
@@ -16,20 +16,22 @@
 Status values: `NOT STARTED`, `IN PROGRESS`, `DONE` (phase gate passed, §0.3), `BLOCKED`.
 
 ## Current phase
-Phase: 2
+Phase: none in progress. Phase 2 is done; the next is Phase 3, starting with task 3.0 (labelled sample pictures, D-091).
+Blocked by: nothing.
+
+## Phase 2 (DONE 2026-12-25)
 Done: planning read, the user's answers recorded (D-091), packages added (better-auth, react-hook-form, @hookform/resolvers, cloudinary, qrcode).
 2.3 done: MongoDB rate limiter (atomic, keyed hashes only).
 2.1, 2.2, 2.7 done: sign-in flows, registration services, role guards, owner scripts, branded en/bn account emails (D-092, D-093).
 2.4, 2.5, 2.6, 2.9, 2.19, 2.21 done: registration, email code, sign-in, forgot password, vendor status screen, draft privacy page, customer/vendor/owner shells, dashboard counts, brand preview behind the owner guard (D-094). Browser tests in `e2e/flows/accounts.spec.ts` read emailed codes from `scripts/e2e-server.ts`.
-2.8 partly done: the sign-in and second-step screens exist; the second step is tested with 2.16, which switches it on.
 2.10, 2.15 done: customer profile (details, addresses, email choices, password, other devices, deletion request) and notifications (in-app, email, bell, owner wording and email log) (D-095).
 2.11, 2.12, 2.13 done: signed uploads with local and Cloudinary storage, private files, vendor profile and documents, the owner's customer and vendor lists with search, add, edit, block, approve, reject, suspend and "remove personal details" (D-096, D-097).
 2.14, 2.18 done: business profile with logo choice and upload, booking settings, setup guide; name and logo reach the panels, sign-in pages and emails (D-098). Gmail, Cloudinary and owner steps are in SETUP.md.
 2.8, 2.16 done: optional two-step sign-in with recovery codes, signed-in devices, sign-in history, change log, role table (D-100).
 2.17 done: one Content Security Policy for all pages, origin checks by server actions (D-099).
 2.20 done: forbidden-field checks on returned data and on every customer, vendor and public page (D-101).
-Next step: acceptance checks and the phase gate.
-Blocked by: nothing.
+Acceptance done: each rule and the tests that prove it are listed in `docs/phases/phase-2.md`.
+Local site: `pnpm db:local` keeps one data folder per port, because a replica set remembers its port.
 
 ## Phase 1 (DONE 2026-12-23)
 - 1A: planning files created and committed: `docs/ARCHITECTURE.md`, `docs/DATA-MODEL.md`, `docs/DESIGN-SYSTEM.md`, `docs/COVERAGE.md`, `docs/DECISIONS.md`, `docs/PROGRESS.md`, `docs/phases/phase-1.md` … `phase-10.md`, `CLAUDE.md`, `.claude/skills/phase/SKILL.md`.
@@ -52,6 +54,7 @@ Blocked by: nothing.
 | Phase | lint | typecheck | test | build | e2e (360/768/1440, en/bn) | Notes |
 |---|---|---|---|---|---|---|
 | 1 | pass | pass | pass: 26 files, 203 tests (unit, components, integration) | pass: 18 pages | 57 passed, 21 skipped by design, 0 failed (6 projects) | 2026-12-23. First e2e run failed one touch-target check on hidden Radix form inputs; check corrected, 3/3 then full run green. Docker image not built (Known gaps). |
+| 2 | pass | pass | pass: 47 files, 376 tests | pass (built by `scripts/e2e-server.ts`) | 211 tests on one build: 137 passed, 74 skipped by design, 0 failing (7 projects) | 2026-12-25. Run as two servers side by side, 10 tests timed out because the computer was overloaded; both affected files were then rerun whole on the same build with the usual 4 workers: 66 passed. Do not split the browser run on this computer. |
 
 ## Known gaps
 | Item | Reason | Planned phase |

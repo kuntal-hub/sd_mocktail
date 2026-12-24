@@ -28,7 +28,7 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 
 | ID | Feature | § | Phase | Status | Where | Test |
 |---|---|---|---|---|---|---|
-| AREA-01 | One repo, one Next.js app, one deployment; four route areas | 1.1 | 1, 2 | IN PROGRESS | `src/app/[locale]/*`, `src/app/admin` | build |
+| AREA-01 | One repo, one Next.js app, one deployment; four route areas | 1.1 | 1, 2 | DONE | `src/app/[locale]/*`, `src/app/admin` | build, `access.test.ts` |
 | ACC-01 | Only `owner` has admin access; owner created by CLI script only | 1.2 | 2 | DONE | `scripts/owner-create.ts`, `core/permissions.ts` | `sign-in.test.ts`, `access.test.ts` |
 | ACC-02 | Customers and vendors self-register; vendor sees only "awaiting approval" until approved | 1.2 | 2 | DONE | `/[locale]/register`, `/[locale]/vendor-register`, `/[locale]/vendor` | `registration.test.ts`, `e2e/flows/accounts.spec.ts` |
 | ACC-03 | Partners have no login | 1.2 | 2, 8 | IN PROGRESS | no partner role in `core/permissions.ts`; `partners` collection in Phase 8 | `permissions.test.ts` |
