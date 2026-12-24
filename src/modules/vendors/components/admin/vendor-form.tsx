@@ -1,7 +1,6 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import * as React from "react";
 import { Controller } from "react-hook-form";
 import { FormMessage } from "@/components/forms/form-message";
 import { ServiceChoice } from "@/components/forms/service-choice";
@@ -20,9 +19,8 @@ import { vendorRecord } from "../../schema";
 /** Adds a vendor, or changes one (ADM-02.b). */
 export function VendorForm({ vendor }: { vendor?: VendorRecord }) {
   const router = useRouter();
-  const [saved, setSaved] = React.useState(false);
   const save = useVersionedSave(vendor?.version ?? 0);
-  const { form, submit, formError, errorFor, busy } = useActionForm({
+  const { form, submit, formError, errorFor, saved, busy } = useActionForm({
     schema: vendorRecord,
     defaultValues: {
       id: vendor?.id ?? "",
@@ -35,13 +33,9 @@ export function VendorForm({ vendor }: { vendor?: VendorRecord }) {
       ownerNotes: vendor?.ownerNotes ?? "",
       version: vendor?.version ?? 0,
     },
-    action: (values) => {
-      setSaved(false);
-      return save((version) => saveVendorAction({ ...values, version }));
-    },
+    action: (values) => save((version) => saveVendorAction({ ...values, version })),
     onSuccess: (newId) => {
-      if (vendor) setSaved(true);
-      else router.push(`/admin/vendors/${newId}`);
+      if (!vendor) router.push(`/admin/vendors/${newId}`);
     },
   });
   return (

@@ -4,7 +4,7 @@ import { MenuIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import * as React from "react";
-import { LogoMark } from "@/components/brand/logo/logo-mark";
+import { type BrandLogo, BrandMark } from "@/components/brand/logo/brand-mark";
 import { SignOutButton } from "@/components/forms/sign-out-button";
 import { Dialog, DialogTitle, DialogTrigger, SheetContent } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
@@ -17,10 +17,12 @@ import { ADMIN_GROUPS } from "./admin-nav";
  */
 export function AdminShell({
   ownerName,
+  logo,
   actions,
   children,
 }: {
   ownerName: string;
+  logo: BrandLogo;
   actions?: React.ReactNode;
   children: React.ReactNode;
 }) {
@@ -34,13 +36,13 @@ export function AdminShell({
         Skip to main content
       </a>
       <aside className="surface-forest sticky top-0 hidden h-dvh flex-col overflow-y-auto lg:flex">
-        <Brand />
+        <Brand logo={logo} />
         <Groups />
       </aside>
       <div className="flex min-w-0 flex-col">
         <header className="surface-forest sticky top-0 z-20 flex min-h-14 items-center justify-between gap-2 px-4 lg:border-b lg:border-line lg:bg-white lg:px-6 lg:text-charcoal">
           <div className="lg:hidden">
-            <Brand compact />
+            <Brand logo={logo} compact />
           </div>
           <p className="hidden text-charcoal-muted lg:block">{ownerName}</p>
           <div className="flex items-center gap-1">
@@ -76,10 +78,10 @@ export function AdminShell({
   );
 }
 
-function Brand({ compact = false }: { compact?: boolean }) {
+function Brand({ logo, compact = false }: { logo: BrandLogo; compact?: boolean }) {
   return (
     <Link href="/admin" className={cn("flex min-h-11 items-center gap-3", !compact && "px-6 pt-5 pb-3")}>
-      <LogoMark surface="dark" label="" size={compact ? 32 : 40} className="shrink-0" />
+      <BrandMark logo={logo} surface="dark" size={compact ? 32 : 40} className="shrink-0" />
       <span className="font-display text-body">Owner panel</span>
     </Link>
   );

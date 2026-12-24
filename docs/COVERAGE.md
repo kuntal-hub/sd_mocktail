@@ -133,7 +133,7 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 | LOGO-04 | Favicon set, app icon, social share image | 5.2 | 1 | DONE | `src/app/icon*`, `opengraph-image` | file check |
 | LOGO-05 | Three options on `/admin/brand-preview` (dev only until sign-in, then owner only) | 5.2 | 1, 2 | DONE | `/admin/brand-preview` (owner only) | `e2e/visual/brand.spec.ts` |
 | LOGO-06 | Option 1 by default; user chooses | 5.2 | 1 | DONE | `config/brand.ts`, `businesses.logo.option` (option 3 chosen, D-090) | `logo-default.test.ts` |
-| LOGO-07 | Owner can replace the logo in Business Profile | 5.2 | 2 | PLANNED | `/admin/business-profile` | e2e |
+| LOGO-07 | Owner can replace the logo in Business Profile | 5.2 | 2 | DONE | `/admin/business-profile` (D-098) | `business.test.ts`, `e2e/flows/owner-business.spec.ts` |
 | COL-01 | Colour tokens from the client document | 5.3 | 1 | DONE | `globals.css` `@theme` | `contrast.test.ts` |
 | COL-02 | `gold` never used for text or meaningful icons on light | 5.3 | 1, every | IN PROGRESS | lint check, components | `contrast.test.ts` |
 | COL-03 | Success, warning, danger, info pass 4.5:1 | 5.3 | 1 | DONE | tokens (DESIGN-SYSTEM §2.2) | `contrast.test.ts` |
@@ -486,8 +486,8 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 | ADM-NAV-24 | Reviews | 15.1 | 3, 9 | PLANNED | `/admin/reviews` | e2e |
 | ADM-NAV-25 | Referrals | 15.1 | 8 | PLANNED | `/admin/referrals` | e2e |
 | ADM-NAV-26 | Notifications | 15.1 | 2 | DONE | `/admin/notifications` | `e2e/flows/accounts.spec.ts` |
-| ADM-NAV-27 | Settings | 15.1 | 2 | PLANNED | `/admin/settings` | e2e |
-| ADM-NAV-28 | Business Profile | 15.1 | 2, 3 | PLANNED | `/admin/business-profile` | e2e |
+| ADM-NAV-27 | Settings | 15.1 | 2 | DONE | `/admin/settings` | `e2e/flows/owner-business.spec.ts` |
+| ADM-NAV-28 | Business Profile | 15.1 | 2, 3 | IN PROGRESS | `/admin/business-profile` | `e2e/flows/owner-business.spec.ts` |
 | ADM-NAV-29 | Security & Permissions | 15.1 | 2 | PLANNED | `/admin/security` | e2e |
 | ADM-NAV-30 | Backup & Export | 15.1 | 8, 10 | PLANNED | `/admin/backup` | e2e + restore test |
 | ADM-01 | Dashboard metrics, monthly revenue chart, booking analytics, "Needs attention" list; every number opens its list and explains its definition | 15.1 | 8 | PLANNED | `/admin` | e2e |
@@ -509,8 +509,8 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 | ADM-02.p | Gallery | 15.1 | 3 | PLANNED | `/admin/gallery` | e2e |
 | ADM-02.q | Reviews | 15.1 | 9 | PLANNED | `/admin/reviews` | e2e |
 | ADM-02.r | Notifications | 15.1 | 2 | DONE | `/admin/notifications` | `notifications.test.ts`, `e2e/flows/accounts.spec.ts` |
-| ADM-02.s | Business profile with logo, contact and address | 15.1 | 2 | PLANNED | `/admin/business-profile` | e2e |
-| ADM-03 | Settings screen | 15.1 | 2 | PLANNED | `/admin/settings` | e2e |
+| ADM-02.s | Business profile with logo, contact and address | 15.1 | 2 | DONE | `/admin/business-profile` | `business.test.ts`, `e2e/flows/owner-business.spec.ts` |
+| ADM-03 | Settings screen | 15.1 | 2 | IN PROGRESS | `/admin/settings` (booking settings; tax, zones, discounts and AI limits join with their features) | `business.test.ts`, `e2e/flows/owner-business.spec.ts` |
 | SET-01 | Setting: quotation validity | 15.1 | 7 | PLANNED | `settings` | unit |
 | SET-02 | Setting: default advance percentage | 15.1 | 7 | PLANNED | `settings` | unit |
 | SET-03 | Setting: minimum notice | 15.1 | 6 | PLANNED | `settings` | unit |
@@ -525,7 +525,7 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 | SET-12 | Setting: default timeline | 15.1 | 9 | PLANNED | `settings.defaultTimeline` | unit |
 | ADM-04 | Security: active sessions, two-step login, sign-in history, audit log, read-only role table | 15.1 | 2 | PLANNED | `/admin/security` | e2e |
 | ADM-05 | Referrals (off by default; codes; reward records approved by owner; discount or payout; counted once) | 15.1 | 8 | PLANNED | `/admin/referrals`, `referrals` | `referrals.test.ts` |
-| ADM-06 | Setup guide checklist: profile, rates, dishes, packages, photos, policies, UPI | 15.1 | 2, 8 | PLANNED | `/admin/setup` (items light up as features land) | e2e |
+| ADM-06 | Setup guide checklist: profile, rates, dishes, packages, photos, policies, UPI | 15.1 | 2, 8 | IN PROGRESS | `/admin/setup` (items light up as features land) | `business.test.ts`, `e2e/flows/owner-business.spec.ts` |
 | ADM-07 | Global search by name, phone, booking or enquiry number | 15.1 | 7 | PLANNED | `/admin/search` (D-071) | `search.test.ts` |
 | ADM-07.T | Bengali translation gaps report | 15.1 | 4 | PLANNED | `/admin/settings/translations` | unit |
 

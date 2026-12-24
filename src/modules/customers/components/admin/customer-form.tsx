@@ -21,9 +21,8 @@ import { customerRecord } from "../../schema";
 export function CustomerForm({ customer }: { customer?: CustomerRecord }) {
   const router = useRouter();
   const id = React.useId();
-  const [saved, setSaved] = React.useState(false);
   const save = useVersionedSave(customer?.version ?? 0);
-  const { form, submit, formError, errorFor, busy } = useActionForm({
+  const { form, submit, formError, errorFor, saved, busy } = useActionForm({
     schema: customerRecord,
     defaultValues: {
       id: customer?.id ?? "",
@@ -34,13 +33,9 @@ export function CustomerForm({ customer }: { customer?: CustomerRecord }) {
       ownerNotes: customer?.ownerNotes ?? "",
       version: customer?.version ?? 0,
     },
-    action: (values) => {
-      setSaved(false);
-      return save((version) => saveCustomerAction({ ...values, version }));
-    },
+    action: (values) => save((version) => saveCustomerAction({ ...values, version })),
     onSuccess: (newId) => {
-      if (customer) setSaved(true);
-      else router.push(`/admin/customers/${newId}`);
+      if (!customer) router.push(`/admin/customers/${newId}`);
     },
   });
   return (

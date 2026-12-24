@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getLocale } from "next-intl/server";
 import { PanelShell } from "@/components/panel/panel-shell";
 import { customerPage } from "@/lib/auth/page-guards";
+import { brandName, getBrand } from "@/modules/business/queries";
 import { NotificationBell } from "@/modules/notifications/components/bell";
 import { unreadCount } from "@/modules/notifications/queries";
 
@@ -11,9 +12,13 @@ export const instant = false;
 
 export default async function AccountLayout({ children }: { children: React.ReactNode }) {
   const customer = await customerPage();
-  const [locale, unread] = await Promise.all([getLocale(), unreadCount(customer)]);
+  const [locale, unread, brand] = await Promise.all([getLocale(), unreadCount(customer), getBrand(customer)]);
   return (
-    <PanelShell area="account" actions={<NotificationBell initial={unread} href={`/${locale}/account/notifications`} />}>
+    <PanelShell
+      area="account"
+      brand={{ name: brandName(brand, locale === "bn" ? "bn" : "en"), logo: brand.logo }}
+      actions={<NotificationBell initial={unread} href={`/${locale}/account/notifications`} />}
+    >
       {children}
     </PanelShell>
   );

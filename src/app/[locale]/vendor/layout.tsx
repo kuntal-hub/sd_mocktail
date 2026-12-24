@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getLocale } from "next-intl/server";
 import { PanelShell } from "@/components/panel/panel-shell";
 import { vendorPage } from "@/lib/auth/page-guards";
+import { brandName, getBrand } from "@/modules/business/queries";
 import { NotificationBell } from "@/modules/notifications/components/bell";
 import { unreadCount } from "@/modules/notifications/queries";
 
@@ -12,10 +13,11 @@ export const instant = false;
 export default async function VendorLayout({ children }: { children: React.ReactNode }) {
   const vendor = await vendorPage({ anyStatus: true });
   const locked = vendor.vendorStatus !== "approved";
-  const [locale, unread] = await Promise.all([getLocale(), locked ? 0 : unreadCount(vendor)]);
+  const [locale, unread, brand] = await Promise.all([getLocale(), locked ? 0 : unreadCount(vendor), getBrand(vendor)]);
   return (
     <PanelShell
       area="vendor"
+      brand={{ name: brandName(brand, locale === "bn" ? "bn" : "en"), logo: brand.logo }}
       locked={locked}
       actions={locked ? null : <NotificationBell initial={unread} href={`/${locale}/vendor/notifications`} />}
     >

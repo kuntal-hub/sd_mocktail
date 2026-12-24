@@ -1,8 +1,9 @@
 import { getTranslations } from "next-intl/server";
+import { Suspense } from "react";
 import { AlponaRosette, MeniscusEdge } from "@/components/brand/alpona";
-import { LogoMark } from "@/components/brand/logo/logo-mark";
 import { LanguageSwitch } from "@/components/ui/language-switch";
 import { Link } from "@/lib/i18n/navigation";
+import { SiteBrand, SiteBrandFallback } from "@/modules/business/components/site-brand";
 
 /**
  * Sign-in and registration: "inside the glass" on one side, the calm ivory form on the other.
@@ -10,13 +11,20 @@ import { Link } from "@/lib/i18n/navigation";
  */
 export default async function AuthLayout({ children }: { children: React.ReactNode }) {
   const t = await getTranslations("common");
+  const brand = {
+    surface: "dark",
+    size: 44,
+    fallbackName: t("brand.name"),
+    nameClassName: "font-display text-body leading-snug lg:text-h4",
+  } as const;
   return (
     <div className="grid min-h-dvh grid-rows-[auto_1fr] bg-ivory lg:grid-cols-[2fr_3fr] lg:grid-rows-1">
       <header className="surface-forest relative overflow-hidden lg:flex lg:flex-col lg:p-10">
         <div className="relative z-1 flex items-center justify-between gap-3 px-4 pt-4 pb-1 sm:px-6 lg:p-0">
           <Link href="/" className="flex min-h-11 min-w-0 items-center gap-3">
-            <LogoMark surface="dark" label="" size={44} className="shrink-0" />
-            <span className="font-display text-body leading-snug lg:text-h4">{t("brand.name")}</span>
+            <Suspense fallback={<SiteBrandFallback {...brand} />}>
+              <SiteBrand {...brand} />
+            </Suspense>
           </Link>
           <LanguageSwitch className="shrink-0" />
         </div>

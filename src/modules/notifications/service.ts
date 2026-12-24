@@ -10,6 +10,7 @@ import { AppError, notFound } from "@/core/errors";
 import { NOTIFICATIONS, type NotificationParams, type NotificationType, isNotificationType } from "@/core/notifications";
 import type { Role } from "@/core/permissions";
 import { cleanText } from "@/lib/sanitize";
+import { brandName, getBrand } from "@/modules/business/queries";
 import { findCustomerEmailOff } from "@/modules/customers/queries";
 import { recordAudit } from "@/modules/system/service";
 import { findOwnerRecipient, findRecipient } from "@/modules/users/queries";
@@ -34,13 +35,13 @@ export interface AccountEmail {
   code?: string;
 }
 
-async function buildAccountEmail(email: AccountEmail): Promise<{ subject: string; content: EmailContent }> {
+async function buildAccountEmail(ctx: BusinessContext, email: AccountEmail): Promise<{ subject: string; content: EmailContent }> {
   const t = await getTranslator(email.locale, "email");
   const minutes = String(limits.otp.expiresInSeconds / 60);
   const { appUrl } = getEnv();
   const content: EmailContent = {
     lang: email.locale,
-    brand: t("brand"),
+    brand: brandName(await getBrand(ctx), email.locale),
     heading: t(`${email.type}.heading`),
     paragraphs: [t(`${email.type}.body`, { minutes })],
     footer: t(email.code ? "footerCode" : "footer"),
@@ -96,7 +97,7 @@ async function deliver(
  */
 export async function sendAccountEmail(ctx: BusinessContext, email: AccountEmail): Promise<void> {
   await runAfterResponse(async () => {
-    const { subject, content } = await buildAccountEmail(email);
+    const { subject, content } = await buildAccountEmail(ctx, email);
     const [row] = await EmailLog.create([
       { businessId: ctx.businessId, to: email.to, type: email.type, locale: email.locale, subject },
     ]);
@@ -173,7 +174,7 @@ async function deliverNotificationEmail(ctx: BusinessContext, row: EmailLogDoc):
   const t = await getTranslator(row.locale, "email");
   const content: EmailContent = {
     lang: row.locale,
-    brand: t("brand"),
+    brand: brandName(await getBrand(ctx), row.locale),
     heading: title,
     paragraphs: [...(row.toName ? [t("greeting", { name: row.toName })] : []), body],
     footer: t("footer"),

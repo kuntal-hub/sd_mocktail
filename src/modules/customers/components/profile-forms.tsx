@@ -33,9 +33,8 @@ export function DetailsForm({ profile }: { profile: CustomerProfile }) {
   const f = useTranslations("auth.fields");
   const locale = useLocale();
   const router = useRouter();
-  const [saved, setSaved] = React.useState(false);
   const save = useVersionedSave(profile.version);
-  const { form, submit, formError, errorFor, busy } = useActionForm({
+  const { form, submit, formError, errorFor, saved, busy } = useActionForm({
     schema: customerDetails,
     defaultValues: {
       name: profile.name,
@@ -43,13 +42,9 @@ export function DetailsForm({ profile }: { profile: CustomerProfile }) {
       locale: profile.locale,
       version: profile.version,
     },
-    action: (values) => {
-      setSaved(false);
-      return save((version) => updateDetailsAction({ ...values, version }));
-    },
+    action: (values) => save((version) => updateDetailsAction({ ...values, version })),
     onSuccess: (chosen) => {
       if (chosen !== locale) router.replace("/account/profile", { locale: chosen });
-      else setSaved(true);
     },
   });
   return (

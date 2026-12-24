@@ -28,6 +28,8 @@ export function useActionForm<Schema extends z.ZodType<FieldValues, FieldValues>
   const { schema, defaultValues, action, onSuccess } = options;
   const text = useErrorText();
   const [formError, setFormError] = React.useState<string | null>(null);
+  // True only while the last attempt was a success; a refused one must never stand next to "Saved".
+  const [saved, setSaved] = React.useState(false);
   const form = useForm<Input>({
     // The raw typed values are sent; the server parses them again with the same schema.
     resolver: zodResolver(schema, undefined, { raw: true }) as never,
@@ -37,8 +39,12 @@ export function useActionForm<Schema extends z.ZodType<FieldValues, FieldValues>
     reValidateMode: "onChange",
   });
 
-  const submit = form.handleSubmit(async (values) => {
+  const startOver = () => {
     setFormError(null);
+    setSaved(false);
+  };
+  const submit = form.handleSubmit(async (values) => {
+    startOver();
     let result: Result<Data>;
     try {
       result = await action(values);
@@ -56,6 +62,7 @@ export function useActionForm<Schema extends z.ZodType<FieldValues, FieldValues>
     }
     if (result.ok) {
       onSuccess?.(result.data, values);
+      setSaved(true);
       return;
     }
     let placed = false;
@@ -65,7 +72,7 @@ export function useActionForm<Schema extends z.ZodType<FieldValues, FieldValues>
       placed = true;
     }
     if (!placed) setFormError(text(result.error));
-  });
+  }, startOver);
 
   /** The translated error under a field, or undefined. */
   const errorFor = (name: Path<Input>): string | undefined => {
@@ -73,7 +80,7 @@ export function useActionForm<Schema extends z.ZodType<FieldValues, FieldValues>
     return message ? text({ messageKey: message }) : undefined;
   };
 
-  return { form, submit, formError, setFormError, errorFor, busy: form.formState.isSubmitting };
+  return { form, submit, formError, setFormError, errorFor, saved, busy: form.formState.isSubmitting };
 }
 
 /** Next.js signals redirects by throwing; those must reach the router. */

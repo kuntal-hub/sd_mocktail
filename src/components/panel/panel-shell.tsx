@@ -4,7 +4,7 @@ import { FileTextIcon, HomeIcon, type LucideIcon, UserRoundIcon } from "lucide-r
 import { useLocale, useTranslations } from "next-intl";
 import type * as React from "react";
 import { MeniscusEdge } from "@/components/brand/alpona";
-import { LogoMark } from "@/components/brand/logo/logo-mark";
+import { type BrandLogo, BrandMark } from "@/components/brand/logo/brand-mark";
 import { LanguageSwitch } from "@/components/ui/language-switch";
 import { Link, usePathname } from "@/lib/i18n/navigation";
 import { SignOutButton } from "@/components/forms/sign-out-button";
@@ -36,11 +36,14 @@ const ITEMS: Record<"account" | "vendor", PanelItem[]> = {
  */
 export function PanelShell({
   area,
+  brand,
   locked = false,
   actions,
   children,
 }: {
   area: "account" | "vendor";
+  /** the business name in the reader's language, and the logo in use */
+  brand: { name: string; logo: BrandLogo };
   locked?: boolean;
   actions?: React.ReactNode;
   children: React.ReactNode;
@@ -65,9 +68,9 @@ export function PanelShell({
       <header className="surface-forest">
         <div className="mx-auto flex w-full max-w-panel items-center justify-between gap-2 px-4 pt-3 md:px-6">
           <Link href={`/${area}`} className="flex min-h-11 min-w-0 items-center gap-3">
-            <LogoMark surface="dark" label="" size={36} className="shrink-0" />
+            <BrandMark logo={brand.logo} surface="dark" size={36} className="shrink-0" />
             {/* No room beside the bell and the language switch on phones; the mark already says SD. */}
-            <span className="truncate font-display text-body max-sm:sr-only">{common("brand.shortName")}</span>
+            <span className="truncate font-display text-body max-sm:sr-only">{brand.name}</span>
           </Link>
           <div className="flex shrink-0 items-center gap-1">
             {actions}

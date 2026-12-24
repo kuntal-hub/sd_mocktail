@@ -54,8 +54,7 @@ export function TemplateEditor({ rows }: { rows: TemplateRow[] }) {
 
 function TemplateFields({ row }: { row: TemplateRow }) {
   const id = React.useId();
-  const [saved, setSaved] = React.useState(false);
-  const { form, submit, formError, errorFor, busy } = useActionForm({
+  const { form, submit, formError, errorFor, saved, busy } = useActionForm({
     schema: templateForm,
     defaultValues: {
       type: row.type,
@@ -66,11 +65,7 @@ function TemplateFields({ row }: { row: TemplateRow }) {
       bodyEn: row.body.en,
       bodyBn: row.body.bn,
     },
-    action: (values) => {
-      setSaved(false);
-      return saveTemplateAction(values);
-    },
-    onSuccess: () => setSaved(true),
+    action: saveTemplateAction,
   });
   const words = NOTIFICATIONS[row.type].params.map((p) => `{${p}}`).join(", ");
   return (

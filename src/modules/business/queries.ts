@@ -1,7 +1,14 @@
+import type { BrandLogo } from "@/components/brand/logo/brand-mark";
+import type { LogoOption } from "@/components/brand/logo/marks";
+import { DEFAULT_LOGO_OPTION } from "@/config/brand";
+import { notFound } from "@/core/errors";
+import { localPhone } from "@/core/validation";
 import { connectDb } from "@/lib/db/mongoose";
 import type { BusinessContext } from "@/lib/db/scoped";
-import { Business } from "./model";
+import { publicMediaUrl } from "@/modules/media/queries";
 import { DEFAULT_BUSINESS } from "./constants";
+import { Business, Settings } from "./model";
+import { WEEK } from "./schema";
 
 let cachedContext: BusinessContext | null = null;
 
@@ -23,4 +30,104 @@ export async function getBusinessContext(): Promise<BusinessContext> {
 /** Tests only. */
 export function resetBusinessContextCache(): void {
   cachedContext = null;
+}
+
+/** Name and logo as the owner set them (LOGO-07). Safe for everyone. */
+export interface Brand {
+  name: { en: string; bn: string };
+  logo: BrandLogo;
+}
+
+export async function getBrand(ctx: BusinessContext): Promise<Brand> {
+  await connectDb();
+  const row = await Business.findById(ctx.businessId, { name: 1, logo: 1 }).lean();
+  if (!row?.name) throw notFound();
+  const imageId = row.logo?.mediaAssetId;
+  return {
+    name: { en: row.name.en, bn: row.name.bn ?? "" },
+    logo: { option: (row.logo?.option ?? DEFAULT_LOGO_OPTION) as LogoOption, // the schema allows only 1, 2 and 3
+      imageUrl: imageId ? await publicMediaUrl(ctx, imageId) : null },
+  };
+}
+
+export const brandName = (brand: Brand, locale: "en" | "bn"): string =>
+  locale === "bn" && brand.name.bn ? brand.name.bn : brand.name.en;
+
+/** For pages anyone can open: null when the database cannot be reached, so the page still works. */
+export async function getSiteBrand(): Promise<Brand | null> {
+  try {
+    return await getBrand(await getBusinessContext());
+  } catch (error) {
+    console.error("The business name and logo could not be read; the built-in ones are shown.", error);
+    return null;
+  }
+}
+
+/** The Business Profile form's values; empty fields are "". Owner only (UPI and version). */
+export interface BusinessProfile {
+  nameEn: string;
+  nameBn: string;
+  phone: string;
+  whatsapp: string;
+  email: string;
+  addressEn: string;
+  addressBn: string;
+  mapUrl: string;
+  hours: { day: number; open: string; close: string; closed: boolean }[];
+  social: { facebook: string; instagram: string; youtube: string; x: string; linkedin: string };
+  upiId: string;
+  upiName: string;
+  version: number;
+}
+
+export async function getBusinessProfile(ctx: BusinessContext): Promise<BusinessProfile> {
+  await connectDb();
+  const row = await Business.findById(ctx.businessId).lean();
+  if (!row?.name) throw notFound();
+  return {
+    nameEn: row.name.en,
+    nameBn: row.name.bn ?? "",
+    phone: localPhone(row.phone ?? ""),
+    whatsapp: localPhone(row.whatsapp ?? ""),
+    email: row.email ?? "",
+    addressEn: row.address?.en ?? "",
+    addressBn: row.address?.bn ?? "",
+    mapUrl: row.mapUrl ?? "",
+    hours: WEEK.map((day) => {
+      const saved = row.hours.find((h) => h.day === day);
+      return { day, open: saved?.open ?? "", close: saved?.close ?? "", closed: saved?.closed ?? false };
+    }),
+    social: {
+      facebook: row.social?.facebook ?? "",
+      instagram: row.social?.instagram ?? "",
+      youtube: row.social?.youtube ?? "",
+      x: row.social?.x ?? "",
+      linkedin: row.social?.linkedin ?? "",
+    },
+    upiId: row.upiId ?? "",
+    upiName: row.upiName ?? "",
+    version: row.version,
+  };
+}
+
+/** As typed in the form, so numbers are text. */
+export interface BookingSettings {
+  quotationValidityDays: string;
+  defaultAdvancePercent: string;
+  minNoticeDays: string;
+  maxEventsPerDay: string;
+  version: number;
+}
+
+export async function getBookingSettings(ctx: BusinessContext): Promise<BookingSettings> {
+  await connectDb();
+  const row = await Settings.findOne({ businessId: ctx.businessId }).lean();
+  if (!row) throw notFound();
+  return {
+    quotationValidityDays: String(row.quotationValidityDays),
+    defaultAdvancePercent: String(row.defaultAdvancePercentBp / 100),
+    minNoticeDays: String(row.minNoticeDays),
+    maxEventsPerDay: row.maxEventsPerDay == null ? "" : String(row.maxEventsPerDay),
+    version: row.version,
+  };
 }

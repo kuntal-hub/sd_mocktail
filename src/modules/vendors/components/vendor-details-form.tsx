@@ -1,7 +1,6 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-import * as React from "react";
 import { Controller } from "react-hook-form";
 import { FormMessage } from "@/components/forms/form-message";
 import { LanguageChoice } from "@/components/forms/language-choice";
@@ -23,9 +22,8 @@ export function VendorDetailsForm({ profile, language }: { profile: VendorProfil
   const f = useTranslations("auth.fields");
   const locale = useLocale();
   const router = useRouter();
-  const [saved, setSaved] = React.useState(false);
   const save = useVersionedSave(profile.version);
-  const { form, submit, formError, errorFor, busy } = useActionForm({
+  const { form, submit, formError, errorFor, saved, busy } = useActionForm({
     schema: vendorDetails,
     defaultValues: {
       contactPerson: profile.contactPerson,
@@ -34,13 +32,9 @@ export function VendorDetailsForm({ profile, language }: { profile: VendorProfil
       locale: language,
       version: profile.version,
     },
-    action: (values) => {
-      setSaved(false);
-      return save((version) => updateVendorDetailsAction({ ...values, version }));
-    },
+    action: (values) => save((version) => updateVendorDetailsAction({ ...values, version })),
     onSuccess: (chosen) => {
       if (chosen !== locale) router.replace("/vendor/profile", { locale: chosen });
-      else setSaved(true);
     },
   });
   return (

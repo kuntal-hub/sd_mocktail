@@ -21,6 +21,8 @@
   "fileSize": "This file is too large. Please choose a smaller one.",
   "fileMissing": "The file did not arrive. Please upload it again.",
   "emailTaken": "Another record already uses this email.",
+  "link": "Paste the full link from that site, starting with https://.",
+  "upi": "Enter a UPI ID, for example yourname@okbank.",
   "chooseOne": "Choose at least one.",
   "money": "Enter an amount in rupees, for example 1,500 or 1500.50."
 }

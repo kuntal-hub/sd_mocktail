@@ -23,22 +23,15 @@ export function AccountSecurity() {
 function ChangePassword() {
   const t = useTranslations("account.security");
   const f = useTranslations("auth.fields");
-  const [done, setDone] = React.useState(false);
-  const { form, submit, formError, errorFor, busy } = useActionForm({
+  const { form, submit, formError, errorFor, saved, busy } = useActionForm({
     schema: passwordChange,
     defaultValues: { currentPassword: "", newPassword: "" },
-    action: (values) => {
-      setDone(false);
-      return changePasswordAction(values);
-    },
-    onSuccess: () => {
-      form.reset();
-      setDone(true);
-    },
+    action: changePasswordAction,
+    onSuccess: () => form.reset(),
   });
   return (
     <form onSubmit={submit} noValidate className="flex flex-col gap-5">
-      {done ? <FormMessage tone="success">{t("changed")}</FormMessage> : null}
+      {saved ? <FormMessage tone="success">{t("changed")}</FormMessage> : null}
       <FormMessage>{formError}</FormMessage>
       <Field label={t("current")} error={errorFor("currentPassword")}>
         <PasswordInput autoComplete="current-password" {...form.register("currentPassword")} />

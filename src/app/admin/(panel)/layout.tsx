@@ -1,5 +1,6 @@
 import { AdminShell } from "@/components/admin/admin-shell";
 import { ownerPage } from "@/lib/auth/page-guards";
+import { getBrand } from "@/modules/business/queries";
 import { NotificationBell } from "@/modules/notifications/components/bell";
 import { unreadCount } from "@/modules/notifications/queries";
 
@@ -8,9 +9,13 @@ export const instant = false;
 
 export default async function AdminPanelLayout({ children }: { children: React.ReactNode }) {
   const owner = await ownerPage();
-  const unread = await unreadCount(owner);
+  const [unread, brand] = await Promise.all([unreadCount(owner), getBrand(owner)]);
   return (
-    <AdminShell ownerName={owner.name} actions={<NotificationBell initial={unread} href="/admin/notifications" />}>
+    <AdminShell
+      ownerName={owner.name}
+      logo={brand.logo}
+      actions={<NotificationBell initial={unread} href="/admin/notifications" />}
+    >
       {children}
     </AdminShell>
   );

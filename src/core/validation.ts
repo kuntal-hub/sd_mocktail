@@ -108,3 +108,36 @@ export const emptyableText = (max: number) => z.string().trim().max(max, "valida
 
 /** The id of the record being edited, or "" for a new one. */
 export const recordId = z.union([z.literal(""), objectIdString]);
+
+/** A phone number that may be left empty; empty stays "". */
+export const optionalPhoneIN = z
+  .string()
+  .trim()
+  .transform((value, ctx) => {
+    if (value === "") return "";
+    const normalised = normaliseIndianMobile(value);
+    if (normalised) return normalised;
+    ctx.addIssue({ code: "custom", message: "validation.phone" });
+    return z.NEVER;
+  });
+
+/** A web address that may be left empty. With `sites`, it must lead to one of them (or a subdomain). */
+export const optionalLink = (sites?: readonly string[]) =>
+  emptyableText(500).refine((value) => {
+    if (value === "") return true;
+    if (!URL.canParse(value)) return false;
+    const { protocol, hostname, username } = new URL(value);
+    if (protocol !== "https:" || username !== "" || !hostname.includes(".")) return false;
+    return !sites || sites.some((site) => hostname === site || hostname.endsWith(`.${site}`));
+  }, "validation.link");
+
+/** A whole number typed into a text field. */
+export const wholeNumber = (min: number, max: number) =>
+  z
+    .string()
+    .trim()
+    .min(1, "validation.required")
+    .regex(/^\d+$/, "validation.wholeNumber")
+    .transform(Number)
+    .refine((n) => n >= min, "validation.zero")
+    .refine((n) => n <= max, "validation.tooLarge");

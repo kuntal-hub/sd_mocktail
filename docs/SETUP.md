@@ -72,9 +72,14 @@ If something is missing or wrong, the app stops at start-up and lists every prob
 ## 5. Run it
 
 ```bash
-pnpm seed        # creates the business record and its settings; safe to run again
-pnpm dev         # http://localhost:3000
+pnpm seed            # creates the business record and its settings; safe to run again
+pnpm owner:create    # once: asks for the owner's name, email and password (12 characters or more)
+pnpm dev             # http://localhost:3000
 ```
+
+The owner signs in at http://localhost:3000/admin/sign-in. Nothing on the website links to that page. There can be only one owner. If the password is lost, `pnpm owner:reset` sets a new one, switches two-step sign-in off and signs the owner out everywhere.
+
+After signing in, the **Setup guide** on the dashboard lists what is still missing.
 
 `pnpm seed --demo` will add clearly labelled demo data once the catalogue exists (Phase 4). Demo data is refused when `APP_ENV=production`.
 
@@ -103,14 +108,44 @@ All of these must pass before a phase is called done.
 | `BETTER_AUTH_URL` | always | Address the browser uses for this app. |
 | `EMAIL_PROVIDER` | production | `smtp` (default for production), `resend`, or `console` (development only). |
 | `EMAIL_FROM` | production | Sender, e.g. `SD Mocktail <hello@your-domain>`. |
-| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` | with `smtp` | Gmail: `smtp.gmail.com`, `465`, the Gmail address, and an **app password** (Google Account → Security → 2-Step Verification → App passwords). Gmail allows about 500 emails a day. |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` | with `smtp` | Gmail: `smtp.gmail.com`, `465`, the Gmail address, and an **app password** (steps in section 6.1). Gmail allows about 500 emails a day. |
 | `RESEND_API_KEY` | with `resend` | From resend.com. Needs your own domain verified there. |
 | `STORAGE_PROVIDER` | production | `cloudinary` in production; `local` in development only. |
-| `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | with `cloudinary` | Cloudinary console → Settings → API Keys. Also turn on **"Allow delivery of PDF and ZIP files"** in Settings → Security, or vendor documents will not open. (The Cloudinary provider is added in Phase 2.) |
+| `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | with `cloudinary` | Cloudinary console → Settings → API Keys. Also turn on **"Allow delivery of PDF and ZIP files"** in Settings → Security, or vendor documents will not open. Steps in section 6.2. |
 | `AI_PROVIDER` | optional | `none` (default) or `gemini`. |
 | `GEMINI_API_KEY`, `GEMINI_MODEL` | with `gemini` | From Google AI Studio. The model name is a setting so it can change without code changes. |
 | `CRON_SECRET` | production | 32+ random characters. The daily job sends it to `POST /api/cron/daily`. |
 | `DEFAULT_LOCALE` | optional | `en` (default) or `bn`: language for visitors whose browser gives no preference. |
+
+### 6.1 Sending real emails with Gmail
+
+Until this is done, nothing is sent: emails and sign-in codes are only printed in the terminal, and the owner panel marks them "Not sent, only logged".
+
+1. In the Google Account that should send the emails, open **Security** and turn on **2-Step Verification**. Google offers app passwords only after that.
+2. Open https://myaccount.google.com/apppasswords, type a name such as `SD Mocktail` and create the password. Google shows its 16 letters once.
+3. Fill in these lines in `.env.local` (or in the host's settings):
+
+   ```dotenv
+   EMAIL_PROVIDER=smtp
+   EMAIL_FROM="SD Mocktail <your-address@gmail.com>"
+   SMTP_HOST=smtp.gmail.com
+   SMTP_PORT=465
+   SMTP_USER=your-address@gmail.com
+   SMTP_PASS=the-16-letters-without-spaces
+   ```
+
+4. Restart the app. To test it, register a customer with an address you can read. If the email does not arrive, **Notifications → Email log** in the owner panel shows the reason.
+
+Use the app password, never the normal Gmail password, and never put it in a file that Git keeps. `.env.local` is ignored by Git.
+
+### 6.2 Storing files with Cloudinary
+
+1. Create a free account at https://cloudinary.com and open **Settings → API Keys**.
+2. Fill in `STORAGE_PROVIDER=cloudinary`, `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY` and `CLOUDINARY_API_SECRET`.
+3. In **Settings → Security**, turn on **Allow delivery of PDF and ZIP files**. Without it, vendor documents in PDF do not open.
+4. Restart the app and test it: upload a logo in **Business Profile**, and open a PDF that a test vendor uploaded.
+
+Files uploaded while `STORAGE_PROVIDER=local` stay on that computer. They are not moved to Cloudinary, so upload them again.
 
 ## 7. Putting the site online
 
@@ -141,7 +176,7 @@ Alternatives checked on 2026-12-22. Prices change, so confirm them on the host's
 
 Whichever host you choose, set every production variable from section 6, and set `APP_ENV=production`.
 
-**Daily job.** The app needs `POST /api/cron/daily` called once a day with the header `Authorization: Bearer <CRON_SECRET>` (added in Phase 2). On Vercel this is a cron entry; on other hosts use the host's scheduler or a free external scheduler.
+**Daily job.** The app needs `POST /api/cron/daily` called once a day with the header `Authorization: Bearer <CRON_SECRET>` (added in Phase 7). On Vercel this is a cron entry; on other hosts use the host's scheduler or a free external scheduler.
 
 ### 7.3 Docker
 
@@ -156,7 +191,8 @@ The image uses Next.js standalone output, runs as a non-root user, and checks `/
 
 1. Run the seed once against the production database: set `MONGODB_URI` and the other variables in your terminal, then `pnpm seed`.
 2. Open `/api/health`: it should say `"status":"ok"`.
-3. Create the owner account (Phase 2 adds the steps).
+3. In the same terminal, run `pnpm owner:create` once. It shows the name of the database first, so you can check that it is the right one.
+4. Sign in at `/admin/sign-in` and follow the Setup guide on the dashboard.
 
 ## 8. Windows and OneDrive notes
 
