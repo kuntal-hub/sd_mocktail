@@ -29,13 +29,13 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 | ID | Feature | § | Phase | Status | Where | Test |
 |---|---|---|---|---|---|---|
 | AREA-01 | One repo, one Next.js app, one deployment; four route areas | 1.1 | 1, 2 | IN PROGRESS | `src/app/[locale]/*`, `src/app/admin` | build |
-| ACC-01 | Only `owner` has admin access; owner created by CLI script only | 1.2 | 2 | PLANNED | `scripts/owner-create.ts`, `core/permissions.ts` | `owner-script.test.ts` |
+| ACC-01 | Only `owner` has admin access; owner created by CLI script only | 1.2 | 2 | DONE | `scripts/owner-create.ts`, `core/permissions.ts` | `sign-in.test.ts`, `access.test.ts` |
 | ACC-02 | Customers and vendors self-register; vendor sees only "awaiting approval" until approved | 1.2 | 2 | DONE | `/[locale]/register`, `/[locale]/vendor-register`, `/[locale]/vendor` | `registration.test.ts`, `e2e/flows/accounts.spec.ts` |
-| ACC-03 | Partners have no login | 1.2 | 2, 8 | PLANNED | no partner role; `partners` collection | `roles.test.ts` |
+| ACC-03 | Partners have no login | 1.2 | 2, 8 | IN PROGRESS | no partner role in `core/permissions.ts`; `partners` collection in Phase 8 | `permissions.test.ts` |
 | ACC-04 | No other business can register; not a marketplace | 1.2 | 2 | DONE | two registration roles only (`modules/users/service.ts`) | `registration.test.ts`, `permissions.test.ts` |
-| ACC-05 | Admin login unlinked and excluded from search engines | 1.2 | 2 | PLANNED | `/admin/sign-in`, `robots.ts`, `noindex` meta | `e2e/seo/admin-hidden.spec.ts` |
+| ACC-05 | Admin login unlinked and excluded from search engines | 1.2 | 2 | IN PROGRESS | `/admin/sign-in`, `noindex` meta; `robots.ts` in Phase 3 (3.12) | `e2e/security/headers.spec.ts` |
 | PD-01 | Host: Vercel first, code host-neutral | 1.3 | 1, 10 | IN PROGRESS | `next.config.ts`, `Dockerfile` | docker build (10) |
-| PD-02 | Sign-in: email OTP + password; phone collected, unverified | 1.3 | 2 | PLANNED | `lib/auth` | `auth.test.ts` |
+| PD-02 | Sign-in: email OTP + password; phone collected, unverified | 1.3 | 2 | DONE | `lib/auth/flows.ts` (D-092) | `sign-in.test.ts`, `registration.test.ts` |
 | PD-03 | AI only in Event Design Studio, text only, manual fallback | 1.3 | 9 | PLANNED | `modules/ai` | `ai.test.ts` |
 | PD-04 | Full EN/BN on site, customer, vendor; admin English only | 1.3 | 1, every | IN PROGRESS | `messages/`, `lib/i18n` | `tests/i18n/keys.test.ts` |
 | PD-05 | Brand palette from client document; generated logo | 1.3 | 1 | DONE | `globals.css`, `components/brand` | `contrast.test.ts` |
@@ -55,10 +55,10 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 | IMP-07 | Change orders: new revision, new snapshot, old untouched | 2 | 7 | PLANNED | `changeRequests`, `bookingSnapshots` | `e2e/journeys/j3-change-order.spec.ts` |
 | IMP-08 | UPI QR + "I have paid" (ref + screenshot), awaiting verification | 2 | 8 | PLANNED | `UpiPayPanel`, `payments` | `payments.test.ts` |
 | IMP-09 | Comparison shows owner-set public price, never vendor rate | 2 | 7, 9 | PLANNED | vendor DTOs, `/compare` | forbidden-field tests |
-| IMP-10 | Polling instead of WebSockets | 2 | 2, 9 | PLANNED | `/api/poll/*`, `usePolling` | `poll.test.ts` |
+| IMP-10 | Polling instead of WebSockets | 2 | 2, 9 | IN PROGRESS | `/api/poll/notifications`, `components/bell.tsx` (tracker in Phase 9) | `access.test.ts` |
 | IMP-11 | Print-ready HTML + browser-rendered images for Bengali | 2 | 7, 9 | PLANNED | `/print/*`, image export | `e2e/print/bengali.spec.ts` |
 | IMP-12 | Blocked dates and max events/day; customer "Check availability", owner warning | 2 | 6, 7 | PLANNED | `calendarBlocks`, `settings`, availability service | `availability.test.ts` |
-| IMP-13 | Optional authenticator 2FA for owner with recovery codes | 2 | 2 | PLANNED | Better Auth `twoFactor`, `/admin/security` | `e2e/auth/owner-2fa.spec.ts` |
+| IMP-13 | Optional authenticator 2FA for owner with recovery codes | 2 | 2 | DONE | `lib/auth/flows.ts`, `/admin/security` (D-100) | `owner-security.test.ts`, `e2e/last/owner-security.spec.ts` |
 | IMP-14 | Gallery "customer agreed to publish" flag required | 2 | 3 | PLANNED | `galleryItems.consent` | `gallery.test.ts` |
 | IMP-15 | Version checks on edits; idempotency keys on submissions and payments | 2 | 1, 6, 8 | IN PROGRESS | `lib/db/versioned.ts`, `modules/system/service.ts` (`runIdempotent`) | `scoped.test.ts`, `system.test.ts` |
 
@@ -71,22 +71,22 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 | TECH-03 | Tailwind CSS 4 + shadcn/ui, fully restyled for public/customer/vendor | 3.1 | 1 | DONE | `globals.css`, `components/ui` | visual review |
 | TECH-04 | MongoDB Atlas Free + Mongoose 9 | 3.1 | 1 | DONE | `lib/db` | integration tests |
 | TECH-05 | `mongodb` driver 7.x, single copy in lockfile | 3.1 | 1 | DONE | `package.json` overrides (7.9.1, D-003) | `pnpm why mongodb` in gate |
-| TECH-06 | Better Auth 1.7.x + mongo adapter + emailOTP + twoFactor | 3.1 | 2 | PLANNED | `lib/auth/server.ts` | `auth.test.ts` |
+| TECH-06 | Better Auth 1.7.x + mongo adapter + emailOTP + twoFactor | 3.1 | 2 | DONE | `lib/auth/server.ts` | `sign-in.test.ts`, `owner-security.test.ts` |
 | TECH-07 | Redux Toolkit only for complex builders | 3.1 | 5 | PLANNED | `src/store/*` | review |
-| TECH-08 | React Hook Form + Zod 4; same schema client and server | 3.1 | 1, 2 | IN PROGRESS | `modules/*/schema.ts`, form kit | `schema.test.ts` |
+| TECH-08 | React Hook Form + Zod 4; same schema client and server | 3.1 | 1, 2 | DONE | `modules/*/schema.ts`, `useActionForm` | `schema.test.ts`, `use-action-form.test.tsx` |
 | TECH-09 | next-intl 4 | 3.1 | 1 | DONE | `lib/i18n`, `proxy.ts` | `tests/i18n/keys.test.ts` |
 | TECH-10 | GSAP 3 + @gsap/react; Lenis on public pages only | 3.1 | 1, 3 | IN PROGRESS | `components/motion` | `check-bundles.mjs` |
 | TECH-11 | Three.js + R3F + drei: landing (and at most one other public moment) | 3.1 | 3 | PLANNED | `components/three` (D-047) | `check-bundles.mjs` |
 | TECH-12 | Recharts for admin and dashboards | 3.1 | 8 | PLANNED | `/admin`, `/admin/reports` | e2e |
-| TECH-13 | Cloudinary free plan behind a storage interface | 3.1 | 1, 2 | IN PROGRESS | `lib/storage` (local in 1; Cloudinary provider in 2.11, D-081) | `storage.test.ts` |
-| TECH-14 | Nodemailer SMTP default; Resend option | 3.1 | 1, 2 | IN PROGRESS | `lib/email` | `email.test.ts` |
+| TECH-13 | Cloudinary free plan behind a storage interface | 3.1 | 1, 2 | DONE | `lib/storage` (local and Cloudinary; not yet tried with a real account) | `storage.test.ts`, `cloudinary.test.ts` |
+| TECH-14 | Nodemailer SMTP default; Resend option | 3.1 | 1, 2 | DONE | `lib/email` (not yet tried with a real account) | `email.test.ts` |
 | TECH-15 | `@google/genai`, model name from env | 3.1 | 9 | PLANNED | `lib/ai` | `ai.test.ts` |
 | TECH-16 | Vitest, mongodb-memory-server replica set, Playwright | 3.1 | 1 | DONE | `vitest.config.mts`, `tests/setup`, `playwright.config.ts`, `scripts/e2e-server.ts` | `transaction.test.ts` |
 | TECH-17 | pnpm | 3.1 | 1 | DONE | `packageManager` field | — |
 | TECH-18 | Install and commit GSAP, Three.js and frontend-design agent skills | 3.2 | 1 | DONE | `.claude/skills/*` | files present |
 | LIM-01 | Atlas limits: no files in DB, indexed list queries, pagination, lean reads | 3.3 | 1, every | IN PROGRESS | `lib/db`, `config/limits.ts` | index review (10) |
 | LIM-02 | One daily cron; everything else computed on read | 3.3 | 7 | PLANNED | `/api/cron/daily` | `cron.test.ts` |
-| LIM-03 | Browser uploads go directly to Cloudinary (signed) | 3.3 | 2 | PLANNED | `/api/uploads/sign` | `uploads.test.ts` |
+| LIM-03 | Browser uploads go directly to Cloudinary (signed) | 3.3 | 2 | DONE | signed by a server action, sent straight from the browser (D-096) | `uploads.test.ts`, `cloudinary.test.ts` |
 | LIM-04 | Email only for important events | 3.3 | 2 | DONE | `core/notifications.ts` (email defaults per type) | `notifications.test.ts` |
 | LIM-05 | Never send names, phones, emails, addresses to Gemini | 3.3 | 9 | PLANNED | `lib/ai/prompt.ts` | `ai-pii.test.ts` |
 | LIM-06 | Limits kept in configuration, not scattered | 3.3 | 1 | DONE | `src/config/limits.ts` | review |
@@ -107,8 +107,8 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 | ARCH-01 | Folder structure with layer boundaries | 4.1 | 1 | DONE | `docs/ARCHITECTURE.md` §2 | ESLint zones |
 | ARCH-02 | `core/` has no DB, network or React imports; tested directly | 4.2 | 1 | DONE | `eslint.config.mjs` | lint |
 | ARCH-03 | Only `modules/*/service.ts` writes to the DB | 4.2 | 1, every | IN PROGRESS | ESLint rule | lint |
-| ARCH-04 | Actions/handlers: session + role, Zod, service, DTO | 4.2 | 2, every | PLANNED | `actions.ts` pattern | review + security tests |
-| ARCH-05 | Every response through a DTO; separate customer and vendor DTO types | 4.2 | 2, every | PLANNED | `modules/*/dto.ts` | forbidden-field tests |
+| ARCH-04 | Actions/handlers: session + role, Zod, service, DTO | 4.2 | 2, every | IN PROGRESS | `actions.ts` pattern | `access.test.ts`, `owner-security.test.ts`, `business.test.ts` |
+| ARCH-05 | Every response through a DTO; separate customer and vendor DTO types | 4.2 | 2, every | IN PROGRESS | `modules/*/queries.ts` return plain objects made field by field | `forbidden-fields.test.ts` |
 | ARCH-06 | Multi-collection changes in MongoDB transactions | 4.2 | 1 | DONE | `lib/db/transaction.ts` | `transaction.test.ts` |
 | ARCH-07 | Store UTC, show Asia/Kolkata; event date = calendar date + local times | 4.2 | 1 | DONE | `core/dates.ts` (D-015) | `dates.test.ts` |
 | MON-01 | Integer paise everywhere | 4.3 | 1 | DONE | `core/money.ts` (D-014) | `money.test.ts` |
@@ -180,10 +180,10 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 | A11Y-04 | Live-region announcements for price changes | 5.7 | 4, 5 | PLANNED | `PriceBreakdown` | e2e |
 | A11Y-05 | Touch targets ≥ 44 px | 5.7 | 1 | DONE | tokens | e2e size check |
 | RESP-01 | Works at 320, 360, 375, 390, 430, 768, 1024, 1440 px | 5.8 | every | PLANNED | — | Playwright viewports |
-| RESP-02 | Panels: bottom nav ≤5 items + "More" sheet on mobile | 5.8 | 2 | PLANNED | `PanelShell` | e2e |
+| RESP-02 | Panels: bottom nav ≤5 items + "More" sheet on mobile | 5.8 | 2 | IN PROGRESS | `components/panel/panel-shell.tsx` (bottom bar; the "More" sheet comes when a panel has more than five sections, Phase 6) | `e2e/flows/accounts.spec.ts` |
 | RESP-03 | Tables become cards on mobile | 5.8 | 1 | DONE | `ResponsiveTable` | e2e |
 | RESP-04 | Price summary: sticky bottom bar expanding to full breakdown | 5.8 | 1, 5 | IN PROGRESS | `PriceSummaryBar` | e2e |
-| RESP-05 | Long forms split into steps on mobile | 5.8 | 2, 6 | PLANNED | `Stepper` forms | e2e |
+| RESP-05 | Long forms split into steps on mobile | 5.8 | 2, 6 | IN PROGRESS | `Stepper` is ready; Phase 2 forms are short, the event builder uses it in Phase 6 | `ui.test.tsx` |
 
 ## §6 Assets
 
@@ -375,7 +375,7 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 | CUS-11.D | Saved items: designs and invitations | 12 | 9 | PLANNED | `/account/saved` | e2e |
 | CUS-12 | Family members (see §14.11) | 12 | 9 | PLANNED | `/account/events/[id]/family` | FAM rows |
 | CUS-13 | WhatsApp contact on every booking with booking number prefilled | 12 | 6 | PLANNED | booking page | `whatsapp.test.ts` |
-| CUS-PRIV | Customers never see internal cost, vendor rate, margin, profit, commission or partner data (pages, source, network) | 12 | 2, every | PLANNED | DTOs | forbidden-field tests (SEC-03) |
+| CUS-PRIV | Customers never see internal cost, vendor rate, margin, profit, commission or partner data (pages, source, network) | 12 | 2, every | IN PROGRESS | queries, D-101 | `forbidden-fields.test.ts`, `e2e/security/forbidden.spec.ts` |
 
 ## §13 Vendor panel
 
@@ -394,7 +394,7 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 | VEN-10.F | Customer feedback on their service | 13 | 9 | PLANNED | `/vendor/feedback` | e2e |
 | VEN-10.P | Performance: jobs completed, acceptance rate, average rating | 13 | 7 | PLANNED | `/vendor/feedback` | unit |
 | VEN-11 | Notifications and account settings | 13 | 2 | DONE | `/[locale]/vendor/notifications`, `/[locale]/vendor/profile` | `notifications.test.ts`, `e2e/flows/owner-people.spec.ts` |
-| VEN-PRIV | Vendors never see other vendors, business profit, customer selling price or totals, or price controls | 13 | 2, 7 | PLANNED | vendor DTOs, guards | forbidden-field + cross-vendor tests |
+| VEN-PRIV | Vendors never see other vendors, business profit, customer selling price or totals, or price controls | 13 | 2, 7 | IN PROGRESS | queries, guards, D-101 | `forbidden-fields.test.ts`, `e2e/security/forbidden.spec.ts`, `uploads.test.ts` |
 
 ## §14 Customer attraction features
 
@@ -488,7 +488,7 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 | ADM-NAV-26 | Notifications | 15.1 | 2 | DONE | `/admin/notifications` | `e2e/flows/accounts.spec.ts` |
 | ADM-NAV-27 | Settings | 15.1 | 2 | DONE | `/admin/settings` | `e2e/flows/owner-business.spec.ts` |
 | ADM-NAV-28 | Business Profile | 15.1 | 2, 3 | IN PROGRESS | `/admin/business-profile` | `e2e/flows/owner-business.spec.ts` |
-| ADM-NAV-29 | Security & Permissions | 15.1 | 2 | PLANNED | `/admin/security` | e2e |
+| ADM-NAV-29 | Security & Permissions | 15.1 | 2 | DONE | `/admin/security` | `e2e/flows/owner-business.spec.ts`, `e2e/last/owner-security.spec.ts` |
 | ADM-NAV-30 | Backup & Export | 15.1 | 8, 10 | PLANNED | `/admin/backup` | e2e + restore test |
 | ADM-01 | Dashboard metrics, monthly revenue chart, booking analytics, "Needs attention" list; every number opens its list and explains its definition | 15.1 | 8 | PLANNED | `/admin` | e2e |
 | ADM-02.a | Customers: add, edit, view, block | 15.1 | 2 | DONE | `/admin/customers` | `people-admin.test.ts`, `e2e/flows/owner-people.spec.ts` |
@@ -523,7 +523,7 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 | SET-10 | Setting: AI limits | 15.1 | 9 | PLANNED | `settings.ai` | unit |
 | SET-11 | Setting: notification templates | 15.1 | 2 | DONE | `/admin/notifications?view=wording` | `notifications.test.ts` |
 | SET-12 | Setting: default timeline | 15.1 | 9 | PLANNED | `settings.defaultTimeline` | unit |
-| ADM-04 | Security: active sessions, two-step login, sign-in history, audit log, read-only role table | 15.1 | 2 | PLANNED | `/admin/security` | e2e |
+| ADM-04 | Security: active sessions, two-step login, sign-in history, audit log, read-only role table | 15.1 | 2 | DONE | `/admin/security` (D-100) | `owner-security.test.ts`, `e2e/last/owner-security.spec.ts` |
 | ADM-05 | Referrals (off by default; codes; reward records approved by owner; discount or payout; counted once) | 15.1 | 8 | PLANNED | `/admin/referrals`, `referrals` | `referrals.test.ts` |
 | ADM-06 | Setup guide checklist: profile, rates, dishes, packages, photos, policies, UPI | 15.1 | 2, 8 | IN PROGRESS | `/admin/setup` (items light up as features land) | `business.test.ts`, `e2e/flows/owner-business.spec.ts` |
 | ADM-07 | Global search by name, phone, booking or enquiry number | 15.1 | 7 | PLANNED | `/admin/search` (D-071) | `search.test.ts` |
@@ -653,8 +653,8 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 | NTF-O08 | Owner: new review | 17.1 | 9 | PLANNED | `notify()` | unit |
 | NTF-O09 | Owner: new vendor registration | 17.1 | 2 | DONE | `users/service.ts` → `notify()` | `notifications.test.ts` |
 | CH-01 | In-app: stored, read/unread, links to the right page, recipient's language | 17.2 | 2 | DONE | `modules/notifications` (list, bell) | `notifications.test.ts`, `e2e/flows/accounts.spec.ts` |
-| CH-02 | Email: OTP, enquiry, quotation ready/revised, confirmed, payment verified, reminders, new assignment, owner alerts; bilingual branded templates | 17.2 | 2, 6, 7, 8 | PLANNED | `lib/email/templates` | `email-templates.test.ts` |
-| CH-03 | Email via interface; SMTP default; Resend needs domain; failure logged, resendable, never breaks the action | 17.2 | 2 | PLANNED | `lib/email`, `emailLog` (D-065) | `email.test.ts` |
+| CH-02 | Email: OTP, enquiry, quotation ready/revised, confirmed, payment verified, reminders, new assignment, owner alerts; bilingual branded templates | 17.2 | 2, 6, 7, 8 | IN PROGRESS | `modules/notifications` (account, vendor and owner messages; bookings and payments with their phases) | `notifications.test.ts`, `email.test.ts` |
+| CH-03 | Email via interface; SMTP default; Resend needs domain; failure logged, resendable, never breaks the action | 17.2 | 2 | DONE | `lib/email`, `emailLog`, `/admin/notifications` (D-095) | `notifications.test.ts`, `email.test.ts` |
 | CH-04 | Owner switches notification types on/off and edits wording | 17.2 | 2 | DONE | `/admin/notifications?view=wording` | `notifications.test.ts`, `e2e/flows/accounts.spec.ts` |
 | WA-01 | WhatsApp click-to-chat | 17.3 | 3 | PLANNED | `lib/whatsapp.ts` | unit |
 | WA-02 | Share booking information | 17.3 | 7 | PLANNED | booking page | e2e |
@@ -686,7 +686,7 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 | ID | Feature | § | Phase | Status | Where | Test |
 |---|---|---|---|---|---|---|
 | ENT-01 | Businesses, Users, Partners, Customers, Vendors collections; customer may have no user | 19.1 | 1, 2, 8 | IN PROGRESS | DATA-MODEL §1–3 | model tests |
-| ENT-02 | Roles fixed in code with permission map | 19.1 | 1, 2 | IN PROGRESS | `core/permissions.ts` | `permissions.test.ts` |
+| ENT-02 | Roles fixed in code with permission map | 19.1 | 1, 2 | DONE | `core/permissions.ts` | `permissions.test.ts` |
 | ENT-03 | Service Categories (subcategories via `parentId`), Services | 19.1 | 3 | PLANNED | DATA-MODEL §4 | model tests |
 | ENT-04 | Service Pricing Rules, Vendor Rate Cards, Vendor Availability | 19.1 | 4, 7 | PLANNED | DATA-MODEL §4, §7 | model tests |
 | ENT-05 | Packages with services and rules embedded | 19.1 | 5 | PLANNED | DATA-MODEL §4 | model tests |
@@ -703,13 +703,13 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 | ENT-16 | Common fields; TTL indexes for expiring data; small audit logs (changed fields only) | 19.1 | 1 | DONE | `base-plugin`, `core/audit.ts` | `audit.test.ts` |
 | SEC-01 | Every page, action and route checks session, role and ownership on the server; not `proxy.ts` alone | 19.2 | 2, every | IN PROGRESS | `lib/auth/guards.ts`, `page-guards.ts` | `tests/security/access.test.ts` |
 | SEC-02 | Guessing another record's ID returns "Not found" | 19.2 | 2, every | IN PROGRESS | guards, `/api/files/[assetId]` | `access.test.ts`, `uploads.test.ts` |
-| SEC-03 | Forbidden-field tests over all customer, vendor, public responses and rendered pages | 19.2 | 2, every | PLANNED | `tests/security/forbidden-fields.test.ts`, `e2e/security/forbidden.spec.ts` | itself |
-| SEC-04 | MongoDB rate limits on sign-in, OTP, registration, contact, enquiry, RSVP, uploads, AI; OTP 10 min, 5 attempts, hashed | 19.2 | 2, 3, 6, 9 | PLANNED | `lib/rate-limit.ts` (D-066) | `rate-limit.test.ts` |
+| SEC-03 | Forbidden-field tests over all customer, vendor, public responses and rendered pages | 19.2 | 2, every | IN PROGRESS | `tests/setup/forbidden.ts` (D-101) | `forbidden-fields.test.ts`, `e2e/security/forbidden.spec.ts` |
+| SEC-04 | MongoDB rate limits on sign-in, OTP, registration, contact, enquiry, RSVP, uploads, AI; OTP 10 min, 5 attempts, hashed | 19.2 | 2, 3, 6, 9 | IN PROGRESS | `lib/rate-limit.ts` (D-066): sign-in, codes, registration, uploads so far | `rate-limit.test.ts`, `sign-in.test.ts` |
 | SEC-05 | Sign-up and reset never reveal whether an email exists | 19.2 | 2 | DONE | D-068, `modules/users/service.ts` | `sign-in.test.ts`, `registration.test.ts` |
-| SEC-06 | Secure cookies, CSRF, security headers, CSP allowing Cloudinary and map | 19.2 | 2, 3 | PLANNED | `next.config.ts`, `proxy.ts` (D-061) | `headers.spec.ts` |
+| SEC-06 | Secure cookies, CSRF, security headers, CSP allowing Cloudinary and map | 19.2 | 2, 3 | DONE | `next.config.ts`, server actions (D-099) | `e2e/security/headers.spec.ts`, `rules.test.ts` |
 | SEC-07 | Upload type and size validated when signing; private files via expiring links | 19.2 | 2 | DONE | `modules/media`, `lib/storage`, `/api/files/[assetId]` (D-096) | `uploads.test.ts`, `media.test.ts` |
 | SEC-08 | Clean user text; prevent query injection; CSV formula-injection protection | 19.2 | 1, 8 | IN PROGRESS | `lib/sanitize.ts`, `lib/csv.ts` | `csv.test.ts`, `sanitize.test.ts` |
-| SEC-09 | Audit log: sign-ins, price changes, status corrections, payments, voids, refunds, approvals, blocks, exports, settings | 19.2 | 1, 2, every | IN PROGRESS | `auditLogs` | `audit.test.ts` |
+| SEC-09 | Audit log: sign-ins, price changes, status corrections, payments, voids, refunds, approvals, blocks, exports, settings | 19.2 | 1, 2, every | IN PROGRESS | `auditLogs`, `/admin/security` | `audit.test.ts`, `owner-security.test.ts` |
 | SEC-10 | `pnpm owner:create` prompts in terminal, refuses a second owner; `pnpm owner:reset` | 19.2 | 2 | DONE | `scripts/owner-*.ts`; the services behind them are tested, the terminal prompts are not | `sign-in.test.ts` |
 | SEC-11 | Blocked users signed out at once | 19.2 | 2 | DONE | D-067, `setCustomerBlockedByOwner()` | `sign-in.test.ts`, `people-admin.test.ts`, `e2e/flows/owner-people.spec.ts` |
 | SEC-12 | Registration consent linked to privacy policy; deletion removes personal details, keeps financial records | 19.2 | 2 | DONE | register form, `deleteCustomerAccount()`, the button on `/admin/customers/[id]` | `customer-profile.test.ts`, `e2e/flows/owner-people.spec.ts` |
@@ -718,7 +718,7 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 | BAK-03 | `pnpm backup` and `pnpm restore`; restore tested into an empty DB | 19.3 | 8, 10 | PLANNED | `scripts/backup.ts`, `scripts/restore.ts` | `restore.test.ts` |
 | BAK-04 | SETUP explains Atlas snapshots if the free plan offers them | 19.3 | 10 | PLANNED | `docs/SETUP.md` | review |
 | ERR-01 | Empty form | 19.4 | 1, 6, 10 | IN PROGRESS | form kit | e2e |
-| ERR-02 | Invalid phone | 19.4 | 2 | PLANNED | `PhoneInput`, schema | unit |
+| ERR-02 | Invalid phone | 19.4 | 2 | DONE | `PhoneInput`, schema | `validation.test.ts`, `ui.test.tsx` |
 | ERR-03 | Invalid date | 19.4 | 6 | PLANNED | date schema | unit |
 | ERR-04 | Negative quantity | 19.4 | 4 | PLANNED | engine + schema | property test |
 | ERR-05 | Zero quantity | 19.4 | 4 | PLANNED | engine + schema | property test |
@@ -727,7 +727,7 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 | ERR-08 | Duplicate submit | 19.4 | 6 | PLANNED | idempotency | `idempotency.test.ts` |
 | ERR-09 | Deleted (archived) service | 19.4 | 4, 6 | PLANNED | SRV-07 | `archive.test.ts` |
 | ERR-10 | Unavailable vendor | 19.4 | 7 | PLANNED | assignments | unit |
-| ERR-11 | Unauthorised access | 19.4 | 2 | PLANNED | guards | `access.test.ts` |
+| ERR-11 | Unauthorised access | 19.4 | 2 | DONE | guards | `access.test.ts`, `e2e/flows/accounts.spec.ts` |
 | ERR-12 | Lost connection | 19.4 | 5, 6 | PLANNED | local drafts | `e2e/builder/offline.spec.ts` |
 | ERR-13 | Expired session during a long form (back to same step, data intact) | 19.4 | 6 | PLANNED | re-auth dialog | e2e |
 | ERR-14 | Two people editing | 19.4 | 1, 7 | IN PROGRESS | version checks | `concurrency.test.ts` |
@@ -745,7 +745,7 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 | TP-02 | Packages list (Catering Base Package; 10→14 items; new slab; guest change; serving options; add/remove service; save/reopen; template unchanged) | 20 | 5 | PLANNED | — | `e2e/lists/packages.spec.ts` |
 | TP-03 | Build My Own Event list (50/100/300/500/800 guests; multiple services; over budget; alternatives) | 20 | 6 | PLANNED | — | `e2e/lists/bme.spec.ts` |
 | TP-04 | Finance list (advance … profit distribution) | 20 | 8 | PLANNED | — | `tests/integration/finance-list.test.ts` |
-| TP-05 | Roles list (no internal cost for customer; vendor isolation; owner-only admin; pending/suspended vendors no access) | 20 | 2, 7 | PLANNED | — | `tests/security/roles.test.ts` |
+| TP-05 | Roles list (no internal cost for customer; vendor isolation; owner-only admin; pending/suspended vendors no access) | 20 | 2, 7 | IN PROGRESS | guards; vendor assignments in Phase 7 | `access.test.ts`, `forbidden-fields.test.ts` |
 | TP-06 | Errors list (all of §19.4) | 20 | 6, 10 | PLANNED | — | `e2e/lists/errors.spec.ts` |
 | J-01 | Journey 1: 800-guest wedding → vendor quotes → quotation → change → revision → accept → UPI advance → verify → assign → progress → complete → balance → review → correct profit | 20 | 7, 8, 9, 10 | PLANNED | — | `e2e/journeys/j1.spec.ts` |
 | J-02 | Journey 2: Catering Base Package only, in Bengali, on a 360 px phone | 20 | 6 | PLANNED | — | `e2e/journeys/j2.spec.ts` |
@@ -758,7 +758,7 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 | ID | Feature | § | Phase | Status | Where | Test |
 |---|---|---|---|---|---|---|
 | OOS-01 | Not built: payment gateway, WhatsApp API, SMS OTP, partner login, other business registration, marketplace, native apps, AI image generation | 21 | 10 | PLANNED | (absence confirmed in Phase 10 review) | review |
-| OOS-02 | Clean interfaces so gateway, SMS and WhatsApp providers can be added later | 21 | 2, 8 | PLANNED | `lib/email`, notification channels, payment method enum | review |
+| OOS-02 | Clean interfaces so gateway, SMS and WhatsApp providers can be added later | 21 | 2, 8 | IN PROGRESS | `lib/email`, `core/notifications.ts`; payments in Phase 8 | review |
 | ASM-01 | A-1 Food + Serving includes serving unless separate charging chosen | 22 | 4 | PLANNED | DECISIONS A-1 | remind at end of 4, 7, 8 |
 | ASM-02 | A-2 Premium dishes add a per-plate surcharge | 22 | 4 | PLANNED | DECISIONS A-2 | remind |
 | ASM-03 | A-3 Water, papad, paan masala count toward slab unless switched off | 22 | 4 | PLANNED | DECISIONS A-3 | remind |

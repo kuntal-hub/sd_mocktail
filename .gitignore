@@ -22,7 +22,7 @@ assets/**
 
 # local development storage (STORAGE_PROVIDER=local) and database (pnpm db:local)
 .local-storage/
-.local-db/
+.local-db*/
 
 # tests
 coverage/

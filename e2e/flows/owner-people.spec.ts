@@ -118,7 +118,8 @@ test("the owner adds, finds, changes and blocks a customer", async ({ page, appL
   await page.getByRole("button", { name: "Search" }).click();
   await expect(page).toHaveURL(/q=/);
   await page.getByRole("link", { name: "Ananya Test" }).filter({ visible: true }).click();
-  await expect(page.getByLabel("Email")).toHaveValue(email);
+  await expect(page.getByRole("heading", { level: 1, name: "Ananya Test" })).toBeVisible();
+  await expect(page.locator("input[name=email]").filter({ visible: true })).toHaveValue(email);
 
   await page.getByRole("button", { name: "Block", exact: true }).click();
   await page.getByRole("alertdialog").getByRole("button", { name: "Block" }).click();

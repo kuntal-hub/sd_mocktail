@@ -36,7 +36,7 @@ Open a second terminal and leave this running:
 pnpm db:local
 ```
 
-It prints a line such as `MONGODB_URI=mongodb://127.0.0.1:27017/?replicaSet=...`. Copy that line into `.env.local` (next section). Data stays in the git-ignored `.local-db/` folder between runs. If port 27017 is busy, set `LOCAL_DB_PORT` (for example `$env:LOCAL_DB_PORT=27018` in PowerShell) and use the new address it prints.
+It prints a line such as `MONGODB_URI=mongodb://127.0.0.1:27017/?replicaSet=...`. Copy that line into `.env.local` (next section). Data stays in the git-ignored `.local-db/` folder between runs. If port 27017 is busy, set `LOCAL_DB_PORT` (for example `$env:LOCAL_DB_PORT=27018` in PowerShell) and use the new address it prints. Each port keeps its own data folder (for example `.local-db-27018/`).
 
 ### Option B: MongoDB Atlas free cluster (same as production)
 

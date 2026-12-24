@@ -15,7 +15,7 @@ import {
 
 /** SEC-01, SEC-02: every role against every guard. */
 const request = vi.hoisted(() => ({ headers: new Headers() }));
-vi.mock("next/headers", () => ({ headers: async () => request.headers }));
+vi.mock("next/headers", () => ({ headers: async () => request.headers, cookies: async () => ({ set: () => {}, toString: () => request.headers.get("cookie") ?? "" }) }));
 vi.mock("@/lib/email", async () => (await import("../setup/outbox")).emailMock);
 
 let ctx: BusinessContext;

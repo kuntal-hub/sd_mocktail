@@ -64,7 +64,7 @@ export const ADMIN_GROUPS: AdminGroup[] = [
     items: [
       { label: "Settings", href: "/admin/settings" },
       { label: "Business Profile", href: "/admin/business-profile" },
-      { label: "Security & Permissions" },
+      { label: "Security & Permissions", href: "/admin/security" },
       { label: "Backup & Export" },
     ],
   },

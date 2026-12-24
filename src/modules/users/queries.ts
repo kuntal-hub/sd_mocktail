@@ -3,7 +3,8 @@ import type { Types } from "mongoose";
 import type { Role } from "@/core/permissions";
 import { connectDb } from "@/lib/db/mongoose";
 import type { BusinessContext } from "@/lib/db/scoped";
-import { PendingRegistration, User } from "./model";
+import { describeDevice } from "./device";
+import { PendingRegistration, Session, User } from "./model";
 
 export interface AuthUser {
   id: Types.ObjectId;
@@ -34,6 +35,40 @@ export async function findAuthUserByEmail(ctx: BusinessContext, email: string): 
 export async function ownerExists(ctx: BusinessContext): Promise<boolean> {
   await connectDb();
   return (await User.exists({ businessId: ctx.businessId, role: "owner" })) !== null;
+}
+
+/** Names by user id, for lists only the owner sees. */
+export async function findPeople(ctx: BusinessContext, ids: Types.ObjectId[]): Promise<Map<string, string>> {
+  if (ids.length === 0) return new Map();
+  await connectDb();
+  const rows = await User.find({ _id: { $in: ids }, businessId: ctx.businessId }, { name: 1 }).lean();
+  return new Map(rows.map((r) => [r._id.toHexString(), r.name]));
+}
+
+export interface DeviceSession {
+  id: string;
+  device: string;
+  signedInAt: Date;
+  current: boolean;
+}
+
+/** The devices a person is signed in on: this one first, then the newest. */
+export async function listSessions(userId: Types.ObjectId, currentId: string): Promise<DeviceSession[]> {
+  await connectDb();
+  const rows = await Session.find(
+    { userId, expiresAt: { $gt: new Date() } },
+    { userAgent: 1, createdAt: 1 },
+  )
+    .sort({ createdAt: -1 })
+    .lean();
+  return rows
+    .map((r) => ({
+      id: r._id.toHexString(),
+      device: describeDevice(r.userAgent),
+      signedInAt: r.createdAt,
+      current: r._id.toHexString() === currentId,
+    }))
+    .sort((a, b) => Number(b.current) - Number(a.current));
 }
 
 export const hashToken = (token: string) => createHash("sha256").update(token).digest("hex");

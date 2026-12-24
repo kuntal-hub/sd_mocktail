@@ -74,3 +74,27 @@ describe("design rules in source", () => {
     expect(problems).toEqual([]);
   });
 });
+
+describe("security rules in source", () => {
+  it("never inserts HTML as text (SEC-08)", () => {
+    const problems = sources.flatMap(({ file, lines }) =>
+      lines.flatMap((line, i) => (/dangerouslySetInnerHTML|\.innerHTML\s*=/.test(line) ? [`${file}:${i + 1}`] : [])),
+    );
+    expect(problems).toEqual([]);
+  });
+
+  it("has no address that changes data on the strength of the sign-in cookie (SEC-06)", () => {
+    // Changes go through server actions, where Next.js compares the website a request came from.
+    // A route that must accept POST belongs here with what protects it instead of the cookie.
+    const PROTECTED: Record<string, string> = {
+      "app/api/dev-storage/[...key]/route.ts": "a signature for one file; answers 404 in production",
+    };
+    const changing = sources
+      .filter(({ file, lines }) => {
+        if (!/[\\/]route\.ts$/.test(file)) return false;
+        return /export\s+(async\s+function|const|function)\s+(POST|PUT|PATCH|DELETE)\b/.test(lines.join("\n"));
+      })
+      .map(({ file }) => file.replaceAll("\\", "/"));
+    expect(changing).toEqual(Object.keys(PROTECTED));
+  });
+});

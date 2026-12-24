@@ -14,7 +14,8 @@ export default defineConfig({
   },
   test: {
     // next-intl imports "next/server" without an extension; let Vite resolve it instead of Node's ESM loader.
-    server: { deps: { inline: ["next-intl"] } },
+    // better-auth sets its cookies through "next/headers"; inlined, it uses the one a test provides.
+    server: { deps: { inline: ["next-intl", /better-auth\/dist\/integrations/] } },
     projects: [
       {
         extends: true,

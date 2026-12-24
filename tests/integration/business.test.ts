@@ -23,7 +23,7 @@ import { startRegistration } from "@/modules/users/service";
 import { clearAccounts, customerData, headersFor, outbox, registerCustomer, registerVendor, setupBusiness, uniqueEmail } from "../setup/auth";
 
 const state = vi.hoisted(() => ({ headers: new Headers(), storage: null as unknown }));
-vi.mock("next/headers", () => ({ headers: async () => state.headers }));
+vi.mock("next/headers", () => ({ headers: async () => state.headers, cookies: async () => ({ set: () => {}, toString: () => state.headers.get("cookie") ?? "" }) }));
 vi.mock("next/cache", () => ({ refresh: () => undefined }));
 vi.mock("@/lib/email", async () => (await import("../setup/outbox")).emailMock);
 vi.mock("@/lib/storage", async (original) => ({ ...(await original<object>()), getStorage: () => state.storage }));

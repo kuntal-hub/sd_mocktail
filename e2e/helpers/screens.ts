@@ -11,6 +11,7 @@ export async function expectAccessible(page: Page, name: string) {
 
 /** Checks a finished screen and keeps a picture of it in e2e/.screenshots/. */
 export async function shot(page: Page, info: TestInfo, name: string) {
+  await expect(page, "the new page has its title").toHaveTitle(/\S/); // it can arrive after the content
   await expectNoHorizontalScroll(page);
   await expectAccessible(page, name);
   await page.screenshot({ path: `e2e/.screenshots/${name}-${info.project.name}.png`, fullPage: true });

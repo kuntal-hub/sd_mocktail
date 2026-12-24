@@ -4,11 +4,30 @@ import createNextIntlPlugin from "next-intl/plugin";
 const withNextIntl = createNextIntlPlugin("./src/lib/i18n/request.ts");
 
 /**
- * Baseline security headers for every response (SEC-06).
- * The Content Security Policy is added in Phase 2 (panels, nonce-based) and
- * Phase 3 (public pages, no nonce) as decided in D-061.
+ * One Content Security Policy for every page (D-099). Next.js prepares part of each page in advance,
+ * and its docs say one-time script codes (nonces) cannot work with that, so inline scripts stay
+ * allowed. What this stops: scripts, forms, frames and data going to or coming from other sites.
  */
+const contentSecurityPolicy = [
+  "default-src 'self'",
+  // React needs eval in development only.
+  `script-src 'self' 'unsafe-inline'${process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : ""}`,
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob: https://res.cloudinary.com",
+  "media-src 'self' blob: https://res.cloudinary.com",
+  "font-src 'self'",
+  "connect-src 'self' https://api.cloudinary.com", // uploads go straight there
+  "frame-src https://www.google.com", // the map on the contact page (Phase 3)
+  "worker-src 'self' blob:",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "frame-ancestors 'none'",
+].join("; ");
+
+/** Security headers for every response (SEC-06). */
 const securityHeaders = [
+  { key: "Content-Security-Policy", value: contentSecurityPolicy },
   { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" },
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
@@ -25,9 +44,12 @@ const nextConfig: NextConfig = {
   // Next 16 Cache Components: "use cache", cacheTag, updateTag (D-060).
   cacheComponents: true,
   partialPrefetching: true,
+  // `next dev` would write an AGENTS.md; this project keeps its instructions in CLAUDE.md.
+  agentRules: false,
   poweredByHeader: false,
   reactStrictMode: true,
   experimental: {
+    agentUpgrade: false,
     // Two root layouts ([locale] and admin) need one 404 for unmatched URLs (D-077).
     globalNotFound: true,
   },

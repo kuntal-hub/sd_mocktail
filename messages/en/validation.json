@@ -13,6 +13,7 @@
   "zero": "The number must be at least 1.",
   "tooLarge": "This number is too large. Please check it.",
   "passwordShort": "Use at least 8 characters.",
+  "ownerPasswordShort": "Use at least 12 characters.",
   "code": "Enter the 6 digits from the email.",
   "consent": "Please accept the privacy policy to continue.",
   "pin": "Enter the 6-digit PIN code, or leave it empty.",

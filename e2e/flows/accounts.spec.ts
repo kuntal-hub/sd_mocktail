@@ -68,6 +68,13 @@ test("a customer looks after their own account", async ({ page, appLocale }, inf
   const t = accountText(appLocale);
   const f = authText(appLocale).fields;
   const email = await registerCustomer(page, appLocale);
+  // The bottom bar on phones and tablets, the row under the header on wide screens.
+  const panel = panelText(appLocale);
+  const sections = page.getByRole("navigation", { name: panel.sections });
+  await sections.getByRole("link", { name: panel.account.profile }).click();
+  await expect(page).toHaveURL(new RegExp(`/${appLocale}/account/profile$`));
+  await expect(sections.getByRole("link", { name: panel.account.profile })).toHaveAttribute("aria-current", "page");
+  // Next.js keeps the pages before this one hidden in the document; a fresh load leaves one form.
   await page.goto(`/${appLocale}/account/profile`);
   await expect(page.getByLabel(f.email)).toHaveValue(email);
 
@@ -171,13 +178,21 @@ test("a forgotten password can be replaced", async ({ page, appLocale }, info) =
 });
 
 test("a new vendor sees only the waiting screen", async ({ page, appLocale }, info) => {
-  await registerVendor(page, appLocale);
+  const email = await registerVendor(page, appLocale);
   const t = panelText(appLocale);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(t.vendor.status.pending.title);
   await expect(page.getByRole("navigation", { name: t.sections })).toHaveCount(0);
   await shot(page, info, "vendor-pending");
   await expectRefused(page, `/${appLocale}/account`, "PanelShell");
   await expectRefused(page, "/admin", "AdminShell");
+
+  await page.goto(`/${appLocale}/vendor`);
+  await signOut(page, appLocale);
+  await page.goto(`/${appLocale}/vendor`);
+  await expect(page).toHaveURL(/login\?next=/);
+  await signIn(page, appLocale, email, PASSWORD, "vendor-login");
+  await expect(page).toHaveURL(new RegExp(`/${appLocale}/vendor$`));
+  await expect(page.getByRole("heading", { level: 1 }).filter({ visible: true })).toHaveText(t.vendor.status.pending.title);
 });
 
 test("mistakes are explained next to the field and nothing typed is lost", async ({ page, appLocale }, info) => {

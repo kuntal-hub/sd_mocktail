@@ -43,6 +43,7 @@
   "security": {
     "title": "Password and devices",
     "current": "Current password",
+    "ownerHint": "At least 12 characters.",
     "change": "Change password",
     "changed": "Your password is changed. Other devices were signed out.",
     "othersTitle": "Other devices",

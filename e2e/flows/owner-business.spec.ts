@@ -24,6 +24,7 @@ test("the business profile, settings and setup guide", async ({ page }, info) =>
 
   await page.goto("/admin/business-profile");
   await page.getByLabel("Monday: opens at").fill("10:00");
+  await page.getByLabel("Monday: closes at").fill(""); // the test below may have saved a time
   await page.getByLabel("UPI ID").fill("not a upi id");
   await page.getByRole("button", { name: "Save changes" }).click();
   await expect(page.getByLabel("UPI ID")).toHaveAttribute("aria-invalid", "true");
@@ -68,7 +69,9 @@ test("a new name and logo show on the sign-in page at once", async ({ page, brow
   await visitor.reload();
   const picture = header.locator("img");
   await expect(picture).toBeVisible();
-  expect(await picture.evaluate((img: HTMLImageElement) => img.naturalWidth), "the picture really loads").toBeGreaterThan(0);
+  await expect
+    .poll(() => picture.evaluate((img: HTMLImageElement) => img.naturalWidth), { message: "the picture really loads" })
+    .toBeGreaterThan(0);
   await visitor.screenshot({ path: `e2e/.screenshots/login-own-logo-${info.project.name}.png` });
   await shot(page, info, "admin-business-own-logo");
 
@@ -76,12 +79,38 @@ test("a new name and logo show on the sign-in page at once", async ({ page, brow
   await save();
   await page.getByRole("button", { name: "Use Rim mark" }).click();
   await page.getByRole("alertdialog").getByRole("button", { name: "Use Rim mark" }).click();
+  // First the question goes away: while it is open, the page behind it is hidden from getByRole.
+  await expect(page.getByRole("alertdialog")).toHaveCount(0);
   await expect(page.getByRole("heading", { name: "Your own logo" })).toHaveCount(0);
+  await expect(page.getByText("Your logo is in use."), "that file is gone").toHaveCount(0);
   await visitor.reload();
   await expect(header.getByText(original)).toBeVisible();
   await expect(header.locator("img")).toHaveCount(0);
   await visitorContext.close();
 
+  await page.goto("/admin/security?view=changes&kind=settings");
+  const log = page.getByRole("table");
+  await expect(log.getByText("Monday, close 20:00, open 10:00; Sunday, closed").first()).toBeVisible();
+  await expect(log.getByText("Logo picture:").first()).toBeVisible();
+  // {business} in a message template is the owner's own text, so look for stored records and ids.
+  await expect(log.getByText(/\{"|\[\{|\[object|\b[0-9a-f]{24}\b/), "no code in the change log").toHaveCount(0);
+  await shot(page, info, "admin-change-log-filled");
+
   await page.goto("/admin/setup");
   await expect(page.getByRole("listitem").filter({ hasText: "Business profile" }).getByText("Done")).toBeVisible();
+});
+
+test("the security page: sign-in, history, change log and roles", async ({ page }, info) => {
+  await page.goto("/admin/security");
+  await expect(page.getByText("This device")).toBeVisible();
+  await shot(page, info, "admin-security");
+  await page.getByRole("link", { name: "Sign-in history" }).click();
+  await expect(page.getByText("Signed in", { exact: true }).filter({ visible: true }).first()).toBeVisible();
+  await shot(page, info, "admin-sign-ins");
+  await page.getByRole("link", { name: "Change log" }).click();
+  await expect(page.getByRole("link", { name: "Everything" })).toHaveAttribute("aria-current", "page");
+  await shot(page, info, "admin-change-log");
+  await page.getByRole("link", { name: "Who can do what" }).click();
+  await expect(page.getByRole("row", { name: "Costs, profit and reports No No Yes" })).toBeVisible();
+  await shot(page, info, "admin-roles");
 });

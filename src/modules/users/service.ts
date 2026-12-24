@@ -364,6 +364,12 @@ export async function setUserBlocked(
   if (blocked) await Session.deleteMany({ userId });
 }
 
+/** Signs one device out. False when this person has no such device. */
+export async function deleteSession(userId: Types.ObjectId, sessionId: Types.ObjectId): Promise<boolean> {
+  await connectDb();
+  return (await Session.deleteOne({ _id: sessionId, userId })).deletedCount === 1;
+}
+
 export async function deleteOtherSessions(userId: Types.ObjectId, keepSessionId: string): Promise<number> {
   await connectDb();
   const result = await Session.deleteMany({

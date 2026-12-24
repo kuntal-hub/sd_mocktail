@@ -1,4 +1,7 @@
 import { z } from "zod";
+
+// Zod otherwise tries `eval` once to see if it may; the Content Security Policy refuses and reports it.
+z.config({ jitless: true });
 import { isLocalDate, isLocalTime } from "./dates";
 import { parseRupees } from "./money";
 

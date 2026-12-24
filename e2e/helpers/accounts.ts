@@ -71,9 +71,9 @@ export async function registerVendor(page: Page, locale: AppLocale, email = uniq
   return email;
 }
 
-export async function signIn(page: Page, locale: AppLocale, email: string, password = PASSWORD) {
+export async function signIn(page: Page, locale: AppLocale, email: string, password = PASSWORD, door = "login") {
   const t = authText(locale);
-  await page.goto(`/${locale}/login`);
+  await page.goto(`/${locale}/${door}`);
   await page.getByLabel(t.fields.email).fill(email);
   await page.getByLabel(t.fields.password, { exact: true }).fill(password);
   await page.getByRole("button", { name: t.login.submit, exact: true }).click();

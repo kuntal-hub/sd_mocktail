@@ -9,10 +9,9 @@ import { ask, askNewPassword, requireTerminal } from "./lib/prompt";
 
 loadEnvFiles();
 
-const OWNER_PASSWORD_MIN = 12;
-
 async function main(): Promise<void> {
   const { getEnv } = await import("../src/lib/env");
+  const { OWNER_PASSWORD_MIN } = await import("../src/modules/users/schema");
   const { disconnectDb } = await import("../src/lib/db/mongoose");
   const { getBusinessContext } = await import("../src/modules/business/queries");
   const { ownerExists } = await import("../src/modules/users/queries");

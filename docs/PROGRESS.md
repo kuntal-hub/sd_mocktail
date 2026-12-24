@@ -25,7 +25,10 @@ Done: planning read, the user's answers recorded (D-091), packages added (better
 2.10, 2.15 done: customer profile (details, addresses, email choices, password, other devices, deletion request) and notifications (in-app, email, bell, owner wording and email log) (D-095).
 2.11, 2.12, 2.13 done: signed uploads with local and Cloudinary storage, private files, vendor profile and documents, the owner's customer and vendor lists with search, add, edit, block, approve, reject, suspend and "remove personal details" (D-096, D-097).
 2.14, 2.18 done: business profile with logo choice and upload, booking settings, setup guide; name and logo reach the panels, sign-in pages and emails (D-098). Gmail, Cloudinary and owner steps are in SETUP.md.
-Next step: 2.16 security with 2.8, then 2.17 and 2.20.
+2.8, 2.16 done: optional two-step sign-in with recovery codes, signed-in devices, sign-in history, change log, role table (D-100).
+2.17 done: one Content Security Policy for all pages, origin checks by server actions (D-099).
+2.20 done: forbidden-field checks on returned data and on every customer, vendor and public page (D-101).
+Next step: acceptance checks and the phase gate.
 Blocked by: nothing.
 
 ## Phase 1 (DONE 2026-12-23)
@@ -55,6 +58,8 @@ Blocked by: nothing.
 |---|---|---|
 | Cloudinary not tried against a real account | The provider is built; only its names, links and signatures are tested, because there are no keys yet | When the keys are in `.env.local`, before launch (10) |
 | Tab icon, share image, page titles, privacy page and manifest ignore a changed name or logo | They are made at build time; the public site connects them (D-098) | 3 |
+| Real emails not tried yet | There is no Gmail app password yet; the sending code is tested without a mail server | When the values are in `.env.local`, before launch (10) |
+| Terminal questions of `owner:create` and `owner:reset` not tested | They need a person typing; the services behind them are tested | By hand at first setup (SETUP.md §5) |
 | Docker image not built yet | Docker Desktop was not running during Phase 1; the Dockerfile is written | 10 (HOST-03) |
 
 ## Measurements

@@ -5,6 +5,7 @@ node_modules
 out
 assets
 .local-storage
+.local-db*
 backups
 coverage
 test-results

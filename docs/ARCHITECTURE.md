@@ -12,7 +12,7 @@ Read with: `docs/DATA-MODEL.md` (collections), `docs/DESIGN-SYSTEM.md` (UI), `do
 Browser
   │  RSC page request ─────────────┐        Server action / route handler
   │                                ▼                     │
-  │                     src/proxy.ts (locale, CSP nonce   │
+  │                     src/proxy.ts (locale routing,     │
   │                     on panels, cheap session presence │
   │                     redirect; never the only check)   │
   │                                ▼                     ▼
@@ -55,7 +55,7 @@ Refines requirements §4.1 and keeps its layer boundaries.
 ├─ tests/                          integration/, security/, i18n/, setup/ (memory replica set)
 ├─ e2e/                            Playwright: smoke/, journeys/, security/, a11y/, visual/
 └─ src/
-   ├─ proxy.ts                     next-intl locale routing + panel CSP nonce + presence redirects
+   ├─ proxy.ts                     next-intl locale routing + presence redirects
    ├─ app/
    │  ├─ [locale]/
    │  │  ├─ (site)/                public website (marketing layout: header, footer, WhatsApp)
@@ -324,7 +324,7 @@ Most mutations are server actions in `modules/*/actions.ts`, not route handlers.
 - **Better Auth** (`lib/auth/server.ts`), called only from our server actions (D-092), with the MongoDB adapter on the **same** `MongoClient` as Mongoose (`mongoose.connection.getClient()`), `emailAndPassword`, `emailOTP` (sign-in, email verification, forget-password; 10-minute expiry, 5 attempts, hashed storage) and `twoFactor` (TOTP + backup codes, owner only in the UI).
 - **Roles** are fixed in code (`core/permissions.ts`): `customer`, `vendor`, `owner`. `role` is a Better Auth additional field with `input: false`; only scripts and services set it. A partial unique index allows one owner per business.
 - **Guards** (`lib/auth/guards.ts`): `requireOwner()`, `requireCustomer()`, `requireVendor({ approved: true })`, `requireEventAccess(eventId, "view" | "comment" | "edit" | "owner")`, `requireBookingAccess(bookingId, role)`, `requireAssignmentAccess(assignmentId)`. Each returns a context `{ userId, role, businessId, customerId?, vendorId? }` or throws `NOT_FOUND` (SEC-02: guessing someone else's ID looks like a missing record, never "forbidden").
-- **`proxy.ts`** only routes locales, sets the panel CSP nonce and redirects visitors with no session cookie away from panels. It is **never** the protection (SEC-01).
+- **`proxy.ts`** only routes locales and redirects visitors with no session cookie away from panels. It is **never** the protection (SEC-01).
 - **Vendors**: `pending`, `rejected` (with reason) and `suspended` vendors reach only `/vendor` (status screen), profile and documents. Approved vendors get the full panel.
 - **Family collaborators** (§14.11): `view` < `comment` < `edit`. Only the event owner submits, accepts quotations, cancels or sees payments, unless the owner shares the budget (`events.sharedBudget`), which unlocks budget viewing only.
 - **Owner**: `pnpm owner:create` (refuses a second owner) and `pnpm owner:reset`. Optional TOTP two-step login with recovery codes (IMP-13).
@@ -468,7 +468,7 @@ The exact Next 16.5 API names are confirmed against the installed docs in Phase 
 
 Detail lives in requirements §19.2. Implementation points:
 
-- Headers: HSTS, `X-Content-Type-Options`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy`, `frame-ancestors 'none'`. CSP per D-061, allowing `res.cloudinary.com`, `api.cloudinary.com` and the Google Maps embed (`www.google.com/maps`).
+- Headers: HSTS, `X-Content-Type-Options`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy`, `frame-ancestors 'none'`. One CSP for all pages in `next.config.ts` (D-099), allowing `res.cloudinary.com`, `api.cloudinary.com` and the Google Maps embed (`www.google.com/maps`).
 - CSRF: server actions use Next's origin check; route handlers that mutate check `Origin` against `APP_URL`; Better Auth `trustedOrigins`.
 - Rate limits (D-066) on sign-in, OTP, registration, contact, enquiry, RSVP, uploads and AI.
 - CSV exports prefix cells starting with `=`, `+`, `-`, `@`, tab or CR with `'` (`lib/csv.ts`).

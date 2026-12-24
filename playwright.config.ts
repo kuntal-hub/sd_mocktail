@@ -14,6 +14,18 @@ const widths = [
   { name: "1440", width: 1440, height: 900 },
 ] as const;
 const languages = ["en", "bn"] as const;
+const everySize = widths.flatMap((w) =>
+  languages.map((lang) => ({
+    name: `${lang}-${w.name}`,
+    testIgnore: "last/**",
+    use: {
+      ...devices["Desktop Chrome"],
+      viewport: { width: w.width, height: w.height },
+      isMobile: false,
+      appLocale: lang,
+    },
+  })),
+);
 
 export default defineConfig<{ appLocale: "en" | "bn" }>({
   testDir: "e2e",
@@ -27,17 +39,16 @@ export default defineConfig<{ appLocale: "en" | "bn" }>({
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
   },
-  projects: widths.flatMap((w) =>
-    languages.map((lang) => ({
-      name: `${lang}-${w.name}`,
-      use: {
-        ...devices["Desktop Chrome"],
-        viewport: { width: w.width, height: w.height },
-        isMobile: false,
-        appLocale: lang,
-      },
-    })),
-  ),
+  projects: [
+    ...everySize,
+    {
+      // Changes how the one owner signs in, so it waits for all others. Alone: --project=last --no-deps
+      name: "last",
+      testMatch: "last/**/*.spec.ts",
+      dependencies: everySize.map((p) => p.name),
+      use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 }, isMobile: false, appLocale: "en" },
+    },
+  ],
   webServer: {
     command: "pnpm exec tsx scripts/e2e-server.ts",
     url: `${baseURL}/en`,

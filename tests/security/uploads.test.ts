@@ -18,7 +18,7 @@ import { clearAccounts, headersFor, registerCustomer, registerVendor, setupBusin
 
 /** SEC-07, VEN-02: what may be uploaded, and who may open it. */
 const state = vi.hoisted(() => ({ headers: new Headers(), storage: null as unknown }));
-vi.mock("next/headers", () => ({ headers: async () => state.headers }));
+vi.mock("next/headers", () => ({ headers: async () => state.headers, cookies: async () => ({ set: () => {}, toString: () => state.headers.get("cookie") ?? "" }) }));
 vi.mock("@/lib/email", async () => (await import("../setup/outbox")).emailMock);
 vi.mock("@/lib/storage", async (original) => ({
   ...(await original<object>()),

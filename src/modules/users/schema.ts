@@ -4,6 +4,8 @@ import { email, phoneIN, requiredText } from "@/core/validation";
 
 /** Input for the account forms. The same schemas run in the browser and on the server (TECH-08). */
 export const PASSWORD_MIN = 8;
+/** The owner's account opens everything, so its password is longer (also in `pnpm owner:create`). */
+export const OWNER_PASSWORD_MIN = 12;
 export const PASSWORD_MAX = 128;
 
 export const newPassword = z
@@ -54,7 +56,18 @@ export const twoFactorForm = z.object({
   recovery: z.boolean(),
 });
 export const passwordReset = z.object({ email, code: otpCode, password: newPassword });
-export const passwordChange = z.object({
-  currentPassword: z.string({ error: "validation.required" }).min(1, "validation.required").max(PASSWORD_MAX, "validation.tooLong"),
-  newPassword,
+const currentPassword = z
+  .string({ error: "validation.required" })
+  .min(1, "validation.required")
+  .max(PASSWORD_MAX, "validation.tooLong");
+export const passwordChange = z.object({ currentPassword, newPassword });
+export const ownerPasswordChange = z.object({
+  currentPassword,
+  newPassword: z
+    .string({ error: "validation.required" })
+    .min(1, "validation.required")
+    .min(OWNER_PASSWORD_MIN, "validation.ownerPasswordShort")
+    .max(PASSWORD_MAX, "validation.tooLong"),
 });
+/** Asked again before two-step sign-in is changed. */
+export const passwordConfirm = z.object({ currentPassword });

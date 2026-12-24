@@ -8,23 +8,23 @@ import { useActionForm, useErrorText } from "@/components/forms/use-action-form"
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { changePasswordAction, signOutOthersAction } from "../actions";
-import { passwordChange } from "../schema";
+import { ownerPasswordChange, passwordChange } from "../schema";
 
 /** Change password and sign out elsewhere (CUS-03, ADM-04). Used by all three panels. */
-export function AccountSecurity() {
+export function AccountSecurity({ owner = false }: { owner?: boolean }) {
   return (
     <div className="flex flex-col gap-8">
-      <ChangePassword />
+      <ChangePassword owner={owner} />
       <OtherDevices />
     </div>
   );
 }
 
-function ChangePassword() {
+function ChangePassword({ owner }: { owner: boolean }) {
   const t = useTranslations("account.security");
   const f = useTranslations("auth.fields");
   const { form, submit, formError, errorFor, saved, busy } = useActionForm({
-    schema: passwordChange,
+    schema: owner ? ownerPasswordChange : passwordChange,
     defaultValues: { currentPassword: "", newPassword: "" },
     action: changePasswordAction,
     onSuccess: () => form.reset(),
@@ -36,7 +36,7 @@ function ChangePassword() {
       <Field label={t("current")} error={errorFor("currentPassword")}>
         <PasswordInput autoComplete="current-password" {...form.register("currentPassword")} />
       </Field>
-      <Field label={f("newPassword")} help={f("passwordHint")} error={errorFor("newPassword")}>
+      <Field label={f("newPassword")} help={owner ? t("ownerHint") : f("passwordHint")} error={errorFor("newPassword")}>
         <PasswordInput autoComplete="new-password" {...form.register("newPassword")} />
       </Field>
       <Button type="submit" loading={busy} className="self-start">

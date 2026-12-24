@@ -44,6 +44,10 @@ function translateError(error: unknown): never {
         messageKey: "auth.errors.codeInvalid",
         fieldErrors: { code: "auth.errors.codeInvalid" },
       });
+    case "TOTP_NOT_ENABLED":
+    case "TOTP_ALREADY_ENABLED":
+    case "TWO_FACTOR_NOT_ENABLED":
+      throw new AppError("CONFLICT"); // switched on or off in another tab meanwhile
     case "INVALID_PASSWORD":
       throw new AppError("VALIDATION", {
         fieldErrors: { currentPassword: "auth.errors.currentPasswordWrong" },
@@ -111,7 +115,7 @@ export async function signInWithPassword(
     translateError(error);
   }
   await resetRateLimit("signIn", "email", input.email);
-  if (!twoFactor) await audit(ctx, headers, "sign_in", user);
+  await audit(ctx, headers, twoFactor ? "sign_in.second_step" : "sign_in", user);
   return { role: user.role, locale: user.locale, twoFactor };
 }
 
@@ -261,4 +265,57 @@ export async function changePassword(
 export async function signOut(headers: Headers): Promise<void> {
   const auth = await getAuth();
   await auth.api.signOut({ headers });
+}
+
+// ---------------------------------------------------------------------------------------------
+// Two-step sign-in, set up by the owner (IMP-13)
+// ---------------------------------------------------------------------------------------------
+
+type SignedInPerson = BusinessContext & Pick<AuthUser, "id" | "role" | "email">;
+
+/** Every change asks for the password again, with the same limit as signing in. */
+async function withPassword<T>(email: string, run: () => Promise<T>): Promise<T> {
+  await enforceRateLimit("signIn", "email", email);
+  const result = await run().catch(translateError);
+  await resetRateLimit("signIn", "email", email);
+  return result;
+}
+
+/** Prepares the secret for the app. Nothing changes until a code from the app is entered. */
+export async function startTwoFactor(person: SignedInPerson, headers: Headers, password: string): Promise<string> {
+  const auth = await getAuth();
+  const result = await withPassword(person.email, () =>
+    auth.api.enableTwoFactor({ body: { password, method: "totp" }, headers }),
+  );
+  if (!("totpURI" in result) || !result.totpURI) throw new Error("no authenticator address was returned");
+  return result.totpURI;
+}
+
+/** Switches it on and returns the recovery codes, which are shown this once. */
+export async function confirmTwoFactor(person: SignedInPerson, headers: Headers, code: string): Promise<string[]> {
+  await enforceRateLimit("otpVerify", "email", person.email);
+  const auth = await getAuth();
+  await auth.api.verifyTOTP({ body: { code }, headers }).catch(translateError);
+  await audit(person, headers, "two_factor.on", person);
+  return (await auth.api.viewBackupCodes({ body: { userId: person.id.toHexString() } })).backupCodes;
+}
+
+export async function newRecoveryCodes(person: SignedInPerson, headers: Headers, password: string): Promise<string[]> {
+  const auth = await getAuth();
+  const { backupCodes } = await withPassword(person.email, () =>
+    auth.api.generateBackupCodes({ body: { password }, headers }),
+  );
+  await audit(person, headers, "two_factor.new_codes", person);
+  return backupCodes;
+}
+
+export async function stopTwoFactor(person: SignedInPerson, headers: Headers, password: string): Promise<void> {
+  const auth = await getAuth();
+  await withPassword(person.email, () => auth.api.disableTwoFactor({ body: { password }, headers }));
+  await audit(person, headers, "two_factor.off", person);
+}
+
+export async function countRecoveryCodes(userId: AuthUser["id"]): Promise<number> {
+  const auth = await getAuth();
+  return (await auth.api.viewBackupCodes({ body: { userId: userId.toHexString() } })).backupCodes.length;
 }

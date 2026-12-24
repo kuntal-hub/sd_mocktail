@@ -56,7 +56,7 @@ export function LogoChoice({ logo }: { logo: BrandLogo }) {
           </div>
         </div>
       ) : null}
-      {replaced ? <FormMessage tone="success">Your logo is in use.</FormMessage> : null}
+      {replaced && own ? <FormMessage tone="success">Your logo is in use.</FormMessage> : null}
       <Field label={own ? "Replace your own logo" : "Upload your own logo"} help="A square picture works best. It is shown on a white tile.">
         <FileUpload
           accept={[...rule.types]}

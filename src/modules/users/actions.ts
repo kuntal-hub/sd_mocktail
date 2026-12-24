@@ -1,12 +1,17 @@
 "use server";
 
+import { Types } from "mongoose";
+import { refresh } from "next/cache";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { AppError } from "@/core/errors";
+import { AppError, notFound } from "@/core/errors";
 import { type Result, toResult } from "@/core/result";
+import { objectIdString } from "@/core/validation";
 import {
   changePassword,
+  confirmTwoFactor,
   finishTwoFactor,
+  newRecoveryCodes,
   resetPassword,
   sendResetCode,
   sendSignInCode,
@@ -14,12 +19,15 @@ import {
   signInWithCode,
   signInWithPassword,
   signOut,
+  startTwoFactor,
+  stopTwoFactor,
 } from "@/lib/auth/flows";
-import { requireUser } from "@/lib/auth/guards";
+import { type OwnerActor, requireOwner, requireUser } from "@/lib/auth/guards";
 import { landingPath } from "@/lib/auth/paths";
 import { requestInfo } from "@/lib/auth/request";
 import { getEnv } from "@/lib/env";
 import { isLocale, type Locale } from "@/lib/i18n/routing";
+import { type QrPicture, qrPicture } from "@/lib/qr";
 import { enforceRateLimit } from "@/lib/rate-limit";
 import { getBusinessContext } from "@/modules/business/queries";
 import { REGISTRATION_COOKIE } from "./constants";
@@ -29,7 +37,9 @@ import {
   codeSignIn,
   customerRegistration,
   emailForm,
+  ownerPasswordChange,
   passwordChange,
+  passwordConfirm,
   passwordReset,
   passwordSignIn,
   twoFactorForm,
@@ -38,6 +48,7 @@ import {
 import {
   completeRegistration,
   deleteOtherSessions,
+  deleteSession,
   resendRegistrationCode,
   startRegistration,
 } from "./service";
@@ -187,7 +198,7 @@ export async function signOutAction(locale: unknown): Promise<string> {
 export async function changePasswordAction(input: unknown): Promise<Result<null>> {
   return toResult(async () => {
     const actor = await requireUser();
-    const data = passwordChange.parse(input);
+    const data = (actor.role === "owner" ? ownerPasswordChange : passwordChange).parse(input);
     await changePassword(actor, await headers(), actor.email, data);
     return null;
   });
@@ -197,7 +208,9 @@ export async function changePasswordAction(input: unknown): Promise<Result<null>
 export async function signOutOthersAction(): Promise<Result<number>> {
   return toResult(async () => {
     const actor = await requireUser();
-    return deleteOtherSessions(actor.userId, actor.sessionId);
+    const count = await deleteOtherSessions(actor.userId, actor.sessionId);
+    refresh();
+    return count;
   });
 }
 
@@ -228,4 +241,73 @@ export async function ownerTwoFactorAction(input: unknown): Promise<Result<null>
 export async function ownerSignOutAction(): Promise<string> {
   await signOut(await headers());
   return "/admin/sign-in";
+}
+
+// Two-step sign-in and devices (ADM-04)
+
+const person = (owner: OwnerActor) => ({
+  businessId: owner.businessId,
+  id: owner.userId,
+  role: owner.role,
+  email: owner.email,
+});
+
+export interface TwoFactorSetup {
+  /** for the camera of the phone that has the app */
+  qr: QrPicture;
+  /** for typing by hand */
+  secret: string;
+  /** opens the app when this page is on that phone */
+  uri: string;
+}
+
+export async function startTwoFactorAction(input: unknown): Promise<Result<TwoFactorSetup>> {
+  return toResult(async () => {
+    const owner = await requireOwner();
+    const { currentPassword } = passwordConfirm.parse(input);
+    const uri = await startTwoFactor(person(owner), await headers(), currentPassword);
+    return { uri, qr: qrPicture(uri), secret: new URL(uri).searchParams.get("secret") ?? "" };
+  });
+}
+
+/** Returns the recovery codes. */
+export async function confirmTwoFactorAction(input: unknown): Promise<Result<string[]>> {
+  return toResult(async () => {
+    const owner = await requireOwner();
+    const { code } = codeForm.parse(input);
+    const codes = await confirmTwoFactor(person(owner), await headers(), code);
+    refresh();
+    return codes;
+  });
+}
+
+export async function newRecoveryCodesAction(input: unknown): Promise<Result<string[]>> {
+  return toResult(async () => {
+    const owner = await requireOwner();
+    const { currentPassword } = passwordConfirm.parse(input);
+    const codes = await newRecoveryCodes(person(owner), await headers(), currentPassword);
+    refresh();
+    return codes;
+  });
+}
+
+export async function stopTwoFactorAction(input: unknown): Promise<Result<null>> {
+  return toResult(async () => {
+    const owner = await requireOwner();
+    const { currentPassword } = passwordConfirm.parse(input);
+    await stopTwoFactor(person(owner), await headers(), currentPassword);
+    refresh();
+    return null;
+  });
+}
+
+/** Signs out one other device. This device uses the normal sign-out. */
+export async function endSessionAction(sessionId: unknown): Promise<Result<null>> {
+  return toResult(async () => {
+    const owner = await requireOwner();
+    const id = objectIdString.parse(sessionId);
+    if (id === owner.sessionId || !(await deleteSession(owner.userId, new Types.ObjectId(id)))) throw notFound();
+    refresh();
+    return null;
+  });
 }

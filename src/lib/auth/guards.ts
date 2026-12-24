@@ -1,6 +1,6 @@
 import "server-only";
 import { Types } from "mongoose";
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { cache } from "react";
 import { AppError, notFound } from "@/core/errors";
 import { isRole, type Role } from "@/core/permissions";
@@ -36,9 +36,14 @@ export type VendorActor = Actor & {
 
 type SessionActor = Actor & { twoFactorEnabled: boolean };
 
-/** Reads the session once per request. */
+/**
+ * Reads the session once per request. The cookies are the current ones: an action that renews the
+ * session (new password, two-step sign-in) redraws its page in the same request, whose own Cookie
+ * header still names the old, deleted session.
+ */
 export const getActor = cache(async (): Promise<SessionActor | null> => {
-  const requestHeaders = await headers();
+  const requestHeaders = new Headers(await headers());
+  requestHeaders.set("cookie", (await cookies()).toString());
   const auth = await getAuth();
   const found = await auth.api.getSession({ headers: requestHeaders });
   if (!found) return null;
