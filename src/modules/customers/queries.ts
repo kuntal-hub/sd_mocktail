@@ -1,7 +1,10 @@
 import type { Types } from "mongoose";
+import { limits } from "@/config/limits";
 import { notFound } from "@/core/errors";
 import type { NotificationGroup } from "@/core/notifications";
+import { objectIdString } from "@/core/validation";
 import { connectDb } from "@/lib/db/mongoose";
+import { personSearch } from "@/lib/db/person-search";
 import { type BusinessContext, scoped } from "@/lib/db/scoped";
 import { Customer } from "./model";
 
@@ -88,4 +91,94 @@ export function toAddresses(rows: StoredAddress[]): CustomerAddress[] {
     pin: a.pin ?? "",
     isDefault: a.isDefault,
   }));
+}
+
+export const CUSTOMER_VIEWS = ["all", "blocked", "deletion"] as const;
+export type CustomerView = (typeof CUSTOMER_VIEWS)[number];
+
+export interface CustomerListItem {
+  id: string;
+  name: string;
+  phone: string;
+  email: string;
+  createdAt: Date;
+  registered: boolean;
+  blocked: boolean;
+  deletionRequested: boolean;
+}
+
+/** The owner's list. People whose details were removed are not listed; their records stay reachable. */
+export async function listCustomers(
+  ctx: BusinessContext,
+  { q, view, page }: { q: string; view: CustomerView; page: number },
+): Promise<{ items: CustomerListItem[]; totalPages: number }> {
+  await connectDb();
+  const size = limits.pagination.defaultPageSize;
+  const where = {
+    anonymizedAt: null,
+    ...(view === "blocked" ? { blockedAt: { $ne: null } } : {}),
+    ...(view === "deletion" ? { deletionRequestedAt: { $ne: null } } : {}),
+    ...personSearch(q, "nameLower"),
+  };
+  const customers = scoped(Customer, ctx);
+  const [rows, total] = await Promise.all([
+    customers.find(where).sort({ createdAt: -1, _id: -1 }).skip((page - 1) * size).limit(size),
+    customers.countDocuments(where),
+  ]);
+  return {
+    items: rows.map((r) => ({
+      id: r._id.toHexString(),
+      name: r.name,
+      phone: r.phone ?? "",
+      email: r.email ?? "",
+      createdAt: r.createdAt,
+      registered: Boolean(r.userId),
+      blocked: Boolean(r.blockedAt),
+      deletionRequested: Boolean(r.deletionRequestedAt),
+    })),
+    totalPages: Math.max(1, Math.ceil(total / size)),
+  };
+}
+
+/** Everything the owner sees about one customer. Never send this to anyone else. */
+export interface CustomerRecord {
+  id: string;
+  name: string;
+  phone: string;
+  email: string;
+  locale: "en" | "bn";
+  ownerNotes: string;
+  version: number;
+  source: "self" | "owner" | "quick_quote" | "contact";
+  registered: boolean;
+  createdAt: Date;
+  blockedAt: Date | null;
+  blockedReason: string | null;
+  deletionRequestedAt: Date | null;
+  anonymized: Date | null;
+  addresses: CustomerAddress[];
+}
+
+export async function getCustomerRecord(ctx: BusinessContext, id: string): Promise<CustomerRecord | null> {
+  if (!objectIdString.safeParse(id).success) return null;
+  await connectDb();
+  const row = await scoped(Customer, ctx).findById(id);
+  if (!row) return null;
+  return {
+    id: row._id.toHexString(),
+    name: row.name,
+    phone: row.phone ?? "",
+    email: row.email ?? "",
+    locale: row.locale,
+    ownerNotes: row.ownerNotes ?? "",
+    version: row.version,
+    source: row.source,
+    registered: Boolean(row.userId),
+    createdAt: row.createdAt,
+    blockedAt: row.blockedAt ?? null,
+    blockedReason: row.blockedReason ?? null,
+    deletionRequestedAt: row.deletionRequestedAt ?? null,
+    anonymized: row.anonymizedAt ?? null,
+    addresses: toAddresses(row.addresses),
+  };
 }

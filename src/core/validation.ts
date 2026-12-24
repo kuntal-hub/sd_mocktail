@@ -91,3 +91,20 @@ export const objectIdString = z.string().regex(/^[a-f0-9]{24}$/i, "validation.in
 
 /** Optimistic concurrency: every edit form sends back the version it loaded (IMP-15). */
 export const version = z.number().int().nonnegative();
+
+/** "+919830012345" → "98300 12345", the way people type it into the phone field. */
+export const localPhone = (phone: string): string => phone.replace(/^\+91(\d{5})(\d{5})$/, "$1 $2");
+
+/** An email that may be left empty; empty stays "". */
+export const optionalEmail = z
+  .string()
+  .trim()
+  .max(254, "validation.tooLong")
+  .transform((value) => value.toLowerCase())
+  .refine((value) => value === "" || z.email().safeParse(value).success, "validation.email");
+
+/** Text that may be left empty; empty stays "". For form fields, which always hold a string. */
+export const emptyableText = (max: number) => z.string().trim().max(max, "validation.tooLong");
+
+/** The id of the record being edited, or "" for a new one. */
+export const recordId = z.union([z.literal(""), objectIdString]);

@@ -6,6 +6,7 @@ import { Controller } from "react-hook-form";
 import { FormMessage } from "@/components/forms/form-message";
 import { LanguageChoice } from "@/components/forms/language-choice";
 import { useActionForm, useErrorText } from "@/components/forms/use-action-form";
+import { useVersionedSave } from "@/components/forms/use-versioned-save";
 import { ConfirmDialog } from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -15,6 +16,7 @@ import { Input } from "@/components/ui/input";
 import { PhoneInput } from "@/components/ui/phone-input";
 import { Switch } from "@/components/ui/switch";
 import { formatDate } from "@/core/dates";
+import { localPhone } from "@/core/validation";
 import { useRouter } from "@/lib/i18n/navigation";
 import {
   removeAddressAction,
@@ -26,15 +28,13 @@ import {
 import type { CustomerAddress, CustomerProfile } from "../queries";
 import { addressForm, customerDetails } from "../schema";
 
-/** "+919830012345" → "98300 12345", the way people type it. */
-export const localPhone = (phone: string) => phone.replace(/^\+91(\d{5})(\d{5})$/, "$1 $2");
-
 export function DetailsForm({ profile }: { profile: CustomerProfile }) {
   const t = useTranslations("account");
   const f = useTranslations("auth.fields");
   const locale = useLocale();
   const router = useRouter();
   const [saved, setSaved] = React.useState(false);
+  const save = useVersionedSave(profile.version);
   const { form, submit, formError, errorFor, busy } = useActionForm({
     schema: customerDetails,
     defaultValues: {
@@ -45,8 +45,7 @@ export function DetailsForm({ profile }: { profile: CustomerProfile }) {
     },
     action: (values) => {
       setSaved(false);
-      // The page was refreshed after the last save, so this is always the newest version seen.
-      return updateDetailsAction({ ...values, version: profile.version });
+      return save((version) => updateDetailsAction({ ...values, version }));
     },
     onSuccess: (chosen) => {
       if (chosen !== locale) router.replace("/account/profile", { locale: chosen });

@@ -119,18 +119,18 @@ Keyed blocks for owner-edited text.
 - `notificationPrefs { email: { [type]: bool } }`
 - `referralCode` (unique when present), `referredByCode`
 - `source`: `"self" | "owner" | "quick_quote" | "contact"`
-- `blockedAt` [O], `ownerNotes` [O]
+- `blockedAt`, `blockedReason` [O], `ownerNotes` [O]
 - `deletionRequestedAt`, `anonymizedAt` (SEC-12: personal fields cleared, financial records kept)
 - Indexes: `{ businessId, userId }` unique partial (userId exists); `{ businessId, email }`; `{ businessId, phoneDigits }`; `{ businessId, nameLower }`; `{ businessId, referralCode }` unique partial; `{ businessId, createdAt }`
 
 ### `vendors` (VEN-01)
-- `userId` Ref<users>, `businessName`, `contactPerson`, `email`, `phone`, `phoneDigits`
+- `userId` Ref<users> | null (null while the vendor was only added by the owner), `businessName`, `businessNameLower`, `contactPerson`, `email` | null, `phone`, `phoneDigits`, `ownerNotes` [O]
 - `serviceKeys` (the 12 fixed categories, D-093), `areaNotes`; Phase 4 adds `zoneIds [Ref<serviceZones>]`
 - `status`: `"pending" | "approved" | "rejected" | "suspended"`, `statusReason`, `statusChangedAt`, `statusChangedBy`
-- `documents [{ mediaAssetId, label, uploadedAt }]` (VEN-02: private)
+- `documents [{ mediaAssetId, kind, uploadedAt }]` (VEN-02: private; `kind` from `DOCUMENT_KINDS`, at most 20)
 - `publicProfile { published: bool, displayName, summary L10n, fromPrices [{ serviceId, paise: Paise }], featured: bool, featuredOrder }` (§14.10, IMP-09: owner-set public prices only)
 - `stats { requested, accepted, completed, ratingSum, ratingCount }` (recomputed by services; VEN-10)
-- Indexes: `{ businessId, userId }` unique; `{ businessId, status, createdAt }`; `{ businessId, "publicProfile.published", "publicProfile.featured", "publicProfile.featuredOrder" }`; `{ businessId, phoneDigits }`
+- Indexes: `{ businessId, userId }` unique partial (userId exists); `{ businessId, email }`; `{ businessId, businessNameLower }`; `{ businessId, status, createdAt }`; `{ businessId, "publicProfile.published", "publicProfile.featured", "publicProfile.featuredOrder" }`; `{ businessId, phoneDigits }`
 
 ### `partners` (PTR-01, owner-only collection: never in any non-owner DTO)
 - `name`, `phone`, `email`, `joinedOn` LocalDate, `active`, `notes`
@@ -482,7 +482,8 @@ Keyed blocks for owner-edited text.
 - Indexes: `tokenHash` unique; `{ businessId, resourceId }`
 
 ### `mediaAssets` (storage interface)
-- `provider: "local" | "cloudinary"`, `key` (public ID), `resourceType`, `format`, `bytes`, `width`, `height`, `blurDataUrl`, `variants []`
+- Built in Phase 2: `provider: "local" | "cloudinary"`, `key` (public ID), `contentType`, `bytes`, `name`, `visibility`, `ownerKind: "business" | "vendor"`, `ownerId`, `purpose: "vendor_document" | "logo"`, `status: "pending" | "ready"`; indexes `{ businessId, ownerKind, ownerId, purpose }`, `{ status, createdAt }`. The rest below is added by the phase that needs it.
+- `width`, `height`, `blurDataUrl`, `variants []`
 - `visibility: "public" | "private"`, `ownerKind: "business" | "customer" | "vendor"`, `ownerId`, `purpose: "gallery" | "service" | "package" | "dish" | "logo" | "team" | "vendor_document" | "vendor_portfolio" | "payment_proof" | "bill" | "review_photo" | "tracker_photo" | "design" | "ai_reference"`
 - `contentHash`, `status: "pending" | "ready"`, `uploadedBy`
 - Indexes: `{ businessId, ownerKind, ownerId, purpose }`; `{ businessId, contentHash }`

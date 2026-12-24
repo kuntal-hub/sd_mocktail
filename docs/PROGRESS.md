@@ -22,8 +22,9 @@ Done: planning read, the user's answers recorded (D-091), packages added (better
 2.1, 2.2, 2.7 done: sign-in flows, registration services, role guards, owner scripts, branded en/bn account emails (D-092, D-093).
 2.4, 2.5, 2.6, 2.9, 2.19, 2.21 done: registration, email code, sign-in, forgot password, vendor status screen, draft privacy page, customer/vendor/owner shells, dashboard counts, brand preview behind the owner guard (D-094). Browser tests in `e2e/flows/accounts.spec.ts` read emailed codes from `scripts/e2e-server.ts`.
 2.8 partly done: the sign-in and second-step screens exist; the second step is tested with 2.16, which switches it on.
-2.10, 2.15 done: customer profile (details, addresses, email choices, password, other devices, deletion request) and notifications (in-app, email, bell, owner wording and email log) (D-095). The owner's "remove personal details" button comes with 2.13; the service is built and tested.
-Next step: 2.11 media, then 2.12 vendor profile and documents.
+2.10, 2.15 done: customer profile (details, addresses, email choices, password, other devices, deletion request) and notifications (in-app, email, bell, owner wording and email log) (D-095).
+2.11, 2.12, 2.13 done: signed uploads with local and Cloudinary storage, private files, vendor profile and documents, the owner's customer and vendor lists with search, add, edit, block, approve, reject, suspend and "remove personal details" (D-096, D-097).
+Next step: 2.14 business profile and settings with 2.18 setup guide, then 2.16 security with 2.8, 2.17 and 2.20.
 Blocked by: nothing.
 
 ## Phase 1 (DONE 2026-12-23)
@@ -51,7 +52,7 @@ Blocked by: nothing.
 ## Known gaps
 | Item | Reason | Planned phase |
 |---|---|---|
-| Cloudinary storage provider | Built with signed uploads (D-081); `STORAGE_PROVIDER=cloudinary` stops with a clear message until then | 2 (task 2.11) |
+| Cloudinary not tried against a real account | The provider is built; only its names, links and signatures are tested, because there are no keys yet | When the keys are in `.env.local`, before launch (10) |
 | Docker image not built yet | Docker Desktop was not running during Phase 1; the Dockerfile is written | 10 (HOST-03) |
 
 ## Measurements

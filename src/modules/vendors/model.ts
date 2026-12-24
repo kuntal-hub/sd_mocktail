@@ -1,4 +1,5 @@
 import { Schema, type InferSchemaType } from "mongoose";
+import { DOCUMENT_KINDS } from "@/core/media";
 import { SERVICE_KEYS, VENDOR_STATUSES } from "@/core/service-types";
 import { type BaseFields, basePlugin, l10nField } from "@/lib/db/base-plugin";
 import { defineModel } from "@/lib/db/model";
@@ -23,7 +24,7 @@ const vendorSchema = new Schema(
       type: [
         {
           mediaAssetId: { type: Schema.Types.ObjectId, ref: "MediaAsset", required: true },
-          label: { type: String, required: true },
+          kind: { type: String, enum: DOCUMENT_KINDS, required: true },
           uploadedAt: { type: Date, required: true },
         },
       ],

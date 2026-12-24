@@ -26,6 +26,20 @@ export interface StorageProvider {
   /** Expiring URL for a private file, such as a vendor document or payment proof (SEC-07). */
   signedUrl(key: string, expiresInSeconds: number): Promise<string>;
   delete(key: string, visibility: Visibility): Promise<void>;
+  /** Lets the browser send one file straight to storage, to this key only (§3.3, SEC-07). */
+  createUpload(request: UploadRequest): Promise<UploadTicket>;
+  /** Size and real type of a stored file, read from storage itself; null when it is not there. */
+  inspect(key: string, visibility: Visibility): Promise<{ bytes: number; contentType: string } | null>;
+}
+
+export interface UploadRequest extends PutOptions {
+  maxBytes: number;
+}
+
+/** The browser posts these fields, then the file as `file`, to `url`. */
+export interface UploadTicket {
+  url: string;
+  fields: Record<string, string>;
 }
 
 const KEY_RE = /^[a-z0-9][a-z0-9_.-]*(\/[a-z0-9][a-z0-9_.-]*)*$/;

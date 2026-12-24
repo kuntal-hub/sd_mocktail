@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { type Env, getEnv } from "@/lib/env";
+import { createCloudinaryProvider } from "./cloudinary";
 import { createLocalProvider } from "./local";
 import type { StorageProvider } from "./types";
 
@@ -15,11 +16,7 @@ export function createStorageProvider(env: Pick<Env, "storage" | "authSecret">):
     case "local":
       return createLocalProvider({ secret: storageSigningSecret(env.authSecret) });
     case "cloudinary":
-      // Built in Phase 2 together with signed browser uploads (SEC-07), when a Cloudinary account
-      // exists to verify it against. Until then this is a clear configuration error, not a fake.
-      throw new Error(
-        "STORAGE_PROVIDER=cloudinary is not available yet (added in Phase 2). Use STORAGE_PROVIDER=local in development.",
-      );
+      return createCloudinaryProvider(env.storage);
   }
 }
 

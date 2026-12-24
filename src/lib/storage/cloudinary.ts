@@ -1,0 +1,126 @@
+import { v2 as cloudinary } from "cloudinary";
+import {
+  assertValidStorageKey,
+  contentTypeForKey,
+  type PutOptions,
+  type StorageProvider,
+  type StoredObject,
+  type UploadRequest,
+  type UploadTicket,
+  type Visibility,
+} from "./types";
+
+/**
+ * Production storage. Images and PDFs are Cloudinary "image" resources; private files are
+ * "authenticated", so they open only through a signed link that expires (SEC-07).
+ * PDFs need "Allow delivery of PDF and ZIP files" switched on in Cloudinary → Settings → Security.
+ *
+ * Our key keeps its extension ("vendor-documents/ab12.pdf"); Cloudinary keeps the name and the
+ * format apart, so the key is split here and nowhere else.
+ */
+export interface CloudinaryOptions {
+  cloudName: string;
+  apiKey: string;
+  apiSecret: string;
+}
+
+export function splitKey(key: string): { publicId: string; format: string } {
+  assertValidStorageKey(key);
+  const dot = key.lastIndexOf(".");
+  if (dot <= key.lastIndexOf("/") + 1) throw new RangeError(`storage key "${key}" has no extension`);
+  return { publicId: key.slice(0, dot), format: key.slice(dot + 1) };
+}
+
+const RESOURCE_TYPE = "image";
+const deliveryType = (visibility: Visibility) => (visibility === "private" ? "authenticated" : "upload");
+
+export function createCloudinaryProvider(options: CloudinaryOptions): StorageProvider {
+  cloudinary.config({
+    cloud_name: options.cloudName,
+    api_key: options.apiKey,
+    api_secret: options.apiSecret,
+    secure: true,
+  });
+
+  return {
+    name: "cloudinary",
+
+    async put(body: Uint8Array, put: PutOptions): Promise<StoredObject> {
+      const { publicId, format } = splitKey(put.key);
+      await new Promise<void>((resolve, reject) => {
+        cloudinary.uploader
+          .upload_stream(
+            {
+              public_id: publicId,
+              resource_type: RESOURCE_TYPE,
+              type: deliveryType(put.visibility),
+              overwrite: false,
+              allowed_formats: [format],
+            },
+            (error) => (error ? reject(new Error(`Cloudinary upload failed: ${error.message}`)) : resolve()),
+          )
+          .end(Buffer.from(body));
+      });
+      return { key: put.key, visibility: put.visibility, contentType: put.contentType, bytes: body.byteLength };
+    },
+
+    publicUrl(key: string): string {
+      const { publicId, format } = splitKey(key);
+      return cloudinary.url(publicId, { resource_type: RESOURCE_TYPE, type: "upload", format, secure: true });
+    },
+
+    async signedUrl(key: string, expiresInSeconds: number): Promise<string> {
+      const { publicId, format } = splitKey(key);
+      return cloudinary.utils.private_download_url(publicId, format, {
+        resource_type: RESOURCE_TYPE,
+        type: "authenticated",
+        expires_at: Math.floor(Date.now() / 1000) + expiresInSeconds,
+      });
+    },
+
+    async delete(key: string, visibility: Visibility): Promise<void> {
+      const { publicId } = splitKey(key);
+      await cloudinary.uploader.destroy(publicId, {
+        resource_type: RESOURCE_TYPE,
+        type: deliveryType(visibility),
+        invalidate: true,
+      });
+    },
+
+    /** Every field is part of the signature, so the browser cannot change the name, type or format. */
+    async createUpload(request: UploadRequest): Promise<UploadTicket> {
+      const { publicId, format } = splitKey(request.key);
+      const signed = {
+        allowed_formats: format,
+        overwrite: "false",
+        public_id: publicId,
+        timestamp: String(Math.floor(Date.now() / 1000)),
+        type: deliveryType(request.visibility),
+      };
+      return {
+        url: `https://api.cloudinary.com/v1_1/${encodeURIComponent(options.cloudName)}/${RESOURCE_TYPE}/upload`,
+        fields: {
+          ...signed,
+          api_key: options.apiKey,
+          signature: cloudinary.utils.api_sign_request(signed, options.apiSecret),
+        },
+      };
+    },
+
+    /** Asks Cloudinary itself; what the browser says about its upload is not trusted. */
+    async inspect(key: string, visibility: Visibility) {
+      const { publicId } = splitKey(key);
+      try {
+        const found = (await cloudinary.api.resource(publicId, {
+          resource_type: RESOURCE_TYPE,
+          type: deliveryType(visibility),
+        })) as { bytes: number; format: string };
+        return { bytes: found.bytes, contentType: contentTypeForKey(`file.${found.format}`) };
+      } catch (error) {
+        const status = (error as { error?: { http_code?: number } } | null)?.error?.http_code;
+        if (status === 404) return null;
+        throw new Error(`Cloudinary did not answer about an upload (${status ?? "no status"})`);
+      }
+    },
+  };
+}

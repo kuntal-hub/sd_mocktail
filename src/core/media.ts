@@ -1,0 +1,63 @@
+import type { Role } from "./permissions";
+
+/**
+ * What may be uploaded, by whom, and how large (SEC-07). A purpose is listed only once a screen uses
+ * it. SVG is never accepted from people: it can carry scripts.
+ */
+export type UploadType = "application/pdf" | "image/jpeg" | "image/png" | "image/webp";
+
+interface PurposeRule {
+  by: Extract<Role, "owner" | "vendor">;
+  visibility: "public" | "private";
+  types: readonly UploadType[];
+  maxBytes: number;
+}
+
+const MB = 1_000_000;
+
+export const MEDIA_PURPOSES = {
+  vendor_document: {
+    by: "vendor",
+    visibility: "private",
+    types: ["application/pdf", "image/jpeg", "image/png"],
+    maxBytes: 10 * MB,
+  },
+  logo: { by: "owner", visibility: "public", types: ["image/png", "image/webp", "image/jpeg"], maxBytes: 2 * MB },
+} as const satisfies Record<string, PurposeRule>;
+
+export type MediaPurpose = keyof typeof MEDIA_PURPOSES;
+export const MEDIA_PURPOSE_KEYS = Object.keys(MEDIA_PURPOSES) as MediaPurpose[];
+
+export const EXTENSIONS: Record<UploadType, string> = {
+  "application/pdf": "pdf",
+  "image/jpeg": "jpg",
+  "image/png": "png",
+  "image/webp": "webp",
+};
+
+export function acceptsType(purpose: MediaPurpose, type: string): type is UploadType {
+  return (MEDIA_PURPOSES[purpose].types as readonly string[]).includes(type);
+}
+
+/** The real type of a file from its first bytes, whatever its name or label says. */
+export function sniffType(head: Uint8Array): UploadType | null {
+  const at = (offset: number, ...bytes: number[]) => bytes.every((b, i) => head[offset + i] === b);
+  if (at(0, 0x25, 0x50, 0x44, 0x46, 0x2d)) return "application/pdf"; // %PDF-
+  if (at(0, 0xff, 0xd8, 0xff)) return "image/jpeg";
+  if (at(0, 0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a)) return "image/png";
+  if (at(0, 0x52, 0x49, 0x46, 0x46) && at(8, 0x57, 0x45, 0x42, 0x50)) return "image/webp"; // RIFF…WEBP
+  return null;
+}
+
+/** Kinds of vendor documents. Chosen from a list, so nobody types an identity number (VEN-02). */
+export const DOCUMENT_KINDS = [
+  "tradeLicence",
+  "foodLicence",
+  "gst",
+  "identity",
+  "insurance",
+  "agreement",
+  "other",
+] as const;
+export type DocumentKind = (typeof DOCUMENT_KINDS)[number];
+export const MAX_VENDOR_DOCUMENTS = 20;

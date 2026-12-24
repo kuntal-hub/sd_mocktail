@@ -17,6 +17,10 @@
   "consent": "Please accept the privacy policy to continue.",
   "pin": "Enter the 6-digit PIN code, or leave it empty.",
   "placeholder": "Use only the words in curly brackets listed for this message.",
+  "fileType": "This file is not the right type, or it is damaged. Please choose another file.",
+  "fileSize": "This file is too large. Please choose a smaller one.",
+  "fileMissing": "The file did not arrive. Please upload it again.",
+  "emailTaken": "Another record already uses this email.",
   "chooseOne": "Choose at least one.",
   "money": "Enter an amount in rupees, for example 1,500 or 1500.50."
 }

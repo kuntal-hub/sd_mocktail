@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 import { customerPage } from "@/lib/auth/page-guards";
 import type { Locale } from "@/lib/i18n/routing";
-import { NotificationsPage, pageNumber } from "@/modules/notifications/components/notifications-page";
+import { pageNumber } from "@/lib/page-number";
+import { NotificationsPage } from "@/modules/notifications/components/notifications-page";
 
 export const instant = false;
 

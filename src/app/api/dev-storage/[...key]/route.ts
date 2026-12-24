@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import { type NextRequest, NextResponse } from "next/server";
 import { currentAppEnv, getEnv } from "@/lib/env";
 import { storageSigningSecret } from "@/lib/storage";
-import { localFilePath, verifyLocalSignature } from "@/lib/storage/local";
+import { createLocalProvider, localFilePath, uploadScope, verifyLocalSignature } from "@/lib/storage/local";
 import { contentTypeForKey, isValidStorageKey } from "@/lib/storage/types";
 
 /**
@@ -40,4 +40,38 @@ export async function GET(request: NextRequest, ctx: RouteContext<"/api/dev-stor
   } catch {
     return new NextResponse(null, { status: 404 });
   }
+}
+
+/**
+ * Takes the uploads Cloudinary takes in production. The signature names the file, its visibility and
+ * the largest size, so nothing can be uploaded that the server did not just agree to.
+ */
+export async function POST(request: NextRequest, ctx: RouteContext<"/api/dev-storage/[...key]">) {
+  const refuse = (status: number) => new NextResponse(null, { status });
+  if (currentAppEnv() === "production") return refuse(404);
+  const env = getEnv();
+  const key = (await ctx.params).key.join("/");
+  if (env.storage.provider !== "local" || !isValidStorageKey(key)) return refuse(404);
+  // The form around the file is small; anything much larger than the largest allowed file is not read.
+  if (Number(request.headers.get("content-length") ?? Infinity) > 12_000_000) return refuse(413);
+
+  const form = await request.formData().catch(() => null);
+  const field = (name: string) => String(form?.get(name) ?? "");
+  const file = form?.get("file");
+  const visibility = field("visibility");
+  const max = Number(field("max"));
+  if (!(file instanceof File) || (visibility !== "public" && visibility !== "private")) return refuse(400);
+  const secret = storageSigningSecret(env.authSecret);
+  if (!verifyLocalSignature(uploadScope(key, visibility, max), Number(field("exp")), field("sig"), secret)) {
+    return refuse(403);
+  }
+  if (file.size > max) return refuse(413);
+  try {
+    const body = new Uint8Array(await file.arrayBuffer());
+    await createLocalProvider({ secret }).put(body, { key, visibility, contentType: contentTypeForKey(key) });
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "EEXIST") return refuse(409);
+    throw error;
+  }
+  return NextResponse.json({ ok: true }, { status: 201 });
 }

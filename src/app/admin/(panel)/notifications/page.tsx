@@ -7,10 +7,10 @@ import { EmptyState } from "@/components/ui/states";
 import { ownerPage } from "@/lib/auth/page-guards";
 import type { OwnerActor } from "@/lib/auth/guards";
 import { getEmailProvider } from "@/lib/email";
+import { pageNumber } from "@/lib/page-number";
 import { EmailLogTable } from "@/modules/notifications/components/admin/email-log";
 import { TemplateEditor } from "@/modules/notifications/components/admin/template-editor";
 import { NotificationList } from "@/modules/notifications/components/notification-list";
-import { pageNumber } from "@/modules/notifications/components/notifications-page";
 import { listEmails, listNotifications, listTemplates } from "@/modules/notifications/queries";
 
 export const metadata: Metadata = { title: "Notifications" };

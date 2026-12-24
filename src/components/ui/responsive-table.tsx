@@ -51,7 +51,7 @@ export function ResponsiveTable<Row>({ columns, rows, rowKey, caption, hideCapti
             {rows.map((row) => (
               <tr key={rowKey(row)} className="border-b border-line last:border-b-0 hover:bg-ivory/60">
                 {columns.map((c) => (
-                  <td key={c.key} className={cn("px-4 py-3 align-top", c.numeric && "text-right tabular-nums", c.className)}>
+                  <td key={c.key} className={cn("px-4 py-3 align-middle", c.numeric && "text-right tabular-nums", c.className)}>
                     {c.cell(row)}
                   </td>
                 ))}

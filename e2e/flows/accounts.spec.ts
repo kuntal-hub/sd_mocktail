@@ -1,5 +1,4 @@
-import AxeBuilder from "@axe-core/playwright";
-import type { Page, TestInfo } from "@playwright/test";
+import type { Page } from "@playwright/test";
 import account_bn from "../../messages/bn/account.json";
 import account_en from "../../messages/en/account.json";
 import panel_bn from "../../messages/bn/panel.json";
@@ -15,23 +14,11 @@ import {
   signInOwner,
   uniqueEmail,
 } from "../helpers/accounts";
-import { expect, expectNoHorizontalScroll, test } from "../helpers/fixtures";
+import { expect, test } from "../helpers/fixtures";
+import { expectAccessible, shot } from "../helpers/screens";
 
 const accountText = (locale: "en" | "bn") => (locale === "bn" ? account_bn : account_en);
 const panelText = (locale: "en" | "bn") => (locale === "bn" ? panel_bn : panel_en);
-
-/** Contrast, labels and names on every screen; tests passed once with an unreadable menu. */
-async function expectAccessible(page: Page, name: string) {
-  const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
-  const found = violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`);
-  expect(found, `accessibility on ${name}`).toEqual([]);
-}
-
-async function shot(page: Page, info: TestInfo, name: string) {
-  await expectNoHorizontalScroll(page);
-  await expectAccessible(page, name);
-  await page.screenshot({ path: `e2e/.screenshots/${name}-${info.project.name}.png`, fullPage: true });
-}
 
 /** Phones and tablets sign out from the end of the page, wide screens from the header. */
 async function signOut(page: Page, locale: "en" | "bn") {

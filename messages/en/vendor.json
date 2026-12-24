@@ -1,0 +1,37 @@
+{
+  "account": {
+    "lead": "Your contact details, language and password.",
+    "business": "Your business",
+    "businessLead": "Customers never see your contact details. To change the name or the services, please contact us."
+  },
+  "documents": {
+    "title": "Documents",
+    "lead": "Licences and papers we need to work with you. Only you and the business owner can open them.",
+    "add": "Add a document",
+    "kind": "What is it?",
+    "choose": "Choose",
+    "file": "File",
+    "types": "PDF, JPG or PNG",
+    "added": "The document is saved.",
+    "list": "Your documents",
+    "empty": "You have not added any documents yet.",
+    "open": "Open",
+    "openNamed": "Open {kind}: {name}",
+    "newTab": "opens in a new tab",
+    "remove": "Remove",
+    "removeNamed": "Remove {kind}: {name}",
+    "removeTitle": "Remove this document?",
+    "removeBody": "The file {name} is deleted. You can upload it again later.",
+    "full": "You can keep up to 20 documents. Remove one to add another.",
+    "missing": "The file is no longer there. Please remove it and upload it again.",
+    "kinds": {
+      "tradeLicence": "Trade licence",
+      "foodLicence": "FSSAI food licence",
+      "gst": "GST certificate",
+      "identity": "Identity proof",
+      "insurance": "Insurance",
+      "agreement": "Agreement",
+      "other": "Something else"
+    }
+  }
+}

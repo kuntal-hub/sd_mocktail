@@ -33,6 +33,7 @@ const customerSchema = new Schema(
     referredByCode: { type: String, default: null },
     source: { type: String, enum: ["self", "owner", "quick_quote", "contact"], required: true },
     blockedAt: { type: Date, default: null },
+    blockedReason: { type: String, default: null },
     ownerNotes: { type: String, default: null },
     deletionRequestedAt: { type: Date, default: null },
     anonymizedAt: { type: Date, default: null },

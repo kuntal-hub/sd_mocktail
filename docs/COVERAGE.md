@@ -381,8 +381,8 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 
 | ID | Feature | § | Phase | Status | Where | Test |
 |---|---|---|---|---|---|---|
-| VEN-01 | Registration (business info, contact, services, areas, OTP, password); statuses pending/approved/rejected with reason/suspended | 13 | 2 | IN PROGRESS | `/[locale]/vendor-register`, `/[locale]/vendor` | `registration.test.ts`, `e2e/flows/accounts.spec.ts` |
-| VEN-02 | Private documents visible to that vendor and owner via expiring links; no typed identity numbers | 13 | 2 | PLANNED | `/vendor/documents`, `/api/files/[id]` | `private-files.test.ts` |
+| VEN-01 | Registration (business info, contact, services, areas, OTP, password); statuses pending/approved/rejected with reason/suspended | 13 | 2 | DONE | `/[locale]/vendor-register`, `/[locale]/vendor`, `/admin/vendors/[id]` | `registration.test.ts`, `people-admin.test.ts`, `e2e/flows/owner-people.spec.ts` |
+| VEN-02 | Private documents visible to that vendor and owner via expiring links; no typed identity numbers | 13 | 2 | DONE | `/[locale]/vendor/documents`, `/api/files/[assetId]` (D-096) | `uploads.test.ts`, `e2e/flows/owner-people.spec.ts` |
 | VEN-03 | Dashboard: new assignments, pending, accepted, upcoming, completed, pending payments, notifications | 13 | 7 | PLANNED | `/[locale]/vendor` | e2e |
 | VEN-04 | My Services and Rate Card; changes need owner approval; never affect customer prices | 13 | 7 | PLANNED | `/vendor/services`, `vendorRateCards` | `rate-cards.test.ts` |
 | VEN-05 | Availability calendar (available/busy/blocked); assignments mark dates; clash warning | 13 | 7 | PLANNED | `/vendor/calendar` | `availability.test.ts` |
@@ -393,7 +393,7 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 | VEN-10 | Payment status and history | 13 | 8 | PLANNED | `/vendor/payments` | e2e |
 | VEN-10.F | Customer feedback on their service | 13 | 9 | PLANNED | `/vendor/feedback` | e2e |
 | VEN-10.P | Performance: jobs completed, acceptance rate, average rating | 13 | 7 | PLANNED | `/vendor/feedback` | unit |
-| VEN-11 | Notifications and account settings | 13 | 2 | IN PROGRESS | `/[locale]/vendor/notifications`; `/vendor/profile` next (2.12) | `notifications.test.ts` |
+| VEN-11 | Notifications and account settings | 13 | 2 | DONE | `/[locale]/vendor/notifications`, `/[locale]/vendor/profile` | `notifications.test.ts`, `e2e/flows/owner-people.spec.ts` |
 | VEN-PRIV | Vendors never see other vendors, business profit, customer selling price or totals, or price controls | 13 | 2, 7 | PLANNED | vendor DTOs, guards | forbidden-field + cross-vendor tests |
 
 ## §14 Customer attraction features
@@ -465,7 +465,7 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 | ADM-NAV-03 | Quotations | 15.1 | 7 | PLANNED | `/admin/quotations` | e2e |
 | ADM-NAV-04 | Bookings | 15.1 | 7 | PLANNED | `/admin/bookings` | e2e |
 | ADM-NAV-05 | Vendor Assignments | 15.1 | 7 | PLANNED | `/admin/assignments` | e2e |
-| ADM-NAV-06 | Customers | 15.1 | 2 | PLANNED | `/admin/customers` | e2e |
+| ADM-NAV-06 | Customers | 15.1 | 2 | DONE | `/admin/customers` | `e2e/flows/owner-people.spec.ts` |
 | ADM-NAV-07 | Services | 15.1 | 3, 4 | PLANNED | `/admin/services` | e2e |
 | ADM-NAV-08 | Service Categories | 15.1 | 3 | PLANNED | `/admin/service-categories` | e2e |
 | ADM-NAV-09 | Packages | 15.1 | 5 | PLANNED | `/admin/packages` | e2e |
@@ -474,7 +474,7 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 | ADM-NAV-12 | Pricing Management | 15.1 | 4 | PLANNED | `/admin/pricing` (D-043) | e2e |
 | ADM-NAV-13 | Catering Management | 15.1 | 4 | PLANNED | `/admin/catering` | e2e |
 | ADM-NAV-14 | Catering Pricing Manager | 15.1 | 4 | PLANNED | `/admin/catering/pricing` | e2e |
-| ADM-NAV-15 | Vendors | 15.1 | 2 | PLANNED | `/admin/vendors` | e2e |
+| ADM-NAV-15 | Vendors | 15.1 | 2 | DONE | `/admin/vendors` | `e2e/flows/owner-people.spec.ts` |
 | ADM-NAV-16 | Featured Vendors | 15.1 | 9 | PLANNED | `/admin/vendors/featured` | e2e |
 | ADM-NAV-17 | Commissions & Vendor Costs | 15.1 | 8 | PLANNED | `/admin/commissions` | e2e |
 | ADM-NAV-18 | Payments | 15.1 | 7, 8 | PLANNED | `/admin/payments` | e2e |
@@ -491,8 +491,8 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 | ADM-NAV-29 | Security & Permissions | 15.1 | 2 | PLANNED | `/admin/security` | e2e |
 | ADM-NAV-30 | Backup & Export | 15.1 | 8, 10 | PLANNED | `/admin/backup` | e2e + restore test |
 | ADM-01 | Dashboard metrics, monthly revenue chart, booking analytics, "Needs attention" list; every number opens its list and explains its definition | 15.1 | 8 | PLANNED | `/admin` | e2e |
-| ADM-02.a | Customers: add, edit, view, block | 15.1 | 2 | PLANNED | `/admin/customers` | e2e |
-| ADM-02.b | Vendors: add, edit, approve, reject | 15.1 | 2 | PLANNED | `/admin/vendors` | e2e |
+| ADM-02.a | Customers: add, edit, view, block | 15.1 | 2 | DONE | `/admin/customers` | `people-admin.test.ts`, `e2e/flows/owner-people.spec.ts` |
+| ADM-02.b | Vendors: add, edit, approve, reject | 15.1 | 2 | DONE | `/admin/vendors` | `people-admin.test.ts`, `e2e/flows/owner-people.spec.ts` |
 | ADM-02.c | Services: add, edit, delete (archive), activate | 15.1 | 3, 4 | PLANNED | `/admin/services` | e2e |
 | ADM-02.d | Categories | 15.1 | 3 | PLANNED | `/admin/service-categories` | e2e |
 | ADM-02.e | Packages and customisation rules | 15.1 | 5 | PLANNED | `/admin/packages` | e2e |
@@ -698,21 +698,21 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 | ENT-11 | Booking Services embedded in booking | 19.1 | 6 | PLANNED | `bookings.services` | unit |
 | ENT-12 | Payments, Vendor Assignments, Expenses, Commissions; vendor payments own collection | 19.1 | 7, 8 | PLANNED | DATA-MODEL §7–8 | model tests |
 | ENT-13 | Partner ledger with entry type + distributions | 19.1 | 8 | PLANNED | DATA-MODEL §8 | model tests |
-| ENT-14 | Gallery Items, Reviews, Notifications, Referrals | 19.1 | 2, 3, 8, 9 | PLANNED | DATA-MODEL §9–10 | model tests |
+| ENT-14 | Gallery Items, Reviews, Notifications, Referrals | 19.1 | 2, 3, 8, 9 | IN PROGRESS | DATA-MODEL §9–10; notifications built | model tests |
 | ENT-15 | Also: status history, audit logs, counters, idempotency, rate limits, share links, saved designs, tastings, discounts, zones, site content, contact messages, email log | 19.1 | 1–9 | PLANNED | DATA-MODEL | model tests |
 | ENT-16 | Common fields; TTL indexes for expiring data; small audit logs (changed fields only) | 19.1 | 1 | DONE | `base-plugin`, `core/audit.ts` | `audit.test.ts` |
 | SEC-01 | Every page, action and route checks session, role and ownership on the server; not `proxy.ts` alone | 19.2 | 2, every | IN PROGRESS | `lib/auth/guards.ts`, `page-guards.ts` | `tests/security/access.test.ts` |
-| SEC-02 | Guessing another record's ID returns "Not found" | 19.2 | 2, every | PLANNED | guards | `access.test.ts` |
+| SEC-02 | Guessing another record's ID returns "Not found" | 19.2 | 2, every | IN PROGRESS | guards, `/api/files/[assetId]` | `access.test.ts`, `uploads.test.ts` |
 | SEC-03 | Forbidden-field tests over all customer, vendor, public responses and rendered pages | 19.2 | 2, every | PLANNED | `tests/security/forbidden-fields.test.ts`, `e2e/security/forbidden.spec.ts` | itself |
 | SEC-04 | MongoDB rate limits on sign-in, OTP, registration, contact, enquiry, RSVP, uploads, AI; OTP 10 min, 5 attempts, hashed | 19.2 | 2, 3, 6, 9 | PLANNED | `lib/rate-limit.ts` (D-066) | `rate-limit.test.ts` |
 | SEC-05 | Sign-up and reset never reveal whether an email exists | 19.2 | 2 | DONE | D-068, `modules/users/service.ts` | `sign-in.test.ts`, `registration.test.ts` |
 | SEC-06 | Secure cookies, CSRF, security headers, CSP allowing Cloudinary and map | 19.2 | 2, 3 | PLANNED | `next.config.ts`, `proxy.ts` (D-061) | `headers.spec.ts` |
-| SEC-07 | Upload type and size validated when signing; private files via expiring links | 19.2 | 2 | PLANNED | `/api/uploads/sign`, `/api/files/[id]` | `uploads.test.ts` |
+| SEC-07 | Upload type and size validated when signing; private files via expiring links | 19.2 | 2 | DONE | `modules/media`, `lib/storage`, `/api/files/[assetId]` (D-096) | `uploads.test.ts`, `media.test.ts` |
 | SEC-08 | Clean user text; prevent query injection; CSV formula-injection protection | 19.2 | 1, 8 | IN PROGRESS | `lib/sanitize.ts`, `lib/csv.ts` | `csv.test.ts`, `sanitize.test.ts` |
 | SEC-09 | Audit log: sign-ins, price changes, status corrections, payments, voids, refunds, approvals, blocks, exports, settings | 19.2 | 1, 2, every | IN PROGRESS | `auditLogs` | `audit.test.ts` |
-| SEC-10 | `pnpm owner:create` prompts in terminal, refuses a second owner; `pnpm owner:reset` | 19.2 | 2 | PLANNED | `scripts/owner-*.ts` | `owner-script.test.ts` |
-| SEC-11 | Blocked users signed out at once | 19.2 | 2 | PLANNED | D-067 | `block.test.ts` |
-| SEC-12 | Registration consent linked to privacy policy; deletion removes personal details, keeps financial records | 19.2 | 2 | IN PROGRESS | register form, `deleteCustomerAccount()`; the owner's button comes with 2.13 | `customer-profile.test.ts` |
+| SEC-10 | `pnpm owner:create` prompts in terminal, refuses a second owner; `pnpm owner:reset` | 19.2 | 2 | DONE | `scripts/owner-*.ts`; the services behind them are tested, the terminal prompts are not | `sign-in.test.ts` |
+| SEC-11 | Blocked users signed out at once | 19.2 | 2 | DONE | D-067, `setCustomerBlockedByOwner()` | `sign-in.test.ts`, `people-admin.test.ts`, `e2e/flows/owner-people.spec.ts` |
+| SEC-12 | Registration consent linked to privacy policy; deletion removes personal details, keeps financial records | 19.2 | 2 | DONE | register form, `deleteCustomerAccount()`, the button on `/admin/customers/[id]` | `customer-profile.test.ts`, `e2e/flows/owner-people.spec.ts` |
 | BAK-01 | Archive, not delete; only unsent drafts permanently deleted | 19.3 | 1, every | IN PROGRESS | `base-plugin`, services | `archive.test.ts` |
 | BAK-02 | Admin export: CSV per module + full JSON backup | 19.3 | 8 | PLANNED | `/admin/backup`, `/api/export/*` | `export.test.ts` |
 | BAK-03 | `pnpm backup` and `pnpm restore`; restore tested into an empty DB | 19.3 | 8, 10 | PLANNED | `scripts/backup.ts`, `scripts/restore.ts` | `restore.test.ts` |

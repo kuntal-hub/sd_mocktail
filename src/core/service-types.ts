@@ -20,3 +20,11 @@ export type ServiceKey = (typeof SERVICE_KEYS)[number];
 
 export const VENDOR_STATUSES = ["pending", "approved", "rejected", "suspended"] as const;
 export type VendorStatus = (typeof VENDOR_STATUSES)[number];
+
+/** Which decisions the owner can take from each status (VEN-01). Rejecting and suspending need a reason. */
+export const VENDOR_TRANSITIONS = {
+  pending: ["approved", "rejected"],
+  approved: ["suspended"],
+  rejected: ["approved"],
+  suspended: ["approved"],
+} as const satisfies Record<VendorStatus, readonly VendorStatus[]>;

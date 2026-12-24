@@ -3,7 +3,7 @@ import { AppError, conflict, notFound } from "@/core/errors";
 import type { BusinessContext } from "@/lib/db/scoped";
 import { cleanText, digitsOnly, searchKey } from "@/lib/sanitize";
 import { Customer } from "./model";
-import type { AddressInput, CustomerDetails, EmailChoices } from "./schema";
+import type { AddressInput, CustomerDetails, CustomerRecordInput, EmailChoices } from "./schema";
 
 export const MAX_ADDRESSES = 10;
 
@@ -187,6 +187,8 @@ export async function anonymizeCustomer(ctx: BusinessContext, customerId: Types.
         phoneDigits: null,
         addresses: [],
         ownerNotes: null,
+        blockedReason: null,
+        deletionRequestedAt: null,
         notificationPrefs: { emailOff: [] },
         anonymizedAt: new Date(),
       },
@@ -197,4 +199,69 @@ export async function anonymizeCustomer(ctx: BusinessContext, customerId: Types.
   ).lean();
   if (!before) throw notFound();
   return before.userId ?? null;
+}
+
+/**
+ * The owner adds or changes a customer record (ADM-02.a). With a login, the email stays as it is,
+ * because it is what they sign in with. Returns the login to change along, if there is one.
+ */
+export async function saveCustomerRecord(
+  owner: BusinessContext & { userId: Types.ObjectId },
+  input: CustomerRecordInput,
+): Promise<{ id: Types.ObjectId; userId: Types.ObjectId | null }> {
+  const name = cleanText(input.name);
+  const fields = {
+    name,
+    nameLower: searchKey(name),
+    phone: input.phone,
+    phoneDigits: digitsOnly(input.phone),
+    locale: input.locale,
+    ownerNotes: cleanText(input.ownerNotes, { multiline: true, maxLength: 5000 }) || null,
+  };
+  if (!input.id) {
+    await refuseTakenEmail(owner, input.email, null);
+    const [created] = await Customer.create([
+      { businessId: owner.businessId, createdBy: owner.userId, ...fields, email: input.email || null, source: "owner" },
+    ]);
+    if (!created) throw new Error("customer was not created");
+    return { id: created._id, userId: null };
+  }
+  const id = new Types.ObjectId(input.id);
+  const before = await Customer.findOne({ _id: id, businessId: owner.businessId, anonymizedAt: null }).lean();
+  if (!before) throw notFound();
+  const email = before.userId ? before.email : input.email || null;
+  if (email !== before.email) await refuseTakenEmail(owner, input.email, id);
+  const result = await Customer.updateOne(
+    { _id: id, businessId: owner.businessId, version: input.version },
+    { $set: { ...fields, email }, $inc: { version: 1 } },
+    { runValidators: true },
+  );
+  if (result.matchedCount === 0) throw conflict();
+  return { id, userId: before.userId ?? null };
+}
+
+async function refuseTakenEmail(ctx: BusinessContext, email: string, except: Types.ObjectId | null): Promise<void> {
+  if (!email) return;
+  const taken = await Customer.exists({
+    businessId: ctx.businessId,
+    email,
+    archivedAt: null,
+    ...(except ? { _id: { $ne: except } } : {}),
+  });
+  if (taken) throw new AppError("VALIDATION", { fieldErrors: { email: "validation.emailTaken" } });
+}
+
+/** Marks the record blocked or not; users/service.ts blocks the login in the same transaction. */
+export async function setCustomerBlocked(
+  ctx: BusinessContext,
+  customerId: Types.ObjectId,
+  blocked: { at: Date; reason: string } | null,
+): Promise<{ userId: Types.ObjectId | null }> {
+  const row = await Customer.findOneAndUpdate(
+    { _id: customerId, businessId: ctx.businessId, anonymizedAt: null },
+    { $set: { blockedAt: blocked?.at ?? null, blockedReason: blocked?.reason ?? null }, $inc: { version: 1 } },
+    { returnDocument: "after" },
+  ).lean();
+  if (!row) throw notFound();
+  return { userId: row.userId ?? null };
 }

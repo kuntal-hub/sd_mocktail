@@ -11,17 +11,19 @@ import { withTransaction } from "@/lib/db/transaction";
 import { getEnv } from "@/lib/env";
 import type { Locale } from "@/lib/i18n/routing";
 import { cleanText } from "@/lib/sanitize";
-import type { CustomerDetails } from "@/modules/customers/schema";
+import type { CustomerDetails, CustomerRecordInput } from "@/modules/customers/schema";
 import {
   anonymizeCustomer,
   createOrLinkCustomer,
+  saveCustomerRecord,
+  setCustomerBlocked,
   setDeletionRequest,
   updateCustomerDetails,
 } from "@/modules/customers/service";
 import { forgetPerson, notify, sendAccountEmail, sendQueuedEmails } from "@/modules/notifications/service";
 import { recordAudit } from "@/modules/system/service";
-import type { VendorDetails } from "@/modules/vendors/schema";
-import { createOrLinkVendor, updateVendorDetails } from "@/modules/vendors/service";
+import type { VendorDetails, VendorRecordInput } from "@/modules/vendors/schema";
+import { createOrLinkVendor, saveVendorRecord, updateVendorDetails } from "@/modules/vendors/service";
 import { Account, PendingRegistration, type PendingRegistrationDoc, Session, User } from "./model";
 import { hashToken } from "./queries";
 import type { CustomerRegistration, VendorRegistration } from "./schema";
@@ -201,6 +203,7 @@ async function createAccountFrom(
   });
 
   let entityId: Types.ObjectId;
+  let needsDecision = false;
   if (row.role === "vendor") {
     if (!row.vendor) throw new Error("vendor registration without vendor details");
     const vendor = await createOrLinkVendor(ctx, {
@@ -213,6 +216,7 @@ async function createAccountFrom(
       areaNotes: row.vendor.areaNotes,
     });
     entityId = vendor.vendorId;
+    needsDecision = vendor.status === "pending";
   } else {
     const customer = await createOrLinkCustomer(ctx, {
       userId,
@@ -237,7 +241,9 @@ async function createAccountFrom(
   const id = entityId.toHexString();
   const emails =
     row.role === "vendor"
-      ? await notify(ctx, "newVendor", {
+      ? !needsDecision
+        ? [] // the owner added and approved this vendor before; there is nothing to decide
+        : await notify(ctx, "newVendor", {
           to: "owner",
           params: { business: row.vendor?.businessName ?? row.name, name: row.name },
           link: `/admin/vendors/${id}`,
@@ -438,6 +444,72 @@ export async function deleteCustomerAccount(
       actorRole: "owner",
       category: "status",
       action: "customer.personal_details_removed",
+      entity: "customer",
+      entityId: customerId.toHexString(),
+    });
+  });
+}
+
+// ---------------------------------------------------------------------------------------------
+// The owner's changes to people (ADM-02.a, ADM-02.b, SEC-11)
+// ---------------------------------------------------------------------------------------------
+
+type OwnerContext = BusinessContext & { userId: Types.ObjectId };
+
+/** The audit log names the record, not the new values: those are personal and must be removable. */
+const auditPerson = (owner: OwnerContext, entity: "customer" | "vendor", id: Types.ObjectId, action: string) =>
+  recordAudit(owner, {
+    actorUserId: owner.userId,
+    actorRole: "owner",
+    category: "status",
+    action: `${entity}.${action}`,
+    entity,
+    entityId: id.toHexString(),
+  });
+
+export async function saveCustomerByOwner(owner: OwnerContext, input: CustomerRecordInput): Promise<string> {
+  return withTransaction(async () => {
+    const { id, userId } = await saveCustomerRecord(owner, input);
+    if (userId) {
+      await User.updateOne(
+        { _id: userId, businessId: owner.businessId, role: "customer" },
+        { $set: { name: cleanText(input.name), phone: input.phone, locale: input.locale } },
+      );
+    }
+    await auditPerson(owner, "customer", id, input.id ? "changed_by_owner" : "added_by_owner");
+    return id.toHexString();
+  });
+}
+
+export async function saveVendorByOwner(owner: OwnerContext, input: VendorRecordInput): Promise<string> {
+  return withTransaction(async () => {
+    const { id, userId } = await saveVendorRecord(owner, input);
+    if (userId) {
+      await User.updateOne(
+        { _id: userId, businessId: owner.businessId, role: "vendor" },
+        { $set: { name: cleanText(input.contactPerson), phone: input.phone } },
+      );
+    }
+    await auditPerson(owner, "vendor", id, input.id ? "changed_by_owner" : "added_by_owner");
+    return id.toHexString();
+  });
+}
+
+/** Blocks a customer and signs them out everywhere at once, or lets them in again (SEC-11). */
+export async function setCustomerBlockedByOwner(
+  owner: OwnerContext,
+  customerId: Types.ObjectId,
+  reason: string | null,
+): Promise<void> {
+  const blocked = reason === null ? null : { at: new Date(), reason: cleanText(reason, { maxLength: 500 }) };
+  await withTransaction(async () => {
+    const { userId } = await setCustomerBlocked(owner, customerId, blocked);
+    if (userId) await setUserBlocked(owner, userId, blocked);
+    await recordAudit(owner, {
+      actorUserId: owner.userId,
+      actorRole: "owner",
+      category: "block",
+      action: blocked ? "customer.blocked" : "customer.unblocked",
       entity: "customer",
       entityId: customerId.toHexString(),
     });

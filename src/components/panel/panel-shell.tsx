@@ -66,7 +66,8 @@ export function PanelShell({
         <div className="mx-auto flex w-full max-w-panel items-center justify-between gap-2 px-4 pt-3 md:px-6">
           <Link href={`/${area}`} className="flex min-h-11 min-w-0 items-center gap-3">
             <LogoMark surface="dark" label="" size={36} className="shrink-0" />
-            <span className="truncate font-display text-body">{common("brand.shortName")}</span>
+            {/* No room beside the bell and the language switch on phones; the mark already says SD. */}
+            <span className="truncate font-display text-body max-sm:sr-only">{common("brand.shortName")}</span>
           </Link>
           <div className="flex shrink-0 items-center gap-1">
             {actions}
