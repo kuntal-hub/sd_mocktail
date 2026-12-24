@@ -11,6 +11,7 @@ The complete public site in both languages with the 3D hero and all landing sect
 
 ## Tasks (outline; refine at the start of the session)
 
+- [ ] 3.0 Labelled sample artwork until the client's photos arrive (D-091): original branded pictures with a visible "Sample picture" label, `isDemo: true`, never shown in production, replaced by `pnpm assets:import`. No videos, no audio. Files: `scripts/sample-pictures.ts`, `scripts/seed.ts` (`--demo`)
 - [ ] 3.1 Site layout: `SiteHeader` (nav per PUB-18, only built items; language switch; sign-in menu; Get a Quote), `SiteFooter`, floating `WhatsAppButton`, `BengaliPrompt`, page transitions, Lenis (public only, off for reduced motion). Files: `src/app/[locale]/(site)/layout.tsx`, `src/components/site/*`
 - [ ] 3.1b Illustrations, second set (deferred from 1C.6): 12 service categories and 6 themes in the event-type style (`src/components/brand/illustrations/`, README there); themes are labelled "Inspiration". Files: `src/components/brand/illustrations/{services,themes}.ts`.
 - [ ] 3.2 Seed real starting data: 12 categories, 6 event types, 6 themes, policy drafts marked "Draft: owner must review". Files: `scripts/seed.ts`, `src/modules/{catalog,themes,business}/seed.ts`

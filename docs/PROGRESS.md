@@ -3,7 +3,7 @@
 | Phase | Name | Status | Date | Commit |
 |---|---|---|---|---|
 | 1 | Plan, foundation and brand | DONE | 2026-12-23 | phase-1: clean-clone test and phase gate (acceptance) |
-| 2 | Accounts, roles and shells | NOT STARTED | | |
+| 2 | Accounts, roles and shells | IN PROGRESS | | |
 | 3 | Public website | NOT STARTED | | |
 | 4 | Catalogue and pricing engine | NOT STARTED | | |
 | 5 | Menu builder and packages | NOT STARTED | | |
@@ -17,8 +17,8 @@ Status values: `NOT STARTED`, `IN PROGRESS`, `DONE` (phase gate passed, §0.3), 
 
 ## Current phase
 Phase: 2
-Done: nothing yet.
-Next step: start Phase 2. Read requirements.md §0.1, §0.3 and the `### Phase 2:` entry in §23, refine `docs/phases/phase-2.md` (protocol step 6), then build its first task.
+Done: planning read, the user's answers recorded (D-091), packages added (better-auth, react-hook-form, @hookform/resolvers, cloudinary, qrcode).
+Next step: tasks 2.3 (rate limiter), 2.1 (Better Auth) and 2.2 (guards).
 Blocked by: nothing.
 
 ## Phase 1 (DONE 2026-12-23)
@@ -56,8 +56,8 @@ Blocked by: nothing.
 | | Landing first-load JS / 3D bundle size (Phase 3) | |
 
 ## Waiting for the user
-- Answers to open questions Q-1 to Q-5 in `docs/DECISIONS.md` (booking number timing, project folder outside OneDrive, cancellation charge, GST scope, tasting charge accounting).
+- Open questions Q-1 to Q-5: answered 2026-12-24 (defaults accepted; the project stays in OneDrive).
 - Client confirmation of assumptions A-1 to A-7 (remind at the end of Phases 4, 7 and 8).
-- Real photos in `assets/` (folders created in Phase 1B).
+- Real photos in `assets/`: the user will add them later. Labelled sample artwork is used until then (D-091, Phase 3 task 3.0).
 - Logo choice: answered 2026-12-24, option 3 Rim mark (LOGO-06, D-090). Nothing more needed.
 - Accounts and keys when needed: MongoDB Atlas (Phase 1B for a shared dev database; local memory server works for tests), Gmail app password or SMTP (Phase 2), Cloudinary (Phase 2), Gemini key (Phase 9, optional), hosting plan before launch (Vercel Pro or another host; Phase 10).
