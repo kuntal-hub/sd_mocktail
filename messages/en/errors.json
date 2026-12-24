@@ -4,6 +4,7 @@
   "unauthenticated": "Please sign in again to continue. Your work on this page is kept.",
   "forbidden": "This page is not available for your account.",
   "rateLimited": "Too many tries. Please wait a few minutes and try again.",
+  "rateLimitedMinutes": "Too many tries. Please wait {minutes, plural, one {# minute} other {# minutes}} and try again.",
   "conflict": "Someone else changed this while you were editing. Reload to see their changes; your edits are still shown so you can copy them.",
   "illegalTransition": "This step is not possible right now. Reload the page to see the latest status.",
   "priceChanged": "Prices have changed since you started. Check the new total before you continue.",

@@ -470,7 +470,7 @@ Keyed blocks for owner-edited text.
 - Indexes: `{ scope, key }` unique; TTL 48 h
 
 ### `rateLimits` (SEC-04, D-066)
-- `key` (`<action>:<ip|user|email>`), `count`, `windowStart`, `expiresAt`
+- `key` (`<action>:<ip|user|email>:<keyed hash>`; the address itself is never stored), `count`, `windowStart`, `expiresAt`
 - Indexes: `key` unique; TTL on `expiresAt`
 
 ### `shareLinks` (MB-07, §18.3)

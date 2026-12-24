@@ -13,7 +13,7 @@ All three roles can register or be created, sign in and out, and reach their own
 
 - [ ] 2.1 Better Auth server and client on the shared Mongo client: email+password, emailOTP (sign-in, verification, forget-password; 10 min, 5 attempts, hashed), twoFactor; `role`, `phone`, `locale`, `blockedAt`, consent fields; `usePlural`; no cookie cache; custom rate-limit storage. Files: `src/lib/auth/{server,client}.ts`, `src/app/api/auth/[...all]/route.ts`
 - [ ] 2.2 Guards and session helpers (`requireOwner`, `requireCustomer`, `requireVendor`, ownership helpers returning NOT_FOUND). Files: `src/lib/auth/guards.ts`, `tests/security/access.test.ts`
-- [ ] 2.3 Rate limiter on MongoDB (D-066). Files: `src/lib/rate-limit.ts`, `src/modules/system/rate-limit.model.ts`, tests
+- [x] 2.3 Rate limiter on MongoDB (D-066). Files: `src/lib/rate-limit.ts`, `src/modules/system/{model,service}.ts`, `tests/integration/rate-limit.test.ts`
 - [ ] 2.4 Customer registration (name, email, phone +91 validation, password, consent linked to privacy policy) with non-enumerating action (D-068), email OTP verification, profile creation hook + `ensureProfile` (D-013), link owner-created profile by verified email (D-012). Files: `src/app/[locale]/(auth)/register/*`, `src/modules/customers/*`
 - [ ] 2.5 Sign-in by password or OTP; forgot password by OTP; locale applied from account. Files: `src/app/[locale]/(auth)/{login,forgot-password,verify-email}/*`
 - [ ] 2.6 Vendor registration (business info, contact, services, areas, OTP, password) → `pending`; status screen for pending/rejected/suspended. Files: `src/app/[locale]/(auth)/vendor-register/*`, `src/app/[locale]/vendor/page.tsx`, `src/modules/vendors/*`

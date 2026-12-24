@@ -33,6 +33,25 @@ idempotencySchema.index({ createdAt: 1 }, { expireAfterSeconds: 48 * 60 * 60 });
 export type IdempotencyKeyDoc = InferSchemaType<typeof idempotencySchema>;
 export const IdempotencyKey = defineModel<IdempotencyKeyDoc>("IdempotencyKey", idempotencySchema);
 
+/**
+ * rateLimits (SEC-04, D-066): fixed window per key. The key holds a keyed hash of the email or IP
+ * address, never the value itself. The TTL index only cleans up; the window is checked in the update.
+ */
+const rateLimitSchema = new Schema(
+  {
+    key: { type: String, required: true, maxlength: 120 },
+    count: { type: Number, required: true, min: 0 },
+    windowStart: { type: Date, required: true },
+    expiresAt: { type: Date, required: true },
+  },
+  { collection: "rateLimits", versionKey: false, strict: "throw" },
+);
+rateLimitSchema.index({ key: 1 }, { unique: true });
+rateLimitSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
+
+export type RateLimitDoc = InferSchemaType<typeof rateLimitSchema>;
+export const RateLimit = defineModel<RateLimitDoc>("RateLimit", rateLimitSchema);
+
 /** auditLogs (SEC-09): append-only; changed fields only, secrets redacted. */
 export const AUDIT_CATEGORIES = [
   "auth",

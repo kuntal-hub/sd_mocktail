@@ -12,6 +12,7 @@ import {
   AuditLog,
   Counter,
   IdempotencyKey,
+  RateLimit,
 } from "./model";
 
 // ---------------------------------------------------------------------------------------------
@@ -96,6 +97,68 @@ export async function runIdempotent(
   const resultRef = await fn();
   await IdempotencyKey.updateOne(where, { $set: { status: "done", resultRef } });
   return { resultRef, replayed: false };
+}
+
+// ---------------------------------------------------------------------------------------------
+// Rate limits (SEC-04, D-066)
+// ---------------------------------------------------------------------------------------------
+
+export interface RateLimitRule {
+  max: number;
+  windowSeconds: number;
+}
+
+export interface RateLimitDecision {
+  allowed: boolean;
+  retryAfterSeconds: number;
+}
+
+/**
+ * Counts one attempt and says whether it is allowed. Check and count are a single atomic update, so
+ * simultaneous requests cannot all slip through. Refused attempts do not extend the wait.
+ * Call it before withTransaction(): a rolled-back transaction would also undo the count.
+ */
+export async function consumeRateLimit(
+  key: string,
+  rule: RateLimitRule,
+  now: Date = new Date(),
+): Promise<RateLimitDecision> {
+  await connectDb();
+  const freshEnd = new Date(now.getTime() + rule.windowSeconds * 1000);
+  const open = { $gt: [{ $ifNull: ["$expiresAt", now] }, now] };
+  const attempt = () =>
+    RateLimit.findOneAndUpdate(
+      { key },
+      [
+        {
+          $set: {
+            count: { $cond: [open, { $min: [{ $add: ["$count", 1] }, rule.max + 1] }, 1] },
+            windowStart: { $cond: [open, "$windowStart", now] },
+            expiresAt: { $cond: [open, "$expiresAt", freshEnd] },
+          },
+        },
+      ],
+      { upsert: true, returnDocument: "after", updatePipeline: true },
+    ).lean();
+
+  let doc;
+  try {
+    doc = await attempt();
+  } catch (error) {
+    // Two first attempts raced to insert the same key; the second try finds the row and updates it.
+    if (!isDuplicateKeyError(error)) throw error;
+    doc = await attempt();
+  }
+  if (!doc) throw new Error("rate limit update returned nothing");
+  if (doc.count <= rule.max) return { allowed: true, retryAfterSeconds: 0 };
+  const wait = Math.ceil((doc.expiresAt.getTime() - now.getTime()) / 1000);
+  return { allowed: false, retryAfterSeconds: Math.max(1, wait) };
+}
+
+/** Forgets the attempts for a key, e.g. failed sign-ins after a correct password. */
+export async function clearRateLimit(key: string): Promise<void> {
+  await connectDb();
+  await RateLimit.deleteOne({ key });
 }
 
 // ---------------------------------------------------------------------------------------------

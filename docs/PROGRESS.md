@@ -18,7 +18,8 @@ Status values: `NOT STARTED`, `IN PROGRESS`, `DONE` (phase gate passed, §0.3), 
 ## Current phase
 Phase: 2
 Done: planning read, the user's answers recorded (D-091), packages added (better-auth, react-hook-form, @hookform/resolvers, cloudinary, qrcode).
-Next step: tasks 2.3 (rate limiter), 2.1 (Better Auth) and 2.2 (guards).
+2.3 done: MongoDB rate limiter (atomic, keyed hashes only).
+Next step: tasks 2.1 (Better Auth) and 2.2 (guards).
 Blocked by: nothing.
 
 ## Phase 1 (DONE 2026-12-23)
