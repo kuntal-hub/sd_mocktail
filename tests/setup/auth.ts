@@ -6,14 +6,14 @@ import { getAuth } from "@/lib/auth/server";
 import { ensureBusiness } from "@/modules/business/service";
 import { resetBusinessContextCache } from "@/modules/business/queries";
 import { Customer } from "@/modules/customers/model";
-import { EmailLog } from "@/modules/notifications/model";
+import { EmailLog, Notification } from "@/modules/notifications/model";
 import { RateLimit } from "@/modules/system/model";
 import { Account, PendingRegistration, Session, User } from "@/modules/users/model";
 import { completeRegistration, startRegistration } from "@/modules/users/service";
 import { Vendor } from "@/modules/vendors/model";
-import { outbox } from "./outbox";
+import { mailAccount, outbox } from "./outbox";
 
-export { outbox };
+export { mailAccount, outbox };
 
 /**
  * Real accounts for tests. Files that use this also replace the mail provider:
@@ -21,7 +21,7 @@ export { outbox };
  */
 export const PASSWORD = "correct horse 42";
 
-const models = [User, Session, Account, PendingRegistration, Customer, Vendor, EmailLog, RateLimit];
+const models = [User, Session, Account, PendingRegistration, Customer, Vendor, EmailLog, Notification, RateLimit];
 
 export async function setupBusiness(): Promise<BusinessContext> {
   resetBusinessContextCache();

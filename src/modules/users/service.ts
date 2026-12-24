@@ -11,10 +11,17 @@ import { withTransaction } from "@/lib/db/transaction";
 import { getEnv } from "@/lib/env";
 import type { Locale } from "@/lib/i18n/routing";
 import { cleanText } from "@/lib/sanitize";
-import { createOrLinkCustomer } from "@/modules/customers/service";
-import { sendAccountEmail } from "@/modules/notifications/service";
+import type { CustomerDetails } from "@/modules/customers/schema";
+import {
+  anonymizeCustomer,
+  createOrLinkCustomer,
+  setDeletionRequest,
+  updateCustomerDetails,
+} from "@/modules/customers/service";
+import { forgetPerson, notify, sendAccountEmail, sendQueuedEmails } from "@/modules/notifications/service";
 import { recordAudit } from "@/modules/system/service";
-import { createOrLinkVendor } from "@/modules/vendors/service";
+import type { VendorDetails } from "@/modules/vendors/schema";
+import { createOrLinkVendor, updateVendorDetails } from "@/modules/vendors/service";
 import { Account, PendingRegistration, type PendingRegistrationDoc, Session, User } from "./model";
 import { hashToken } from "./queries";
 import type { CustomerRegistration, VendorRegistration } from "./schema";
@@ -159,7 +166,9 @@ export async function completeRegistration(
   }
 
   try {
-    return await withTransaction(() => createAccountFrom(ctx, row));
+    const { account, emails } = await withTransaction(() => createAccountFrom(ctx, row));
+    await sendQueuedEmails(ctx, emails);
+    return account;
   } catch (error) {
     if (isDuplicateKey(error)) {
       // The same person registered twice in two tabs. They have proven the address, so say so.
@@ -173,7 +182,10 @@ function isDuplicateKey(error: unknown): boolean {
   return typeof error === "object" && error !== null && (error as { code?: unknown }).code === 11000;
 }
 
-async function createAccountFrom(ctx: BusinessContext, row: PendingRegistrationDoc): Promise<NewAccount> {
+async function createAccountFrom(
+  ctx: BusinessContext,
+  row: PendingRegistrationDoc,
+): Promise<{ account: NewAccount; emails: Types.ObjectId[] }> {
   const claimed = await PendingRegistration.deleteOne({ _id: row._id });
   if (claimed.deletedCount !== 1) throw registrationExpired();
 
@@ -222,7 +234,16 @@ async function createAccountFrom(ctx: BusinessContext, row: PendingRegistrationD
     entity: row.role,
     entityId: entityId.toHexString(),
   });
-  return { userId, email: row.email, role: row.role };
+  const id = entityId.toHexString();
+  const emails =
+    row.role === "vendor"
+      ? await notify(ctx, "newVendor", {
+          to: "owner",
+          params: { business: row.vendor?.businessName ?? row.name, name: row.name },
+          link: `/admin/vendors/${id}`,
+        })
+      : await notify(ctx, "newCustomer", { to: "owner", params: { name: row.name }, link: `/admin/customers/${id}` });
+  return { account: { userId, email: row.email, role: row.role }, emails };
 }
 
 interface NewUser {
@@ -344,4 +365,81 @@ export async function deleteOtherSessions(userId: Types.ObjectId, keepSessionId:
     _id: { $ne: new Types.ObjectId(keepSessionId) },
   });
   return result.deletedCount;
+}
+
+// ---------------------------------------------------------------------------------------------
+// The person's own account (CUS-03, SEC-12)
+// ---------------------------------------------------------------------------------------------
+
+type CustomerSelf = BusinessContext & { userId: Types.ObjectId; customerId: Types.ObjectId; name: string };
+type VendorSelf = BusinessContext & { userId: Types.ObjectId; vendorId: Types.ObjectId };
+
+/** Name, phone and language live on the login and on the profile; both change together. */
+export async function updateOwnCustomerDetails(self: CustomerSelf, input: CustomerDetails): Promise<void> {
+  await withTransaction(async () => {
+    await updateCustomerDetails(self, self.customerId, input);
+    await User.updateOne(
+      { _id: self.userId, businessId: self.businessId },
+      { $set: { name: cleanText(input.name), phone: input.phone, locale: input.locale } },
+    );
+  });
+}
+
+export async function updateOwnVendorDetails(self: VendorSelf, input: VendorDetails): Promise<void> {
+  await withTransaction(async () => {
+    await updateVendorDetails(self, self.vendorId, input);
+    await User.updateOne(
+      { _id: self.userId, businessId: self.businessId },
+      { $set: { name: cleanText(input.contactPerson), phone: input.phone, locale: input.locale } },
+    );
+  });
+}
+
+/** The customer asks for deletion, or takes the request back. The owner is told once per request. */
+export async function requestAccountDeletion(self: CustomerSelf, requested: boolean): Promise<void> {
+  const emails = await withTransaction(async () => {
+    const changed = await setDeletionRequest(self, self.customerId, requested);
+    if (!changed) return [];
+    const id = self.customerId.toHexString();
+    await recordAudit(self, {
+      actorUserId: self.userId,
+      actorRole: "customer",
+      category: "status",
+      action: requested ? "customer.deletion_requested" : "customer.deletion_withdrawn",
+      entity: "customer",
+      entityId: id,
+    });
+    return requested
+      ? notify(self, "deletionRequest", { to: "owner", params: { name: self.name }, link: `/admin/customers/${id}` })
+      : [];
+  });
+  await sendQueuedEmails(self, emails);
+}
+
+/**
+ * The owner carries out a deletion (SEC-12): the login, its sessions, notifications and email log go;
+ * the customer record stays without personal details, so financial records still point somewhere.
+ */
+export async function deleteCustomerAccount(
+  owner: BusinessContext & { userId: Types.ObjectId },
+  customerId: Types.ObjectId,
+): Promise<void> {
+  await withTransaction(async () => {
+    const userId = await anonymizeCustomer(owner, customerId);
+    if (userId) {
+      const user = await User.findOneAndDelete({ _id: userId, businessId: owner.businessId, role: "customer" }).lean();
+      if (!user) throw new Error("customer login was not found");
+      await Session.deleteMany({ userId });
+      await Account.deleteMany({ userId });
+      await forgetPerson(owner, userId, user.email);
+    }
+    await recordAudit(owner, {
+      actorUserId: owner.userId,
+      actorRole: "owner",
+      category: "status",
+      action: "customer.personal_details_removed",
+      entity: "customer",
+      entityId: customerId.toHexString(),
+    });
+  });
 }

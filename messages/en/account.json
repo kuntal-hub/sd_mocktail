@@ -1,0 +1,62 @@
+{
+  "title": "My account",
+  "lead": "Your details, how we reach you, and your password.",
+  "save": "Save changes",
+  "saved": "Saved.",
+  "details": {
+    "title": "Your details",
+    "language": "Language",
+    "languageHelp": "For this panel and the emails we send you.",
+    "emailHelp": "You sign in with this address. To change it, please contact us.",
+    "contactUsHelp": "To change this, please contact us."
+  },
+  "addresses": {
+    "title": "Saved addresses",
+    "lead": "Venues and homes you use often, so you do not have to type them again.",
+    "empty": "You have no saved addresses.",
+    "add": "Add an address",
+    "edit": "Edit",
+    "editNamed": "Edit {name}",
+    "remove": "Remove",
+    "removeNamed": "Remove {name}",
+    "removeTitle": "Remove this address?",
+    "removeBody": "{name} will no longer be in your list.",
+    "label": "Name for this address",
+    "labelHelp": "For example: Home, Banquet hall.",
+    "line1": "House, building and street",
+    "line2": "Landmark or floor",
+    "area": "Area",
+    "city": "City or town",
+    "pin": "PIN code",
+    "isDefault": "Use this address by default",
+    "default": "Default",
+    "save": "Save address",
+    "cancel": "Cancel",
+    "full": "You can save up to 10 addresses. Remove one to add another."
+  },
+  "emails": {
+    "title": "Emails from us",
+    "lead": "Sign-in codes and security messages are always sent. Everything also appears under Notifications.",
+    "updates": "News about my enquiries, quotations and bookings",
+    "reminders": "Reminders before events and payments"
+  },
+  "security": {
+    "title": "Password and devices",
+    "current": "Current password",
+    "change": "Change password",
+    "changed": "Your password is changed. Other devices were signed out.",
+    "othersTitle": "Other devices",
+    "othersBody": "If you used a shared phone or computer, sign out there from here.",
+    "others": "Sign out other devices",
+    "othersDone": "{count, plural, =0 {No other device was signed in.} one {# other device was signed out.} other {# other devices were signed out.}}"
+  },
+  "deletion": {
+    "title": "Delete my account",
+    "body": "We remove your name, contact details and addresses. Records of bookings and payments are kept without them, because we must keep our accounts.",
+    "ask": "Ask to delete my account",
+    "confirmTitle": "Ask us to delete your account?",
+    "confirmBody": "The business owner carries this out. Until then you can still sign in and take the request back.",
+    "pending": "You asked us to delete this account on {date}. We will do it soon.",
+    "withdraw": "Keep my account"
+  }
+}

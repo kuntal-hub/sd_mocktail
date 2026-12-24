@@ -6,8 +6,17 @@ import { getEmailProvider } from "@/lib/email";
 import { getEnv } from "@/lib/env";
 import type { Locale } from "@/lib/i18n/routing";
 import { getTranslator } from "@/lib/i18n/translator";
+import { AppError, notFound } from "@/core/errors";
+import { NOTIFICATIONS, type NotificationParams, type NotificationType, isNotificationType } from "@/core/notifications";
+import type { Role } from "@/core/permissions";
+import { cleanText } from "@/lib/sanitize";
+import { findCustomerEmailOff } from "@/modules/customers/queries";
+import { recordAudit } from "@/modules/system/service";
+import { findOwnerRecipient, findRecipient } from "@/modules/users/queries";
 import { type EmailContent, renderEmailHtml, renderEmailText } from "./email-layout";
-import { EmailLog } from "./model";
+import { EmailLog, type EmailLogDoc, Notification, NotificationTemplate } from "./model";
+import { getTemplate, renderNotification } from "./queries";
+import type { TemplateInput } from "./schema";
 
 /** Account emails. They cannot be switched off: people need them to get in (CUS-01, CUS-02, SEC-05). */
 export type AccountEmailType =
@@ -52,7 +61,8 @@ async function deliver(
   content: EmailContent,
 ): Promise<void> {
   try {
-    const { providerId } = await getEmailProvider().send({
+    const provider = getEmailProvider();
+    const { providerId } = await provider.send({
       to,
       subject,
       text: renderEmailText(content),
@@ -61,7 +71,12 @@ async function deliver(
     await EmailLog.updateOne(
       { _id: logId },
       {
-        $set: { status: "sent", sentAt: new Date(), providerMessageId: providerId, lastError: null },
+        $set: {
+          status: provider.name === "console" ? "logged" : "sent",
+          sentAt: new Date(),
+          providerMessageId: providerId,
+          lastError: null,
+        },
         $inc: { attempts: 1 },
       },
     );
@@ -87,4 +102,154 @@ export async function sendAccountEmail(ctx: BusinessContext, email: AccountEmail
     ]);
     if (row) await deliver(row._id, email.to, subject, content);
   });
+}
+
+// ---------------------------------------------------------------------------------------------
+// Notifications (§17.1, §17.2)
+// ---------------------------------------------------------------------------------------------
+
+export interface NotifyInput {
+  to: "owner" | Types.ObjectId;
+  params: NotificationParams;
+  /** A path without the language, e.g. "/vendor" or "/admin/vendors/…". */
+  link: string;
+}
+
+/**
+ * Records a notification and, when its email is on, a queued email. Call it inside the transaction
+ * of the change it reports, and pass the returned ids to sendQueuedEmails() after the commit, so a
+ * rolled-back change never notifies anyone and a failed email never breaks the change (D-065).
+ */
+export async function notify(
+  ctx: BusinessContext,
+  type: NotificationType,
+  input: NotifyInput,
+): Promise<Types.ObjectId[]> {
+  const person = input.to === "owner" ? await findOwnerRecipient(ctx) : await findRecipient(ctx, input.to);
+  const readBy = NOTIFICATIONS[type].to as Role;
+  if (!person || person.role !== readBy) return [];
+  const template = await getTemplate(ctx, type);
+  if (template.inApp) {
+    await Notification.create([
+      { businessId: ctx.businessId, recipientUserId: person.id, type, params: input.params, link: input.link },
+    ]);
+  }
+  if (!template.email) return [];
+  if (person.role === "customer") {
+    const off = await findCustomerEmailOff(ctx, person.id);
+    if (off.includes(NOTIFICATIONS[type].group)) return [];
+  }
+  const { title } = await renderNotification(ctx, type, input.params, person.locale);
+  const [row] = await EmailLog.create([
+    {
+      businessId: ctx.businessId,
+      to: person.email,
+      toName: person.name,
+      type,
+      locale: person.locale,
+      subject: title.slice(0, 300),
+      params: input.params,
+      link: input.link,
+    },
+  ]);
+  return row ? [row._id] : [];
+}
+
+/** Sends queued notification emails after the response. Call it once the transaction has committed. */
+export async function sendQueuedEmails(ctx: BusinessContext, ids: Types.ObjectId[]): Promise<void> {
+  if (ids.length === 0) return;
+  await runAfterResponse(async () => {
+    for (const id of ids) {
+      const row = await EmailLog.findOne({ _id: id, businessId: ctx.businessId }).lean();
+      if (row) await deliverNotificationEmail(ctx, row);
+    }
+  });
+}
+
+async function deliverNotificationEmail(ctx: BusinessContext, row: EmailLogDoc): Promise<void> {
+  if (!isNotificationType(row.type) || !row.params) return;
+  const role: Role = NOTIFICATIONS[row.type].to;
+  const { title, body } = await renderNotification(ctx, row.type, row.params as NotificationParams, row.locale);
+  const t = await getTranslator(row.locale, "email");
+  const content: EmailContent = {
+    lang: row.locale,
+    brand: t("brand"),
+    heading: title,
+    paragraphs: [...(row.toName ? [t("greeting", { name: row.toName })] : []), body],
+    footer: t("footer"),
+  };
+  if (row.link) {
+    const base = role === "owner" ? "" : `/${row.locale}`;
+    content.action = { label: t("open"), url: `${getEnv().appUrl}${base}${row.link}` };
+  }
+  await deliver(row._id, row.to, title, content);
+}
+
+export type ResendOutcome = "sent" | "logged" | "failed";
+
+/** The owner sends a notification email again. Codes are not kept, so those cannot be resent. */
+export async function resendEmail(
+  ctx: BusinessContext & { userId: Types.ObjectId },
+  id: Types.ObjectId,
+): Promise<ResendOutcome> {
+  const row = await EmailLog.findOne({ _id: id, businessId: ctx.businessId }).lean();
+  if (!row) throw notFound();
+  if (!isNotificationType(row.type) || !row.params) throw new AppError("ILLEGAL_TRANSITION");
+  await deliverNotificationEmail(ctx, row);
+  await recordAudit(ctx, {
+    actorUserId: ctx.userId,
+    actorRole: "owner",
+    category: "settings",
+    action: "email.resent",
+    entity: "emailLog",
+    entityId: id.toHexString(),
+  });
+  const after = await EmailLog.findById(id, { status: 1 }).lean();
+  return after?.status === "sent" || after?.status === "logged" ? after.status : "failed";
+}
+
+/** Marks one of the person's own notifications, or all of them, as read. */
+export async function markNotificationsRead(
+  ctx: BusinessContext & { userId: Types.ObjectId },
+  id: Types.ObjectId | "all",
+): Promise<void> {
+  await Notification.updateMany(
+    { recipientUserId: ctx.userId, readAt: null, ...(id === "all" ? {} : { _id: id }) },
+    { $set: { readAt: new Date() } },
+  );
+}
+
+/** The owner's channels and wording for one type (ADM-03). */
+export async function saveTemplate(
+  ctx: BusinessContext & { userId: Types.ObjectId },
+  input: TemplateInput,
+): Promise<void> {
+  const before = await getTemplate(ctx, input.type);
+  const after = {
+    inApp: input.inApp,
+    email: input.email,
+    title: { en: cleanText(input.titleEn), bn: cleanText(input.titleBn) },
+    body: { en: cleanText(input.bodyEn), bn: cleanText(input.bodyBn) },
+  };
+  await NotificationTemplate.updateOne(
+    { businessId: ctx.businessId, type: input.type },
+    { $set: after, $inc: { version: 1 } },
+    { upsert: true, runValidators: true },
+  );
+  await recordAudit(ctx, {
+    actorUserId: ctx.userId,
+    actorRole: "owner",
+    category: "settings",
+    action: "notification_template.saved",
+    entity: "notificationTemplate",
+    entityId: input.type,
+    before: { inApp: before.inApp, email: before.email, title: before.title, body: before.body },
+    after,
+  });
+}
+
+/** Part of deleting an account (SEC-12): their notifications and the log of emails sent to them. */
+export async function forgetPerson(ctx: BusinessContext, userId: Types.ObjectId, email: string): Promise<void> {
+  await Notification.deleteMany({ businessId: ctx.businessId, recipientUserId: userId });
+  await EmailLog.deleteMany({ businessId: ctx.businessId, to: email });
 }

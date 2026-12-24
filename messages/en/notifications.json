@@ -1,0 +1,36 @@
+{
+  "title": "Notifications",
+  "lead": "Messages about your account and your work with us.",
+  "empty": "No notifications yet",
+  "emptyBody": "When something needs your attention, it will be listed here.",
+  "bell": "{count, plural, =0 {Notifications} one {Notifications, # unread} other {Notifications, # unread}}",
+  "markAll": "Mark all as read",
+  "unread": "Unread",
+  "open": "Open",
+  "types": {
+    "newCustomer": {
+      "title": "New customer: {name}",
+      "body": "{name} created a customer account."
+    },
+    "newVendor": {
+      "title": "New vendor to approve: {business}",
+      "body": "{business} ({name}) registered as a vendor. Check the details, then approve or reject them."
+    },
+    "deletionRequest": {
+      "title": "{name} asked to delete their account",
+      "body": "Open the customer to remove their personal details. Booking and payment records are kept."
+    },
+    "vendorApproved": {
+      "title": "You are approved as a vendor",
+      "body": "{business} is approved. You can now use the vendor panel. Please add your documents there."
+    },
+    "vendorRejected": {
+      "title": "Your vendor registration was not approved",
+      "body": "We could not approve {business}. Reason: {reason}"
+    },
+    "vendorSuspended": {
+      "title": "Your vendor account is paused",
+      "body": "{business} cannot take new work for now. Reason: {reason}"
+    }
+  }
+}

@@ -22,7 +22,8 @@ Done: planning read, the user's answers recorded (D-091), packages added (better
 2.1, 2.2, 2.7 done: sign-in flows, registration services, role guards, owner scripts, branded en/bn account emails (D-092, D-093).
 2.4, 2.5, 2.6, 2.9, 2.19, 2.21 done: registration, email code, sign-in, forgot password, vendor status screen, draft privacy page, customer/vendor/owner shells, dashboard counts, brand preview behind the owner guard (D-094). Browser tests in `e2e/flows/accounts.spec.ts` read emailed codes from `scripts/e2e-server.ts`.
 2.8 partly done: the sign-in and second-step screens exist; the second step is tested with 2.16, which switches it on.
-Next step: 2.10 customer profile, then 2.11 media.
+2.10, 2.15 done: customer profile (details, addresses, email choices, password, other devices, deletion request) and notifications (in-app, email, bell, owner wording and email log) (D-095). The owner's "remove personal details" button comes with 2.13; the service is built and tested.
+Next step: 2.11 media, then 2.12 vendor profile and documents.
 Blocked by: nothing.
 
 ## Phase 1 (DONE 2026-12-23)

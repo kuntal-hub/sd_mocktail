@@ -1,5 +1,6 @@
 import type { Types } from "mongoose";
-import type { VendorStatus } from "@/core/service-types";
+import { notFound } from "@/core/errors";
+import type { ServiceKey, VendorStatus } from "@/core/service-types";
 import { connectDb } from "@/lib/db/mongoose";
 import { type BusinessContext, scoped } from "@/lib/db/scoped";
 import { Vendor } from "./model";
@@ -22,4 +23,30 @@ export async function findVendorAccessByUser(
 export async function countVendors(ctx: BusinessContext, status: VendorStatus): Promise<number> {
   await connectDb();
   return scoped(Vendor, ctx).countDocuments({ status });
+}
+
+/** What a vendor sees about themselves. Never the owner's notes. */
+export interface VendorProfile {
+  businessName: string;
+  contactPerson: string;
+  email: string;
+  phone: string;
+  serviceKeys: ServiceKey[];
+  areaNotes: string;
+  version: number;
+}
+
+export async function getVendorProfile(ctx: BusinessContext, vendorId: Types.ObjectId): Promise<VendorProfile> {
+  await connectDb();
+  const row = await scoped(Vendor, ctx).findById(vendorId);
+  if (!row) throw notFound();
+  return {
+    businessName: row.businessName,
+    contactPerson: row.contactPerson,
+    email: row.email ?? "",
+    phone: row.phone,
+    serviceKeys: row.serviceKeys,
+    areaNotes: row.areaNotes,
+    version: row.version,
+  };
 }

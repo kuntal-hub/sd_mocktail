@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { AppError } from "@/core/errors";
 import { type Result, toResult } from "@/core/result";
 import {
+  changePassword,
   finishTwoFactor,
   resetPassword,
   sendResetCode,
@@ -14,6 +15,7 @@ import {
   signInWithPassword,
   signOut,
 } from "@/lib/auth/flows";
+import { requireUser } from "@/lib/auth/guards";
 import { landingPath } from "@/lib/auth/paths";
 import { requestInfo } from "@/lib/auth/request";
 import { getEnv } from "@/lib/env";
@@ -27,6 +29,7 @@ import {
   codeSignIn,
   customerRegistration,
   emailForm,
+  passwordChange,
   passwordReset,
   passwordSignIn,
   twoFactorForm,
@@ -34,6 +37,7 @@ import {
 } from "./schema";
 import {
   completeRegistration,
+  deleteOtherSessions,
   resendRegistrationCode,
   startRegistration,
 } from "./service";
@@ -174,6 +178,27 @@ export async function resetPasswordAction(input: unknown, locale: unknown): Prom
 export async function signOutAction(locale: unknown): Promise<string> {
   await signOut(await headers());
   return `/${localeOf(locale)}/login`;
+}
+
+// ---------------------------------------------------------------------------------------------
+// Signed in: the same for customers, vendors and the owner
+// ---------------------------------------------------------------------------------------------
+
+export async function changePasswordAction(input: unknown): Promise<Result<null>> {
+  return toResult(async () => {
+    const actor = await requireUser();
+    const data = passwordChange.parse(input);
+    await changePassword(actor, await headers(), actor.email, data);
+    return null;
+  });
+}
+
+/** Returns how many other devices were signed out. */
+export async function signOutOthersAction(): Promise<Result<number>> {
+  return toResult(async () => {
+    const actor = await requireUser();
+    return deleteOtherSessions(actor.userId, actor.sessionId);
+  });
 }
 
 // ---------------------------------------------------------------------------------------------

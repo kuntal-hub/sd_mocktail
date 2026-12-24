@@ -1,8 +1,10 @@
 import type { Types } from "mongoose";
+import { conflict } from "@/core/errors";
 import type { ServiceKey } from "@/core/service-types";
 import type { BusinessContext } from "@/lib/db/scoped";
-import { digitsOnly, searchKey } from "@/lib/sanitize";
+import { cleanText, digitsOnly, searchKey } from "@/lib/sanitize";
 import { Vendor } from "./model";
+import type { VendorDetails } from "./schema";
 
 export interface RegisteredVendor {
   userId: Types.ObjectId;
@@ -52,4 +54,26 @@ export async function createOrLinkVendor(
   ]);
   if (!created) throw new Error("vendor was not created");
   return { vendorId: created._id, linked: false };
+}
+
+/** What a vendor may change without asking. Name of the business and services need the owner (VEN-04). */
+export async function updateVendorDetails(
+  ctx: BusinessContext,
+  vendorId: Types.ObjectId,
+  input: VendorDetails,
+): Promise<void> {
+  const result = await Vendor.updateOne(
+    { _id: vendorId, businessId: ctx.businessId, version: input.version },
+    {
+      $set: {
+        contactPerson: cleanText(input.contactPerson),
+        phone: input.phone,
+        phoneDigits: digitsOnly(input.phone),
+        areaNotes: cleanText(input.areaNotes),
+      },
+      $inc: { version: 1 },
+    },
+    { runValidators: true },
+  );
+  if (result.matchedCount === 0) throw conflict();
 }

@@ -57,7 +57,7 @@ export const ADMIN_GROUPS: AdminGroup[] = [
   },
   {
     label: "Marketing",
-    items: [{ label: "Gallery" }, { label: "Reviews" }, { label: "Referrals" }, { label: "Notifications" }],
+    items: [{ label: "Gallery" }, { label: "Reviews" }, { label: "Referrals" }, { label: "Notifications", href: "/admin/notifications" }],
   },
   {
     label: "System",

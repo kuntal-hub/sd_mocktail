@@ -49,3 +49,22 @@ export async function findPendingRegistration(
   ).lean();
   return row ? { email: row.email, role: row.role } : null;
 }
+
+export interface Recipient {
+  id: Types.ObjectId;
+  name: string;
+  email: string;
+  role: Role;
+  locale: "en" | "bn";
+}
+
+async function recipient(filter: Record<string, unknown>): Promise<Recipient | null> {
+  await connectDb();
+  const u = await User.findOne(filter, { name: 1, email: 1, role: 1, locale: 1 }).lean();
+  return u ? { id: u._id, name: u.name, email: u.email, role: u.role, locale: u.locale ?? "en" } : null;
+}
+
+export const findRecipient = (ctx: BusinessContext, userId: Types.ObjectId) =>
+  recipient({ _id: userId, businessId: ctx.businessId, blockedAt: null });
+
+export const findOwnerRecipient = (ctx: BusinessContext) => recipient({ businessId: ctx.businessId, role: "owner" });

@@ -1,5 +1,6 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { BusinessContext } from "@/lib/db/scoped";
+import { GET as pollNotifications } from "@/app/api/poll/notifications/route";
 import { requireCustomer, requireOwner, requireUser, requireVendor } from "@/lib/auth/guards";
 import { User } from "@/modules/users/model";
 import { createOwner } from "@/modules/users/service";
@@ -113,6 +114,16 @@ describe("who may pass which guard", () => {
     request.headers = await headersFor(c.email);
     await User.collection.updateOne({ _id: c.userId }, { $set: { blockedAt: new Date() } });
     expect(await outcome(requireCustomer())).toBe("UNAUTHENTICATED");
+  });
+
+  it("tells the bell only how many of the person's own notifications are unread", async () => {
+    expect((await pollNotifications()).status).toBe(401);
+    await createOwner(ctx, OWNER);
+    const c = await registerCustomer(ctx);
+    request.headers = await headersFor(OWNER.email, OWNER.password);
+    expect(await (await pollNotifications()).json()).toEqual({ unread: 1 });
+    request.headers = await headersFor(c.email);
+    expect(await (await pollNotifications()).json()).toEqual({ unread: 0 });
   });
 
   it("gives each person their own profile, never another's", async () => {

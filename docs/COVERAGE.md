@@ -30,9 +30,9 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 |---|---|---|---|---|---|---|
 | AREA-01 | One repo, one Next.js app, one deployment; four route areas | 1.1 | 1, 2 | IN PROGRESS | `src/app/[locale]/*`, `src/app/admin` | build |
 | ACC-01 | Only `owner` has admin access; owner created by CLI script only | 1.2 | 2 | PLANNED | `scripts/owner-create.ts`, `core/permissions.ts` | `owner-script.test.ts` |
-| ACC-02 | Customers and vendors self-register; vendor sees only "awaiting approval" until approved | 1.2 | 2 | PLANNED | `/[locale]/register`, `/[locale]/vendor-register`, `/[locale]/vendor` | `e2e/auth/vendor-pending.spec.ts` |
+| ACC-02 | Customers and vendors self-register; vendor sees only "awaiting approval" until approved | 1.2 | 2 | DONE | `/[locale]/register`, `/[locale]/vendor-register`, `/[locale]/vendor` | `registration.test.ts`, `e2e/flows/accounts.spec.ts` |
 | ACC-03 | Partners have no login | 1.2 | 2, 8 | PLANNED | no partner role; `partners` collection | `roles.test.ts` |
-| ACC-04 | No other business can register; not a marketplace | 1.2 | 2 | PLANNED | no such route or role | `roles.test.ts` |
+| ACC-04 | No other business can register; not a marketplace | 1.2 | 2 | DONE | two registration roles only (`modules/users/service.ts`) | `registration.test.ts`, `permissions.test.ts` |
 | ACC-05 | Admin login unlinked and excluded from search engines | 1.2 | 2 | PLANNED | `/admin/sign-in`, `robots.ts`, `noindex` meta | `e2e/seo/admin-hidden.spec.ts` |
 | PD-01 | Host: Vercel first, code host-neutral | 1.3 | 1, 10 | IN PROGRESS | `next.config.ts`, `Dockerfile` | docker build (10) |
 | PD-02 | Sign-in: email OTP + password; phone collected, unverified | 1.3 | 2 | PLANNED | `lib/auth` | `auth.test.ts` |
@@ -87,7 +87,7 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 | LIM-01 | Atlas limits: no files in DB, indexed list queries, pagination, lean reads | 3.3 | 1, every | IN PROGRESS | `lib/db`, `config/limits.ts` | index review (10) |
 | LIM-02 | One daily cron; everything else computed on read | 3.3 | 7 | PLANNED | `/api/cron/daily` | `cron.test.ts` |
 | LIM-03 | Browser uploads go directly to Cloudinary (signed) | 3.3 | 2 | PLANNED | `/api/uploads/sign` | `uploads.test.ts` |
-| LIM-04 | Email only for important events | 3.3 | 2 | PLANNED | `notificationTemplates` defaults | review |
+| LIM-04 | Email only for important events | 3.3 | 2 | DONE | `core/notifications.ts` (email defaults per type) | `notifications.test.ts` |
 | LIM-05 | Never send names, phones, emails, addresses to Gemini | 3.3 | 9 | PLANNED | `lib/ai/prompt.ts` | `ai-pii.test.ts` |
 | LIM-06 | Limits kept in configuration, not scattered | 3.3 | 1 | DONE | `src/config/limits.ts` | review |
 | HOST-01 | No Vercel-only products | 3.4 | 1, 10 | IN PROGRESS | dependencies | `check-production.ts` |
@@ -131,7 +131,7 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 | LOGO-02 | Wordmark in English and Bengali | 5.2 | 1 | DONE | `components/brand/logo/*` | preview |
 | LOGO-03 | Full lockup, mark only, one-colour version | 5.2 | 1 | DONE | `public/brand/*` | preview |
 | LOGO-04 | Favicon set, app icon, social share image | 5.2 | 1 | DONE | `src/app/icon*`, `opengraph-image` | file check |
-| LOGO-05 | Three options on `/admin/brand-preview` (dev only until sign-in, then owner only) | 5.2 | 1, 2 | IN PROGRESS | `/admin/brand-preview` | e2e |
+| LOGO-05 | Three options on `/admin/brand-preview` (dev only until sign-in, then owner only) | 5.2 | 1, 2 | DONE | `/admin/brand-preview` (owner only) | `e2e/visual/brand.spec.ts` |
 | LOGO-06 | Option 1 by default; user chooses | 5.2 | 1 | DONE | `config/brand.ts`, `businesses.logo.option` (option 3 chosen, D-090) | `logo-default.test.ts` |
 | LOGO-07 | Owner can replace the logo in Business Profile | 5.2 | 2 | PLANNED | `/admin/business-profile` | e2e |
 | COL-01 | Colour tokens from the client document | 5.3 | 1 | DONE | `globals.css` `@theme` | `contrast.test.ts` |
@@ -359,10 +359,10 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 
 | ID | Feature | § | Phase | Status | Where | Test |
 |---|---|---|---|---|---|---|
-| CUS-00 | Navigation: Dashboard, All Services, Packages, Build My Own Event, Budget Planner, Menu Builder, Gallery, My Bookings, Notifications, My Account | 12 | 2, 6 | PLANNED | `PanelShell` (items appear as built) | e2e |
-| CUS-01 | Registration: name, email, phone, password; email OTP; phone validated, labelled unverified for owner | 12 | 2 | PLANNED | `/[locale]/register` | `e2e/auth/register.spec.ts` |
-| CUS-02 | Sign-in by password or email OTP; forgot password by OTP | 12 | 2 | PLANNED | `/[locale]/login`, `/forgot-password` | `e2e/auth/sign-in.spec.ts` |
-| CUS-03 | Profile: details, saved addresses, language, notification choices, change password, sign out other devices, request deletion | 12 | 2 | PLANNED | `/[locale]/account/profile` | e2e |
+| CUS-00 | Navigation: Dashboard, All Services, Packages, Build My Own Event, Budget Planner, Menu Builder, Gallery, My Bookings, Notifications, My Account | 12 | 2, 6 | IN PROGRESS | `components/panel/panel-shell.tsx` (home, account and notifications so far) | `e2e/flows/accounts.spec.ts` |
+| CUS-01 | Registration: name, email, phone, password; email OTP; phone validated, labelled unverified for owner | 12 | 2 | DONE | `/[locale]/register`, `/verify-email` | `registration.test.ts`, `e2e/flows/accounts.spec.ts` |
+| CUS-02 | Sign-in by password or email OTP; forgot password by OTP | 12 | 2 | DONE | `/[locale]/login`, `/forgot-password` | `sign-in.test.ts`, `e2e/flows/accounts.spec.ts` |
+| CUS-03 | Profile: details, saved addresses, language, notification choices, change password, sign out other devices, request deletion | 12 | 2 | DONE | `/[locale]/account/profile` | `customer-profile.test.ts`, `e2e/flows/accounts.spec.ts` |
 | CUS-04 | Dashboard: upcoming, totals, pending quotations, confirmed, payments, due, notifications, saved packages and menus; start screen for new customers | 12 | 6, 7, 8 | PLANNED | `/[locale]/account` | e2e |
 | CUS-05 | Budget Planner: budget, split by service, planned vs estimated, optimizer | 12 | 6 | PLANNED | `/[locale]/account/budget` | e2e |
 | CUS-06 | My Bookings: history, upcoming, ID, status timeline, services, menu, documents | 12 | 6, 7 | PLANNED | `/[locale]/account/bookings` | e2e |
@@ -381,7 +381,7 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 
 | ID | Feature | § | Phase | Status | Where | Test |
 |---|---|---|---|---|---|---|
-| VEN-01 | Registration (business info, contact, services, areas, OTP, password); statuses pending/approved/rejected with reason/suspended | 13 | 2 | PLANNED | `/[locale]/vendor-register`, `/admin/vendors` | e2e |
+| VEN-01 | Registration (business info, contact, services, areas, OTP, password); statuses pending/approved/rejected with reason/suspended | 13 | 2 | IN PROGRESS | `/[locale]/vendor-register`, `/[locale]/vendor` | `registration.test.ts`, `e2e/flows/accounts.spec.ts` |
 | VEN-02 | Private documents visible to that vendor and owner via expiring links; no typed identity numbers | 13 | 2 | PLANNED | `/vendor/documents`, `/api/files/[id]` | `private-files.test.ts` |
 | VEN-03 | Dashboard: new assignments, pending, accepted, upcoming, completed, pending payments, notifications | 13 | 7 | PLANNED | `/[locale]/vendor` | e2e |
 | VEN-04 | My Services and Rate Card; changes need owner approval; never affect customer prices | 13 | 7 | PLANNED | `/vendor/services`, `vendorRateCards` | `rate-cards.test.ts` |
@@ -393,7 +393,7 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 | VEN-10 | Payment status and history | 13 | 8 | PLANNED | `/vendor/payments` | e2e |
 | VEN-10.F | Customer feedback on their service | 13 | 9 | PLANNED | `/vendor/feedback` | e2e |
 | VEN-10.P | Performance: jobs completed, acceptance rate, average rating | 13 | 7 | PLANNED | `/vendor/feedback` | unit |
-| VEN-11 | Notifications and account settings | 13 | 2 | PLANNED | `/vendor/notifications`, `/vendor/profile` | e2e |
+| VEN-11 | Notifications and account settings | 13 | 2 | IN PROGRESS | `/[locale]/vendor/notifications`; `/vendor/profile` next (2.12) | `notifications.test.ts` |
 | VEN-PRIV | Vendors never see other vendors, business profit, customer selling price or totals, or price controls | 13 | 2, 7 | PLANNED | vendor DTOs, guards | forbidden-field + cross-vendor tests |
 
 ## §14 Customer attraction features
@@ -459,8 +459,8 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 
 | ID | Feature | § | Phase | Status | Where | Test |
 |---|---|---|---|---|---|---|
-| ADM-NAV-00 | 30 items grouped into 8 groups, usable on a phone | 15.1 | 2 | PLANNED | `AdminShell` | e2e at 360 px |
-| ADM-NAV-01 | Dashboard | 15.1 | 2, 8 | PLANNED | `/admin` | e2e |
+| ADM-NAV-00 | 30 items grouped into 8 groups, usable on a phone | 15.1 | 2 | DONE | `components/admin/admin-shell.tsx`, `admin-nav.ts` | `e2e/flows/accounts.spec.ts` at 360 px |
+| ADM-NAV-01 | Dashboard | 15.1 | 2, 8 | IN PROGRESS | `/admin` (counts; the rest in Phase 8) | `e2e/flows/accounts.spec.ts` |
 | ADM-NAV-02 | Enquiries | 15.1 | 3, 6 | PLANNED | `/admin/enquiries` | e2e |
 | ADM-NAV-03 | Quotations | 15.1 | 7 | PLANNED | `/admin/quotations` | e2e |
 | ADM-NAV-04 | Bookings | 15.1 | 7 | PLANNED | `/admin/bookings` | e2e |
@@ -485,7 +485,7 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 | ADM-NAV-23 | Gallery | 15.1 | 3 | PLANNED | `/admin/gallery` | e2e |
 | ADM-NAV-24 | Reviews | 15.1 | 3, 9 | PLANNED | `/admin/reviews` | e2e |
 | ADM-NAV-25 | Referrals | 15.1 | 8 | PLANNED | `/admin/referrals` | e2e |
-| ADM-NAV-26 | Notifications | 15.1 | 2 | PLANNED | `/admin/notifications` | e2e |
+| ADM-NAV-26 | Notifications | 15.1 | 2 | DONE | `/admin/notifications` | `e2e/flows/accounts.spec.ts` |
 | ADM-NAV-27 | Settings | 15.1 | 2 | PLANNED | `/admin/settings` | e2e |
 | ADM-NAV-28 | Business Profile | 15.1 | 2, 3 | PLANNED | `/admin/business-profile` | e2e |
 | ADM-NAV-29 | Security & Permissions | 15.1 | 2 | PLANNED | `/admin/security` | e2e |
@@ -508,7 +508,7 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 | ADM-02.o | Reports | 15.1 | 8 | PLANNED | `/admin/reports` | e2e |
 | ADM-02.p | Gallery | 15.1 | 3 | PLANNED | `/admin/gallery` | e2e |
 | ADM-02.q | Reviews | 15.1 | 9 | PLANNED | `/admin/reviews` | e2e |
-| ADM-02.r | Notifications | 15.1 | 2 | PLANNED | `/admin/notifications` | e2e |
+| ADM-02.r | Notifications | 15.1 | 2 | DONE | `/admin/notifications` | `notifications.test.ts`, `e2e/flows/accounts.spec.ts` |
 | ADM-02.s | Business profile with logo, contact and address | 15.1 | 2 | PLANNED | `/admin/business-profile` | e2e |
 | ADM-03 | Settings screen | 15.1 | 2 | PLANNED | `/admin/settings` | e2e |
 | SET-01 | Setting: quotation validity | 15.1 | 7 | PLANNED | `settings` | unit |
@@ -521,7 +521,7 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 | SET-08 | Setting: discounts | 15.1 | 4 | PLANNED | `discounts` | unit |
 | SET-09 | Setting: service zones | 15.1 | 4 | PLANNED | `serviceZones` | unit |
 | SET-10 | Setting: AI limits | 15.1 | 9 | PLANNED | `settings.ai` | unit |
-| SET-11 | Setting: notification templates | 15.1 | 2 | PLANNED | `notificationTemplates` | unit |
+| SET-11 | Setting: notification templates | 15.1 | 2 | DONE | `/admin/notifications?view=wording` | `notifications.test.ts` |
 | SET-12 | Setting: default timeline | 15.1 | 9 | PLANNED | `settings.defaultTimeline` | unit |
 | ADM-04 | Security: active sessions, two-step login, sign-in history, audit log, read-only role table | 15.1 | 2 | PLANNED | `/admin/security` | e2e |
 | ADM-05 | Referrals (off by default; codes; reward records approved by owner; discount or payout; counted once) | 15.1 | 8 | PLANNED | `/admin/referrals`, `referrals` | `referrals.test.ts` |
@@ -643,7 +643,7 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 | NTF-V04 | Vendor: booking confirmed | 17.1 | 7 | PLANNED | `notify()` | unit |
 | NTF-V05 | Vendor: event reminder | 17.1 | 7 | PLANNED | daily job | `cron.test.ts` |
 | NTF-V06 | Vendor: payment update | 17.1 | 8 | PLANNED | `notify()` | unit |
-| NTF-O01 | Owner: new customer | 17.1 | 2 | PLANNED | `notify()` | unit |
+| NTF-O01 | Owner: new customer | 17.1 | 2 | DONE | `users/service.ts` → `notify()` | `notifications.test.ts` |
 | NTF-O02 | Owner: new enquiry | 17.1 | 3, 6 | PLANNED | `notify()` | unit |
 | NTF-O03 | Owner: new booking | 17.1 | 7 | PLANNED | `notify()` | unit |
 | NTF-O04 | Owner: vendor response | 17.1 | 7 | PLANNED | `notify()` | unit |
@@ -651,17 +651,17 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 | NTF-O06 | Owner: pending payment | 17.1 | 8 | PLANNED | daily job | unit |
 | NTF-O07 | Owner: booking cancellation | 17.1 | 7 | PLANNED | `notify()` | unit |
 | NTF-O08 | Owner: new review | 17.1 | 9 | PLANNED | `notify()` | unit |
-| NTF-O09 | Owner: new vendor registration | 17.1 | 2 | PLANNED | `notify()` | unit |
-| CH-01 | In-app: stored, read/unread, links to the right page, recipient's language | 17.2 | 2 | PLANNED | `notifications`, `NotificationBell` | e2e |
+| NTF-O09 | Owner: new vendor registration | 17.1 | 2 | DONE | `users/service.ts` → `notify()` | `notifications.test.ts` |
+| CH-01 | In-app: stored, read/unread, links to the right page, recipient's language | 17.2 | 2 | DONE | `modules/notifications` (list, bell) | `notifications.test.ts`, `e2e/flows/accounts.spec.ts` |
 | CH-02 | Email: OTP, enquiry, quotation ready/revised, confirmed, payment verified, reminders, new assignment, owner alerts; bilingual branded templates | 17.2 | 2, 6, 7, 8 | PLANNED | `lib/email/templates` | `email-templates.test.ts` |
 | CH-03 | Email via interface; SMTP default; Resend needs domain; failure logged, resendable, never breaks the action | 17.2 | 2 | PLANNED | `lib/email`, `emailLog` (D-065) | `email.test.ts` |
-| CH-04 | Owner switches notification types on/off and edits wording | 17.2 | 2 | PLANNED | `/admin/notifications` | e2e |
+| CH-04 | Owner switches notification types on/off and edits wording | 17.2 | 2 | DONE | `/admin/notifications?view=wording` | `notifications.test.ts`, `e2e/flows/accounts.spec.ts` |
 | WA-01 | WhatsApp click-to-chat | 17.3 | 3 | PLANNED | `lib/whatsapp.ts` | unit |
 | WA-02 | Share booking information | 17.3 | 7 | PLANNED | booking page | e2e |
 | WA-03 | Quotation sharing via secure link | 17.3 | 7 | PLANNED | `shareLinks` | e2e |
 | WA-04 | Payment reminders | 17.3 | 8 | PLANNED | `/admin/payments` | e2e |
 | WA-05 | "Copy message" fallback; status "Opened in WhatsApp", never "Sent"/"Delivered" | 17.3 | 3, 7 | PLANNED | `WhatsAppButton` | unit |
-| LIVE-01 | Poll 30 s notifications, 15 s tracker; stop when hidden; light endpoint returning only changes | 17.4 | 2, 9 | PLANNED | `/api/poll/*` (D-069) | `poll.test.ts` |
+| LIVE-01 | Poll 30 s notifications, 15 s tracker; stop when hidden; light endpoint returning only changes | 17.4 | 2, 9 | IN PROGRESS | `/api/poll/notifications`, `components/bell.tsx` (tracker in Phase 9) | `tests/security/access.test.ts` |
 | LIVE-02 | Daily job: reminders, expire quotations, request reviews; safe twice (unique keys); statuses computed on read | 17.4 | 7, 8, 9 | PLANNED | `/api/cron/daily`, `reminderKeys` | `cron.test.ts` |
 
 ## §18 Gallery, reviews, documents
@@ -701,18 +701,18 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 | ENT-14 | Gallery Items, Reviews, Notifications, Referrals | 19.1 | 2, 3, 8, 9 | PLANNED | DATA-MODEL §9–10 | model tests |
 | ENT-15 | Also: status history, audit logs, counters, idempotency, rate limits, share links, saved designs, tastings, discounts, zones, site content, contact messages, email log | 19.1 | 1–9 | PLANNED | DATA-MODEL | model tests |
 | ENT-16 | Common fields; TTL indexes for expiring data; small audit logs (changed fields only) | 19.1 | 1 | DONE | `base-plugin`, `core/audit.ts` | `audit.test.ts` |
-| SEC-01 | Every page, action and route checks session, role and ownership on the server; not `proxy.ts` alone | 19.2 | 2, every | PLANNED | `lib/auth/guards.ts` | `tests/security/access.test.ts` |
+| SEC-01 | Every page, action and route checks session, role and ownership on the server; not `proxy.ts` alone | 19.2 | 2, every | IN PROGRESS | `lib/auth/guards.ts`, `page-guards.ts` | `tests/security/access.test.ts` |
 | SEC-02 | Guessing another record's ID returns "Not found" | 19.2 | 2, every | PLANNED | guards | `access.test.ts` |
 | SEC-03 | Forbidden-field tests over all customer, vendor, public responses and rendered pages | 19.2 | 2, every | PLANNED | `tests/security/forbidden-fields.test.ts`, `e2e/security/forbidden.spec.ts` | itself |
 | SEC-04 | MongoDB rate limits on sign-in, OTP, registration, contact, enquiry, RSVP, uploads, AI; OTP 10 min, 5 attempts, hashed | 19.2 | 2, 3, 6, 9 | PLANNED | `lib/rate-limit.ts` (D-066) | `rate-limit.test.ts` |
-| SEC-05 | Sign-up and reset never reveal whether an email exists | 19.2 | 2 | PLANNED | D-068 | `enumeration.test.ts` |
+| SEC-05 | Sign-up and reset never reveal whether an email exists | 19.2 | 2 | DONE | D-068, `modules/users/service.ts` | `sign-in.test.ts`, `registration.test.ts` |
 | SEC-06 | Secure cookies, CSRF, security headers, CSP allowing Cloudinary and map | 19.2 | 2, 3 | PLANNED | `next.config.ts`, `proxy.ts` (D-061) | `headers.spec.ts` |
 | SEC-07 | Upload type and size validated when signing; private files via expiring links | 19.2 | 2 | PLANNED | `/api/uploads/sign`, `/api/files/[id]` | `uploads.test.ts` |
 | SEC-08 | Clean user text; prevent query injection; CSV formula-injection protection | 19.2 | 1, 8 | IN PROGRESS | `lib/sanitize.ts`, `lib/csv.ts` | `csv.test.ts`, `sanitize.test.ts` |
 | SEC-09 | Audit log: sign-ins, price changes, status corrections, payments, voids, refunds, approvals, blocks, exports, settings | 19.2 | 1, 2, every | IN PROGRESS | `auditLogs` | `audit.test.ts` |
 | SEC-10 | `pnpm owner:create` prompts in terminal, refuses a second owner; `pnpm owner:reset` | 19.2 | 2 | PLANNED | `scripts/owner-*.ts` | `owner-script.test.ts` |
 | SEC-11 | Blocked users signed out at once | 19.2 | 2 | PLANNED | D-067 | `block.test.ts` |
-| SEC-12 | Registration consent linked to privacy policy; deletion removes personal details, keeps financial records | 19.2 | 2 | PLANNED | register form, deletion service | `deletion.test.ts` |
+| SEC-12 | Registration consent linked to privacy policy; deletion removes personal details, keeps financial records | 19.2 | 2 | IN PROGRESS | register form, `deleteCustomerAccount()`; the owner's button comes with 2.13 | `customer-profile.test.ts` |
 | BAK-01 | Archive, not delete; only unsent drafts permanently deleted | 19.3 | 1, every | IN PROGRESS | `base-plugin`, services | `archive.test.ts` |
 | BAK-02 | Admin export: CSV per module + full JSON backup | 19.3 | 8 | PLANNED | `/admin/backup`, `/api/export/*` | `export.test.ts` |
 | BAK-03 | `pnpm backup` and `pnpm restore`; restore tested into an empty DB | 19.3 | 8, 10 | PLANNED | `scripts/backup.ts`, `scripts/restore.ts` | `restore.test.ts` |
@@ -735,7 +735,7 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 | LANG-01 | No hard-coded visible text in public/customer/vendor; key-parity test | 19.5 | 1 | DONE | `tests/i18n/keys.test.ts`, ESLint rule | itself |
 | LANG-02 | Natural Bengali, polite আপনি, common words | 19.5 | every, 10 | PLANNED | `messages/bn` | language review (10) |
 | LANG-03 | Catalogue content EN/BN fields; missing Bengali falls back to English | 19.5 | 3, 4 | PLANNED | `L10n` helper | unit |
-| LANG-04 | Emails, notifications, documents follow recipient language | 19.5 | 2, 7 | PLANNED | `notify()`, print pages | unit |
+| LANG-04 | Emails, notifications, documents follow recipient language | 19.5 | 2, 7 | IN PROGRESS | `notify()`, account emails (documents in Phase 7) | `notifications.test.ts` |
 
 ## §20 Test plan
 
