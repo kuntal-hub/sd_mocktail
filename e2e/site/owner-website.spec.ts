@@ -17,9 +17,10 @@ test.beforeEach(async ({ page }, info) => {
 test("photos: upload, publish with consent, show and remove", async ({ page }, info) => {
   await page.goto("/admin/gallery");
   await shot(page, info, "admin-gallery");
-  const name = `event-${info.project.name}.jpg`;
-  // A colour of its own per run: the same photo twice is refused.
-  const colour = { r: 20 + info.workerIndex, g: 60 + info.project.name.length, b: info.project.use.viewport!.width % 255 };
+  // A name and a colour of its own per run: the same photo twice is refused.
+  const run = Date.now();
+  const name = `event-${info.project.name}-${run}.jpg`;
+  const colour = { r: run % 251, g: (run >> 8) & 255, b: info.workerIndex * 16 + info.project.name.length };
   const buffer = await sharp({ create: { width: 900, height: 700, channels: 3, background: colour } }).jpeg().toBuffer();
   await page.locator('input[type="file"][multiple]').setInputFiles({ name, mimeType: "image/jpeg", buffer });
   await expect(page.getByText("1 of 1 added.")).toBeVisible({ timeout: 30_000 });
@@ -34,12 +35,22 @@ test("photos: upload, publish with consent, show and remove", async ({ page }, i
   await expect(now).toBeDisabled();
   await page.getByLabel(/real events done by my business/).check();
   await shot(page, info, "admin-gallery-publish");
+  // Visitors who load the page at this very moment must not leave the old one behind for the next (D-126).
+  let visiting = true;
+  const visitors = Promise.all(
+    [0, 1, 2, 3].map(async () => {
+      while (visiting) await page.request.get("/en/gallery");
+    }),
+  );
   await now.click();
   await expect(item.getByText("Published", { exact: true })).toBeVisible();
+  visiting = false;
+  await visitors;
 
   const src = await item.locator("img").getAttribute("src");
   const folder = src!.split("/").at(-2)!;
-  await expect.poll(async () => (await (await page.request.get("/en/gallery")).text()).includes(folder)).toBe(true);
+  const shown = async () => (await (await page.request.get("/en/gallery")).text()).includes(folder);
+  await expect.poll(shown, { timeout: 20_000 }).toBe(true);
 
   await item.getByRole("link", { name }).click();
   await expect(page.getByLabel("Title (English)").filter({ visible: true })).toBeVisible();
@@ -49,7 +60,7 @@ test("photos: upload, publish with consent, show and remove", async ({ page }, i
   await page.getByRole("button", { name: "Remove", exact: true }).click();
   await page.getByRole("alertdialog").getByRole("button", { name: "Remove" }).click();
   await expect(item).toHaveCount(0);
-  await expect.poll(async () => (await (await page.request.get("/en/gallery")).text()).includes(folder)).toBe(false);
+  await expect.poll(shown, { timeout: 20_000 }).toBe(false);
 });
 
 test("website texts, policies and themes", async ({ page }, info) => {

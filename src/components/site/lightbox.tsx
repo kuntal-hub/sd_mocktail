@@ -25,7 +25,7 @@ const ROUND = "inline-flex size-12 items-center justify-center rounded-pill bg-f
  * Pictures that open large (PUB-08). The browser's own dialog keeps the focus inside, closes with
  * Escape and gives the focus back. Arrow keys move on; videos start only when asked.
  */
-export function PictureGrid({ items, sizes, className, itemClassName, firstClassName = itemClassName }: { items: LightboxItem[]; sizes: string; className?: string; itemClassName?: string; firstClassName?: string }) {
+export function PictureGrid({ items, sizes, className, itemClassName, firstClassName = itemClassName, onFirstScreen = false }: { items: LightboxItem[]; sizes: string; className?: string; itemClassName?: string; firstClassName?: string; onFirstScreen?: boolean }) {
   const t = useTranslations("site.gallery");
   const common = useTranslations("common");
   const words = useTranslations("site.common");
@@ -54,6 +54,7 @@ export function PictureGrid({ items, sizes, className, itemClassName, firstClass
                   picture={i.picture}
                   alt=""
                   sizes={sizes}
+                  eager={onFirstScreen && index === 0}
                   className="size-full"
                   imgClassName="size-full object-cover transition-transform duration-(--dur-panel) ease-out group-hover/pic:scale-[1.02]"
                 />
