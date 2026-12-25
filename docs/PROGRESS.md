@@ -4,19 +4,24 @@
 |---|---|---|---|---|
 | 1 | Plan, foundation and brand | DONE | 2026-12-23 | phase-1: clean-clone test and phase gate (acceptance) |
 | 2 | Accounts, roles and shells | DONE | 2026-12-25 | phase-2: phase gate (acceptance) |
-| 3 | Public website | NOT STARTED | | |
-| 4 | Catalogue and pricing engine | NOT STARTED | | |
+| 3 | Public website | IN PROGRESS | | |
+| 4 | Catalogue and pricing engine | IN PROGRESS | | |
 | 5 | Menu builder and packages | NOT STARTED | | |
 | 6 | Event builder and customer panel | NOT STARTED | | |
-| 7 | Quotations, bookings and vendor panel | NOT STARTED | | |
-| 8 | Payments, expenses and accounts | NOT STARTED | | |
+| 7 | Quotations, bookings and vendor panel | IN PROGRESS | | |
+| 8 | Payments, expenses and accounts | IN PROGRESS | | |
 | 9 | Customer attraction features | NOT STARTED | | |
 | 10 | Hardening, full testing and launch | NOT STARTED | | |
 
 Status values: `NOT STARTED`, `IN PROGRESS`, `DONE` (phase gate passed, §0.3), `BLOCKED`.
 
 ## Current phase
-Phase: none in progress. Phase 2 is done; the next is Phase 3, starting with task 3.0 (labelled sample pictures, D-091).
+Parallel build (user, 2026-12-25: several phases at once, for a client demo). Wave 1 runs in three git worktrees:
+- `C:\dev\sdm\p3` (branch `wave1/phase-3`): Phase 3.
+- `C:\dev\sdm\p4` (branch `wave1/phase-4`): Phase 4 and task 3.4.
+- `C:\dev\sdm\p8` (branch `wave1/phase-8`): tasks 7.1, 8.1, 8.6, 8.8, 8.13.
+
+Next step: read `C:\dev\sdm\STATE.md` (who is running, merge order, later waves). Do not start these phases again on main.
 Blocked by: nothing.
 
 ## Phase 2 (DONE 2026-12-25)
