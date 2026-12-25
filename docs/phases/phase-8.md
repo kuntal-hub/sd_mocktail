@@ -1,7 +1,7 @@
 # Phase 8: Payments, expenses and accounts
 
 Status: see `docs/PROGRESS.md`.
-Next step (wave 1, agent p8): task 8.1, `src/core/finance` test-first. Then 8.6, 8.8, 8.13. Notes in `docs/wave/p8.md`.
+Next step (wave 1, agent p8): tasks 8.6 and 8.8 (expenses, partnership), then 8.13. Notes in `docs/wave/p8.md`.
 Prerequisites: Phase 7 DONE.
 Read (requirements.md): §2 (IMP-05, 06, 08), §15.1 (dashboard), §15.4, §16, §20 (Finance), §22.
 Also read: `docs/ARCHITECTURE.md` §6.5; `docs/DATA-MODEL.md` §8 (all), §6 (bookings money fields, bookingSnapshots).
@@ -12,7 +12,7 @@ Correct money: customer payments with UPI and verification, receipts, refunds, v
 
 ## Tasks (outline; refine at the start of the session)
 
-- [ ] 8.1 `core/finance` test-first: every definition in §16.2, period rules, cross-check, cash flow; the three examples in §16.2 and PTR-06 exactly. Files: `src/core/finance/*`
+- [x] 8.1 `core/finance` test-first: every definition in §16.2, period rules, cross-check, cash flow; the three examples in §16.2 and PTR-06 exactly. Files: `src/core/finance/*`
 - [ ] 8.2 Customer payments: kinds, fields, statuses (only verified counts), UPI panel (QR, open app, reference + screenshot, "confirmed after we verify it"), owner entry of cash/UPI, verify/reject, repeated reference warning, overpayment confirmation, idempotency. Files: `src/modules/payments/*`, `src/app/[locale]/account/bookings/[id]/payments/*`, `src/app/admin/payments/*`
 - [ ] 8.3 Receipts (verified only, running number, customer's language) at `/print/receipt/[paymentId]`. Files: `src/app/print/receipt/*`
 - [ ] 8.4 Refunds (three kinds) and cancellation settlement; Refund Pending → Refunded. Files: payments module, workflow
