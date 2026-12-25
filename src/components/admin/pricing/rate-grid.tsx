@@ -81,7 +81,11 @@ export function RateGrid({
   };
 
   return (
-    <div className="overflow-x-auto rounded-panel border border-line bg-white" tabIndex={-1}>
+    <div
+      className="overflow-x-auto rounded-panel border border-line bg-white"
+      // Without fields inside, the keyboard needs the table itself to scroll it sideways.
+      {...(readOnly ? { tabIndex: 0, role: "region", "aria-label": caption } : {})}
+    >
       <table ref={table} className="w-full border-collapse text-left">
         <caption className="sr-only">{caption}</caption>
         <thead>
@@ -99,7 +103,7 @@ export function RateGrid({
         <tbody>
           {rows.map((row, r) => (
             <tr key={row.key} className="border-b border-line last:border-b-0">
-              <th scope="row" className="sticky left-0 z-1 min-w-28 bg-white px-4 py-2 text-left align-middle font-medium">
+              <th scope="row" className="sticky left-0 z-1 min-w-28 bg-white px-4 py-2 text-left align-middle font-medium whitespace-nowrap">
                 {row.label}
               </th>
               {columns.map((column, c) => {

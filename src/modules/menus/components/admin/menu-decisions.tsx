@@ -23,6 +23,7 @@ export function MenuDecisions({ id, name, status }: { id: string; name: string; 
       {status === "active" ? (
         <DecisionButton
           label="Hide"
+          secondary
           title={`Hide “${name}”?`}
           description="It becomes a draft that only you can see."
           done="Hidden."
@@ -40,6 +41,7 @@ export function MenuDecisions({ id, name, status }: { id: string; name: string; 
       ) : null}
       <DecisionButton
         label="Make a copy"
+        secondary
         title={`Copy “${name}”?`}
         description="You get a second menu with the same dishes, as a draft. The first one stays as it is."
         done="This is the copy. Give it its own name."

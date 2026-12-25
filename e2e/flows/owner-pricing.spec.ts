@@ -47,9 +47,9 @@ test("catering types, dishes and dish categories", async ({ page }, info) => {
   await shot(page, info, "admin-catering-types");
 
   await page.getByRole("link", { name: "Dishes", exact: true }).click();
-  await expect(page.getByRole("link", { name: "Kosha Mangsho" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Mutton Kosha" })).toBeVisible();
   await page.getByText("Quick add").click();
-  await page.getByRole("checkbox", { name: "Choose Kosha Mangsho" }).check();
+  await page.getByRole("checkbox", { name: "Choose Mutton Kosha" }).check();
   await expect(page.getByRole("region", { name: "Change the chosen dishes" })).toBeVisible();
   await shot(page, info, "admin-dishes");
   await page.goto("/admin/catering/dishes?view=counter");
@@ -150,7 +150,7 @@ test("a saved price reaches the customer's price, and old rates stay readable", 
   await page.goto("/admin/catering/dishes");
   await page.getByText("Quick add").click();
   await page.getByLabel("Name in English").fill("Browser Test Dish");
-  await page.getByLabel("Category", { exact: true }).last().click();
+  await page.getByLabel("Category", { exact: true }).first().click();
   await page.getByRole("option").first().click();
   await page.getByRole("button", { name: "Add", exact: true }).click();
   await expect(page.getByText("Added: Browser Test Dish.")).toBeVisible();

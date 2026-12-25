@@ -17,6 +17,7 @@ export function DecisionButton({
   description,
   done,
   destructive,
+  secondary = destructive,
   reasonLabel,
   action,
 }: {
@@ -26,6 +27,8 @@ export function DecisionButton({
   /** what the owner reads once the server has done it */
   done: string;
   destructive?: boolean;
+  /** not the main thing to do here */
+  secondary?: boolean;
   /** asks for a reason under this label */
   reasonLabel?: string;
   action: (reason: string) => Promise<Result<unknown>>;
@@ -45,7 +48,7 @@ export function DecisionButton({
     description,
     confirmLabel: label,
     destructive,
-    trigger: <Button variant={destructive ? "secondary" : "primary"}>{label}</Button>,
+    trigger: <Button variant={secondary ? "secondary" : "primary"}>{label}</Button>,
   };
   return reasonLabel ? (
     <ReasonDialog {...shared} reasonLabel={reasonLabel} onConfirm={run} />

@@ -62,12 +62,12 @@ export function SlabEditor({
             <li key={row.key}>
               <div className="flex min-h-11 items-center gap-2">
                 {last ? (
-                  <span className="flex-1">
+                  <span className="w-64">
                     <span className="font-medium tabular-nums">{row.min || "…"}</span> and more {unit}
                   </span>
                 ) : (
-                  <label className="flex flex-1 items-center gap-2">
-                    <span>
+                  <label className="flex w-64 items-center gap-2">
+                    <span className="w-14 shrink-0">
                       <span className="font-medium tabular-nums">{row.min || "…"}</span> to
                     </span>
                     <Input

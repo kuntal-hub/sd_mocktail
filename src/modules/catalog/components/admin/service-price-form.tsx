@@ -12,10 +12,12 @@ import { saveServicePriceAction } from "../../actions";
 import { type ServicePriceForm as Values, servicePriceInput } from "../../schema";
 
 const KINDS: { value: Values["kind"]; label: string; help: string }[] = [
-  { value: "main", label: "Main price", help: "Used unless the customer chooses another one. The old main price becomes a further price." },
+  { value: "main", label: "Main price", help: "Used unless the customer chooses another one." },
   { value: "other", label: "Another way to buy it", help: "For example “Half day” beside “Full day”. The customer chooses one." },
   { value: "option", label: "Extra", help: "Something the customer can add to this service, for example “Extra album”." },
 ];
+
+const REPLACES_MAIN = " The main price you have now becomes another way to buy it.";
 
 /** One price of a service (SRV-04 to SRV-06). */
 export function ServicePriceForm({ price, hasMain }: { price: Values; hasMain: boolean }) {
@@ -38,7 +40,7 @@ export function ServicePriceForm({ price, hasMain }: { price: Values; hasMain: b
     <form onSubmit={submit} noValidate>
       <PanelSection title="What this price is for">
         <div className="flex flex-col gap-5">
-          <Field label="Kind" help={KINDS.find((k) => k.value === kind.value)!.help} error={errorFor("kind")}>
+          <Field label="Kind" help={KINDS.find((k) => k.value === kind.value)!.help + (kind.value === "main" && hasMain && price.kind !== "main" ? REPLACES_MAIN : "")} error={errorFor("kind")}>
             <ChoiceSelect {...kind} choices={kinds} />
           </Field>
           <BothLanguages

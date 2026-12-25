@@ -51,7 +51,7 @@ export function DishForm({
   const tier = bind("tier");
   const alternatives = bind("alternativeIds");
   return (
-    <form onSubmit={submit} noValidate>
+    <form onSubmit={submit} noValidate className={isNew ? undefined : "border-t border-line py-8"}>
       <PanelSection title="The dish">
         <div className="flex flex-col gap-5">
           <BothLanguages

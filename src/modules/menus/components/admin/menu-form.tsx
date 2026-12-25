@@ -67,7 +67,7 @@ export function MenuForm({ menu, dishes }: { menu: Values; dishes: DishOption[] 
     sections.onValueChange(sections.value.map((s, i) => (i === index ? { ...s, ...patch } : s)));
 
   return (
-    <form onSubmit={submit} noValidate>
+    <form onSubmit={submit} noValidate className={isNew ? undefined : "border-t border-line pt-8"}>
       <PanelSection title="About this menu">
         <div className="flex flex-col gap-5">
           <BothLanguages
@@ -108,7 +108,7 @@ export function MenuForm({ menu, dishes }: { menu: Values; dishes: DishOption[] 
         </h2>
         <p role="status" className="mb-5 max-w-measure text-charcoal-muted">
           {places === 1 ? "1 place" : `${places} places`} on the menu, {items === 1 ? "1 item" : `${items} items`} for the plate rate.
-          Live counters and things like water do not count.
+          Live counters and dishes marked “Not counted” are left out.
         </p>
         <div className="flex flex-col gap-6">
           {sections.value.map((section, i) => (

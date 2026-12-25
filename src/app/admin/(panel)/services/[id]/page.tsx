@@ -78,7 +78,7 @@ export default async function ServicePage({ params }: PageProps<"/admin/services
               ))}
             </ul>
           ) : (
-            <p>No price yet. Customers see “Price on Request”.</p>
+            <p>No price yet.</p>
           )}
           {status === "archived" ? null : (
             <Button asChild variant="secondary">
