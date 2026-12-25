@@ -87,6 +87,13 @@ export function createCloudinaryProvider(options: CloudinaryOptions): StoragePro
       });
     },
 
+    async read(key: string, visibility: Visibility): Promise<Uint8Array | null> {
+      const response = await fetch(visibility === "private" ? await this.signedUrl(key, 60) : this.publicUrl(key));
+      if (response.status === 404) return null;
+      if (!response.ok) throw new Error(`Cloudinary did not send a file (${response.status})`);
+      return new Uint8Array(await response.arrayBuffer());
+    },
+
     /** Every field is part of the signature, so the browser cannot change the name, type or format. */
     async createUpload(request: UploadRequest): Promise<UploadTicket> {
       const { publicId, format } = splitKey(request.key);

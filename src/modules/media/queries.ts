@@ -1,8 +1,9 @@
 import type { Types } from "mongoose";
+import type { MediaPurpose } from "@/core/media";
 import { connectDb } from "@/lib/db/mongoose";
 import { type BusinessContext, scoped } from "@/lib/db/scoped";
 import { getStorage } from "@/lib/storage";
-import { MediaAsset } from "./model";
+import { MediaAsset, type MediaAssetDoc } from "./model";
 
 /** Private links work just long enough to open the file. */
 const LINK_SECONDS = 60;
@@ -23,6 +24,28 @@ export async function fileLink(reader: FileReader, assetId: Types.ObjectId): Pro
   if (!asset) return null;
   const storage = getStorage();
   return asset.visibility === "public" ? storage.publicUrl(asset.key) : storage.signedUrl(asset.key, LINK_SECONDS);
+}
+
+/** Purposes whose pictures are shown through /api/photos instead of by their own address. */
+const PHOTO_PURPOSES: MediaPurpose[] = ["vendor_portfolio"];
+
+/** The owner and people who may see an approved photo have no `belongsTo`; anyone else sees only their own. */
+export type PhotoReader = BusinessContext & { belongsTo?: { kind: MediaAssetDoc["ownerKind"]; id: Types.ObjectId } };
+
+export async function readPhoto(
+  reader: PhotoReader,
+  assetId: Types.ObjectId,
+): Promise<{ body: Uint8Array; contentType: string } | null> {
+  await connectDb();
+  const asset = await scoped(MediaAsset, reader).findOne({
+    _id: assetId,
+    status: "ready",
+    purpose: { $in: PHOTO_PURPOSES },
+    ...(reader.belongsTo ? { ownerKind: reader.belongsTo.kind, ownerId: reader.belongsTo.id } : {}),
+  });
+  if (!asset) return null;
+  const body = await getStorage().read(asset.key, asset.visibility);
+  return body ? { body, contentType: asset.contentType } : null;
 }
 
 export async function mediaNames(

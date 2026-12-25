@@ -22,6 +22,13 @@ export const MEDIA_PURPOSES = {
     types: ["application/pdf", "image/jpeg", "image/png"],
     maxBytes: 10 * MB,
   },
+  /** Private until the owner approves it, and shown only through /api/photos, never by its own address. */
+  vendor_portfolio: {
+    by: "vendor",
+    visibility: "private",
+    types: ["image/jpeg", "image/png", "image/webp"],
+    maxBytes: 4 * MB,
+  },
   bill: {
     by: "owner",
     visibility: "private",

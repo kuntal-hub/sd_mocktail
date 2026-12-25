@@ -1,11 +1,21 @@
 "use client";
 
-import { FileTextIcon, HomeIcon, type LucideIcon, UserRoundIcon } from "lucide-react";
+import {
+  CalendarDaysIcon,
+  FileTextIcon,
+  HomeIcon,
+  ImagesIcon,
+  IndianRupeeIcon,
+  type LucideIcon,
+  MapPinIcon,
+  UserRoundIcon,
+} from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import type * as React from "react";
 import { MeniscusEdge } from "@/components/brand/alpona";
 import { type BrandLogo, BrandMark } from "@/components/brand/logo/brand-mark";
 import { LanguageSwitch } from "@/components/ui/language-switch";
+import { MoreSheet } from "@/components/ui/more-sheet";
 import { Link, usePathname } from "@/lib/i18n/navigation";
 import { SignOutButton } from "@/components/forms/sign-out-button";
 import { cn } from "@/lib/utils";
@@ -24,10 +34,17 @@ const ITEMS: Record<"account" | "vendor", PanelItem[]> = {
   ],
   vendor: [
     { href: "/vendor", key: "home", icon: HomeIcon },
+    { href: "/vendor/calendar", key: "calendar", icon: CalendarDaysIcon },
+    { href: "/vendor/services", key: "services", icon: IndianRupeeIcon },
+    { href: "/vendor/portfolio", key: "portfolio", icon: ImagesIcon },
+    { href: "/vendor/areas", key: "areas", icon: MapPinIcon },
     { href: "/vendor/documents", key: "documents", icon: FileTextIcon },
     { href: "/vendor/profile", key: "profile", icon: UserRoundIcon },
   ],
 };
+
+/** The bottom bar holds five: four sections and "More" when there are too many (§7.4). */
+const BAR_SIZE = 5;
 
 /**
  * Customer and vendor panels (DESIGN-SYSTEM §7.4): a forest header band with the sections on wide
@@ -56,6 +73,8 @@ export function PanelShell({
   const items = locked ? [] : ITEMS[area];
   const isCurrent = (href: string) =>
     href === `/${area}` ? pathname === href : pathname === href || pathname.startsWith(`${href}/`);
+  const inBar = items.length > BAR_SIZE ? items.slice(0, BAR_SIZE - 1) : items;
+  const more = items.slice(inBar.length);
 
   return (
     <div className="flex min-h-dvh flex-col bg-ivory">
@@ -116,7 +135,7 @@ export function PanelShell({
           className="sticky bottom-0 z-20 border-t border-line bg-white pb-[env(safe-area-inset-bottom)] lg:hidden"
         >
           <ul className="mx-auto flex max-w-lg justify-around">
-            {items.map(({ href, key, icon: Icon }) => (
+            {inBar.map(({ href, key, icon: Icon }) => (
               <li key={href} className="flex-1">
                 <Link
                   href={href}
@@ -131,6 +150,20 @@ export function PanelShell({
                 </Link>
               </li>
             ))}
+            {more.length > 0 ? (
+              <li className="flex-1">
+                <MoreSheet
+                  linkAs={Link}
+                  className={cn("w-full", more.some((i) => isCurrent(i.href)) && "font-medium text-forest")}
+                  items={more.map(({ href, key, icon }) => ({
+                    href,
+                    icon,
+                    label: t(`${area}.${key}`),
+                    current: isCurrent(href),
+                  }))}
+                />
+              </li>
+            ) : null}
           </ul>
         </nav>
       ) : null}
