@@ -60,6 +60,8 @@ export const limits = {
     rsvp: { max: 20, windowSeconds: 60 * 60 },
     upload: { max: 60, windowSeconds: 60 * 60 },
     ai: { max: 10, windowSeconds: 60 * 60 },
+    /** Builders save by themselves after changes, so an hour of work needs room. */
+    draftSave: { max: 900, windowSeconds: 60 * 60 },
   },
   ai: {
     /** Defaults for settings.ai (§14.1); the owner can change them. */
@@ -70,6 +72,10 @@ export const limits = {
     shortMax: 200,
     longMax: 2000,
     noteMax: 5000,
+  },
+  drafts: {
+    /** Saved menus, and saved plans, that one customer can keep. */
+    perCustomer: 50,
   },
   idempotency: {
     /** Keys expire after 48 hours (DATA-MODEL `idempotencyKeys`). */

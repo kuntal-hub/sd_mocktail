@@ -1,15 +1,22 @@
-import { Types } from "mongoose";
+import { type Model, type QueryFilter, Types } from "mongoose";
+import { limits } from "@/config/limits";
 import type { FieldChange } from "@/core/audit";
-import { AppError, notFound } from "@/core/errors";
-import type { BusinessContext } from "@/lib/db/scoped";
+import { AppError, conflict, notFound } from "@/core/errors";
+import { newRequestKey } from "@/core/money-form";
+import { type BusinessContext, scopeFilter } from "@/lib/db/scoped";
 import { withTransaction } from "@/lib/db/transaction";
+import { cleanText } from "@/lib/sanitize";
 import { updateVersioned } from "@/lib/db/versioned";
 import { MenuItem } from "@/modules/food/model";
 import { l10n, type OwnerContext, pick } from "@/modules/pricing/service";
 import { freeSlug } from "@/modules/pricing/slug";
 import { recordAudit } from "@/modules/system/service";
 import type { MenuStatus } from "./constants";
-import { MenuTemplate, type MenuTemplateDoc } from "./model";
+import { type DraftSaved, type DraftSaveInput, emptyDraft } from "./draft";
+import { checkDishes, cleanDraft, priceOnServer, storedSections } from "./draft-server";
+import { sectionsFromForm } from "./form-sections";
+import { MenuTemplate, type MenuTemplateDoc, type OwnDraftFields, SavedMenu, type SavedMenuDoc } from "./model";
+import type { CustomerContext } from "./queries";
 import type { MenuTemplateInput } from "./schema";
 import { SEED_MENU } from "./seed-data";
 
@@ -27,16 +34,7 @@ export async function saveMenuTemplate(owner: OwnerContext, input: MenuTemplateI
     suggestedCateringType: input.suggestedCateringType || null,
     suggestedGuests: input.suggestedGuests,
     featured: input.featured,
-    sections: input.sections.map((s) => ({
-      key: s.key,
-      title: l10n(s.titleEn, s.titleBn),
-      slots: s.slots.map((slot) => ({
-        key: slot.key,
-        rule: slot.rule,
-        note: l10n(slot.noteEn, slot.noteBn),
-        options: slot.options.map((o) => ({ menuItemId: new Types.ObjectId(o.menuItemId), isDefault: o.isDefault })),
-      })),
-    })),
+    sections: sectionsFromForm(input.sections),
   };
   return withTransaction(async () => {
     const names = await dishNames(owner, after.sections);
@@ -65,14 +63,15 @@ const emptyMenu = () => new AppError("VALIDATION", { messageKey: "pricing.errors
 type Sections = Pick<MenuTemplateDoc, "sections">["sections"];
 
 /** Every dish must be one of this business; `old` menus may still hold archived ones. */
-async function dishNames(owner: OwnerContext, sections: Sections, old = false): Promise<Map<string, string>> {
+export async function dishNames(owner: OwnerContext, sections: Sections, old = false): Promise<Map<string, string>> {
   const ids = new Set(sections.flatMap((s) => s.slots.flatMap((slot) => slot.options.map((o) => o.menuItemId.toHexString()))));
   const rows = await MenuItem.find({ businessId: owner.businessId, _id: { $in: [...ids] } }, { nameEn: 1 }).lean();
   if (!old && rows.length !== ids.size) throw notFound();
   return new Map(rows.map((r) => [r._id.toHexString(), r.nameEn]));
 }
 
-const asText = (sections: Sections, names: Map<string, string>): string[] =>
+/** A menu as the change log shows it. */
+export const asText = (sections: Sections, names: Map<string, string>): string[] =>
   sections.map((s) => {
     const slots = s.slots.map((slot) => slot.options.map((o) => names.get(o.menuItemId.toHexString()) ?? "?").join(" / "));
     return `${s.title.en}: ${slots.join(", ")}`;
@@ -151,3 +150,102 @@ export async function seedMenus(ctx: BusinessContext): Promise<number> {
     return 1;
   });
 }
+
+// --- Customers' own menus (MB-06) ---
+
+export type Customer = CustomerContext & { userId: Types.ObjectId };
+
+const own = <T extends OwnDraftFields>(customer: CustomerContext, filter: object = {}) =>
+  scopeFilter<T>(customer, { ...filter, customerId: customer.customerId } as QueryFilter<T>);
+
+/**
+ * Stores a draft of this customer: saved menus here, bookings and package copies in modules/events.
+ * - A first save that is repeated because its answer got lost finds the record by `draftKey`.
+ * - A later save must know the newest version, or come from the same open page (its own last answer got
+ *   lost). Anything else means another device changed it: CONFLICT, and nothing is overwritten.
+ */
+export async function storeOwnDraft<T extends OwnDraftFields>(
+  model: Model<T>,
+  customer: Customer,
+  input: Pick<DraftSaveInput, "id" | "draftKey" | "clientRev" | "version" | "editorId">,
+  values: object,
+  /** Fields that a later save never touches, such as the package copy. */
+  onCreate: object = {},
+): Promise<Pick<DraftSaved, "id" | "version" | "clientRev">> {
+  const { draftKey, clientRev, editorId } = input;
+  const done = (row: OwnDraftFields) => ({ id: row._id.toHexString(), version: row.version, clientRev });
+  if (!input.id && !(await model.exists(own<T>(customer, { draftKey })))) {
+    if ((await model.countDocuments(own<T>(customer))) >= limits.drafts.perCustomer) {
+      throw new AppError("QUOTA_EXCEEDED", { messageKey: "builder.errors.tooMany", values: { max: limits.drafts.perCustomer } });
+    }
+    try {
+      const row = new model({
+        ...onCreate,
+        ...values,
+        draftKey,
+        clientRev,
+        editorId,
+        customerId: customer.customerId,
+        businessId: customer.businessId,
+        createdBy: customer.userId,
+      });
+      await row.save();
+      return done(row.toObject() as OwnDraftFields);
+    } catch (error) {
+      if ((error as { code?: unknown }).code !== 11000) throw error; // the same first save arrived twice at once
+    }
+  }
+  const mine = own<T>(customer, input.id ? { _id: input.id } : { draftKey });
+  const newest = { $or: [{ version: input.version }, { editorId, clientRev: { $lte: clientRev } }] };
+  const row = await model
+    .findOneAndUpdate(
+      { ...mine, ...newest } as QueryFilter<T>,
+      { $set: { ...values, clientRev, editorId }, $inc: { version: 1 } } as object,
+      { returnDocument: "after", runValidators: true },
+    )
+    .lean<T>();
+  if (row) return done(row);
+  throw (await model.exists(mine)) ? conflict() : notFound();
+}
+
+export async function saveOwnMenu(customer: Customer, input: DraftSaveInput): Promise<DraftSaved> {
+  const { name, cateringType, guests, sections, templateId } = cleanDraft(input.draft);
+  // Only what belongs to a menu: a date or an extra sent along is left out of its price as well.
+  const draft = emptyDraft({ name, cateringType, guests, sections, templateId });
+  await checkDishes(customer, sections);
+  const { lastPrice, answer } = await priceOnServer(customer, draft, input.shown);
+  const values = {
+    name,
+    cateringType,
+    guestCount: guests,
+    sections: storedSections(sections),
+    sourceTemplateId: templateId ? new Types.ObjectId(templateId) : null,
+    lastPrice,
+  } satisfies Partial<SavedMenuDoc>;
+  return { ...(await storeOwnDraft(SavedMenu, customer, input, values)), ...answer };
+}
+
+/** A change from outside the builder: a page that still has the draft open is told, instead of undoing it. */
+export async function changeOwnDraft<T extends OwnDraftFields>(model: Model<T>, customer: Customer, id: string, set: object): Promise<void> {
+  const change = { $set: { ...set, editorId: "" }, $inc: { version: 1 } } as object;
+  if (!(await model.findOneAndUpdate(own<T>(customer, { _id: id }), change, { runValidators: true }))) throw notFound();
+}
+
+export const renameOwnMenu = (customer: Customer, id: string, name: string) =>
+  changeOwnDraft(SavedMenu, customer, id, { name: cleanText(name) });
+
+export async function duplicateOwnMenu(customer: Customer, id: string): Promise<string> {
+  const row = await SavedMenu.findOne(own<SavedMenuDoc>(customer, { _id: id })).lean<SavedMenuDoc>();
+  if (!row) throw notFound();
+  const { name, cateringType, guestCount, sections, sourceTemplateId, lastPrice } = row;
+  const copy = await storeOwnDraft(
+    SavedMenu,
+    customer,
+    { id: "", draftKey: newRequestKey(), clientRev: 1, version: 0, editorId: newRequestKey() },
+    { name: name && `${name} (2)`, cateringType, guestCount, sections, sourceTemplateId, lastPrice },
+  );
+  return copy.id;
+}
+
+/** Out of the customer's list; kept in the archive like every record (§19.3). */
+export const deleteOwnMenu = (customer: Customer, id: string) => changeOwnDraft(SavedMenu, customer, id, { archivedAt: new Date() });

@@ -23,28 +23,27 @@ const slotInput = z
     else if (slot.rule === "alternatives" ? chosen === 0 : chosen !== 1) wrong("noChoice");
   });
 
-export const menuTemplateInput = z
-  .object({
-    id: recordId,
-    version,
-    nameEn: requiredText(120),
-    nameBn: emptyableText(120),
-    descriptionEn: emptyableText(500),
-    descriptionBn: emptyableText(500),
-    suggestedCateringType: z.union([z.literal(""), z.enum(CATERING_TYPES)]),
-    suggestedGuests: optionalCount,
-    featured: z.boolean(),
-    sections: z
-      .array(z.object({ key, titleEn: requiredText(80), titleBn: emptyableText(80), slots: z.array(slotInput).max(60) }))
-      .max(20),
-  })
-  .refine(
-    (v) => {
-      const keys = v.sections.flatMap((s) => [`section ${s.key}`, ...s.slots.map((slot) => slot.key)]);
-      return new Set(keys).size === keys.length;
-    },
-    { path: ["sections"], message: "validation.invalid" },
-  );
+/** The dishes of a ready menu or a package, as the owner's form sends them. */
+export const menuSections = z
+  .array(z.object({ key, titleEn: requiredText(80), titleBn: emptyableText(80), slots: z.array(slotInput).max(60) }))
+  .max(20)
+  .refine((sections) => {
+    const keys = sections.flatMap((s) => [`section ${s.key}`, ...s.slots.map((slot) => slot.key)]);
+    return new Set(keys).size === keys.length;
+  }, "validation.invalid");
+
+export const menuTemplateInput = z.object({
+  id: recordId,
+  version,
+  nameEn: requiredText(120),
+  nameBn: emptyableText(120),
+  descriptionEn: emptyableText(500),
+  descriptionBn: emptyableText(500),
+  suggestedCateringType: z.union([z.literal(""), z.enum(CATERING_TYPES)]),
+  suggestedGuests: optionalCount,
+  featured: z.boolean(),
+  sections: menuSections,
+});
 export type MenuTemplateInput = z.output<typeof menuTemplateInput>;
 export type MenuTemplateForm = z.input<typeof menuTemplateInput>;
 
