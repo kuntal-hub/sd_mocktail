@@ -48,6 +48,7 @@ import { getPricingConfig } from "@/modules/pricing/queries";
 import { discountInput, zoneInput } from "@/modules/pricing/schema";
 import { saveDiscount, saveZone } from "@/modules/pricing/service";
 import { AuditLog } from "@/modules/system/model";
+import { readableChanges } from "@/modules/system/readable";
 import { headersFor, registerCustomer } from "../setup/auth";
 import { dishId, lastAudit, revision, rule, serviceId, setupCatalogue, type TestOwner } from "../setup/pricing";
 
@@ -360,28 +361,29 @@ it("lets nobody but the owner change the catalogue (SEC-01)", async () => {
 describe("the change log speaks to the owner", () => {
   it("names the categories, dishes and areas of a change, and never writes an id as a value", async () => {
     const zone = await saveZone(owner, zoneInput.parse({ id: "", version: 0, nameEn: "Test area", nameBn: "", localities: [], pinCodes: "", transport: rule(), showPublicly: false, active: true }));
+    const shown = async (action: string) => readableChanges((await lastAudit(action))!.changes);
     const event = (await EventType.findOne({ businessId: owner.businessId }).lean())!;
     const dishCategory = async (slug: string) => (await MenuCategory.findOne({ businessId: owner.businessId, slug }).lean())!;
 
     const service = (await getServiceRecord(owner, await serviceId("mandap")))!.form;
     await saveService(owner, serviceInput.parse({ ...service, zoneIds: [zone] }));
-    expect((await lastAudit("service.changed"))!.changes).toEqual([{ field: "areas", from: [], to: ["Test area"] }]);
+    expect(await shown("service.changed")).toEqual([{ field: "Areas", from: "empty", to: "Test area" }]);
     await saveService(owner, serviceInput.parse({ ...service, id: "", version: 0, nameEn: "Test gate" }));
 
     const salad = (await getDishRecord(owner, await dishId("salad")))!.form;
     const [rice, chutney] = [await dishCategory("rice"), await dishCategory("chutney")];
     await saveDish(owner, dishInput.parse({ ...salad, categoryId: String(rice._id), alternativeIds: [await dishId("papad")] }));
-    expect((await lastAudit("dish.changed"))!.changes).toEqual([
-      { field: "alternatives", from: [], to: ["Papad"] },
-      { field: "category", from: "Salad", to: "Rice" },
+    expect(await shown("dish.changed")).toEqual([
+      { field: "Alternatives", from: "empty", to: "Papad" },
+      { field: "Category", from: "Salad", to: "Rice" },
     ]);
     await quickAddDish(owner, { nameEn: "Test dish", nameBn: "", categoryId: String(rice._id), diet: "veg" });
     await bulkEditDishes(owner, bulkDishInput.parse({ field: "categoryId", value: String(chutney._id), ids: [await dishId("salad")] }));
-    expect((await lastAudit("dishes.changed_together"))!.changes).toEqual([{ field: "Salad: category", from: "Rice", to: "Chutney" }]);
+    expect(await shown("dishes.changed_together")).toEqual([{ field: "Salad: category", from: "Rice", to: "Chutney" }]);
 
     const moved = (await exportDishes(owner)).split("\r\n").map((l) => (l.startsWith("salad,") ? l.replace("chutney", "salad") : l));
     expect(await importDishes(owner, moved.join("\r\n"), true)).toMatchObject({ changed: 1, saved: true });
-    expect((await lastAudit("dishes.imported"))!.changes).toEqual([{ field: "Salad: category", from: "Chutney", to: "Salad" }]);
+    expect(await shown("dishes.imported")).toEqual([{ field: "Salad: category", from: "Chutney", to: "Salad" }]);
 
     const offer = { id: "", version: 0, nameEn: "Test offer", nameBn: "", kind: "percent", percent: "10", amount: "", cap: "", minOrder: "" };
     await saveDiscount(owner, discountInput.parse({ ...offer, validFrom: "", validTo: "", eventTypeIds: [String(event._id)], active: true }));
