@@ -1,11 +1,9 @@
 /**
  * pnpm seed
  *
- * Creates the business record and its settings (FUT-01). This is real starting data, not demo data,
- * so it is safe to run in production and safe to run more than once (D-024).
- *
- * Later phases add real starting data (service categories, dish categories, catering slabs, event
- * types, themes) here, and an optional `--demo` flag for development sample data marked isDemo: true.
+ * Creates the business record and its settings (FUT-01), then the starting data in lib/seed-steps.ts.
+ * This is real starting data, not demo data, so it is safe to run in production and safe to run more
+ * than once (D-024). An optional `--demo` flag is for development sample data marked isDemo: true.
  * The demo flag is refused when APP_ENV=production (HON-06).
  */
 import { loadEnvFiles } from "./lib/load-env";
@@ -17,6 +15,7 @@ async function main(): Promise<void> {
   const { getEnv, EnvError } = await import("../src/lib/env");
   const { disconnectDb } = await import("../src/lib/db/mongoose");
   const { ensureBusiness } = await import("../src/modules/business/service");
+  const { runSeedSteps } = await import("./lib/seed-steps");
 
   const args = new Set(process.argv.slice(2));
   try {
@@ -32,6 +31,7 @@ async function main(): Promise<void> {
         ? `Created the business and its settings (id ${result.businessId.toHexString()}).`
         : `The business already exists (id ${result.businessId.toHexString()}). Nothing changed.`,
     );
+    await runSeedSteps({ businessId: result.businessId });
   } catch (error) {
     if (error instanceof EnvError) {
       console.error(error.message);

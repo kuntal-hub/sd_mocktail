@@ -1,7 +1,7 @@
 /**
  * Started by Playwright (playwright.config.ts → webServer). Self-contained, no accounts needed:
  * 1. starts a throwaway in-memory MongoDB replica set;
- * 2. creates the business record (pnpm seed logic);
+ * 2. creates the business record and the starting data (pnpm seed logic, lib/seed-steps.ts);
  * 3. builds the app with that database and starts the production server on port 3100
  *    with APP_ENV=test, console email and local storage (D-008);
  * 4. reads the console emails from the app's output and serves them on port 3101, so tests can fetch
@@ -13,6 +13,7 @@ import { createServer } from "node:http";
 import { createInterface } from "node:readline";
 import { E2E_OWNER, OUTBOX_PORT } from "../e2e/helpers/server-config";
 import { startReplicaSet } from "./lib/memory-db";
+import { runSeedSteps } from "./lib/seed-steps";
 
 const PORT = process.env.E2E_PORT ?? "3100";
 
@@ -69,6 +70,7 @@ async function main(): Promise<void> {
   const { createOwner } = await import("../src/modules/users/service");
   const { businessId } = await ensureBusiness();
   await createOwner({ businessId }, E2E_OWNER);
+  await runSeedSteps({ businessId });
   await disconnectDb();
 
   if (process.env.E2E_SKIP_BUILD !== "1") {
