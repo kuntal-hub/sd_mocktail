@@ -81,7 +81,11 @@ export function BuilderColumns({ price, children, planLabel, showDishes = true }
       {showDishes ? (
         <section
           aria-labelledby="find-dishes"
-          className={cn("rounded-panel border border-line bg-white p-4 sm:p-5 md:row-start-2 xl:row-start-1", tab === "dishes" ? "" : "max-xl:hidden")}
+          // On a wide screen the list stays beside the menu and scrolls by itself.
+          className={cn(
+            "rounded-panel border border-line bg-white p-4 sm:p-5 md:row-start-2 xl:sticky xl:top-6 xl:row-start-1 xl:max-h-[calc(100dvh-3rem)] xl:overflow-y-auto",
+            tab === "dishes" ? "" : "max-xl:hidden",
+          )}
         >
           <h2 id="find-dishes" className="mb-4 font-display text-h3 text-forest">
             {t("dishes.title")}
@@ -122,3 +126,10 @@ export function BuilderLoading({ label }: { label: string }) {
 }
 
 export { Notices };
+
+/** The facts of a plan above its columns, as many beside each other as fit. */
+export function BuilderFacts({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="grid gap-4 rounded-panel border border-line bg-white p-4 sm:grid-cols-2 sm:p-5 lg:grid-cols-[repeat(auto-fit,minmax(13rem,1fr))]">{children}</div>
+  );
+}

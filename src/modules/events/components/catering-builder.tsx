@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import type { PublicMenuTemplate } from "@/modules/menus/queries";
 import { GuestsField, TypeField } from "@/modules/menus/components/builder/basics";
 import { BuilderProvider, type BuilderSetup, useBuilder } from "@/modules/menus/components/builder/builder-context";
-import { BuilderBar, BuilderColumns, BuilderLoading, BuilderPage } from "@/modules/menus/components/builder/builder-frame";
+import { BuilderBar, BuilderColumns, BuilderFacts, BuilderLoading, BuilderPage } from "@/modules/menus/components/builder/builder-frame";
 import { EmptyMenu } from "@/modules/menus/components/builder/menu-builder";
 import { MenuEditor, UndoLine } from "@/modules/menus/components/builder/menu-editor";
 import { MenuPreview } from "@/modules/menus/components/builder/menu-preview";
@@ -44,11 +44,11 @@ function Screen(starts: Omit<Props, "setup">) {
         actions={hasMenu ? <MenuPreview /> : null}
       />
       <Notices />
-      <div className="grid gap-4 rounded-panel border border-line bg-white p-4 sm:grid-cols-2 sm:p-5 lg:grid-cols-3">
+      <BuilderFacts>
         <TypeField />
         <GuestsField />
         <EventFields />
-      </div>
+      </BuilderFacts>
       <BuilderColumns price={<PricePanel />}>
         {(toDishes) => (
           <>

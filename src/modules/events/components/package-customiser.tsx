@@ -10,7 +10,7 @@ import type { Text2 } from "@/modules/catalog/dto";
 import type { DraftSaveInput } from "@/modules/menus/draft";
 import { GuestsField, TypeField } from "@/modules/menus/components/builder/basics";
 import { BuilderProvider, type BuilderSetup, type DraftLocks, useBuilder } from "@/modules/menus/components/builder/builder-context";
-import { BuilderBar, BuilderColumns, BuilderLoading, BuilderPage } from "@/modules/menus/components/builder/builder-frame";
+import { BuilderBar, BuilderColumns, BuilderFacts, BuilderLoading, BuilderPage } from "@/modules/menus/components/builder/builder-frame";
 import { MenuEditor, UndoLine } from "@/modules/menus/components/builder/menu-editor";
 import { MenuPreview } from "@/modules/menus/components/builder/menu-preview";
 import { EventFields, ExtrasEditor, NotesField, ServicesEditor, useServiceName } from "@/modules/menus/components/builder/plan-parts";
@@ -79,11 +79,11 @@ function Screen({ copy, packageName, suggested, news, back }: Omit<Props, "setup
       <Notices>
         <News news={news} />
       </Notices>
-      <div className="grid gap-4 rounded-panel border border-line bg-white p-4 sm:grid-cols-2 sm:p-5 lg:grid-cols-3">
+      <BuilderFacts>
         <GuestsField help={guestsHelp(t, copy)} />
         <TypeField />
         <EventFields />
-      </div>
+      </BuilderFacts>
       <BuilderColumns price={<PricePanel />} showDishes={!locks.menu} planLabel={t("planTab", { count: draft.sections.reduce((n, s) => n + s.slots.length, 0) })}>
         {(toDishes) => (
           <>
