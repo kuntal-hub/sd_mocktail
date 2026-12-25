@@ -13,6 +13,16 @@ describe("where people land after signing in", () => {
     expect(landingPath("owner", "en", "/admin/customers/65f")).toBe("/admin/customers/65f");
   });
 
+  it("brings a customer back to the plan they were making, and nobody else", () => {
+    for (const path of ["/bn/build/menu", "/en/build/package/classic", `/en/build/catering/${"a".repeat(24)}`]) {
+      expect(landingPath("customer", "en", path)).toBe(path);
+      expect(landingPath("vendor", "en", path)).toBe("/en/vendor");
+      expect(landingPath("owner", "en", path)).toBe("/admin");
+    }
+    expect(landingPath("customer", "en", "/en/build/other")).toBe("/en/account");
+    expect(landingPath("customer", "en", "/en/build/menu?dishes=x")).toBe("/en/account");
+  });
+
   it("ignores other sites, other areas and tricks", () => {
     const bad = [
       "https://evil.example",
@@ -39,6 +49,13 @@ describe("which pages need a session", () => {
     expect(signInPathFor("/admin/customers")).toBe("/admin/sign-in?next=%2Fadmin%2Fcustomers");
     expect(signInPathFor("/bn/account")).toBe("/bn/login?next=%2Fbn%2Faccount");
     expect(signInPathFor("/en/vendor/documents")).toBe("/en/vendor-login?next=%2Fen%2Fvendor%2Fdocuments");
+  });
+
+  it("asks for a session for a saved plan, not for a new one", () => {
+    const id = "a".repeat(24);
+    expect(signInPathFor(`/en/build/menu/${id}`)).toBe(`/en/login?next=%2Fen%2Fbuild%2Fmenu%2F${id}`);
+    expect(signInPathFor(`/bn/build/package/draft/${id}`)).toBe(`/bn/login?next=%2Fbn%2Fbuild%2Fpackage%2Fdraft%2F${id}`);
+    for (const path of ["/en/build/menu", "/en/build/catering", "/en/build/package/classic"]) expect(signInPathFor(path)).toBeNull();
   });
 
   it("leaves public and sign-in pages alone", () => {

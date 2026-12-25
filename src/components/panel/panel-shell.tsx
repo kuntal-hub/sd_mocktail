@@ -1,6 +1,6 @@
 "use client";
 
-import { FileTextIcon, HomeIcon, type LucideIcon, UserRoundIcon } from "lucide-react";
+import { FileTextIcon, HomeIcon, type LucideIcon, UserRoundIcon, UtensilsIcon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import type * as React from "react";
 import { MeniscusEdge } from "@/components/brand/alpona";
@@ -20,6 +20,7 @@ interface PanelItem {
 const ITEMS: Record<"account" | "vendor", PanelItem[]> = {
   account: [
     { href: "/account", key: "home", icon: HomeIcon },
+    { href: "/account/menus", key: "menus", icon: UtensilsIcon },
     { href: "/account/profile", key: "profile", icon: UserRoundIcon },
   ],
   vendor: [
