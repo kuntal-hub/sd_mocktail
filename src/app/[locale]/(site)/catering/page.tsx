@@ -85,7 +85,8 @@ export default async function CateringPage({ params }: PageProps<"/[locale]/cate
               items={await forLightbox(gallery.slice(0, 5), locale)}
               sizes="(min-width: 1024px) 40vw, 50vw"
               className="mt-8 grid grid-cols-2 gap-3 lg:grid-cols-[3fr_2fr_2fr] lg:gap-4"
-              itemClassName={(i) => (i === 0 ? "aspect-4/3 max-lg:col-span-2 lg:row-span-2 lg:aspect-auto" : "aspect-4/3")}
+              firstClassName="aspect-4/3 max-lg:col-span-2 lg:row-span-2 lg:aspect-auto"
+              itemClassName="aspect-4/3"
             />
           </AreaMessages>
         </Section>

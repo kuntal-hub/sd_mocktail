@@ -101,7 +101,7 @@ export default async function GalleryPage({ params, searchParams }: PageProps<"/
                   items={await forLightbox(items, locale)}
                   sizes="(min-width: 1024px) 33vw, (min-width: 480px) 50vw, 100vw"
                   className="mt-4 gap-4 min-[480px]:columns-2 lg:columns-3"
-                  itemClassName={() => "mb-4 break-inside-avoid"}
+                  itemClassName="mb-4 break-inside-avoid"
                 />
               </AreaMessages>
             )}

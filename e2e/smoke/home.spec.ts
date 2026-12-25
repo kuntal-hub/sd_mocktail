@@ -1,13 +1,14 @@
 import { expect, expectNoHorizontalScroll, test } from "../helpers/fixtures";
 
-test.describe("temporary home page", () => {
-  test("shows the business name in the page language", async ({ page, gotoLocale, appLocale }) => {
+test.describe("home page", () => {
+  test("greets in the page language, with the business name in the header", async ({ page, gotoLocale, appLocale }) => {
     await gotoLocale("/");
     await expect(page.locator("html")).toHaveAttribute("lang", appLocale);
     const heading = page.getByRole("heading", { level: 1 });
     await expect(heading).toHaveText(
-      appLocale === "bn" ? "এসডি মকটেল অ্যান্ড ইভেন্ট ম্যানেজমেন্ট" : "SD Mocktail & Event Management",
+      appLocale === "bn" ? "প্রথম চুমুক থেকে শেষ পাত" : "From the first sip to the last plate",
     );
+    await expect(page.locator("header").first()).toContainText(appLocale === "bn" ? "এসডি মকটেল" : "SD Mocktail");
     await expectNoHorizontalScroll(page);
   });
 

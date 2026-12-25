@@ -8,6 +8,10 @@ import { Link } from "@/lib/i18n/navigation";
 import { cn } from "@/lib/utils";
 import { PLATE_DISHES, type PlateDish } from "@/modules/enquiries/plate";
 
+/** Rounded: browsers and the server differ in the last digits, and React would report a mismatch. */
+const cos = (a: number) => Math.round(Math.cos(a) * 1000) / 1000;
+const sin = (a: number) => Math.round(Math.sin(a) * 1000) / 1000;
+
 const GROUPS = ["start", "main", "sweet"] as const;
 
 /**
@@ -94,8 +98,8 @@ function Thali({ chosen }: { chosen: PlateDish[] }) {
       <circle cx="200" cy="200" r="98" fill="none" stroke="#7A5C1E" strokeOpacity="0.35" />
       {Object.entries(BOWLS).map(([key, bowl]) => {
         const angle = -Math.PI * 1.02 + (bowl.at / 6) * Math.PI * 1.04;
-        const x = 200 + Math.cos(angle) * 134;
-        const y = 200 + Math.sin(angle) * 134;
+        const x = 200 + cos(angle) * 134;
+        const y = 200 + sin(angle) * 134;
         return (
           <g key={key}>
             <circle cx={x} cy={y} r="35" fill="none" stroke="#7A5C1E" strokeOpacity="0.4" strokeDasharray="3 5" />
@@ -103,7 +107,7 @@ function Thali({ chosen }: { chosen: PlateDish[] }) {
               <circle r="35" fill="url(#brass)" stroke="#A47E36" />
               <circle r="28" fill={bowl.food} />
               {[0, 1, 2, 3, 4].map((i) => (
-                <circle key={i} cx={Math.cos(i * 1.26) * 14} cy={Math.sin(i * 1.26) * 14} r={key === "rosogolla" ? 9 : key === "doi" ? 3 : 6} fill={bowl.bits} />
+                <circle key={i} cx={cos(i * 1.26) * 14} cy={sin(i * 1.26) * 14} r={key === "rosogolla" ? 9 : key === "doi" ? 3 : 6} fill={bowl.bits} />
               ))}
             </Landed>
           </g>
@@ -123,7 +127,7 @@ function Thali({ chosen }: { chosen: PlateDish[] }) {
       <Landed on={on("papad")} x={276} y={262}>
         <circle r="30" fill="#F3DDA0" stroke="#CDA756" />
         {[0, 1, 2, 3, 4, 5].map((i) => (
-          <circle key={i} cx={Math.cos(i * 2.2) * (8 + i * 3)} cy={Math.sin(i * 2.2) * (8 + i * 3)} r="1.8" fill="#8A5A1E" />
+          <circle key={i} cx={cos(i * 2.2) * (8 + i * 3)} cy={sin(i * 2.2) * (8 + i * 3)} r="1.8" fill="#8A5A1E" />
         ))}
       </Landed>
       <Landed on={on("fuchka")} x={118} y={272}>
@@ -160,7 +164,7 @@ const Mound = ({ fill, grain }: { fill: string; grain: string }) => (
   <>
     <circle r="40" fill={fill} stroke={grain} />
     {[0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
-      <path key={i} d="M-4 0h8" stroke={grain} strokeWidth="2.5" strokeLinecap="round" transform={`translate(${Math.cos(i * 2.4) * (6 + i * 3)} ${Math.sin(i * 2.4) * (6 + i * 3)}) rotate(${i * 47})`} />
+      <path key={i} d="M-4 0h8" stroke={grain} strokeWidth="2.5" strokeLinecap="round" transform={`translate(${cos(i * 2.4) * (6 + i * 3)} ${sin(i * 2.4) * (6 + i * 3)}) rotate(${i * 47})`} />
     ))}
   </>
 );

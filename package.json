@@ -25,6 +25,7 @@
     "check:coverage": "node scripts/check-coverage.mjs",
     "assets:import": "tsx scripts/import-assets.ts",
     "backup": "tsx scripts/backup.ts",
+    "check:bundles": "node scripts/check-bundles.mjs",
     "restore": "tsx scripts/restore.ts"
   },
   "dependencies": {

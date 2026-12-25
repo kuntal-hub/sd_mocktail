@@ -1,8 +1,9 @@
 # Phase 3: Public website
 
-**Next step:** render the still picture of the hero glass (public/hero/glass-480.avif, glass-960.avif, glass-960.webp) from
-`src/components/three/glass-scene.tsx`, then make the first build through `scripts/e2e-server.ts` (port 3130) and look at every public
-page at 360, 768 and 1440 px in both languages. After that: 3.5 asset import, the tests of 3.3 to 3.12.
+**Next step:** the site builds and every public page passes at 360 and 768 px (errors, sideways scroll, accessibility). Repair the
+failing flows of `e2e/site/*.spec.ts` (forms, plate, gallery, owner screens, hero stills), then improve the home page: celebrations are
+too long on phones, the sample label is half hidden under its pill, the empty thali is bare. After that: `pnpm check:bundles`,
+Lighthouse in the heavy slot, the full gate.
 
 Ticked = finished and checked. "Written" = the code is there and passes typecheck, but nobody has looked at it in a browser and it has
 no tests of its own yet. Notes for the merge: `docs/wave/p3.md`.
@@ -24,7 +25,7 @@ The complete public site in both languages with the 3D hero and all landing sect
 - [ ] 3.2 (themes and policy drafts written; categories and event types come from p4) Seed real starting data: 12 categories, 6 event types, 6 themes, policy drafts marked "Draft: owner must review". Files: `scripts/seed.ts`, `src/modules/{catalog,themes,business}/seed.ts`
 - [ ] 3.3 (written) Owner content management: site content blocks, team, FAQ, why-choose-us, policies (with to-do in setup guide), contact hours. Files: `src/app/admin/business-profile/*`, `src/modules/content/*`
 - [ ] 3.4 (p4 does this one) Categories and basic services admin (add, edit, reorder, activate, archive; subcategories). Files: `src/app/admin/{service-categories,services}/*`, `src/modules/catalog/*`
-- [ ] 3.5 Asset import script (§6, D-064): rotation, metadata strip (assert no GPS), AVIF/WebP + blur, storage upload, unpublished gallery items, content-hash skip, report, HEIC handling, `info.json`. Files: `scripts/import-assets.ts`, `tests/integration/import-assets.test.ts`
+- [x] 3.5 (a HEIC file that really decodes was not available to test with) Asset import script (§6, D-064): rotation, metadata strip (assert no GPS), AVIF/WebP + blur, storage upload, unpublished gallery items, content-hash skip, report, HEIC handling, `info.json`. Files: `scripts/import-assets.ts`, `tests/integration/import-assets.test.ts`
 - [ ] 3.6 (written) Admin gallery: bulk upload, bulk tagging, ordering, publish/unpublish with consent + real-event confirmation, videos (size limit) or YouTube links. Files: `src/app/admin/gallery/*`, `src/modules/gallery/*`
 - [ ] 3.7 (written) Landing page sections LP-01…LP-13 (DESIGN-SYSTEM §7.1); sections without data hidden; thali shows counts now (prices in Phase 5). Files: `src/app/[locale]/(site)/page.tsx`, `src/components/site/landing/*`
 - [ ] 3.8 (written; the still picture is missing) 3D hero (DESIGN-SYSTEM §5.3): procedural glass, capability gate, still fallback, pause off-screen, DPR cap, lazy chunk. Files: `src/components/three/*`

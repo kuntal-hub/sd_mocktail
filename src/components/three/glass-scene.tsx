@@ -213,6 +213,11 @@ function Drink({ scroll }: { scroll: React.RefObject<number> }) {
           </mesh>
         ))}
       </group>
+      {/* the thick foot of the glass, coloured by the drink above it */}
+      <mesh position={[0, -1.99, 0]}>
+        <cylinderGeometry args={[0.655, 0.6, 0.3, 96]} />
+        <meshPhysicalMaterial color="#3f9163" roughness={0.18} clearcoat={1} emissive="#0f6b45" emissiveIntensity={0.35} />
+      </mesh>
       <mesh geometry={parts.glass}>
         <meshPhysicalMaterial transmission={1} thickness={0.12} ior={1.45} roughness={0.03} clearcoat={1} envMapIntensity={1.3} side={THREE.DoubleSide} />
       </mesh>
@@ -224,8 +229,8 @@ function Drink({ scroll }: { scroll: React.RefObject<number> }) {
         <torusGeometry args={[radiusAt(-2.02) + 0.004, 0.014, 12, 96]} />
         <meshStandardMaterial color={GOLD} metalness={1} roughness={0.25} />
       </mesh>
-      <mesh position={[-0.2, 1.05, -0.12]} rotation={[0.1, 0, 0.2]}>
-        <cylinderGeometry args={[0.045, 0.045, 5, 24]} />
+      <mesh position={[-0.2, 0.84, -0.12]} rotation={[0.1, 0, 0.2]}>
+        <cylinderGeometry args={[0.045, 0.045, 4.1, 24]} />
         <meshStandardMaterial color={GOLD} metalness={1} roughness={0.3} />
       </mesh>
       <mesh position={[0.86, 2.16, 0.22]} rotation={[Math.PI / 2, 0.12, -0.34]}>

@@ -12,6 +12,9 @@ import { expect, test } from "../helpers/fixtures";
  */
 const EXAMPLES: Record<string, string> = {
   "/[...rest]": "/no-such-page",
+  "/services/[category]": "/services/catering",
+  "/services/[category]/[service]": "/services/decoration/mandap",
+  "/themes/[slug]": "/themes/royal",
 };
 const SKIPPED = ["/dev/components"]; // sample data only, and answers 404 in production
 

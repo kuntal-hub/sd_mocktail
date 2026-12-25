@@ -124,7 +124,8 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
               items={await forLightbox(pictures, locale)}
               sizes="(min-width: 1024px) 50vw, 100vw"
               className="mt-8 grid grid-cols-2 gap-3 lg:mt-12 lg:auto-rows-[15rem] lg:grid-cols-4 lg:gap-4"
-              itemClassName={(i) => (i === 0 ? "col-span-2 aspect-4/3 lg:row-span-2 lg:aspect-auto" : "aspect-square lg:aspect-auto")}
+              firstClassName="col-span-2 aspect-4/3 lg:row-span-2 lg:aspect-auto"
+              itemClassName="aspect-square lg:aspect-auto"
             />
           </AreaMessages>
           <Button asChild variant="secondary" className="mt-6 lg:mt-8">

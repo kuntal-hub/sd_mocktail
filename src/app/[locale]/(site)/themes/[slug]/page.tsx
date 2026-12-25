@@ -89,7 +89,7 @@ export default async function ThemePage({ params }: PageProps<"/[locale]/themes/
                 items={await forLightbox(gallery.slice(0, 6), locale)}
                 sizes="(min-width: 1024px) 33vw, 50vw"
                 className="mt-8 grid grid-cols-2 gap-3 lg:grid-cols-3 lg:gap-4"
-                itemClassName={() => "aspect-4/3"}
+                itemClassName="aspect-4/3"
               />
             </AreaMessages>
           </section>

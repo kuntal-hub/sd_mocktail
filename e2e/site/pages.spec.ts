@@ -7,6 +7,7 @@ const PAGES = {
   home: "/",
   services: "/services",
   "service-category": "/services/decoration",
+  service: "/services/decoration/mandap",
   catering: "/catering",
   gallery: "/gallery",
   themes: "/themes",
