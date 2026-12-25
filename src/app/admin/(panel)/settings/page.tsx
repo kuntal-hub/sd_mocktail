@@ -12,6 +12,10 @@ export const instant = false;
 const ELSEWHERE = [
   { href: "/admin/business-profile", label: "Business Profile", text: "Name, logo, contact details and UPI ID" },
   { href: "/admin/notifications?view=wording", label: "Messages and wording", text: "Which messages go out, and what they say" },
+  { href: "/admin/pricing?view=zones", label: "Areas and transport", text: "Where you work, and what transport costs" },
+  { href: "/admin/pricing?view=discounts", label: "Discounts", text: "Offers that are given automatically" },
+  { href: "/admin/pricing?view=tax", label: "Tax", text: "Whether tax is charged, and at which rate" },
+  { href: "/admin/settings/translations", label: "Missing Bengali", text: "Your texts that have no Bengali version yet" },
 ];
 
 export default async function SettingsPage() {
@@ -19,7 +23,7 @@ export default async function SettingsPage() {
   const settings = await getBookingSettings(owner);
   return (
     <>
-      <PageHeader title="Settings" description="Tax, service zones, discounts and AI limits join this page with the parts that use them." />
+      <PageHeader title="Settings" description="How bookings work, and where to find everything else you can set." />
       <PanelSection title="Bookings" description="Saved now and used as soon as enquiries, quotations and bookings are built.">
         <BookingSettingsForm settings={settings} />
       </PanelSection>

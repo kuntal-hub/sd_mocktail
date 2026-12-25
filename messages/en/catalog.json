@@ -1,0 +1,10 @@
+{
+  "unit": {
+    "PER_PERSON": "per person",
+    "PER_PLATE": "per plate",
+    "PER_UNIT": "each",
+    "PER_HOUR": "per hour",
+    "PER_DAY": "per day",
+    "PER_TRIP": "per trip"
+  }
+}
