@@ -83,3 +83,12 @@ export async function publicMediaUrl(ctx: BusinessContext, assetId: Types.Object
   const asset = await scoped(MediaAsset, ctx).findOne({ _id: assetId, visibility: "public", status: "ready" });
   return asset ? getStorage().publicUrl(asset.key) : null;
 }
+
+/** The addresses of several public files at once, by asset id; missing files are left out. */
+export async function publicMediaUrls(ctx: BusinessContext, ids: Types.ObjectId[]): Promise<Map<string, string>> {
+  if (ids.length === 0) return new Map();
+  await connectDb();
+  const rows = await scoped(MediaAsset, ctx).find({ _id: { $in: ids }, visibility: "public", status: "ready" });
+  const storage = getStorage();
+  return new Map(rows.map((r) => [r._id.toHexString(), storage.publicUrl(r.key)]));
+}
