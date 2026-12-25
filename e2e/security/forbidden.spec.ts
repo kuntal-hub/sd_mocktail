@@ -12,6 +12,9 @@ import { expect, test } from "../helpers/fixtures";
  */
 const EXAMPLES: Record<string, string> = {
   "/[...rest]": "/no-such-page",
+  "/r/[token]": `/r/${"A".repeat(43)}`,
+  "/account/designs/menu-cards/[id]": "/account/designs/menu-cards/new",
+  "/account/designs/invitations/[id]": "/account/designs/invitations/new",
 };
 const SKIPPED = ["/dev/components"]; // sample data only, and answers 404 in production
 

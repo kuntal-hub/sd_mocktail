@@ -16,7 +16,7 @@ const mediaAssetSchema = new Schema(
     /** The name the person's file had, shown back to them. */
     name: { type: String, required: true, maxlength: 200 },
     visibility: { type: String, enum: ["public", "private"], required: true },
-    ownerKind: { type: String, enum: ["business", "vendor"], required: true },
+    ownerKind: { type: String, enum: ["business", "vendor", "customer"], required: true },
     ownerId: { type: Schema.Types.ObjectId, required: true },
     purpose: { type: String, enum: MEDIA_PURPOSE_KEYS, required: true },
     status: { type: String, enum: ["pending", "ready"], required: true, default: "pending" },

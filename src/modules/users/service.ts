@@ -20,6 +20,8 @@ import {
   setDeletionRequest,
   updateCustomerDetails,
 } from "@/modules/customers/service";
+import { forgetDesigns } from "@/modules/designs/service";
+import { removeFilesOf } from "@/modules/media/service";
 import { forgetPerson, notify, sendAccountEmail, sendQueuedEmails } from "@/modules/notifications/service";
 import { recordAudit } from "@/modules/system/service";
 import type { VendorDetails, VendorRecordInput } from "@/modules/vendors/schema";
@@ -445,6 +447,7 @@ export async function deleteCustomerAccount(
       await Account.deleteMany({ userId });
       await forgetPerson(owner, userId, user.email);
     }
+    await forgetDesigns(owner, customerId);
     await recordAudit(owner, {
       actorUserId: owner.userId,
       actorRole: "owner",
@@ -454,6 +457,7 @@ export async function deleteCustomerAccount(
       entityId: customerId.toHexString(),
     });
   });
+  await removeFilesOf({ ...owner, ownerKind: "customer", ownerId: customerId });
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -520,4 +524,5 @@ export async function setCustomerBlockedByOwner(
       entityId: customerId.toHexString(),
     });
   });
+  await removeFilesOf({ ...owner, ownerKind: "customer", ownerId: customerId });
 }

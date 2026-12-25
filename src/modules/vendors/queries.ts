@@ -1,14 +1,25 @@
 import type { Types } from "mongoose";
 import { limits } from "@/config/limits";
+import type { LocalDate } from "@/core/dates";
 import { notFound } from "@/core/errors";
 import type { DocumentKind } from "@/core/media";
-import type { ServiceKey, VendorStatus } from "@/core/service-types";
+import { SERVICE_KEYS, type ServiceKey, type VendorStatus } from "@/core/service-types";
+import {
+  type DayClash,
+  dayClash,
+  LIVE_RATE_STATUSES,
+  type LiveRateStatus,
+  type MarkedDay,
+  markedDay,
+  type PhotoStatus,
+  type RateUnit,
+} from "@/core/vendor-work";
 import { objectIdString } from "@/core/validation";
 import { connectDb } from "@/lib/db/mongoose";
 import { personSearch } from "@/lib/db/person-search";
 import { type BusinessContext, scoped } from "@/lib/db/scoped";
 import { mediaNames } from "@/modules/media/queries";
-import { Vendor, type VendorDoc } from "./model";
+import { Vendor, VendorAvailability, type VendorDoc, VendorPortfolioItem, VendorRateCard } from "./model";
 
 export interface VendorAccess {
   id: Types.ObjectId;
@@ -148,6 +159,201 @@ export async function getVendorRecord(ctx: BusinessContext, id: string): Promise
     createdAt: row.createdAt,
     documents: await withNames(ctx, row.documents),
   };
+}
+
+// ---------------------------------------------------------------------------------------------
+// Services, rates, photos and days (VEN-04 to VEN-06). For the vendor and the owner only: a customer
+// never sees a vendor's rate, and nothing that calculates a customer price reads these.
+// ---------------------------------------------------------------------------------------------
+
+export interface VendorRate {
+  id: string;
+  serviceKey: ServiceKey;
+  title: string;
+  unit: RateUnit;
+  ratePaise: number;
+  notes: string;
+  status: LiveRateStatus;
+  reason: string | null;
+  sentAt: string;
+  /** For a change that waits: what it would replace. */
+  replaces: { title: string; unit: RateUnit; ratePaise: number } | null;
+  /** For an approved rate: a change of it is waiting. */
+  changeWaiting: boolean;
+}
+
+export async function listVendorRates(ctx: BusinessContext, vendorId: Types.ObjectId): Promise<VendorRate[]> {
+  await connectDb();
+  const rows = await scoped(VendorRateCard, ctx)
+    .find({ vendorId, status: { $in: LIVE_RATE_STATUSES } })
+    .sort({ createdAt: 1, _id: 1 });
+  const byId = new Map(rows.map((r) => [r._id.toHexString(), r]));
+  const changing = new Set(rows.filter((r) => r.status === "pending").map((r) => r.supersedesId?.toHexString()));
+  return rows
+    .map((r) => {
+      const id = r._id.toHexString();
+      const old = r.supersedesId ? byId.get(r.supersedesId.toHexString()) : undefined;
+      return {
+        id,
+        serviceKey: r.serviceKey,
+        title: r.title,
+        unit: r.unit,
+        ratePaise: r.ratePaise!,
+        notes: r.notes,
+        status: r.status as LiveRateStatus,
+        reason: r.reason ?? null,
+        sentAt: r.createdAt.toISOString(),
+        replaces: old ? { title: old.title, unit: old.unit, ratePaise: old.ratePaise! } : null,
+        changeWaiting: changing.has(id),
+      };
+    })
+    .sort(
+      (a, b) =>
+        SERVICE_KEYS.indexOf(a.serviceKey) - SERVICE_KEYS.indexOf(b.serviceKey) || a.sentAt.localeCompare(b.sentAt),
+    );
+}
+
+export interface ServiceRequest {
+  serviceKeys: ServiceKey[];
+  status: "pending" | "rejected";
+  requestedAt: string;
+  reason: string | null;
+}
+
+export async function getServiceRequest(ctx: BusinessContext, vendorId: Types.ObjectId): Promise<ServiceRequest | null> {
+  await connectDb();
+  const row = await scoped(Vendor, ctx).findById(vendorId);
+  if (!row) throw notFound();
+  const request = row.serviceRequest;
+  if (!request) return null;
+  return {
+    serviceKeys: request.serviceKeys,
+    status: request.status,
+    requestedAt: request.requestedAt.toISOString(),
+    reason: request.reason ?? null,
+  };
+}
+
+export interface PortfolioPhoto {
+  id: string;
+  /** Opens for the vendor and the owner, and for everyone once approved. */
+  url: string;
+  serviceKey: ServiceKey;
+  captionEn: string;
+  captionBn: string;
+  status: PhotoStatus;
+  reason: string | null;
+  sentAt: string;
+}
+
+const photoUrl = (assetId: Types.ObjectId) => `/api/photos/${assetId.toHexString()}`;
+
+export async function listPortfolio(ctx: BusinessContext, vendorId: Types.ObjectId): Promise<PortfolioPhoto[]> {
+  await connectDb();
+  const rows = await scoped(VendorPortfolioItem, ctx).find({ vendorId }).sort({ createdAt: -1, _id: -1 });
+  return rows.map((r) => ({
+    id: r._id.toHexString(),
+    url: photoUrl(r.mediaAssetId),
+    serviceKey: r.serviceKey,
+    captionEn: r.caption?.en ?? "",
+    captionBn: r.caption?.bn ?? "",
+    status: r.status,
+    reason: r.reason ?? null,
+    sentAt: r.createdAt.toISOString(),
+  }));
+}
+
+/** Whether anyone may see this photo: approved by the owner, of a vendor who is still approved (VEN-06). */
+export async function isPublicPortfolioPhoto(ctx: BusinessContext, assetId: Types.ObjectId): Promise<boolean> {
+  await connectDb();
+  const item = await scoped(VendorPortfolioItem, ctx).findOne({ mediaAssetId: assetId, status: "approved" });
+  if (!item) return false;
+  return Boolean(await scoped(Vendor, ctx).exists({ _id: item.vendorId, status: "approved" }));
+}
+
+export async function listMarkedDays(
+  ctx: BusinessContext,
+  vendorId: Types.ObjectId,
+  from: LocalDate,
+  to: LocalDate,
+): Promise<MarkedDay[]> {
+  await connectDb();
+  const rows = await scoped(VendorAvailability, ctx).find({ vendorId, date: { $gte: from, $lte: to } }).sort({ date: 1 });
+  return rows.flatMap((row) => markedDay(row) ?? []);
+}
+
+/** For choosing a vendor: the days on which this work would clash. `except` is the assignment itself. */
+export async function findDayClashes(
+  ctx: BusinessContext,
+  vendorId: Types.ObjectId,
+  dates: readonly LocalDate[],
+  except?: Types.ObjectId,
+): Promise<DayClash[]> {
+  await connectDb();
+  const rows = await scoped(VendorAvailability, ctx).find({ vendorId, date: { $in: [...dates] } }).sort({ date: 1 });
+  return rows.flatMap(
+    (row) => dayClash({ ...row, assignmentIds: row.assignmentIds.filter((id) => !except?.equals(id)) }) ?? [],
+  );
+}
+
+/** Real numbers for the vendor's home page. */
+export async function getVendorFigures(ctx: BusinessContext, vendorId: Types.ObjectId) {
+  await connectDb();
+  const rates = scoped(VendorRateCard, ctx);
+  const photos = scoped(VendorPortfolioItem, ctx);
+  const count = async (kind: typeof rates | typeof photos, status: "pending" | "approved" | "rejected") =>
+    kind.countDocuments({ vendorId, status });
+  const [vendor, ratesApproved, ratesWaiting, ratesRejected, photosApproved, photosWaiting, photosRejected] =
+    await Promise.all([
+      scoped(Vendor, ctx).findById(vendorId),
+      count(rates, "approved"),
+      count(rates, "pending"),
+      count(rates, "rejected"),
+      count(photos, "approved"),
+      count(photos, "pending"),
+      count(photos, "rejected"),
+    ]);
+  if (!vendor) throw notFound();
+  return {
+    rates: { approved: ratesApproved, waiting: ratesWaiting, rejected: ratesRejected },
+    photos: { approved: photosApproved, waiting: photosWaiting, rejected: photosRejected },
+    documents: vendor.documents.length,
+  };
+}
+
+export interface WaitingVendor {
+  id: string;
+  businessName: string;
+  rates: number;
+  photos: number;
+  services: boolean;
+  /** the oldest thing that waits */
+  since: Date;
+}
+
+/** Everything vendors sent that the owner has not answered yet, longest waiting first (7.10). */
+export async function listWaitingVendors(ctx: BusinessContext): Promise<WaitingVendor[]> {
+  await connectDb();
+  const [rates, photos, requests] = await Promise.all([
+    scoped(VendorRateCard, ctx).find({ status: "pending" }),
+    scoped(VendorPortfolioItem, ctx).find({ status: "pending" }),
+    scoped(Vendor, ctx).find({ "serviceRequest.status": "pending" }),
+  ]);
+  const waiting = new Map<string, Omit<WaitingVendor, "id" | "businessName">>();
+  const add = (vendorId: Types.ObjectId, at: Date, change: (w: Omit<WaitingVendor, "id" | "businessName">) => void) => {
+    const id = vendorId.toHexString();
+    const entry = waiting.get(id) ?? { rates: 0, photos: 0, services: false, since: at };
+    if (at < entry.since) entry.since = at;
+    change(entry);
+    waiting.set(id, entry);
+  };
+  for (const r of rates) add(r.vendorId, r.createdAt, (w) => (w.rates += 1));
+  for (const p of photos) add(p.vendorId, p.createdAt, (w) => (w.photos += 1));
+  for (const v of requests) add(v._id, v.serviceRequest!.requestedAt, (w) => (w.services = true));
+  const names = await scoped(Vendor, ctx).find({ _id: { $in: [...waiting.keys()] } });
+  return names
+    .map((v) => ({ id: v._id.toHexString(), businessName: v.businessName, ...waiting.get(v._id.toHexString())! }))
+    .sort((a, b) => a.since.getTime() - b.since.getTime());
 }
 
 /** Every vendor, oldest first, for the owner's export. Never send this to anyone else. */

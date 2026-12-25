@@ -97,6 +97,12 @@ export async function removeAsset(owner: MediaOwner, assetId: Types.ObjectId): P
   await MediaAsset.deleteOne({ _id: assetId });
 }
 
+/** Every file of a person whose details are removed (SEC-12). Called after that change is saved. */
+export async function removeFilesOf(owner: MediaOwner): Promise<void> {
+  const files = await MediaAsset.find(ownedBy(owner), { _id: 1 }).lean();
+  for (const file of files) await removeAsset(owner, file._id);
+}
+
 const ownedBy = (owner: MediaOwner) => ({
   businessId: owner.businessId,
   ownerKind: owner.ownerKind,
