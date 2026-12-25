@@ -66,7 +66,7 @@ async function Quotes({ owner, page }: { owner: BusinessContext; page: number })
           { key: "event", header: "Event", cell: (r) => r.event },
           { key: "date", header: "Event date", cell: (r) => (r.eventDate ? formatDate(r.eventDate, "en") : "Not fixed") },
           { key: "guests", header: "Guests", cell: (r) => <span className="tabular-nums">{r.guests}</span> },
-          { key: "sent", header: "Received", cell: (r) => formatDate(r.submittedAt, "en") },
+          { key: "sent", header: "Received", cell: (r) => formatDate(new Date(r.submittedAt), "en") },
           { key: "status", header: "Status", cell: (r) => (r.status ? <StatusPill tone="info">{r.status.label}</StatusPill> : null) },
         ]}
       />
@@ -86,7 +86,7 @@ async function Messages({ owner, page }: { owner: BusinessContext; page: number 
             <div className="flex flex-wrap items-center gap-2">
               <h2 className="mr-auto font-medium wrap-anywhere">{m.name}</h2>
               {m.status === "new" ? <StatusPill tone="warning">New</StatusPill> : null}
-              <span className="text-small text-charcoal-muted">{formatDate(m.at, "en")}</span>
+              <span className="text-small text-charcoal-muted">{formatDate(new Date(m.at), "en")}</span>
             </div>
             <p className="mt-3 max-w-measure whitespace-pre-line wrap-anywhere">{m.message}</p>
             <div className="mt-4 flex flex-wrap gap-3">

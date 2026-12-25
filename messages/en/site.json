@@ -158,6 +158,7 @@
     "description": "Catering, decoration, lighting, photography, makeup, mocktails, sound, tents, flowers, staff and transport for your event.",
     "lead": "Choose what you need. Each service can be booked alone or with others.",
     "search": "Search services",
+    "go": "Search",
     "filter": "Kind of service",
     "none": "No service matches that",
     "noneBody": "Try another word, or tell us what you are looking for.",

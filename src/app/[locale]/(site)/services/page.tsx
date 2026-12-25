@@ -62,8 +62,9 @@ export default async function ServicesPage({ params, searchParams }: PageProps<"
                   ))}
                 </select>
               </label>
-              <Button type="submit" variant="secondary" aria-label={t("services.search")}>
+              <Button type="submit" variant="secondary">
                 <SearchIcon aria-hidden="true" />
+                {t("services.go")}
               </Button>
             </Form>
             {services.length === 0 ? (
@@ -82,7 +83,7 @@ export default async function ServicesPage({ params, searchParams }: PageProps<"
                 <p className="mt-6 text-charcoal-muted" role="status">
                   {t("services.count", { count: services.length })}
                 </p>
-                <ul className="mt-4 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+                <ul className="mt-4 grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-x-8 sm:gap-y-10 lg:grid-cols-3">
                   {services.map((s) => (
                     <li key={s.id}>
                       <ServiceCard
@@ -102,8 +103,8 @@ export default async function ServicesPage({ params, searchParams }: PageProps<"
           <ul className="border-t border-line">
             {categories.map((c) => (
               <li key={c.id} className="border-b border-line">
-                <article className="group/line relative grid gap-x-10 gap-y-3 py-6 sm:grid-cols-[12rem_1fr] sm:items-center lg:grid-cols-[14rem_1fr_1fr] lg:py-8">
-                  <div className="relative flex aspect-16/10 items-center justify-center overflow-hidden rounded-panel bg-ivory-deep text-forest">
+                <article className="group/line relative grid grid-cols-[8.5rem_1fr] gap-x-4 gap-y-1 py-5 sm:grid-cols-[12rem_1fr] sm:gap-x-10 sm:gap-y-3 sm:py-6 sm:items-center lg:grid-cols-[14rem_1fr_1fr] lg:py-8">
+                  <div className="relative flex aspect-16/10 items-center max-sm:row-span-2 max-sm:self-start justify-center overflow-hidden rounded-panel bg-ivory-deep text-forest">
                     {c.imageUrl ? (
                       <UrlPicture src={c.imageUrl} className="size-full object-cover" />
                     ) : c.illustrationKey ? (
@@ -113,12 +114,12 @@ export default async function ServicesPage({ params, searchParams }: PageProps<"
                       </>
                     ) : null}
                   </div>
-                  <h2 className="font-display text-h3 text-forest lg:text-h2">
+                  <h2 className="font-display text-h4 text-forest max-sm:self-end sm:text-h3 lg:text-h2">
                     <Link href={`/services/${c.slug}`} className="underline-offset-8 after:absolute after:inset-0 group-hover/line:underline">
                       {c.name[locale]}
                     </Link>
                   </h2>
-                  {c.summary[locale] ? <p className="text-charcoal-muted sm:col-start-2 lg:col-start-3 lg:text-lead">{c.summary[locale]}</p> : null}
+                  {c.summary[locale] ? <p className="text-charcoal-muted col-start-2 lg:col-start-3 lg:text-lead">{c.summary[locale]}</p> : null}
                 </article>
               </li>
             ))}

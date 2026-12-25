@@ -50,7 +50,7 @@ export default async function CategoryPage({ params }: PageProps<"/[locale]/serv
       </PageTop>
       <Section className="flex flex-col gap-16 py-10 lg:gap-24 lg:py-16">
         {services.length > 0 ? (
-          <ul className="grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-x-8 sm:gap-y-10 lg:grid-cols-3">
             {services.map((s) => (
               <li key={s.id}>
                 <ServiceCard service={s} art={category.illustrationKey} note={t("common.illustration")} locale={locale} />

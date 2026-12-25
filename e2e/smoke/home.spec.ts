@@ -15,7 +15,10 @@ test.describe("home page", () => {
   test("switches language and keeps the page", async ({ page, gotoLocale, appLocale }) => {
     await gotoLocale("/");
     const other = appLocale === "en" ? "bn" : "en";
-    await page.getByRole("link", { name: appLocale === "en" ? "বাংলায় দেখুন" : "View in English" }).click();
+    const menu = page.getByRole("button", { name: appLocale === "en" ? "Menu" : "মেনু", exact: true });
+    const change = page.locator("header, #site-menu").getByRole("link", { name: appLocale === "en" ? "বাংলায় দেখুন" : "View in English" });
+    if ((await change.count()) === 0) await menu.click(); // on phones it is in the menu
+    await change.first().click();
     await expect(page).toHaveURL(new RegExp(`/${other}$`));
     await expect(page.locator("html")).toHaveAttribute("lang", other);
   });

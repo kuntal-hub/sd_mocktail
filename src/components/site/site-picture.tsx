@@ -50,6 +50,11 @@ export function UrlPicture({ src, eager = false, className }: { src: string; eag
   );
 }
 
+/** "Sample picture" over the small label that is part of the drawing itself (D-091). */
+export function SampleNote({ children }: { children: string }) {
+  return <PictureNote className="pointer-events-none inset-x-0 top-auto bottom-3 mx-auto w-max min-w-1/5 text-center">{children}</PictureNote>;
+}
+
 /** Small words on a picture: "Sample picture", "Illustration", "Inspiration" (D-091, AST-10). */
 export function PictureNote({ children, className }: { children: string; className?: string }) {
   return <span className={cn("absolute top-3 left-3 rounded-pill bg-ivory px-3 py-1 text-caption font-medium text-forest", className)}>{children}</span>;

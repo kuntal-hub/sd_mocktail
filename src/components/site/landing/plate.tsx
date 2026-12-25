@@ -12,6 +12,8 @@ import { PLATE_DISHES, type PlateDish } from "@/modules/enquiries/plate";
 const cos = (a: number) => Math.round(Math.cos(a) * 1000) / 1000;
 const sin = (a: number) => Math.round(Math.sin(a) * 1000) / 1000;
 
+/** On the thali from the start, so it is clear what a tap does. The visitor can take everything off. */
+const FIRST: PlateDish[] = ["rice", "kosha", "chana", "rosogolla"];
 const GROUPS = ["start", "main", "sweet"] as const;
 
 /**
@@ -20,7 +22,7 @@ const GROUPS = ["start", "main", "sweet"] as const;
  */
 export function Plate() {
   const t = useTranslations("site.home.plate");
-  const [chosen, setChosen] = React.useState<PlateDish[]>([]);
+  const [chosen, setChosen] = React.useState<PlateDish[]>(FIRST);
   const toggle = (key: PlateDish) => setChosen((now) => (now.includes(key) ? now.filter((k) => k !== key) : [...now, key]));
   return (
     <div className="mt-8 grid items-center gap-8 lg:mt-12 lg:grid-cols-[5fr_7fr] lg:gap-16">

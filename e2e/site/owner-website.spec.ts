@@ -42,7 +42,7 @@ test("photos: upload, publish with consent, show and remove", async ({ page }, i
   await expect.poll(async () => (await (await page.request.get("/en/gallery")).text()).includes(folder)).toBe(true);
 
   await item.getByRole("link", { name }).click();
-  await expect(page.getByLabel("Title (English)")).toBeVisible();
+  await expect(page.getByLabel("Title (English)").filter({ visible: true })).toBeVisible();
   await shot(page, info, "admin-gallery-item");
   await page.goto("/admin/gallery");
   await item.getByRole("checkbox").check();
@@ -100,9 +100,8 @@ test("a testimonial needs permission and shows without a rating", async ({ page 
   await page.getByRole("button", { name: "Save testimonial" }).click();
   await expect(page.locator("#permission-error")).toBeVisible();
   await shot(page, info, "admin-testimonial");
-  // The date picker has tests of its own; here today is chosen with the keyboard.
   await page.getByLabel("When they said it").click();
-  await page.keyboard.press("Enter");
+  await page.locator("[data-today] button, button[data-today]").first().click();
   await page.getByLabel(/agreed to be named/).check();
   await page.getByRole("button", { name: "Save testimonial" }).click();
   await expect(page).toHaveURL(/\/admin\/reviews$/);

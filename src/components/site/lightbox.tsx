@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import * as React from "react";
 import { cn } from "@/lib/utils";
 import type { Picture } from "@/modules/media/queries";
-import { PictureNote, SitePicture } from "./site-picture";
+import { SampleNote, SitePicture } from "./site-picture";
 
 /** A gallery item in one language, with only what the browser shows. */
 export interface LightboxItem {
@@ -66,7 +66,7 @@ export function PictureGrid({ items, sizes, className, itemClassName, firstClass
                 </span>
               ) : null}
             </button>
-            {i.sample ? <PictureNote className="pointer-events-none">{words("sample")}</PictureNote> : null}
+            {i.sample ? <SampleNote>{words("sample")}</SampleNote> : null}
           </li>
         ))}
       </ul>

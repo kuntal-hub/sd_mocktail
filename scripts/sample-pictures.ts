@@ -16,13 +16,15 @@ const FONT = path.join("scripts", "brand", "fonts", "TiroBangla-Regular.ttf");
 /** The label is part of the picture, so it cannot be lost when the file is used elsewhere. */
 async function labelSvg(scene: SampleScene): Promise<string> {
   const font = await loadFont(FONT);
-  const en = outlineText(font, "Sample picture", 34);
-  const bn = outlineText(font, "নমুনা ছবি", 34, { language: "bn" });
-  const pad = 26;
-  const gap = 28;
+  const en = outlineText(font, "Sample picture", 20);
+  const bn = outlineText(font, "নমুনা ছবি", 20, { language: "bn" });
+  const pad = 16;
+  const gap = 16;
   const width = en.width + bn.width + gap + pad * 2;
-  const y = scene.height - 92;
-  return `<g transform="translate(36 ${y})"><rect width="${width}" height="58" rx="29" fill="#FAF8F2"/><g fill="#123D32"><path transform="translate(${pad} 40)" d="${en.d}"/><path transform="translate(${pad + en.width + gap} 40)" d="${bn.d}"/></g></g>`;
+  // Bottom centre: it survives cropping, and the website's own readable label covers it.
+  const x = Math.round((scene.width - width) / 2);
+  const y = scene.height - 70;
+  return `<g transform="translate(${x} ${y})"><rect width="${width}" height="36" rx="18" fill="#FAF8F2"/><g fill="#123D32"><path transform="translate(${pad} 25)" d="${en.d}"/><path transform="translate(${pad + en.width + gap} 25)" d="${bn.d}"/></g></g>`;
 }
 
 export async function drawScene(scene: SampleScene): Promise<Buffer> {

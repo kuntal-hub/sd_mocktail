@@ -1,4 +1,6 @@
 import type { Page } from "@playwright/test";
+import site_bn from "../../messages/bn/site.json";
+import site_en from "../../messages/en/site.json";
 import { expect, expectNoHorizontalScroll, test } from "../helpers/fixtures";
 import { shot } from "../helpers/screens";
 
@@ -50,11 +52,16 @@ for (const [name, path] of Object.entries(PAGES)) {
   });
 }
 
-test("unknown services and themes answer 404", async ({ gotoLocale, expectedNotFound, baseURL, appLocale }, info) => {
+/*
+ * Next.js starts sending these pages before it knows that the address is unknown, so the status stays 200 and
+ * it adds "noindex" instead (its own documentation, loading.md "Status codes"). Search engines leave them out.
+ */
+test("unknown services and themes say so and stay out of search engines", async ({ page, gotoLocale, appLocale }, info) => {
   test.skip(!info.project.name.endsWith("1440"), "the same at every size");
   for (const path of ["/services/none", "/services/catering/none", "/themes/none"]) {
-    expectedNotFound.add(`${baseURL}/${appLocale}${path}`);
-    expect(await gotoLocale(path), path).toBe(404);
+    await gotoLocale(path);
+    await expect(page.getByRole("heading", { level: 1 }), path).toHaveText(appLocale === "en" ? "This page could not be found" : /[\u0980-\u09ff]/);
+    await expect(page.locator('meta[name="robots"][content*="noindex"]').first()).toBeAttached();
   }
 });
 
@@ -77,29 +84,35 @@ test("menus open, close and lead on", async ({ page, gotoLocale, appLocale }, in
 });
 
 test("the plate counts dishes and carries them to the quote form", async ({ page, gotoLocale, appLocale }) => {
+  const t = (appLocale === "bn" ? site_bn : site_en).home.plate;
   await gotoLocale("/");
-  const dish = (en: string, bn: string) => page.getByRole("button", { name: appLocale === "en" ? en : bn, exact: true });
-  await dish("Mutton kosha", "কষা মাংস").click();
-  await dish("Basanti pulao", "বাসন্তী পোলাও").click();
-  await expect(dish("Mutton kosha", "কষা মাংস")).toHaveAttribute("aria-pressed", "true");
-  await page.getByRole("link", { name: appLocale === "en" ? "Ask for a quote with this plate" : /থালা/ }).click();
+  const dish = (name: string) => page.getByRole("button", { name, exact: true });
+  await expect(dish(t.dishes.kosha)).toHaveAttribute("aria-pressed", "true"); // a small meal is on it already
+  await page.getByRole("button", { name: t.clear }).click();
+  await expect(page.getByText(t.empty)).toBeVisible();
+  await dish(t.dishes.kosha).click();
+  await dish(t.dishes.pulao).click();
+  await page.getByRole("link", { name: t.quote }).click();
   await expect(page).toHaveURL(/\/quote\?dishes=kosha(%2C|,)pulao/);
-  await expect(page.getByText(appLocale === "en" ? "Mutton kosha" : "কষা মাংস")).toBeVisible();
+  await expect(page.locator("main section").getByText(t.dishes.kosha)).toBeVisible();
 });
 
 test("the gallery filters and opens pictures", async ({ page, gotoLocale, appLocale }) => {
+  const site = appLocale === "bn" ? site_bn : site_en;
   await gotoLocale("/gallery?event=wedding");
   const pictures = page.locator("main li button");
   await expect(pictures.first()).toBeVisible();
   const count = await pictures.count();
   await gotoLocale("/gallery");
   await expect.poll(() => pictures.count()).toBeGreaterThan(count);
-  await pictures.first().click();
+  // Another test may have a photo of its own in front for a moment, so open the first sample.
+  const sample = page.locator("main li").filter({ hasText: site.common.sample }).locator("button").first();
+  await sample.click();
   const dialog = page.locator("dialog[open]");
-  await expect(dialog).toContainText(appLocale === "en" ? "Sample picture" : "নমুনা ছবি");
+  await expect(dialog).toContainText(site.common.sample);
   await page.keyboard.press("ArrowRight");
   await expect(dialog).toContainText(/2/);
   await page.keyboard.press("Escape");
   await expect(dialog).toHaveCount(0);
-  await expect(pictures.first()).toBeFocused();
+  await expect(sample).toBeFocused();
 });

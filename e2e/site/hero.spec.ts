@@ -9,7 +9,11 @@ import { expect, test } from "../helpers/fixtures";
  *   $env:RENDER_HERO=1; pnpm exec playwright test e2e/site/hero.spec.ts --project=en-1440
  */
 
-/** The test browser draws without a graphics chip, which the site rightly refuses; allow it here. */
+/** Whether the test computer has a graphics chip must not matter: play a device that has one, or has none. */
+const noGraphicsChip = (page: Page) =>
+  page.addInitScript(() => {
+    HTMLCanvasElement.prototype.getContext = () => null;
+  });
 const allowSlowDrawing = (page: Page) =>
   page.addInitScript(() => {
     const original = HTMLCanvasElement.prototype.getContext;
@@ -54,6 +58,7 @@ test("draws the glass in 3D on a device that can", async ({ page, gotoLocale }, 
 
 test("keeps the still picture without a graphics chip, and never fetches the 3D code", async ({ page, gotoLocale }) => {
   const files = threeFiles(page);
+  await noGraphicsChip(page);
   await gotoLocale("/");
   await page.waitForTimeout(3000);
   await expect(hero(page)).toHaveAttribute("data-hero-glass", "still");

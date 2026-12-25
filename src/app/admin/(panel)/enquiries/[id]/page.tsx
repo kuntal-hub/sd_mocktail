@@ -23,7 +23,7 @@ export default async function EnquiryPage({ params }: PageProps<"/admin/enquirie
   return (
     <>
       <BackLink href="/admin/enquiries">Enquiries</BackLink>
-      <PageHeader title={`${enquiry.event}, ${enquiry.name}`} description={`Request ${enquiry.number}, received ${formatDate(enquiry.submittedAt, "en", "long")}`} />
+      <PageHeader title={`${enquiry.event}, ${enquiry.name}`} description={`Request ${enquiry.number}, received ${formatDate(new Date(enquiry.submittedAt), "en", "long")}`} />
       <div className="mb-8 flex flex-wrap items-center gap-3">
         {enquiry.status ? <StatusPill tone="info">{enquiry.status.label}</StatusPill> : null}
         {phoneE164 ? (

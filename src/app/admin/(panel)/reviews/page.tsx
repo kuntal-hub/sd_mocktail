@@ -24,7 +24,7 @@ export default async function ReviewsPage() {
         }
       />
       {items.length === 0 ? (
-        <EmptyState title="No reviews yet" description="Add only what a real person told you and agreed to share. The website hides the page while this list is empty." />
+        <EmptyState title="No reviews yet" description="Add only what a real person told you and agreed to share. The website leaves the page out of its menus while this list is empty." />
       ) : (
         <ReviewList items={items} />
       )}

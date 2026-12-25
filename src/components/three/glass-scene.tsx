@@ -14,7 +14,7 @@ import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.j
 const GOLD = "#D6B36A";
 const TOP = 2.1; // rim
 const FILL = 1.62; // surface of the drink
-const radiusAt = (y: number) => 0.7 + 0.24 * ((y + 2) / 4.1) ** 1.6; // slightly wider towards the rim
+const radiusAt = (y: number) => 0.7 + 0.24 * Math.max(0, (y + 2) / 4.1) ** 1.6; // slightly wider towards the rim
 
 const v = (x: number, y: number) => new THREE.Vector2(x, y);
 const steps = (from: number, to: number, n: number) => Array.from({ length: n + 1 }, (_, i) => from + ((to - from) * i) / n);
