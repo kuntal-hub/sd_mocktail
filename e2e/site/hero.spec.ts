@@ -56,27 +56,30 @@ test("draws the glass in 3D on a device that can", async ({ page, gotoLocale }, 
   }
 });
 
-test("keeps the still picture without a graphics chip, and never fetches the 3D code", async ({ page, gotoLocale }) => {
+test("keeps the still picture without a graphics chip, and never fetches the 3D code", async ({ page, gotoLocale }, info) => {
   const files = threeFiles(page);
   await noGraphicsChip(page);
   await gotoLocale("/");
   await page.waitForTimeout(3000);
   await expect(hero(page)).toHaveAttribute("data-hero-glass", "still");
   await expect(hero(page).locator("canvas")).toHaveCount(0);
+  await page.screenshot({ path: `e2e/.screenshots/hero-no-webgl-${info.project.name}.png` });
   expect(files).toEqual([]);
 });
 
-test("keeps the still picture for reduced motion and for data saver", async ({ page, gotoLocale }) => {
+test("keeps the still picture for reduced motion and for data saver", async ({ page, gotoLocale }, info) => {
   const files = threeFiles(page);
   await allowSlowDrawing(page);
   await page.emulateMedia({ reducedMotion: "reduce" });
   await gotoLocale("/");
   await page.waitForTimeout(2500);
   await expect(hero(page)).toHaveAttribute("data-hero-glass", "still");
+  await page.screenshot({ path: `e2e/.screenshots/hero-reduced-motion-${info.project.name}.png` });
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.addInitScript(() => Object.defineProperty(navigator, "connection", { value: { saveData: true }, configurable: true }));
   await gotoLocale("/");
   await page.waitForTimeout(2500);
   await expect(hero(page)).toHaveAttribute("data-hero-glass", "still");
+  await page.screenshot({ path: `e2e/.screenshots/hero-data-saver-${info.project.name}.png` });
   expect(files).toEqual([]);
 });
