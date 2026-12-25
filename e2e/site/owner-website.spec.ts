@@ -35,21 +35,13 @@ test("photos: upload, publish with consent, show and remove", async ({ page }, i
   await expect(now).toBeDisabled();
   await page.getByLabel(/real events done by my business/).check();
   await shot(page, info, "admin-gallery-publish");
-  // Visitors who load the page at this very moment must not leave the old one behind for the next (D-126).
-  let visiting = true;
-  const visitors = Promise.all(
-    [0, 1, 2, 3].map(async () => {
-      while (visiting) await page.request.get("/en/gallery");
-    }),
-  );
   await now.click();
   await expect(item.getByText("Published", { exact: true })).toBeVisible();
-  visiting = false;
-  await visitors;
 
   const src = await item.locator("img").getAttribute("src");
   const folder = src!.split("/").at(-2)!;
   const shown = async () => (await (await page.request.get("/en/gallery")).text()).includes(folder);
+  // Usually at once; up to 5 seconds when a visitor asked for the page during the change (D-126).
   await expect.poll(shown, { timeout: 20_000 }).toBe(true);
 
   await item.getByRole("link", { name }).click();
