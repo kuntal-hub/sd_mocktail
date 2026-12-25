@@ -507,7 +507,13 @@ export async function markAssignmentDays(
   const before = await VendorAvailability.find({ ...mine, date: { $in: dates } }).sort({ date: 1 }).lean();
   await VendorAvailability.bulkWrite(
     dates.map((date) => ({
-      updateOne: { filter: { ...mine, date }, update: { $addToSet: { assignmentIds: assignmentId } }, upsert: true },
+      updateOne: {
+        // Only the fields of the unique index, or two first pieces of work on one day can fail as a duplicate:
+        // MongoDB repeats such an upsert by itself only then.
+        filter: { vendorId, date },
+        update: { $addToSet: { assignmentIds: assignmentId }, $setOnInsert: { businessId: ctx.businessId } },
+        upsert: true,
+      },
     })),
   );
   return before.flatMap((row) => {

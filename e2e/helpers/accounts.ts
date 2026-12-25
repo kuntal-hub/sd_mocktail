@@ -36,6 +36,9 @@ export async function emailedCode(email: string, nth = 1): Promise<string> {
   return code!;
 }
 
+/** Storing or checking a password is slow on purpose, and slower while many tests do it at once. */
+const SLOW_ON_PURPOSE = { timeout: 20_000 };
+
 export async function registerCustomer(page: Page, locale: AppLocale, email = uniqueEmail("customer")) {
   const t = authText(locale);
   await page.goto(`/${locale}/register`);
@@ -45,10 +48,10 @@ export async function registerCustomer(page: Page, locale: AppLocale, email = un
   await page.getByLabel(t.fields.password, { exact: true }).fill(PASSWORD);
   await page.getByRole("checkbox").check();
   await page.getByRole("button", { name: t.register.submit }).click();
-  await expect(page).toHaveURL(new RegExp(`/${locale}/verify-email$`));
+  await expect(page).toHaveURL(new RegExp(`/${locale}/verify-email$`), SLOW_ON_PURPOSE);
   await page.getByLabel(t.fields.code).fill(await emailedCode(email));
   await page.getByRole("button", { name: t.verify.submit }).click();
-  await expect(page).toHaveURL(new RegExp(`/${locale}/account$`));
+  await expect(page).toHaveURL(new RegExp(`/${locale}/account$`), SLOW_ON_PURPOSE);
   return email;
 }
 
@@ -64,10 +67,10 @@ export async function registerVendor(page: Page, locale: AppLocale, email = uniq
   await page.getByLabel(t.fields.password, { exact: true }).fill(PASSWORD);
   await page.getByRole("checkbox", { name: t.fields.consentLink }).check();
   await page.getByRole("button", { name: t.vendorRegister.submit }).click();
-  await expect(page).toHaveURL(new RegExp(`/${locale}/verify-email$`));
+  await expect(page).toHaveURL(new RegExp(`/${locale}/verify-email$`), SLOW_ON_PURPOSE);
   await page.getByLabel(t.fields.code).fill(await emailedCode(email));
   await page.getByRole("button", { name: t.verify.submit }).click();
-  await expect(page).toHaveURL(new RegExp(`/${locale}/vendor$`));
+  await expect(page).toHaveURL(new RegExp(`/${locale}/vendor$`), SLOW_ON_PURPOSE);
   return email;
 }
 
@@ -84,6 +87,5 @@ export async function signInOwner(page: Page) {
   await page.getByLabel("Email").fill(E2E_OWNER.email);
   await page.getByLabel("Password", { exact: true }).fill(E2E_OWNER.password);
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
-  // Checking a password is slow on purpose, and slower while many tests sign in at once.
-  await expect(page).toHaveURL(/\/admin$/, { timeout: 20_000 });
+  await expect(page).toHaveURL(/\/admin$/, SLOW_ON_PURPOSE);
 }

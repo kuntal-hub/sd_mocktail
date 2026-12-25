@@ -17,6 +17,7 @@ export function ViewTabs({
         <Link
           key={tab.key}
           href={tab.href}
+          prefetch={false}
           aria-current={tab.key === current ? "page" : undefined}
           className={cn(
             "-mb-px inline-flex min-h-11 shrink-0 items-center border-b-2 px-4 font-medium whitespace-nowrap",
