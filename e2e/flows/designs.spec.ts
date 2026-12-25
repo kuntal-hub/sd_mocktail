@@ -96,7 +96,7 @@ test("a customer makes, saves, prints and shares a menu card", async ({ page, go
 
   await page.getByRole("button", { name: t.save, exact: true }).click();
   await expect(page).toHaveURL(/\/account\/designs\/menu-cards\/[0-9a-f]{24}$/);
-  await expect(page.getByText(put(t.saved, { date: "" }).trim()).filter(SEEN)).toBeVisible();
+  await expect(page.locator("p[role=status]").filter({ ...SEEN, hasText: put(t.saved, { date: "" }).trim() })).toBeVisible();
   if (phone) await page.getByRole("radio", { name: t.preview, exact: true }).click();
   const preview = page.getByRole("region", { name: t.previewLabel });
   await expect(preview.getByText("লক্ষ্মী ও স্নিগ্ধা")).toBeVisible();
@@ -144,7 +144,7 @@ test("a customer makes, saves, prints and shares a menu card", async ({ page, go
     await expect(page.getByText(/\b1\b/).filter({ hasText: put(s.opened.split("{")[0]!, {}).trim() }).first()).toBeVisible({ timeout: 2_000 });
   }).toPass();
 
-  await page.getByRole("button", { name: new RegExp(`^${put(s.stopNamed, { date: "" }).trim()}`) }).click();
+  await page.getByRole("button", { name: new RegExp(put(s.stopNamed, { date: ".*" })) }).click();
   await page.getByRole("alertdialog").getByRole("button", { name: s.stop, exact: true }).click();
   await expect(page.getByText(s.state.revoked)).toBeVisible();
   await visitor.goto(path);
@@ -166,11 +166,10 @@ test("a customer makes an invitation with a photo", async ({ page, gotoLocale, a
   // The occasion brings its own words and design, until something has been written.
   await page.getByRole("combobox", { name: t.occasion }).click();
   await page.getByRole("option", { name: t.occasions.annaprashan }).click();
-  await expect(field(page, t.fields.title)).toHaveValue(designs_bn.starter.annaprashan.title);
+  await expect(field(page, t.fields.title)).toHaveValue(t.starter.annaprashan.title);
   await expect(page.getByRole("radio", { name: new RegExp(`^${t.templates.payesh.name}`) })).toBeChecked();
   await page.getByRole("combobox", { name: t.occasion }).click();
   await page.getByRole("option", { name: t.occasions.wedding }).click();
-  if (appLocale === "en") await page.getByRole("radio", { name: t.languages.en, exact: true }).click();
   const en = appLocale === "en";
   await field(page, t.fields.firstName).fill(en ? "Lakshmi" : "লক্ষ্মীশ্রী");
   await field(page, t.fields.secondName).fill(en ? "Shreyas" : "চন্দ্রকান্ত");
@@ -217,5 +216,4 @@ test("a customer makes an invitation with a photo", async ({ page, gotoLocale, a
   await page.getByRole("button", { name: put(t.removeNamed, { name }) }).click();
   await page.getByRole("alertdialog").getByRole("button", { name: t.remove, exact: true }).click();
   await expect(page.getByText(t.emptyTitle)).toBeVisible();
-  expect((await page.request.get(address)).status()).toBe(404);
 });

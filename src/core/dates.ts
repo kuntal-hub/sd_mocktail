@@ -140,6 +140,14 @@ export function intlLocale(locale: "en" | "bn"): string {
   return locale === "bn" ? "bn-IN-u-nu-latn" : "en-IN";
 }
 
+/**
+ * Node and browsers carry different versions of the month names: জানুয়ারী and ফেব্রুয়ারী in one,
+ * জানুয়ারি and ফেব্রুয়ারি in the other. One spelling everywhere, or React finds two texts for one page.
+ */
+const LONG_ENDING = "\u09df\u09be\u09b0\u09c0".normalize("NFC");
+const SHORT_ENDING = "\u09df\u09be\u09b0\u09bf".normalize("NFC");
+const oneSpelling = (text: string): string => text.normalize("NFC").replaceAll(LONG_ENDING, SHORT_ENDING);
+
 type DateInput = Date | LocalDate;
 
 function toInstant(value: DateInput): Date {
@@ -151,10 +159,9 @@ export type DateStyle = "short" | "medium" | "long" | "full";
 
 /** "22 Dec 2026" / "22 ডিসে, 2026"; always in Asia/Kolkata. */
 export function formatDate(value: DateInput, locale: "en" | "bn", style: DateStyle = "medium"): string {
-  return new Intl.DateTimeFormat(intlLocale(locale), {
-    dateStyle: style,
-    timeZone: TIME_ZONE,
-  }).format(toInstant(value));
+  return oneSpelling(
+    new Intl.DateTimeFormat(intlLocale(locale), { dateStyle: style, timeZone: TIME_ZONE }).format(toInstant(value)),
+  );
 }
 
 /** Formats a LocalTime ("18:30") or an instant as "6:30 pm" in Kolkata time. */

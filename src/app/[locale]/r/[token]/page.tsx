@@ -63,7 +63,7 @@ export default async function SharedPage({ params }: PageProps<"/[locale]/r/[tok
           <BrandMark logo={brand.logo} surface="light" size={36} className="shrink-0" />
           <span className="min-w-0 font-display text-body text-forest">{name}</span>
         </div>
-        <LanguageSwitch />
+        <LanguageSwitch className="shrink-0 whitespace-nowrap" />
       </header>
       <main id="main" className="mx-auto w-full max-w-3xl flex-1 px-4 pt-2 pb-16">
         {view ? (

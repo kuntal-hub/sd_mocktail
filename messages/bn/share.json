@@ -1,6 +1,6 @@
 {
   "daysLabel": "লিঙ্কটি কত দিন চলবে?",
-  "days": "{count, plural, one {# দিন} other {# দিন}}",
+  "days": "{count, plural, one {{count} দিন} other {{count} দিন}}",
   "create": "ব্যক্তিগত লিঙ্ক তৈরি করুন",
   "another": "আর একটি লিঙ্ক তৈরি করুন",
   "link": "ব্যক্তিগত লিঙ্ক",
@@ -19,7 +19,7 @@
     "expired": "এই লিঙ্কের মেয়াদ শেষ।",
     "revoked": "আপনি এই লিঙ্ক বন্ধ করেছেন।"
   },
-  "opened": "{count, plural, one {একবার খোলা হয়েছে} other {# বার খোলা হয়েছে}}, শেষবার {date}।",
+  "opened": "{count, plural, one {একবার খোলা হয়েছে} other {{count} বার খোলা হয়েছে}}, শেষবার {date}।",
   "notOpened": "এখনও খোলা হয়নি।",
   "stop": "লিঙ্ক বন্ধ করুন",
   "stopNamed": "{date} তারিখে তৈরি লিঙ্কটি বন্ধ করুন",

@@ -30,7 +30,7 @@ function Courses({ props, align, titleColor, columns, rule }: { props: MenuCardP
   return (
     <div style={{ columnCount: columns, columnGap: columns === 3 ? 40 : 64, columnFill: "balance" }}>
       {props.content.sections.map((section, i) => (
-        <div key={i} style={{ breakInside: "avoid", paddingBottom: fit(30) }}>
+        <div key={i} style={{ breakInside: "avoid", padding: `${fit(12)} 0 ${fit(20)}` }}>
           <Text
             words={section.title}
             language={props.language}
@@ -122,7 +122,7 @@ function Thala(props: MenuCardProps): ReactNode {
           </g>
         ))}
       </Art>
-      <FitBox group="title" largest={1.15} style={{ flex: "0 0 548px", display: "flex", flexDirection: "column", justifyContent: "center", padding: "40px 232px 0" }}>
+      <FitBox group="title" largest={1.15} style={{ flex: "0 0 548px", display: "flex", flexDirection: "column", justifyContent: "center", padding: "40px 264px 0" }}>
         <Title props={props} size={104} align="center" color={colors.accent} />
         <MenuIntro props={props} align="center" color={colors.ink} />
       </FitBox>

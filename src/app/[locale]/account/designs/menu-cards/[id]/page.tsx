@@ -1,7 +1,7 @@
 import { Types } from "mongoose";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { PageHeader } from "@/components/ui/page-header";
 import { customerPage } from "@/lib/auth/page-guards";
 import { Link } from "@/lib/i18n/navigation";
@@ -20,7 +20,7 @@ export async function generateMetadata(): Promise<Metadata> {
 /** "new" starts a card that exists only on the screen until it is saved. */
 export default async function MenuCardPage({ params }: PageProps<"/[locale]/account/designs/menu-cards/[id]">) {
   const [customer, { id }] = [await customerPage(), await params];
-  const [t, texts] = await Promise.all([getTranslations("designs"), designTexts()]);
+  const [t, texts, locale] = await Promise.all([getTranslations("designs"), designTexts(), getLocale()]);
   const saved = id === "new" ? null : /^[0-9a-f]{24}$/.test(id) ? await getOwnDesign(customer, customer.customerId, new Types.ObjectId(id)) : null;
   if (id !== "new" && saved?.kind !== "menu_card") notFound();
   const design = saved?.kind === "menu_card" ? saved : null;
@@ -40,7 +40,7 @@ export default async function MenuCardPage({ params }: PageProps<"/[locale]/acco
         key={id}
         saved={design}
         links={links}
-        initial={design ?? { template: "layers", colorSet: 0, language: "bn", content: newMenu(texts) }}
+        initial={design ?? { template: "layers", colorSet: 0, language: locale === "bn" ? "bn" : "en", content: newMenu(texts) }}
         dictionary={texts.dictionary}
         samples={texts.samples}
       />
