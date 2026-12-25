@@ -144,9 +144,10 @@ test("dishes move by dragging, by buttons and by keyboard (MB-03)", async ({ pag
   await b.button(t.editor.up, "coffee").filter({ visible: true }).click();
   await expect.poll(() => b.order().then((o) => o.slice(0, 2))).toEqual([name("coffee"), name("fuchka")]);
 
-  // Away from the edges, where the page scrolls along with the row, and after the rows have settled.
-  await handle("coffee").evaluate((el) => el.scrollIntoView({ block: "center" }));
+  // After the rows have settled, and away from the edges, where the page scrolls along with the row.
+  // In this order: hover() may scroll the page back.
   for (const slug of ["fuchka", "chilli-baby-corn", "coffee"]) await handle(slug).hover();
+  await handle("coffee").evaluate((el) => el.scrollIntoView({ block: "center" }));
   const from = (await handle("coffee").boundingBox())!;
   const to = (await handle("chilli-baby-corn").boundingBox())!;
   await page.mouse.move(from.x + 20, from.y + 20);
