@@ -41,6 +41,15 @@ export function SitePicture({
   );
 }
 
+/** A photo the owner uploaded to a service or category, known only by its address. The words beside it say what it is. */
+export function UrlPicture({ src, eager = false, className }: { src: string; eager?: boolean; className?: string }) {
+  return (
+    <picture className="contents">
+      <img src={src} alt="" loading={eager ? "eager" : "lazy"} decoding="async" className={className} />
+    </picture>
+  );
+}
+
 /** Small words on a picture: "Sample picture", "Illustration", "Inspiration" (D-091, AST-10). */
 export function PictureNote({ children, className }: { children: string; className?: string }) {
   return <span className={cn("absolute top-3 left-3 rounded-pill bg-ivory px-3 py-1 text-caption font-medium text-forest", className)}>{children}</span>;

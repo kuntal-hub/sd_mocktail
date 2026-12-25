@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
-import { AreaMessages } from "@/components/area-messages";
+import { BaseMessages } from "@/components/area-messages";
 import { AppProviders } from "@/components/providers";
 import { fontVariables } from "@/lib/fonts";
 import { isLocale, locales } from "@/lib/i18n/routing";
@@ -31,9 +31,9 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
     <html lang={locale} dir="ltr" className={fontVariables}>
       <body>
         {/* Each area adds the texts its own client components need (AreaMessages). */}
-        <AreaMessages only={[]}>
+        <BaseMessages>
           <AppProviders>{children}</AppProviders>
-        </AreaMessages>
+        </BaseMessages>
       </body>
     </html>
   );

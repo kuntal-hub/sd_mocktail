@@ -22,7 +22,9 @@
     "db:local": "tsx scripts/local-db.ts",
     "brand:wordmarks": "tsx scripts/brand/build-wordmarks.ts",
     "brand:build": "tsx scripts/brand/build-brand.ts",
-    "check:coverage": "node scripts/check-coverage.mjs"
+    "check:coverage": "node scripts/check-coverage.mjs",
+    "backup": "tsx scripts/backup.ts",
+    "restore": "tsx scripts/restore.ts"
   },
   "dependencies": {
     "@gsap/react": "2.1.2",

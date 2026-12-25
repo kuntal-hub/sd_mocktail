@@ -1,5 +1,7 @@
 import { getEnv } from "@/lib/env";
 import type { BusinessContext } from "@/lib/db/scoped";
+import { countDraftPolicies } from "@/modules/content/queries";
+import { listPublicGallery } from "@/modules/gallery/queries";
 import { getBookingSettings, getBusinessProfile } from "./queries";
 
 /** One line of the setup guide (ADM-06). `done` is always read from the real data, never ticked by hand. */
@@ -13,7 +15,12 @@ export interface SetupStep {
 }
 
 export async function getSetupSteps(ctx: BusinessContext): Promise<SetupStep[]> {
-  const [profile, settings] = await Promise.all([getBusinessProfile(ctx), getBookingSettings(ctx)]);
+  const [profile, settings, draftPolicies, gallery] = await Promise.all([
+    getBusinessProfile(ctx),
+    getBookingSettings(ctx),
+    countDraftPolicies(ctx),
+    listPublicGallery(ctx),
+  ]);
   const env = getEnv();
   return [
     {
@@ -38,6 +45,20 @@ export async function getSetupSteps(ctx: BusinessContext): Promise<SetupStep[]> 
       done: settings.version > 0,
     },
     {
+      key: "policies",
+      title: "Policies",
+      description: "Terms, privacy and cancellation start as drafts, and the website says so. Read each one, change it and confirm it.",
+      href: "/admin/business-profile/content",
+      done: draftPolicies === 0,
+    },
+    {
+      key: "photos",
+      title: "Photos",
+      description: "Add photos of your own events and publish the best ones.",
+      href: "/admin/gallery",
+      done: gallery.some((item) => !item.sample),
+    },
+    {
       key: "email",
       title: "Email account",
       description: "Until it is added to the .env file, sign-in codes and messages are not sent. See docs/SETUP.md.",
@@ -53,4 +74,4 @@ export async function getSetupSteps(ctx: BusinessContext): Promise<SetupStep[]> 
 }
 
 /** Steps whose screens are not built yet; listed so the owner knows what is coming. */
-export const LATER_STEPS = ["Rates", "Dishes", "Packages", "Photos", "Policies"] as const;
+export const LATER_STEPS = ["Rates", "Dishes", "Packages"] as const;
