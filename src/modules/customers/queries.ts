@@ -188,3 +188,20 @@ export async function getCustomerRecord(ctx: BusinessContext, id: string): Promi
     addresses: toAddresses(row.addresses),
   };
 }
+
+/** Every customer, oldest first, for the owner's export. Never send this to anyone else. */
+export async function allCustomers(ctx: BusinessContext) {
+  await connectDb();
+  const rows = await scoped(Customer, ctx).find({ anonymizedAt: null }).sort({ createdAt: 1, _id: 1 });
+  return rows.map((r) => ({
+    name: r.name,
+    phone: r.phone ?? "",
+    email: r.email ?? "",
+    locale: r.locale,
+    registered: Boolean(r.userId),
+    blocked: Boolean(r.blockedAt),
+    createdAt: r.createdAt,
+    addresses: toAddresses(r.addresses),
+    ownerNotes: r.ownerNotes ?? "",
+  }));
+}

@@ -411,6 +411,14 @@ Keyed blocks for owner-edited text.
 - `referrerCustomerId`, `code`, `refereeCustomerId`, `bookingId?`, `status: "pending" | "qualified" | "approved" | "rejected" | "paid"`, `rewardKind: "discount" | "payout"`, `rewardPaise`, `appliedAs { quotationRevisionId? } | { commissionId? }` (exactly one: counts once), `decidedBy`
 - Indexes: `{ businessId, status }`; `{ businessId, refereeCustomerId }` unique
 
+### As built (2026-12-25, D-150 to D-165); where it differs from the lists above, this is right
+- `expenses`: `payments [{ amountPaise, date, method, partnerId }]` replaces `paymentStatus`, `method`, `paidByPartnerId`; `bookingId` is there and always null; `voidReason, voidedAt, voidedBy`.
+- `partners`: `joinedOn` (day), `ledgerChanges` (counter, see D-161).
+- `partnerShareAgreements`: `status active|void` with void fields; one active agreement per first day.
+- `partnerLedger`: types contribution, withdrawal, expense_paid_personally, distribution, settlement; `direction in|out`, `method, ref, expenseId, distributionId`, void fields.
+- `profitDistributions`: `periodFrom, periodTo, netProfitPaise, undistributedBeforePaise, amountPaise, agreementId, allocations [{ partnerId, percentBp, amountPaise }], status draft|confirmed|void, exceedsUndistributedAcknowledged`.
+- `mediaAssets`: new purpose `bill` (private; JPG, PNG, WebP, PDF; 10 MB).
+
 ---
 
 ## 9. Marketing

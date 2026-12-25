@@ -63,3 +63,10 @@ export async function listAudit(
     totalPages: Math.max(1, Math.ceil(total / size)),
   };
 }
+
+/** When something was last done, for example the last backup. */
+export async function lastAudit(ctx: BusinessContext, action: string): Promise<Date | null> {
+  await connectDb();
+  const [row] = await scoped(AuditLog, ctx).find({ action }).sort({ at: -1 }).limit(1);
+  return row?.at ?? null;
+}

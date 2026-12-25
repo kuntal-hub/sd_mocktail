@@ -49,8 +49,8 @@ export const ADMIN_GROUPS: AdminGroup[] = [
     label: "Money",
     items: [
       { label: "Payments" },
-      { label: "Expenses" },
-      { label: "Partnership Financial Reports" },
+      { label: "Expenses", href: "/admin/expenses" },
+      { label: "Partnership Financial Reports", href: "/admin/partners" },
       { label: "Profit & Loss" },
       { label: "Reports" },
     ],
@@ -70,7 +70,7 @@ export const ADMIN_GROUPS: AdminGroup[] = [
       { label: "Settings", href: "/admin/settings" },
       { label: "Business Profile", href: "/admin/business-profile" },
       { label: "Security & Permissions", href: "/admin/security" },
-      { label: "Backup & Export" },
+      { label: "Backup & Export", href: "/admin/backup" },
     ],
   },
 ];

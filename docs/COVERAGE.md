@@ -534,29 +534,29 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 | ID | Feature | § | Phase | Status | Where | Test |
 |---|---|---|---|---|---|---|
 | WF-00 | One booking case per journey, created at enquiry with enquiry number and booking ID; called "enquiry" until confirmed | 15.2 | 3, 6 | PLANNED | `bookings` (D-011, Q-1) | `enquiry-submit.test.ts` |
-| WF-T01 | Draft → Enquiry Submitted (customer submits) | 15.2 | 6 | PLANNED | `core/workflow` | `workflow.test.ts` |
-| WF-T02 | Enquiry Submitted → Under Review (owner opens) | 15.2 | 6 | PLANNED | `core/workflow` | `workflow.test.ts` |
-| WF-T03 | Under Review → Vendor Quote Requested | 15.2 | 7 | PLANNED | `core/workflow` | `workflow.test.ts` |
-| WF-T04 | Vendor Quote Requested → Vendor Quote Received | 15.2 | 7 | PLANNED | `core/workflow` | `workflow.test.ts` |
-| WF-T05 | Under Review / Vendor Quote Received → Quotation Prepared | 15.2 | 7 | PLANNED | `core/workflow` | `workflow.test.ts` |
-| WF-T06 | Quotation Prepared → Quotation Sent | 15.2 | 7 | PLANNED | `core/workflow` | `workflow.test.ts` |
-| WF-T07 | Quotation Sent → Negotiation (customer asks for changes) | 15.2 | 7 | PLANNED | `core/workflow` | `workflow.test.ts` |
-| WF-T08 | Negotiation → Quotation Prepared (owner revises) | 15.2 | 7 | PLANNED | `core/workflow` | `workflow.test.ts` |
-| WF-T09 | Quotation Sent → Awaiting Advance (accept; snapshot created) | 15.2 | 7 | PLANNED | `core/workflow` | `workflow.test.ts` |
-| WF-T10 | Awaiting Advance → Confirmed (enough advance verified, or override with reason) | 15.2 | 7 | PLANNED | `core/workflow` | `workflow.test.ts` |
-| WF-T11 | Confirmed → Vendor Assigned (every vendor service has an accepted assignment) | 15.2 | 7 | PLANNED | `core/workflow` | `workflow.test.ts` |
-| WF-T12 | Vendor Assigned → Preparation | 15.2 | 7 | PLANNED | `core/workflow` | `workflow.test.ts` |
-| WF-T13 | Preparation → In Progress | 15.2 | 7 | PLANNED | `core/workflow` | `workflow.test.ts` |
-| WF-T14 | In Progress → Completed (owner, or owner approving vendor completion) | 15.2 | 7 | PLANNED | `core/workflow` | `workflow.test.ts` |
-| WF-T15 | Any before Completed → Cancelled (owner, or owner approving customer request) | 15.2 | 7 | PLANNED | `core/workflow` | `workflow.test.ts` |
-| WF-T16 | Cancelled → Refund Pending → Refunded (only when money is owed back) | 15.2 | 8 | PLANNED | `core/workflow`, refunds | J-04 |
-| WF-01 | State machine in `core/workflow`; other moves rejected clearly; owner correction with reason | 15.2 | 7 | PLANNED | `core/workflow` | `workflow.test.ts` (all illegal moves) |
-| WF-02 | History: old, new, person, time, note; simplified customer timeline | 15.2 | 7 | PLANNED | `statusHistory`, `Timeline` | unit + e2e |
+| WF-T01 | Draft → Enquiry Submitted (customer submits) | 15.2 | 6 | IN PROGRESS | `core/workflow` | `src/core/workflow/booking.test.ts`; screens to come |
+| WF-T02 | Enquiry Submitted → Under Review (owner opens) | 15.2 | 6 | IN PROGRESS | `core/workflow` | `src/core/workflow/booking.test.ts`; screens to come |
+| WF-T03 | Under Review → Vendor Quote Requested | 15.2 | 7 | IN PROGRESS | `core/workflow` | `src/core/workflow/booking.test.ts`; screens to come |
+| WF-T04 | Vendor Quote Requested → Vendor Quote Received | 15.2 | 7 | IN PROGRESS | `core/workflow` | `src/core/workflow/booking.test.ts`; screens to come |
+| WF-T05 | Under Review / Vendor Quote Received → Quotation Prepared | 15.2 | 7 | IN PROGRESS | `core/workflow` | `src/core/workflow/booking.test.ts`; screens to come |
+| WF-T06 | Quotation Prepared → Quotation Sent | 15.2 | 7 | IN PROGRESS | `core/workflow` | `src/core/workflow/booking.test.ts`; screens to come |
+| WF-T07 | Quotation Sent → Negotiation (customer asks for changes) | 15.2 | 7 | IN PROGRESS | `core/workflow` | `src/core/workflow/booking.test.ts`; screens to come |
+| WF-T08 | Negotiation → Quotation Prepared (owner revises) | 15.2 | 7 | IN PROGRESS | `core/workflow` | `src/core/workflow/booking.test.ts`; screens to come |
+| WF-T09 | Quotation Sent → Awaiting Advance (accept; snapshot created) | 15.2 | 7 | IN PROGRESS | `core/workflow` | `src/core/workflow/booking.test.ts`; screens to come |
+| WF-T10 | Awaiting Advance → Confirmed (enough advance verified, or override with reason) | 15.2 | 7 | IN PROGRESS | `core/workflow` | `src/core/workflow/booking.test.ts`; screens to come |
+| WF-T11 | Confirmed → Vendor Assigned (every vendor service has an accepted assignment) | 15.2 | 7 | IN PROGRESS | `core/workflow` | `src/core/workflow/booking.test.ts`; screens to come |
+| WF-T12 | Vendor Assigned → Preparation | 15.2 | 7 | IN PROGRESS | `core/workflow` | `src/core/workflow/booking.test.ts`; screens to come |
+| WF-T13 | Preparation → In Progress | 15.2 | 7 | IN PROGRESS | `core/workflow` | `src/core/workflow/booking.test.ts`; screens to come |
+| WF-T14 | In Progress → Completed (owner, or owner approving vendor completion) | 15.2 | 7 | IN PROGRESS | `core/workflow` | `src/core/workflow/booking.test.ts`; screens to come |
+| WF-T15 | Any before Completed → Cancelled (owner, or owner approving customer request) | 15.2 | 7 | IN PROGRESS | `core/workflow` | `src/core/workflow/booking.test.ts`; screens to come |
+| WF-T16 | Cancelled → Refund Pending → Refunded (only when money is owed back) | 15.2 | 8 | IN PROGRESS | `core/workflow`, refunds | `src/core/workflow/booking.test.ts`; screens to come |
+| WF-01 | State machine in `core/workflow`; other moves rejected clearly; owner correction with reason | 15.2 | 7 | IN PROGRESS | `core/workflow` | `src/core/workflow/booking.test.ts`; screens to come |
+| WF-02 | History: old, new, person, time, note; simplified customer timeline | 15.2 | 7 | IN PROGRESS | `statusHistory`, `Timeline` | `src/core/workflow/timeline.test.ts`; screens to come |
 | WF-03 | Customer rejects quotation → Negotiation or Cancelled "Quotation rejected" | 15.2 | 7 | PLANNED | quotation actions | unit |
 | WF-04 | Quotations expire; expired cannot be accepted; renewal requestable | 15.2 | 7 | PLANNED | computed on read + daily job | `expiry.test.ts` |
 | WF-05 | In-house services need no vendor | 15.2 | 7 | PLANNED | `services.fulfilment` | unit |
 | WF-06 | Immutable snapshot on acceptance; later prices never affect it; change orders add new snapshots | 15.2 | 7 | PLANNED | `bookingSnapshots` | `snapshot.test.ts`, J-05 |
-| WF-07 | Assignment status per vendor (requested … cancelled) | 15.2 | 7 | PLANNED | `core/workflow/assignment.ts` | unit |
+| WF-07 | Assignment status per vendor (requested … cancelled) | 15.2 | 7 | IN PROGRESS | `core/workflow/assignment.ts` | `src/core/workflow/assignment.test.ts`; screens to come |
 | WF-08 | Compare vendor quotes (rating, availability, past work), set selling price, live margin; vendor cost frozen | 15.2 | 7 | PLANNED | `VendorQuoteCompare` | e2e |
 
 ## §15.3 Quotations
@@ -590,36 +590,36 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 
 | ID | Feature | § | Phase | Status | Where | Test |
 |---|---|---|---|---|---|---|
-| EXP-01 | Expense categories (10) | 16.1 | 8 | PLANNED | `expenses` | unit |
-| EXP-02 | Expense fields incl. optional booking and bill photo | 16.1 | 8 | PLANNED | `/admin/expenses` | e2e |
-| EXP-03 | Date-wise and category-wise reports | 16.1 | 8 | PLANNED | `/admin/reports` | unit |
+| EXP-01 | Expense categories (10) | 16.1 | 8 | DONE | `/admin/expenses` | `tests/integration/money.test.ts`, `e2e/flows/owner-money.spec.ts` |
+| EXP-02 | Expense fields incl. optional booking and bill photo | 16.1 | 8 | IN PROGRESS | `/admin/expenses` (booking link to come) | `tests/integration/money.test.ts`, `e2e/flows/owner-money.spec.ts` |
+| EXP-03 | Date-wise and category-wise reports | 16.1 | 8 | DONE | `/admin/expenses` | `tests/integration/money.test.ts`, `e2e/flows/owner-money.spec.ts` |
 | EXP-04 | Warn about double counting against recorded vendor cost on same booking | 16.1 | 8 | PLANNED | expense service | unit |
-| FDEF-01 | Gross price definition | 16.2 | 8 | PLANNED | `core/finance` (D-034) | `finance.test.ts` |
-| FDEF-02 | Agreed price definition | 16.2 | 8 | PLANNED | `core/finance` | `finance.test.ts` |
-| FDEF-03 | Received = verified customer payments | 16.2 | 8 | PLANNED | `core/finance` | `finance.test.ts` |
-| FDEF-04 | Customer outstanding (incl. cancelled bookings; negative = owed to customer) | 16.2 | 8 | PLANNED | `core/finance` | `finance.test.ts` |
-| FDEF-05 | Vendor outstanding | 16.2 | 8 | PLANNED | `core/finance` | `finance.test.ts` |
-| FDEF-06 | Revenue (excl. tax, minus price-reduction refunds; cancellation charge for cancelled) | 16.2 | 8 | PLANNED | `core/finance` | `finance.test.ts` |
-| FDEF-07 | Gross margin | 16.2 | 8 | PLANNED | `core/finance` | `finance.test.ts` |
-| FDEF-08 | Net profit | 16.2 | 8 | PLANNED | `core/finance` (D-035) | `finance.test.ts` |
+| FDEF-01 | Gross price definition | 16.2 | 8 | DONE | `src/core/finance` | `src/core/finance/*.test.ts` |
+| FDEF-02 | Agreed price definition | 16.2 | 8 | DONE | `src/core/finance` | `src/core/finance/*.test.ts` |
+| FDEF-03 | Received = verified customer payments | 16.2 | 8 | DONE | `src/core/finance` | `src/core/finance/*.test.ts` |
+| FDEF-04 | Customer outstanding (incl. cancelled bookings; negative = owed to customer) | 16.2 | 8 | DONE | `src/core/finance` | `src/core/finance/*.test.ts` |
+| FDEF-05 | Vendor outstanding | 16.2 | 8 | DONE | `src/core/finance` | `src/core/finance/*.test.ts` |
+| FDEF-06 | Revenue (excl. tax, minus price-reduction refunds; cancellation charge for cancelled) | 16.2 | 8 | DONE | `src/core/finance` | `src/core/finance/*.test.ts` |
+| FDEF-07 | Gross margin | 16.2 | 8 | DONE | `src/core/finance` | `src/core/finance/*.test.ts` |
+| FDEF-08 | Net profit | 16.2 | 8 | DONE | `src/core/finance` | `src/core/finance/*.test.ts` |
 | FRULE-01 | Period: booking counted in its event-date month once completed; expenses on own date; labelled projection view | 16.2 | 8 | PLANNED | `core/finance/period.ts` | `finance.test.ts` |
 | FRULE-02 | Cross-check: net profit = revenue − vendor cost − commissions payable + receivable − expenses (incl. cancelled) | 16.2 | 8 | PLANNED | `core/finance` | property test |
 | FRULE-03 | Cash flow separate, by payment date | 16.2 | 8 | PLANNED | `core/finance/cashflow.ts` | `finance.test.ts` |
 | FRULE-04 | Cancellation and overpayment refunds do not reduce profit | 16.2 | 8 | PLANNED | `core/finance` | `finance.test.ts` |
 | FRULE-05 | Tax collected is not revenue | 16.2 | 8 | PLANNED | `core/finance` | tax test |
 | FRULE-06 | Each definition shown in a help tip | 16.2 | 8 | PLANNED | `HelpTip` on metrics | e2e |
-| FTEST-01 | Required test (₹2,00,000 gross … net profit ₹54,000, margin ₹67,000, due ₹0) | 16.2 | 8 | PLANNED | — | `finance-examples.test.ts` |
-| FTEST-02 | Tax test (revenue ₹1,00,000, margin ₹30,000) | 16.2 | 8 | PLANNED | — | `finance-examples.test.ts` |
-| FTEST-03 | Cancellation test (refund due ₹20,000, revenue ₹10,000) | 16.2 | 8 | PLANNED | — | `finance-examples.test.ts` |
+| FTEST-01 | Required test (₹2,00,000 gross … net profit ₹54,000, margin ₹67,000, due ₹0) | 16.2 | 8 | DONE | `src/core/finance` | `src/core/finance/*.test.ts` |
+| FTEST-02 | Tax test (revenue ₹1,00,000, margin ₹30,000) | 16.2 | 8 | DONE | `src/core/finance` | `src/core/finance/*.test.ts` |
+| FTEST-03 | Cancellation test (refund due ₹20,000, revenue ₹10,000) | 16.2 | 8 | DONE | `src/core/finance` | `src/core/finance/*.test.ts` |
 | FIN-01 | Central financial dashboard (8 figures) | 16.3 | 8 | PLANNED | `/admin` money section | e2e |
 | FIN-02 | Reports: date-wise, monthly, booking-wise, service-wise, cash flow, P&L; date filter, CSV, print | 16.3 | 8 | PLANNED | `/admin/reports`, `/admin/profit-loss` | `reports-agree.test.ts` |
-| FIN-03 | Commissions: payable/receivable, party, booking, fixed or % with base, due/paid; no default rate | 16.3 | 8 | PLANNED | `/admin/commissions` | unit |
-| PTR-01 | Partners as records, no login | 16.4 | 8 | PLANNED | `partners` | unit |
-| PTR-02 | Contributions, withdrawals, partnership expenses, distribution, settlement, history | 16.4 | 8 | PLANNED | `partnerLedger` | unit |
-| PTR-03 | Shares follow agreement; no default %; start dates; must total 100%; old distributions keep their shares | 16.4 | 8 | PLANNED | `partnerShareAgreements` | unit |
-| PTR-04 | Distribution shows net profit, amount, shares; waits for confirmation; warns over undistributed profit | 16.4 | 8 | PLANNED | `profitDistributions` | unit |
-| PTR-05 | Separate ledger: contributions not revenue, withdrawals/distributions not expenses, no vendor payments, no effect on net profit; partner-paid expense recorded once and credited | 16.4 | 8 | PLANNED | `partnerLedger` | `partnership.test.ts` |
-| PTR-06 | Test: net profit ₹54,000, shares 60/40, distribute ₹40,000 → ₹24,000 / ₹16,000; net profit unchanged | 16.4 | 8 | PLANNED | — | `partnership.test.ts` |
+| FIN-03 | Commissions: payable/receivable, party, booking, fixed or % with base, due/paid; no default rate | 16.3 | 8 | IN PROGRESS | `/admin/commissions` | `src/core/finance/commissions.test.ts` (calculation only) |
+| PTR-01 | Partners as records, no login | 16.4 | 8 | DONE | `/admin/partners` | `tests/integration/money.test.ts`, `e2e/flows/owner-money.spec.ts` |
+| PTR-02 | Contributions, withdrawals, partnership expenses, distribution, settlement, history | 16.4 | 8 | IN PROGRESS | `/admin/partners` (distribution has no button until bookings exist) | `tests/integration/money.test.ts`, `e2e/flows/owner-money.spec.ts` |
+| PTR-03 | Shares follow agreement; no default %; start dates; must total 100%; old distributions keep their shares | 16.4 | 8 | DONE | `/admin/partners` | `tests/integration/money.test.ts`, `e2e/flows/owner-money.spec.ts` |
+| PTR-04 | Distribution shows net profit, amount, shares; waits for confirmation; warns over undistributed profit | 16.4 | 8 | IN PROGRESS | `/admin/partners` (distribution has no button until bookings exist) | `tests/integration/money.test.ts`, `e2e/flows/owner-money.spec.ts` |
+| PTR-05 | Separate ledger: contributions not revenue, withdrawals/distributions not expenses, no vendor payments, no effect on net profit; partner-paid expense recorded once and credited | 16.4 | 8 | DONE | `/admin/partners` | `tests/integration/money.test.ts`, `e2e/flows/owner-money.spec.ts` |
+| PTR-06 | Test: net profit ₹54,000, shares 60/40, distribute ₹40,000 → ₹24,000 / ₹16,000; net profit unchanged | 16.4 | 8 | DONE | `src/core/finance/partners.ts` | `src/core/finance/partners.test.ts` |
 
 ## §17 Notifications and communication
 
@@ -714,8 +714,8 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 | SEC-11 | Blocked users signed out at once | 19.2 | 2 | DONE | D-067, `setCustomerBlockedByOwner()` | `sign-in.test.ts`, `people-admin.test.ts`, `e2e/flows/owner-people.spec.ts` |
 | SEC-12 | Registration consent linked to privacy policy; deletion removes personal details, keeps financial records | 19.2 | 2 | DONE | register form, `deleteCustomerAccount()`, the button on `/admin/customers/[id]` | `customer-profile.test.ts`, `e2e/flows/owner-people.spec.ts` |
 | BAK-01 | Archive, not delete; only unsent drafts permanently deleted | 19.3 | 1, every | IN PROGRESS | `base-plugin`, services | `archive.test.ts` |
-| BAK-02 | Admin export: CSV per module + full JSON backup | 19.3 | 8 | PLANNED | `/admin/backup`, `/api/export/*` | `export.test.ts` |
-| BAK-03 | `pnpm backup` and `pnpm restore`; restore tested into an empty DB | 19.3 | 8, 10 | PLANNED | `scripts/backup.ts`, `scripts/restore.ts` | `restore.test.ts` |
+| BAK-02 | Admin export: CSV per module + full JSON backup | 19.3 | 8 | IN PROGRESS | `/admin/backup`, `/api/export/*` | `tests/integration/backup.test.ts`; later modules add their exports |
+| BAK-03 | `pnpm backup` and `pnpm restore`; restore tested into an empty DB | 19.3 | 8, 10 | IN PROGRESS | `scripts/backup.ts`, `scripts/restore.ts` | `tests/integration/backup.test.ts` (runs both scripts) |
 | BAK-04 | SETUP explains Atlas snapshots if the free plan offers them | 19.3 | 10 | PLANNED | `docs/SETUP.md` | review |
 | ERR-01 | Empty form | 19.4 | 1, 6, 10 | IN PROGRESS | form kit | e2e |
 | ERR-02 | Invalid phone | 19.4 | 2 | DONE | `PhoneInput`, schema | `validation.test.ts`, `ui.test.tsx` |

@@ -1,0 +1,113 @@
+import { toLocalDate } from "@/core/dates";
+import { choosePeriod, EXPENSE_CATEGORY_LABELS, PARTNER_ENTRY_LABELS } from "@/core/finance";
+import { formatBp } from "@/core/money";
+import { PAYMENT_METHOD_LABELS } from "@/core/payment-methods";
+import { type CsvColumn, csvRupees, toCsv } from "@/lib/csv";
+import type { BusinessContext } from "@/lib/db/scoped";
+import { allCustomers } from "@/modules/customers/queries";
+import { allExpenses } from "@/modules/expenses/queries";
+import { expenseCategoryParam } from "@/modules/expenses/schema";
+import { allLedgerEntries, listAgreements, listPartners } from "@/modules/partnership/queries";
+import { allVendors } from "@/modules/vendors/queries";
+import { CSV_EXPORTS, type CsvExport } from "./exports";
+
+type Load<Row> = (ctx: BusinessContext, params: URLSearchParams) => Promise<Row[]>;
+
+const table =
+  <Row>(load: Load<Row>, columns: CsvColumn<Row>[]) =>
+  async (ctx: BusinessContext, params: URLSearchParams): Promise<string> =>
+    toCsv(columns, await load(ctx, params));
+
+type Address = Awaited<ReturnType<typeof allCustomers>>[number]["addresses"][number];
+const oneLine = (a: Address) => [a.line1, a.line2, a.area, a.city, a.pin].filter(Boolean).join(", ");
+
+const once = (names: string[]) => [...new Set(names)].join(", ");
+
+/** One entry for every name in exports.ts. A new module adds its line in both files. */
+const BUILDERS: Record<CsvExport, (ctx: BusinessContext, params: URLSearchParams) => Promise<string>> = {
+  customers: table(allCustomers, [
+    { header: "Name", value: (r) => r.name },
+    { header: "Phone", value: (r) => r.phone },
+    { header: "Email", value: (r) => r.email },
+    { header: "Language", value: (r) => (r.locale === "bn" ? "Bengali" : "English") },
+    { header: "Has a login", value: (r) => r.registered },
+    { header: "Blocked", value: (r) => r.blocked },
+    { header: "Customer since", value: (r) => toLocalDate(r.createdAt) },
+    { header: "Addresses", value: (r) => r.addresses.map(oneLine).join("\n") },
+    { header: "Your notes", value: (r) => r.ownerNotes },
+  ]),
+  vendors: table(allVendors, [
+    { header: "Business", value: (r) => r.businessName },
+    { header: "Contact person", value: (r) => r.contactPerson },
+    { header: "Phone", value: (r) => r.phone },
+    { header: "Email", value: (r) => r.email },
+    { header: "Services", value: (r) => r.serviceKeys.join(", ") },
+    { header: "Areas", value: (r) => r.areaNotes },
+    { header: "Status", value: (r) => r.status },
+    { header: "Has a login", value: (r) => r.registered },
+    { header: "In the list since", value: (r) => toLocalDate(r.createdAt) },
+    { header: "Your notes", value: (r) => r.ownerNotes },
+  ]),
+  expenses: table(
+    (ctx, params) =>
+      allExpenses(ctx, {
+        ...choosePeriod(Object.fromEntries(params), toLocalDate()).period,
+        category: expenseCategoryParam.parse(params.get("category")),
+      }),
+    [
+      { header: "Number", value: (r) => r.number },
+      { header: "Date", value: (r) => r.date },
+      { header: "Category", value: (r) => EXPENSE_CATEGORY_LABELS[r.category] },
+      { header: "Description", value: (r) => r.description },
+      { header: "Amount", value: (r) => csvRupees(r.amountPaise) },
+      { header: "Paid", value: (r) => csvRupees(r.paidPaise) },
+      { header: "Still to pay", value: (r) => csvRupees(r.duePaise) },
+      { header: "Payment dates", value: (r) => once(r.payments.map((p) => p.date)) },
+      { header: "How", value: (r) => once(r.payments.map((p) => PAYMENT_METHOD_LABELS[p.method])) },
+      { header: "Paid personally by", value: (r) => once(r.payments.flatMap((p) => p.partner?.name ?? [])) },
+      { header: "Notes", value: (r) => r.notes },
+      { header: "Void", value: (r) => r.status === "void" },
+      { header: "Void reason", value: (r) => r.voidReason },
+    ],
+  ),
+  partners: table(listPartners, [
+    { header: "Name", value: (r) => r.name },
+    { header: "Partner since", value: (r) => r.joinedOn },
+    { header: "Active", value: (r) => r.active },
+    { header: "Contributed", value: (r) => csvRupees(r.totals.contributedPaise) },
+    { header: "Paid personally", value: (r) => csvRupees(r.totals.expensesPaidPaise) },
+    { header: "Profit shares", value: (r) => csvRupees(r.totals.distributedPaise) },
+    { header: "Withdrawn", value: (r) => csvRupees(r.totals.withdrawnPaise) },
+    { header: "Settled", value: (r) => csvRupees(r.totals.settledPaise) },
+    { header: "Balance", value: (r) => csvRupees(r.totals.balancePaise) },
+  ]),
+  "partner-ledger": table(allLedgerEntries, [
+    { header: "Date", value: (r) => r.date },
+    { header: "Partner", value: (r) => r.partner },
+    { header: "Entry", value: (r) => PARTNER_ENTRY_LABELS[r.type] },
+    { header: "Added to balance", value: (r) => (r.direction === "in" ? csvRupees(r.amountPaise) : null) },
+    { header: "Taken from balance", value: (r) => (r.direction === "out" ? csvRupees(r.amountPaise) : null) },
+    { header: "How", value: (r) => (r.method ? PAYMENT_METHOD_LABELS[r.method] : null) },
+    { header: "Reference", value: (r) => r.ref },
+    { header: "Notes", value: (r) => r.notes },
+    { header: "Void", value: (r) => r.status === "void" },
+    { header: "Void reason", value: (r) => r.voidReason },
+  ]),
+  "partner-shares": table(
+    async (ctx) => (await listAgreements(ctx)).flatMap((a) => a.shares.map((s) => ({ ...a, ...s }))),
+    [
+      { header: "In force from", value: (r) => r.effectiveFrom },
+      { header: "Partner", value: (r) => r.name },
+      { header: "Share", value: (r) => formatBp(r.percentBp) },
+      { header: "Note", value: (r) => r.note },
+      { header: "Void", value: (r) => r.status === "void" },
+      { header: "Void reason", value: (r) => r.voidReason },
+    ],
+  ),
+};
+
+/** The CSV file for a name in the address, or null when there is no such export. */
+export async function buildCsv(ctx: BusinessContext, name: string, params: URLSearchParams): Promise<string | null> {
+  const known = CSV_EXPORTS.find((e) => e.key === name);
+  return known ? BUILDERS[known.key](ctx, params) : null;
+}

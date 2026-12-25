@@ -73,7 +73,7 @@ export function allowedAssignmentMoves(from: AssignmentStatus, actor: Assignment
 
 const ON_THE_JOB: ReadonlySet<AssignmentStatus> = new Set(["assigned", "preparing", "in_progress", "completed"]);
 
-/** The vendor has the job, at an agreed cost. Also what makes the agreed vendor cost count in the accounts. */
+/** The vendor has the job, at an agreed cost. */
 export function isAcceptedAssignment(status: AssignmentStatus): boolean {
   return ON_THE_JOB.has(status);
 }
