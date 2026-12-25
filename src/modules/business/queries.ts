@@ -110,6 +110,34 @@ export async function getBusinessProfile(ctx: BusinessContext): Promise<Business
   };
 }
 
+/** The rules that quotations and bookings follow. Server only; customers see their effect, not the numbers. */
+export interface BookingRules {
+  quotationValidityDays: number;
+  defaultAdvancePercentBp: number;
+  minNoticeDays: number;
+  /** null = no limit */
+  maxEventsPerDay: number | null;
+  quotationTerms: { en: string; bn: string };
+  /** what a late cancellation usually costs: the share of the agreed price from that many days before the event */
+  cancellationTiers: { daysBefore: number; percentBp: number }[];
+  vendorPhoneShareDefault: boolean;
+}
+
+export async function getBookingRules(ctx: BusinessContext): Promise<BookingRules> {
+  await connectDb();
+  const row = await Settings.findOne({ businessId: ctx.businessId }).lean();
+  if (!row) throw notFound();
+  return {
+    quotationValidityDays: row.quotationValidityDays,
+    defaultAdvancePercentBp: row.defaultAdvancePercentBp,
+    minNoticeDays: row.minNoticeDays,
+    maxEventsPerDay: row.maxEventsPerDay ?? null,
+    quotationTerms: { en: row.quotationTerms?.en ?? "", bn: row.quotationTerms?.bn ?? "" },
+    cancellationTiers: (row.cancellationPolicy?.tiers ?? []).map((t) => ({ daysBefore: t.daysBefore, percentBp: t.percentBp })),
+    vendorPhoneShareDefault: row.vendorPhoneShareDefault,
+  };
+}
+
 /** As typed in the form, so numbers are text. */
 export interface BookingSettings {
   quotationValidityDays: string;

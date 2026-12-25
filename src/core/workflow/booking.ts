@@ -69,7 +69,8 @@ const TRANSITIONS: Readonly<Record<BookingStatus, Moves>> = {
   DRAFT: { ENQUIRY_SUBMITTED: ["customer", "owner"], CANCELLED: OWNER },
   ENQUIRY_SUBMITTED: { UNDER_REVIEW: OWNER, CANCELLED: OWNER },
   UNDER_REVIEW: { VENDOR_QUOTE_REQUESTED: OWNER, QUOTATION_PREPARED: OWNER, CANCELLED: OWNER },
-  VENDOR_QUOTE_REQUESTED: { VENDOR_QUOTE_RECEIVED: ["vendor"], CANCELLED: OWNER },
+  // The owner may go on without a vendor who does not answer, or whom nobody replaces (D-211).
+  VENDOR_QUOTE_REQUESTED: { VENDOR_QUOTE_RECEIVED: ["vendor"], QUOTATION_PREPARED: OWNER, CANCELLED: OWNER },
   VENDOR_QUOTE_RECEIVED: { QUOTATION_PREPARED: OWNER, CANCELLED: OWNER },
   QUOTATION_PREPARED: { QUOTATION_SENT: OWNER, CANCELLED: OWNER },
   // WF-03: a customer who rejects the quotation may close the case; the cause is recorded.

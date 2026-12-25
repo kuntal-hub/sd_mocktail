@@ -1,5 +1,6 @@
 import { Types } from "mongoose";
 import { limits } from "@/config/limits";
+import { sum } from "@/core/money";
 import { objectIdString } from "@/core/validation";
 import {
   BOOKING_STATUS_LABELS,
@@ -13,12 +14,16 @@ import { connectDb } from "@/lib/db/mongoose";
 import { personSearch } from "@/lib/db/person-search";
 import { type BusinessContext, scoped } from "@/lib/db/scoped";
 import { escapeRegExp } from "@/lib/sanitize";
+import type { TrackerStep } from "@/modules/assignments/constants";
+import { TrackerUpdate } from "@/modules/assignments/model";
 import { type Text2, text2 } from "@/modules/catalog/dto";
 import { EventType, Service, ServiceCategory } from "@/modules/catalog/model";
 import { Customer } from "@/modules/customers/model";
+import { Payment } from "@/modules/payments/model";
 import { ServiceZone } from "@/modules/pricing/model";
 import { findPeople } from "@/modules/users/queries";
-import { Booking, type BookingDoc, StatusHistory } from "./model";
+import { CANCEL_REQUESTS, CHANGEABLE, type ChangeKind } from "./constants";
+import { Booking, type BookingDoc, ChangeRequest, StatusHistory } from "./model";
 
 const validId = (id: string) => objectIdString.safeParse(id).success;
 
@@ -76,6 +81,18 @@ const VIEW_STATUSES: Record<Exclude<CaseView, "all">, BookingStatus[]> = {
   completed: ["COMPLETED"],
   closed: ["CANCELLED", "REFUND_PENDING", "REFUNDED"],
 };
+
+/** Real numbers for the dashboard (ADM-01). */
+export async function countCases(owner: BusinessContext): Promise<{ fresh: number; advance: number; upcoming: number }> {
+  await connectDb();
+  const cases = scoped(Booking, owner);
+  const [fresh, advance, upcoming] = await Promise.all([
+    cases.countDocuments({ status: "ENQUIRY_SUBMITTED" }),
+    cases.countDocuments({ status: { $in: VIEW_STATUSES.advance } }),
+    cases.countDocuments({ status: { $in: VIEW_STATUSES.upcoming } }),
+  ]);
+  return { fresh, advance, upcoming };
+}
 
 export interface CaseRow {
   id: string;
@@ -247,6 +264,31 @@ export async function getCase(owner: BusinessContext, id: string): Promise<CaseR
   };
 }
 
+export interface ChangeRow {
+  id: string;
+  kind: ChangeKind;
+  guests: number | null;
+  note: string;
+  status: "open" | "quoted" | "accepted" | "declined";
+  answer: string | null;
+  at: string;
+}
+
+/** Also for the customer: the page has checked whose booking it is, and nothing here is private to the owner. */
+export async function listChanges(ctx: BusinessContext, bookingId: string): Promise<ChangeRow[]> {
+  await connectDb();
+  const rows = await scoped(ChangeRequest, ctx).find({ bookingId: new Types.ObjectId(bookingId) }).sort({ createdAt: -1 }).limit(50);
+  return rows.map((r) => ({
+    id: r._id.toHexString(),
+    kind: r.kind as ChangeKind,
+    guests: r.guests ?? null,
+    note: r.note,
+    status: r.status as ChangeRow["status"],
+    answer: r.answer ?? null,
+    at: r.createdAt.toISOString(),
+  }));
+}
+
 // --- For the customer the booking belongs to (DTOs with fields listed by hand, SEC-03) ---
 
 export interface MyBookingRow {
@@ -269,6 +311,12 @@ export interface MyBooking extends MyBookingRow {
   advanceRequiredPaise: number | null;
   /** the parts of a cancellation the customer may read */
   cancellation: { status: "requested" | "approved" | "declined"; chargePaise: number | null; note: string | null } | null;
+  /** verified payments */
+  receivedPaise: number;
+  /** what happened on the day, as steps only: a vendor's own words and photos are for the owner */
+  progress: { step: TrackerStep; at: string }[];
+  canAskForChange: boolean;
+  canAskToCancel: boolean;
 }
 
 const toMyRow = (b: BookingDoc): MyBookingRow => ({
@@ -295,7 +343,13 @@ export async function getMyBooking(customer: BusinessContext & { customerId: Typ
   await connectDb();
   const b = (await scoped(Booking, customer).findOne({ _id: new Types.ObjectId(id), customerId: customer.customerId })) as BookingDoc | null;
   if (!b || b.status === "DRAFT") return null;
-  const history = await StatusHistory.find({ bookingId: b._id, businessId: customer.businessId }).sort({ at: 1, _id: 1 }).lean();
+  const [history, payments, updates] = await Promise.all([
+    StatusHistory.find({ bookingId: b._id, businessId: customer.businessId }).sort({ at: 1, _id: 1 }).lean(),
+    scoped(Payment, customer).find({ bookingId: b._id, type: "payment", status: "verified" }),
+    scoped(TrackerUpdate, customer)
+      .find({ bookingId: b._id, step: { $nin: ["progress_note", "event_completed"] } })
+      .sort({ at: 1, _id: 1 }),
+  ]);
   return {
     ...toMyRow(b),
     guests: b.guestCount ?? null,
@@ -309,5 +363,10 @@ export async function getMyBooking(customer: BusinessContext & { customerId: Typ
     cancellation: b.cancellation
       ? { status: b.cancellation.status, chargePaise: b.cancellation.chargePaise ?? null, note: b.cancellation.note ?? null }
       : null,
+    receivedPaise: sum(payments.map((p) => p.amountPaise!)),
+    // Two vendors who arrive are one step for the customer.
+    progress: updates.filter((u, i) => updates.findIndex((x) => x.step === u.step) === i).map((u) => ({ step: u.step, at: u.at.toISOString() })),
+    canAskForChange: CHANGEABLE.has(b.status) && b.cancellation?.status !== "requested",
+    canAskToCancel: CANCEL_REQUESTS.has(b.status) && b.cancellation?.status !== "requested",
   };
 }

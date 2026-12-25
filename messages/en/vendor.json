@@ -42,7 +42,11 @@
     "photos": "{count, plural, =0 {No approved photos} one {# approved photo} other {# approved photos}}",
     "documents": "{count, plural, =0 {None added} one {# document} other {# documents}}",
     "waiting": "{count} waiting for approval",
-    "rejected": "{count} not approved"
+    "rejected": "{count} not approved",
+    "jobsDone": "{count, plural, =0 {No finished jobs yet} one {# finished job} other {# finished jobs}}",
+    "acceptance": "You accepted {percent}% of our requests",
+    "answerNeeded": "{count, plural, one {# request is waiting for your answer} other {# requests are waiting for your answer}}",
+    "coming": "Coming up"
   },
   "review": {
     "pending": "Waiting for approval",
@@ -138,10 +142,12 @@
   "areas": {
     "title": "Areas",
     "lead": "Where you can work. We look here before we ask you about an event.",
-    "label": "Areas you serve",
+    "label": "Your areas in your own words",
     "help": "Towns, districts or parts of the city. For example: Kolkata, Howrah, Barasat.",
     "save": "Save areas",
-    "saved": "The areas are saved."
+    "saved": "The areas are saved.",
+    "zones": "Zones you serve",
+    "zonesHelp": "Tick every zone you can reach with your team and equipment."
   },
   "portfolio": {
     "title": "Photos of your work",

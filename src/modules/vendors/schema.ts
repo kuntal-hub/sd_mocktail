@@ -27,7 +27,7 @@ export type VendorDetails = z.output<typeof vendorDetails>;
 
 export const documentForm = z.object({ kind: z.enum(DOCUMENT_KINDS), assetId: objectIdString });
 
-export const areasForm = z.object({ areaNotes: requiredText(500), version });
+export const areasForm = z.object({ areaNotes: requiredText(500), zoneIds: z.array(objectIdString).max(50, "validation.tooLarge"), version });
 export type AreasForm = z.output<typeof areasForm>;
 
 /** One crore rupees: more than any single rate, so a slip of the finger is caught. */

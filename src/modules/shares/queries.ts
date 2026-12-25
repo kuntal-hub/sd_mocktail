@@ -30,14 +30,18 @@ export interface ShareLinkItem {
   lastOpenedAt: string | null;
 }
 
-/** The links of one saved thing, newest first. The caller has checked that it belongs to the reader. */
+/**
+ * The links of one saved thing, newest first. The caller has checked that it belongs to the reader.
+ * `maker` leaves only the links this person made, for things that two people may share (quotations).
+ */
 export async function listShareLinks(
   ctx: BusinessContext,
   kind: ShareKind,
   resourceId: Types.ObjectId,
+  maker?: Types.ObjectId,
 ): Promise<ShareLinkItem[]> {
   await connectDb();
-  const rows = await scoped(ShareLink, ctx).find({ kind, resourceId }).sort({ createdAt: -1, _id: -1 }).limit(20);
+  const rows = await scoped(ShareLink, ctx).find({ kind, resourceId, ...(maker ? { createdBy: maker } : {}) }).sort({ createdAt: -1, _id: -1 }).limit(20);
   return rows.map((r) => ({
     id: r._id.toHexString(),
     state: shareState(r),

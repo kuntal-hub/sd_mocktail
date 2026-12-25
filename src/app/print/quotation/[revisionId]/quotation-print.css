@@ -1,0 +1,31 @@
+/* A quotation can be longer than one page, so it has real paper margins, unlike the cards. */
+@page {
+  size: A4;
+  margin: 14mm 15mm 16mm;
+}
+
+@media print {
+  .quotation-paper {
+    max-width: none;
+    padding: 0;
+  }
+
+  .quotation-sheet {
+    gap: 6mm;
+    padding: 0 !important;
+    box-shadow: none !important;
+    font-size: 10.5pt;
+    /* the filled part of the total is information, so it must be printed */
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  .quotation-sheet h2,
+  .quotation-sheet h3 {
+    break-after: avoid;
+  }
+
+  .quotation-sheet tr {
+    break-inside: avoid;
+  }
+}

@@ -32,7 +32,7 @@ export async function fileLink(reader: FileReader, assetId: Types.ObjectId): Pro
  * for the owner of the business and for approved photos, which are for everyone.
  */
 export type PhotoReader = BusinessContext & {
-  purpose: Extract<MediaPurpose, "vendor_portfolio" | "design_photo">;
+  purpose: readonly Extract<MediaPurpose, "vendor_portfolio" | "design_photo" | "tracker_photo">[];
   belongsTo?: { kind: MediaAssetDoc["ownerKind"]; id: Types.ObjectId };
 };
 
@@ -44,7 +44,7 @@ export async function readPhoto(
   const asset = await scoped(MediaAsset, reader).findOne({
     _id: assetId,
     status: "ready",
-    purpose: reader.purpose,
+    purpose: { $in: [...reader.purpose] },
     ...(reader.belongsTo ? { ownerKind: reader.belongsTo.kind, ownerId: reader.belongsTo.id } : {}),
   });
   if (!asset) return null;

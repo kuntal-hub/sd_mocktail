@@ -111,7 +111,8 @@ export async function sendAccountEmail(ctx: BusinessContext, email: AccountEmail
 
 export interface NotifyInput {
   to: "owner" | Types.ObjectId;
-  params: NotificationParams;
+  /** The values, or how to word them in the reader's language (dates, names of events). */
+  params: NotificationParams | ((locale: Locale) => NotificationParams);
   /** A path without the language, e.g. "/vendor" or "/admin/vendors/…". */
   link: string;
 }
@@ -129,10 +130,11 @@ export async function notify(
   const person = input.to === "owner" ? await findOwnerRecipient(ctx) : await findRecipient(ctx, input.to);
   const readBy = NOTIFICATIONS[type].to as Role;
   if (!person || person.role !== readBy) return [];
+  const params = typeof input.params === "function" ? input.params(person.locale) : input.params;
   const template = await getTemplate(ctx, type);
   if (template.inApp) {
     await Notification.create([
-      { businessId: ctx.businessId, recipientUserId: person.id, type, params: input.params, link: input.link },
+      { businessId: ctx.businessId, recipientUserId: person.id, type, params, link: input.link },
     ]);
   }
   if (!template.email) return [];
@@ -140,7 +142,7 @@ export async function notify(
     const off = await findCustomerEmailOff(ctx, person.id);
     if (off.includes(NOTIFICATIONS[type].group)) return [];
   }
-  const { title } = await renderNotification(ctx, type, input.params, person.locale);
+  const { title } = await renderNotification(ctx, type, params, person.locale);
   const [row] = await EmailLog.create([
     {
       businessId: ctx.businessId,
@@ -149,7 +151,7 @@ export async function notify(
       type,
       locale: person.locale,
       subject: title.slice(0, 300),
-      params: input.params,
+      params,
       link: input.link,
     },
   ]);

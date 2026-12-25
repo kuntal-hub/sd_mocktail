@@ -23,6 +23,18 @@ export async function findCustomerContact(ctx: BusinessContext, customerId: Type
   return { email: row?.email ?? null, phone: row?.phone ?? null };
 }
 
+/** The login of a customer record, or null for someone without an account. */
+export async function findCustomerUser(ctx: BusinessContext, customerId: Types.ObjectId): Promise<Types.ObjectId | null> {
+  await connectDb();
+  const row = await scoped(Customer, ctx).findById(customerId);
+  return row && !row.blockedAt ? (row.userId ?? null) : null;
+}
+
+export async function findPersonName(ctx: BusinessContext, customerId: Types.ObjectId): Promise<string> {
+  const row = await scoped(Customer, ctx, { includeArchived: true }).findById(customerId);
+  return row?.name ?? "";
+}
+
 export async function countCustomers(ctx: BusinessContext): Promise<number> {
   await connectDb();
   return scoped(Customer, ctx).countDocuments({ anonymizedAt: null });

@@ -5,11 +5,30 @@
  * checks that every key used in the code is here.
  */
 export const ownerMessages = {
+  quotationOwner: {
+    errors: {
+      copyClosed: "That booking already has an agreed price, or it is closed. Choose one that is still being quoted.",
+      draftExists: "That booking already has a draft quotation. Open it, or put it away first.",
+      alreadySent: "This quotation was sent, so it cannot be changed. Make a new revision instead.",
+      eventPast: "The event date is over. Correct the date in the booking first.",
+    },
+  },
   booking: {
     errors: {
       serviceTwice: "Each kind of service can be in the list only once.",
       bothTimes: "Give both the start and the end, or neither.",
       sameTime: "The end must differ from the start.",
+      useCancel: "Use “Cancel this booking” instead, so that the charge is decided.",
+      dateNeeded: "Fill in the event date first. The reports need it.",
+      noCharge: "No price was agreed, so there can be no charge. Enter 0.",
+      chargeTooHigh: "The charge cannot be more than the agreed price.",
+    },
+  },
+  assignment: {
+    errors: {
+      notApproved: "Choose vendors who are approved.",
+      alreadyAsked: "One of these vendors is already asked for this. Choose others, or cancel the earlier request.",
+      waitForNew: "You asked for a new price. Wait for it, or decline the old one.",
     },
   },
   workflow: {
@@ -29,6 +48,9 @@ export const ownerMessages = {
   money: {
     errors: {
       zero: "Enter an amount above zero.",
+      noAgreedPrice: "The customer has not accepted a price yet, so there is nothing to pay.",
+      overpayment: "This is more than what is still to pay. Tick here if the amount is right.",
+      sameReference: "This reference was used before. Tick here if it really is another payment.",
       futureDate: "Choose today or an earlier date.",
       moreThanDue: "This is more than what is still to pay.",
       partMissing: "Enter how much has been paid. It must be less than the whole amount.",

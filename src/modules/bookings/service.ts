@@ -1,14 +1,19 @@
 import { Types } from "mongoose";
 import { eventWindow, isLocalTime } from "@/core/dates";
 import { AppError, conflict, notFound } from "@/core/errors";
-import { type BookingActor, type BookingFacts, type BookingMove, type BookingStatus, moveBooking } from "@/core/workflow";
+import { type BookingActor, type BookingFacts, type BookingMove, type BookingStatus, isCancelledStatus, moveBooking } from "@/core/workflow";
 import { type BusinessContext, scoped } from "@/lib/db/scoped";
 import { withTransaction } from "@/lib/db/transaction";
 import { updateVersioned } from "@/lib/db/versioned";
 import { cleanText } from "@/lib/sanitize";
+import { sendQueuedEmails } from "@/modules/notifications/service";
+import { findPersonName } from "@/modules/customers/queries";
+import type { QuotationDocument } from "@/modules/quotations/document";
 import { issueNumber, recordAudit } from "@/modules/system/service";
-import { Booking, type BookingDoc, StatusHistory } from "./model";
+import { Booking, type BookingDoc, BookingSnapshot, ChangeRequest, type ChangeRequestDoc, StatusHistory } from "./model";
+import { tellCustomer, tellOwner } from "./notices";
 import { findCaseChoices } from "./queries";
+import { CANCEL_REQUESTS, CHANGEABLE, type ChangeKind } from "./constants";
 import type { CaseDetailsInput, CaseServiceInput } from "./schema";
 
 export type OwnerContext = BusinessContext & { userId: Types.ObjectId };
@@ -196,9 +201,11 @@ export async function readCaseServices(ctx: BusinessContext, chosen: CaseService
   return rows as CaseService[];
 }
 
-/** The owner corrects or completes the event details of a case that is still open. */
-export async function saveCaseDetails(owner: OwnerContext, input: CaseDetailsInput): Promise<void> {
-  await withTransaction(async () => {
+/**
+ * The owner corrects or completes the event details of a case that is still open. Call inside a
+ * transaction; saveDetails() in stages.ts does, and moves the vendors' days along.
+ */
+export async function writeCaseDetails(owner: OwnerContext, input: CaseDetailsInput): Promise<void> {
     const booking = await loadCase(owner, input.id);
     if (["COMPLETED", "CANCELLED", "REFUND_PENDING", "REFUNDED"].includes(booking.status)) throw new AppError("ILLEGAL_TRANSITION");
     const { eventTypes, zones } = await findCaseChoices(owner);
@@ -238,7 +245,126 @@ export async function saveCaseDetails(owner: OwnerContext, input: CaseDetailsInp
       before: readable(booking),
       after: readable(after as never),
     });
+}
+
+/**
+ * Freezes an accepted price (WF-06): a new snapshot, the figures copied to the booking, and for a first
+ * acceptance the step to Awaiting Advance. Rates that change later never reach it. Call inside the
+ * transaction of the acceptance.
+ */
+export async function recordAcceptedPrice(
+  ctx: BusinessContext,
+  booking: BookingDoc,
+  accepted: {
+    revisionId: Types.ObjectId;
+    changeRequestId: Types.ObjectId | null;
+    document: QuotationDocument;
+    costs: unknown;
+    configVersion: string;
+    acceptedBy: Types.ObjectId;
+    actor: CaseActor;
+    note?: string;
+    at: Date;
+  },
+): Promise<BookingDoc> {
+  const { document, at } = accepted;
+  const { grossPaise, discountPaise, taxPaise, totalPaise } = document.totals;
+  const seq = booking.snapshotSeq + 1;
+  const [snapshot] = await BookingSnapshot.create([
+    {
+      businessId: ctx.businessId,
+      createdBy: accepted.acceptedBy,
+      bookingId: booking._id,
+      seq,
+      quotationRevisionId: accepted.revisionId,
+      changeRequestId: accepted.changeRequestId,
+      acceptedAt: at,
+      acceptedBy: accepted.acceptedBy,
+      configVersion: accepted.configVersion,
+      document,
+      costs: accepted.costs,
+      grossPaise,
+      discountPaise,
+      taxPaise,
+      agreedPaise: totalPaise,
+    },
+  ]);
+  if (!snapshot) throw new Error("snapshot was not created");
+  const set = {
+    currentSnapshotId: snapshot._id,
+    snapshotSeq: seq,
+    agreedPricePaise: totalPaise,
+    grossPricePaise: grossPaise,
+    discountPaise,
+    taxPaise,
+    advanceRequiredPaise: document.advancePaise,
+    guestCount: document.event.guests,
+  };
+  if (booking.status !== "QUOTATION_SENT") return changeCase(ctx, booking, set);
+  return moveCase(ctx, booking, "AWAITING_ADVANCE", { actor: accepted.actor, facts: { quotationExpired: false }, note: accepted.note, set, at });
+}
+
+const MAX_OPEN_CHANGES = 5;
+
+/**
+ * Writes down a wish for a change. It changes nothing by itself: the owner answers with a new
+ * quotation, and only accepting that one changes the agreed price (WF-06). Phase 9 calls it with
+ * source "rsvp" when a guest list differs from the booking.
+ */
+export async function askForChange(
+  ctx: BusinessContext,
+  who: { source: "customer" | "rsvp"; userId: Types.ObjectId | null; customerId?: Types.ObjectId },
+  input: { bookingId: string; kind: ChangeKind; guests: number | null; note: string },
+): Promise<void> {
+  const emails = await withTransaction(async () => {
+    const booking = await loadCase(ctx, input.bookingId, who.customerId ? { customerId: who.customerId } : undefined);
+    if (!CHANGEABLE.has(booking.status)) throw new AppError("ILLEGAL_TRANSITION");
+    const open = await scoped(ChangeRequest, ctx).countDocuments({ bookingId: booking._id, status: "open" });
+    if (open >= MAX_OPEN_CHANGES) throw new AppError("QUOTA_EXCEEDED");
+    const note = cleanText(input.note, { multiline: true, maxLength: 1000 });
+    const guests = input.kind === "guest_count" ? input.guests : null;
+    await ChangeRequest.create([
+      { businessId: ctx.businessId, createdBy: who.userId, bookingId: booking._id, source: who.source, kind: input.kind, guests, note },
+    ]);
+    // Two requests at the same moment both count, and an open page of the owner notices them.
+    await changeCase(ctx, booking, {});
+    const name = await findPersonName(ctx, booking.customerId);
+    return tellOwner(ctx, booking, "changesRequested", { name, note: guests ? `${guests}. ${note}` : note });
   });
+  await sendQueuedEmails(ctx, emails);
+}
+
+/** The customer asks to cancel. Nothing is cancelled by it: the owner decides, with the charge (D-038). */
+export async function askToCancel(me: OwnerContext & { customerId: Types.ObjectId }, input: { bookingId: string; reason: string }): Promise<void> {
+  const emails = await withTransaction(async () => {
+    const booking = await loadCase(me, input.bookingId, { customerId: me.customerId });
+    if (booking.cancellation?.status === "requested") return []; // a second tap
+    if (!CANCEL_REQUESTS.has(booking.status)) throw new AppError("ILLEGAL_TRANSITION");
+    const reason = cleanText(input.reason, { multiline: true, maxLength: 1000 });
+    await changeCase(me, booking, {
+      cancellation: { status: "requested", requestedAt: new Date(), requestedBy: "customer", reason, chargePaise: null, decidedAt: null, decidedBy: null, note: null },
+    });
+    return tellOwner(me, booking, "cancellationRequested", { name: await findPersonName(me, booking.customerId), reason });
+  });
+  await sendQueuedEmails(me, emails);
+}
+
+/** The owner cannot do it; the customer reads why, and the agreement stays as it is. */
+export async function declineChange(owner: OwnerContext, input: { id: string; answer: string }): Promise<void> {
+  const emails = await withTransaction(async () => {
+    const request = (await scoped(ChangeRequest, owner).findById(input.id)) as ChangeRequestDoc | null;
+    if (!request) throw notFound();
+    if (request.status !== "open") throw conflict();
+    const answer = cleanText(input.answer, { multiline: true, maxLength: 1000 });
+    await updateVersioned<ChangeRequestDoc>(ChangeRequest, owner, request._id, request.version, { $set: { status: "declined", answer } });
+    return tellCustomer(owner, await loadCase(owner, request.bookingId), "changeDeclined", { note: answer });
+  });
+  await sendQueuedEmails(owner, emails);
+}
+
+/** The booking is over, so open wishes for a change are closed. Call inside a transaction. */
+export async function declineOpenChanges(ctx: BusinessContext, bookingId: Types.ObjectId): Promise<void> {
+  await ChangeRequest.updateMany({ businessId: ctx.businessId, bookingId, status: { $in: ["open", "quoted"] } }, { $set: { status: "declined" }, $inc: { version: 1 } });
 }
 
 export async function saveCaseNotes(owner: OwnerContext, input: { id: string; version: number; notes: string }): Promise<void> {
@@ -252,6 +378,10 @@ export async function correctStatus(owner: OwnerContext, input: { id: string; ve
   await withTransaction(async () => {
     const booking = await loadCase(owner, input.id);
     if (booking.version !== input.version) throw conflict();
+    // The reports read the charge of a cancelled booking, so it is cancelled only with one (§16.2).
+    if (isCancelledStatus(input.to) && booking.cancellation?.status !== "approved") {
+      throw new AppError("VALIDATION", { fieldErrors: { to: "booking.errors.useCancel" } });
+    }
     await moveCase(owner, booking, input.to, {
       actor: { role: "owner", userId: owner.userId },
       correction: true,

@@ -2,6 +2,7 @@
 
 import {
   CalendarDaysIcon,
+  ClipboardListIcon,
   FileTextIcon,
   HomeIcon,
   ImagesIcon,
@@ -31,11 +32,13 @@ interface PanelItem {
 const ITEMS: Record<"account" | "vendor", PanelItem[]> = {
   account: [
     { href: "/account", key: "home", icon: HomeIcon },
+    { href: "/account/bookings", key: "bookings", icon: ClipboardListIcon },
     { href: "/account/designs", key: "designs", icon: MailOpenIcon },
     { href: "/account/profile", key: "profile", icon: UserRoundIcon },
   ],
   vendor: [
     { href: "/vendor", key: "home", icon: HomeIcon },
+    { href: "/vendor/assignments", key: "assignments", icon: ClipboardListIcon },
     { href: "/vendor/calendar", key: "calendar", icon: CalendarDaysIcon },
     { href: "/vendor/services", key: "services", icon: IndianRupeeIcon },
     { href: "/vendor/portfolio", key: "portfolio", icon: ImagesIcon },

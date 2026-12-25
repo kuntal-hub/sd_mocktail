@@ -14,11 +14,12 @@ import {
   PHOTO_TRANSITIONS,
   type PhotoStatus,
 } from "@/core/vendor-work";
-import type { BusinessContext } from "@/lib/db/scoped";
+import { type BusinessContext, scoped } from "@/lib/db/scoped";
 import { withTransaction } from "@/lib/db/transaction";
 import { cleanText, digitsOnly, searchKey } from "@/lib/sanitize";
 import { finishUpload, type MediaOwner, removeAsset } from "@/modules/media/service";
 import { notify, sendQueuedEmails } from "@/modules/notifications/service";
+import { ServiceZone } from "@/modules/pricing/model";
 import { recordAudit } from "@/modules/system/service";
 import { Vendor, VendorAvailability, VendorPortfolioItem, VendorRateCard } from "./model";
 import type {
@@ -154,10 +155,20 @@ async function auditDocument(self: VendorSelf, action: string, kind: DocumentKin
 }
 
 /** The areas alone, for the vendor's own page about them. */
+/** Only zones that exist; one the owner has closed in the meantime is left out. */
+async function knownZones(ctx: BusinessContext, ids: string[]): Promise<Types.ObjectId[]> {
+  if (ids.length === 0) return [];
+  const zones = await scoped(ServiceZone, ctx).find({ _id: { $in: ids }, active: true });
+  return zones.map((z) => z._id);
+}
+
 export async function updateVendorAreas(self: VendorSelf, input: AreasForm): Promise<void> {
   const result = await Vendor.updateOne(
     { _id: self.vendorId, businessId: self.businessId, version: input.version },
-    { $set: { areaNotes: cleanText(input.areaNotes, { multiline: true, maxLength: 500 }) }, $inc: { version: 1 } },
+    {
+      $set: { areaNotes: cleanText(input.areaNotes, { multiline: true, maxLength: 500 }), zoneIds: await knownZones(self, input.zoneIds) },
+      $inc: { version: 1 },
+    },
     { runValidators: true },
   );
   if (result.matchedCount === 0) throw conflict();

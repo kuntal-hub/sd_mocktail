@@ -9,10 +9,12 @@
     "emptyTitle": "No event plans yet",
     "emptyBody": "Online planning is being prepared and will open here. Until then, check that we have the right details for you.",
     "checkProfile": "Check my details",
-    "designs": "Cards"
+    "designs": "Cards",
+    "bookings": "Bookings"
   },
   "vendor": {
     "home": "Home",
+    "assignments": "Work",
     "documents": "Documents",
     "profile": "My account",
     "lead": "Work we give you will appear here.",
