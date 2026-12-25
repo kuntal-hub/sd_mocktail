@@ -11,7 +11,7 @@ The full booking state machine, quotations with revisions and printing, snapshot
 
 ## Tasks (outline; refine at the start of the session)
 
-- [ ] 7.1 `core/workflow`: booking machine (all transitions in §15.2, owner correction with reason) and assignment machine (WF-07), test-first with every illegal move. Files: `src/core/workflow/*`
+- [x] 7.1 `core/workflow`: booking machine (all transitions in §15.2, owner correction with reason) and assignment machine (WF-07), test-first with every illegal move. Files: `src/core/workflow/*`
 - [ ] 7.2 Booking service: transitions with status history, simplified customer timeline. Files: `src/modules/bookings/*`
 - [ ] 7.3 Vendor quotation requests (one or more vendors), vendor accept/reject/quote/revise, owner side-by-side comparison with rating, availability, past work, selling price, live margin; agreed cost frozen. Files: `src/modules/assignments/*`, `src/app/admin/{bookings,assignments}/*`
 - [ ] 7.4 Quotation builder: create from enquiry/package/blank, engine lines, owner overrides with notes, cost/margin per line (owner only), manual discount, all priced before sending, send, duplicate, revise, history; quotation expiry computed on read. Files: `src/modules/quotations/*`, `src/app/admin/quotations/*`

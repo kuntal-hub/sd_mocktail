@@ -1,0 +1,32 @@
+{
+  "timeline": {
+    "received": "Enquiry received",
+    "preparing_quotation": "Preparing your quotation",
+    "quotation_ready": "Quotation ready",
+    "advance_due": "Waiting for the advance",
+    "confirmed": "Booking confirmed",
+    "preparation": "Getting everything ready",
+    "event_day": "Event day",
+    "completed": "Event completed",
+    "cancelled": "Booking cancelled",
+    "refund_pending": "Refund on its way",
+    "refunded": "Refund completed"
+  },
+  "assignment": {
+    "requested": "New request",
+    "accepted": "Accepted",
+    "rejected": "Rejected",
+    "quote_submitted": "Quotation sent",
+    "quote_approved": "Quotation approved",
+    "quote_declined": "Quotation declined",
+    "assigned": "Assigned to you",
+    "preparing": "Preparing",
+    "in_progress": "In progress",
+    "completed": "Completed",
+    "cancelled": "Cancelled"
+  },
+  "errors": {
+    "reasonNeeded": "Please write a reason first.",
+    "quotationExpired": "This quotation has expired. Ask for a renewed one."
+  }
+}

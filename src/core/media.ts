@@ -22,6 +22,12 @@ export const MEDIA_PURPOSES = {
     types: ["application/pdf", "image/jpeg", "image/png"],
     maxBytes: 10 * MB,
   },
+  bill: {
+    by: "owner",
+    visibility: "private",
+    types: ["image/jpeg", "image/png", "image/webp", "application/pdf"],
+    maxBytes: 10 * MB,
+  },
   logo: { by: "owner", visibility: "public", types: ["image/png", "image/webp", "image/jpeg"], maxBytes: 2 * MB },
 } as const satisfies Record<string, PurposeRule>;
 

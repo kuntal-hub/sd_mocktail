@@ -1,0 +1,46 @@
+/**
+ * Error texts that only the owner can meet. They are not in messages/, because those files are sent
+ * to every public page, and these talk about costs and partners (SEC-03). English only (D-046).
+ * The owner's root layout adds them to the messages of the panel; tests/design/owner-messages.test.ts
+ * checks that every key used in the code is here.
+ */
+export const ownerMessages = {
+  workflow: {
+    errors: {
+      reasonNeeded: "Please write a reason first.",
+      quotationExpired: "This quotation has expired. Send a renewed one.",
+      advanceMissing:
+        "The verified advance is less than what is needed. Verify a payment, or write why you are confirming without it.",
+      vendorsMissing: "Some services still need a vendor who has taken the job.",
+      nothingOwed: "No money is owed to the customer, so there is nothing to refund.",
+      stillOwed: "Part of the refund has not been paid yet.",
+      priceNotAccepted: "The customer has not accepted a price yet, so this booking cannot move that far.",
+      bookingNotConfirmed: "The booking must be confirmed before a vendor can be assigned.",
+      costMissing: "Agree the vendor's cost first.",
+    },
+  },
+  money: {
+    errors: {
+      zero: "Enter an amount above zero.",
+      futureDate: "Choose today or an earlier date.",
+      moreThanDue: "This is more than what is still to pay.",
+      partMissing: "Enter how much has been paid. It must be less than the whole amount.",
+      partnerNotActive: "Choose a partner who is active.",
+      alreadyVoid: "This is already void. Reload the page to see it.",
+      billAttached: "This expense already has a bill.",
+      sharesNotWhole: "The shares must add up to exactly 100%.",
+      percent: "Enter a percentage above 0 with at most two decimals, for example 33.33.",
+      samePartner: "Each partner can be in the list only once.",
+      dateTaken: "There is already an agreement that starts on this date.",
+      voidExpenseInstead: "This belongs to an expense. Void the expense and this goes with it.",
+      voidDistributionInstead: "This belongs to a profit distribution. Void the distribution and this goes with it.",
+      nothingToSettle: "The balance is zero, so there is nothing to settle.",
+      balanceChanged: "The balance changed in the meantime. Reload the page and check the new amount.",
+      periodOrder: "The last day must not be before the first day.",
+      sharesMissing: "There is no share agreement for this period. Add one first.",
+      sharesChanged: "The shares changed on {date}. Share out the time before and after it separately.",
+      figuresChanged: "The figures changed since you prepared this. Discard it and prepare a new one.",
+      moreThanProfit: "This is more than the profit that has not been shared out yet. Confirm that you want this.",
+    },
+  },
+} as const;

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { NextIntlClientProvider } from "next-intl";
 import { getMessages } from "next-intl/server";
+import { ownerMessages } from "@/components/admin/owner-messages";
 import { AppProviders } from "@/components/providers";
 import { fontVariables } from "@/lib/fonts";
 import "../globals.css";
@@ -21,7 +22,7 @@ export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
   return (
     <html lang="en" dir="ltr" className={fontVariables}>
       <body className="surface-ivory">
-        <NextIntlClientProvider locale="en" messages={{ ui, common, errors, validation, auth, account, notifications }}>
+        <NextIntlClientProvider locale="en" messages={{ ui, common, errors, validation, auth, account, notifications, ...ownerMessages }}>
           <AppProviders>{children}</AppProviders>
         </NextIntlClientProvider>
       </body>

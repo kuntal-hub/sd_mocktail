@@ -18,6 +18,7 @@ export function DecisionButton({
   done,
   destructive,
   reasonLabel,
+  trigger,
   action,
 }: {
   label: string;
@@ -28,6 +29,8 @@ export function DecisionButton({
   destructive?: boolean;
   /** asks for a reason under this label */
   reasonLabel?: string;
+  /** another button to open it, for a list with one on every row */
+  trigger?: React.ReactNode;
   action: (reason: string) => Promise<Result<unknown>>;
 }) {
   const text = useErrorText();
@@ -45,7 +48,7 @@ export function DecisionButton({
     description,
     confirmLabel: label,
     destructive,
-    trigger: <Button variant={destructive ? "secondary" : "primary"}>{label}</Button>,
+    trigger: trigger ?? <Button variant={destructive ? "secondary" : "primary"}>{label}</Button>,
   };
   return reasonLabel ? (
     <ReasonDialog {...shared} reasonLabel={reasonLabel} onConfirm={run} />
