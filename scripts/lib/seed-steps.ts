@@ -17,6 +17,10 @@ export const SEED_STEPS: SeedStep[] = [
     label: "Service categories, event types and add-on services",
     run: async (ctx) => (await import("../../src/modules/catalog/service")).seedCatalog(ctx),
   },
+  {
+    label: "Theme collections",
+    run: async (ctx) => (await import("../../src/modules/themes/service")).ensureThemes(ctx),
+  },
 ];
 
 export async function runSeedSteps(ctx: BusinessContext): Promise<void> {

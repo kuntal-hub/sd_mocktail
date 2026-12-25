@@ -159,7 +159,7 @@ function PhotoField({ src, onAdded, onRemove }: { src?: string; onAdded: (id: st
     return (
       <div className="flex items-center gap-4">
         {/* eslint-disable-next-line @next/next/no-img-element -- our own copy, already in the right size */}
-        <img src={src} alt="The chosen photo" className="size-20 rounded-crisp object-cover" />
+        <img src={src} alt="Preview" className="size-20 rounded-crisp object-cover" />
         <Button type="button" variant="secondary" size="sm" onClick={onRemove}>
           Remove photo
         </Button>

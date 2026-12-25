@@ -1,13 +1,12 @@
 import { refresh, updateTag } from "next/cache";
 
-/**
- * Names for the cached public data (ARCHITECTURE §7). A public read is tagged with one of these; every
- * owner action that changes such data calls `changed()` with its tag, so the website shows it at once.
- */
-export type SiteTag = "business" | "site" | "catalog" | "themes" | "gallery" | "reviews" | "zones";
+import type { PublicTag } from "@/lib/db/public-cache";
 
-/** Call from a server action after a successful save. */
-export function changed(...tags: SiteTag[]): void {
+/**
+ * Call from a server action after a successful save of public data. Cached public reads name their
+ * tags with `publicCache()`; this makes the website show the change at once (ARCHITECTURE §7).
+ */
+export function changed(...tags: PublicTag[]): void {
   for (const tag of tags) updateTag(tag);
   refresh();
 }

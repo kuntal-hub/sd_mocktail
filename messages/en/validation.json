@@ -25,5 +25,6 @@
   "link": "Paste the full link from that site, starting with https://.",
   "upi": "Enter a UPI ID, for example yourname@okbank.",
   "chooseOne": "Choose at least one.",
+  "photoTwice": "This photo is already in the gallery.",
   "money": "Enter an amount in rupees, for example 1,500 or 1500.50."
 }
