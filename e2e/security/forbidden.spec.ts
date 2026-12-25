@@ -14,6 +14,7 @@ const EXAMPLES: Record<string, string> = {
   "/[...rest]": "/no-such-page",
   // Made-up ids: the pages answer "not found", and must not say more than that.
   "/build/menu/[menuId]": "/build/menu/aaaaaaaaaaaaaaaaaaaaaaaa",
+  "/account/menus/[menuId]/share": "/account/menus/aaaaaaaaaaaaaaaaaaaaaaaa/share",
   "/build/catering/[eventId]": "/build/catering/aaaaaaaaaaaaaaaaaaaaaaaa",
   "/build/package/[slug]": "/build/package/catering-base-package",
   "/build/package/draft/[eventId]": "/build/package/draft/aaaaaaaaaaaaaaaaaaaaaaaa",

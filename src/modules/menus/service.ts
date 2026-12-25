@@ -3,6 +3,7 @@ import { limits } from "@/config/limits";
 import type { FieldChange } from "@/core/audit";
 import { AppError, conflict, notFound } from "@/core/errors";
 import { newRequestKey } from "@/core/money-form";
+import type { ShareDays } from "@/core/share";
 import { type BusinessContext, scopeFilter } from "@/lib/db/scoped";
 import { withTransaction } from "@/lib/db/transaction";
 import { cleanText } from "@/lib/sanitize";
@@ -10,6 +11,7 @@ import { updateVersioned } from "@/lib/db/versioned";
 import { MenuItem } from "@/modules/food/model";
 import { l10n, type OwnerContext, pick } from "@/modules/pricing/service";
 import { freeSlug } from "@/modules/pricing/slug";
+import { createShareLink, forgetShareLinks } from "@/modules/shares/service";
 import { recordAudit } from "@/modules/system/service";
 import type { MenuStatus } from "./constants";
 import { type DraftSaved, type DraftSaveInput, emptyDraft } from "./draft";
@@ -247,5 +249,23 @@ export async function duplicateOwnMenu(customer: Customer, id: string): Promise<
   return copy.id;
 }
 
-/** Out of the customer's list; kept in the archive like every record (§19.3). */
-export const deleteOwnMenu = (customer: Customer, id: string) => changeOwnDraft(SavedMenu, customer, id, { archivedAt: new Date() });
+/** Out of the customer's list, and its private links stop at once; kept in the archive like every record (§19.3). */
+export async function deleteOwnMenu(customer: Customer, id: string): Promise<void> {
+  await withTransaction(async () => {
+    await changeOwnDraft(SavedMenu, customer, id, { archivedAt: new Date() });
+    await forgetShareLinks(customer, "menu", [new Types.ObjectId(id)]);
+  });
+}
+
+/** A private, view-only link to one of the customer's own menus (MB-07). */
+export async function shareOwnMenu(customer: Customer, id: string, days: ShareDays): Promise<string> {
+  if (!(await SavedMenu.exists(own<SavedMenuDoc>(customer, { _id: id })))) throw notFound();
+  return (await createShareLink(customer, { kind: "menu", resourceId: new Types.ObjectId(id), days })).token;
+}
+
+/** When a customer's personal details are removed (SEC-12). Works inside the caller's transaction. */
+export async function forgetMenus(ctx: BusinessContext, customerId: Types.ObjectId): Promise<void> {
+  const rows = await SavedMenu.find({ businessId: ctx.businessId, customerId }, { _id: 1 }).lean();
+  await forgetShareLinks(ctx, "menu", rows.map((r) => r._id));
+  await SavedMenu.deleteMany({ businessId: ctx.businessId, customerId });
+}

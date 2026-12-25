@@ -1,9 +1,12 @@
 "use server";
 
 import { refresh } from "next/cache";
+import { z } from "zod";
 import { type Result, toResult } from "@/core/result";
+import { SHARE_DAYS } from "@/core/share";
 import { emptyableText, objectIdString } from "@/core/validation";
 import { type CustomerActor, requireCustomer } from "@/lib/auth/guards";
+import { getEnv } from "@/lib/env";
 import { enforceRateLimit } from "@/lib/rate-limit";
 import { ownerAction } from "@/modules/pricing/owner-action";
 import { type DraftSaved, draftSaveInput } from "./draft";
@@ -16,6 +19,7 @@ import {
   saveMenuTemplate,
   saveOwnMenu,
   setMenuStatus,
+  shareOwnMenu,
 } from "./service";
 
 export async function saveMenuTemplateAction(input: unknown): Promise<Result<string>> {
@@ -56,4 +60,13 @@ export async function duplicateMenuAction(id: unknown): Promise<Result<string>> 
 }
 export async function deleteMenuAction(id: unknown): Promise<Result<void>> {
   return own((customer) => deleteOwnMenu(customer, objectIdString.parse(id)));
+}
+
+/** The address of a new private link is returned this once and never again. */
+export async function shareMenuAction(id: unknown, days: unknown): Promise<Result<{ url: string }>> {
+  return own(async (customer) => {
+    const [menu, period] = [objectIdString.parse(id), z.literal(SHARE_DAYS).parse(days)];
+    await enforceRateLimit("shareCreate", "user", customer.userId.toHexString());
+    return { url: `${getEnv().appUrl}/${customer.locale}/r/${await shareOwnMenu(customer, menu, period)}` };
+  });
 }

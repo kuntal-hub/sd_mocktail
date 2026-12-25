@@ -6,6 +6,7 @@ import { type BusinessContext, scoped } from "@/lib/db/scoped";
 import { type Text2, text2 } from "@/modules/catalog/dto";
 import type { PricingConfig } from "@/core/pricing";
 import type { PublicDishes } from "@/modules/food/dto";
+import { listGoneDishes, listPublicDishes } from "@/modules/food/queries";
 import { type DraftRecord, type DraftSection, emptyDraft, type PlanDraft, type SavedPrice } from "./draft";
 import { draftSections, priceOut } from "./draft-server";
 import { addDish, countPlaces, menuDishIds, withoutDishes } from "./edit";
@@ -136,4 +137,33 @@ export async function getSavedMenu(customer: CustomerContext, id: string): Promi
   const row = await scoped(SavedMenu, customer).findOne({ _id: id, customerId: customer.customerId });
   if (!row) return null;
   return { id, version: row.version, clientRev: row.clientRev, draft: menuDraft(row), price: priceOut(row.lastPrice) };
+}
+
+/** What someone with a private link reads: the dishes that will be served, and nothing about price or person. */
+export interface SharedMenuView {
+  name: string;
+  guests: number;
+  sections: { title: Text2; places: Text2[][] }[];
+}
+
+/** The caller has found the id behind a working link (modules/shares). Null when the menu was deleted. */
+export async function getSharedMenu(ctx: BusinessContext, id: Types.ObjectId): Promise<SharedMenuView | null> {
+  await connectDb();
+  const row = await scoped(SavedMenu, ctx).findOne({ _id: id });
+  if (!row) return null;
+  const sections = draftSections(row.sections);
+  const { dishes } = await listPublicDishes(ctx);
+  const here = new Set(dishes.map((d) => d.id));
+  const gone = await listGoneDishes(ctx, menuDishIds(sections).filter((dish) => !here.has(dish)));
+  const names = new Map([...dishes, ...gone].map((d) => [d.id, d.name]));
+  return {
+    name: row.name,
+    guests: row.guestCount,
+    sections: sections.map((s) => ({
+      title: s.title,
+      places: s.slots
+        .map((slot) => slot.options.filter((o) => o.isDefault).flatMap((o) => names.get(o.menuItemId) ?? []))
+        .filter((place) => place.length > 0),
+    })),
+  };
 }

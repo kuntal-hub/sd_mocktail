@@ -16,6 +16,13 @@
     "dishesTab": "Dishes",
     "menuTab": "My menu ({count})"
   },
+  "share": {
+    "button": "Share",
+    "title": "Share a menu",
+    "description": "Send your menu to family or friends. They can read it, but not change it.",
+    "theySee": "What they will see",
+    "message": "This is the menu we are planning. Have a look: {url}"
+  },
   "catering": {
     "title": "Plan your catering",
     "description": "Choose the kind of catering, the menu and the number of guests. No other service is needed.",
