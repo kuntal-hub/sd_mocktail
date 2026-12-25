@@ -1,4 +1,4 @@
-import { Types } from "mongoose";
+import type { Types } from "mongoose";
 import { addDays, formatDate, toLocalDate } from "@/core/dates";
 import { AppError, conflict, notFound } from "@/core/errors";
 import { formatINR } from "@/core/money";

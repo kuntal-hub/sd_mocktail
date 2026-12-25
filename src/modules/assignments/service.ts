@@ -189,7 +189,8 @@ export async function requestQuotes(owner: OwnerContext, input: VendorRequestInp
   const emails = await withTransaction(async () => {
     let booking = await loadCase(owner, input.bookingId);
     if (OVER.has(booking.status) || booking.status === "ENQUIRY_SUBMITTED") throw new AppError("ILLEGAL_TRANSITION");
-    const vendors = await scoped(Vendor, owner).find({ _id: { $in: input.vendorIds }, status: "approved" });
+    const found = await scoped(Vendor, owner).find({ _id: { $in: input.vendorIds }, status: "approved" });
+    const vendors = [...new Set(input.vendorIds)].flatMap((id) => found.find((v) => v._id.toHexString() === id) ?? []);
     if (vendors.length !== new Set(input.vendorIds).size) throw new AppError("VALIDATION", { fieldErrors: { vendorIds: "assignment.errors.notApproved" } });
     const before = (await scoped(VendorAssignment, owner).find({ bookingId: booking._id, vendorId: { $in: input.vendorIds } })) as VendorAssignmentDoc[];
     if (before.some((w) => isOpenAssignment(w.status) && w.serviceKeys.some((k) => input.serviceKeys.includes(k)))) {

@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { Types } from "mongoose";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { newRequestKey } from "@/core/money-form";
 import type { BusinessContext } from "@/lib/db/scoped";
 import { withTransaction } from "@/lib/db/transaction";
 import { Booking, StatusHistory } from "@/modules/bookings/model";
@@ -76,7 +77,7 @@ const record = async (over: object = {}) => {
       guests: "80",
       categoryIds: [categories[0]!.id],
       message: "Called in the morning",
-      key: randomUUID(),
+      key: newRequestKey(),
       ...over,
     }),
   );
@@ -111,7 +112,7 @@ describe("a request the owner writes down (D-210)", () => {
   });
 
   it("makes one case for a double tap and can use a known customer", async () => {
-    const key = randomUUID();
+    const key = newRequestKey();
     expect(await record({ key })).toBe(await record({ key }));
     const customer = (await Customer.findOne().lean())!;
     await record({ customerId: customer._id.toHexString(), name: "", phone: "" });

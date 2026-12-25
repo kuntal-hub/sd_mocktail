@@ -1,8 +1,8 @@
-import { randomUUID } from "node:crypto";
 import { Types } from "mongoose";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { addDays, toLocalDate } from "@/core/dates";
 import { fromRupees as rs } from "@/core/money";
+import { newRequestKey } from "@/core/money-form";
 import { Booking, BookingSnapshot, ChangeRequest, StatusHistory } from "@/modules/bookings/model";
 import { findCaseChoices, getCase } from "@/modules/bookings/queries";
 import { askForChange, declineChange } from "@/modules/bookings/service";
@@ -22,6 +22,7 @@ import { getMyQuotation, getQuotation, listQuotations } from "@/modules/quotatio
 import type { QuoteInput } from "@/modules/quotations/schema";
 import { type Answerer, answerQuotation, copyToBooking, discardDraft, expireQuotations, saveDraft, sendDraft, startDraft } from "@/modules/quotations/service";
 import { User } from "@/modules/users/model";
+import { createOwner } from "@/modules/users/service";
 import { clearAccounts, registerCustomer } from "../setup/auth";
 import { rule, serviceId, servicePrice, setupCatalogue, type TestOwner } from "../setup/pricing";
 
@@ -34,11 +35,12 @@ let me: TestOwner & { customerId: Types.ObjectId };
 
 beforeAll(async () => {
   owner = await setupCatalogue();
-  mandap = await serviceId("wedding-mandap");
+  mandap = await serviceId("mandap");
   await Promise.all([Booking, StatusHistory, Enquiry, Quotation, QuotationRevision, BookingSnapshot, ChangeRequest].map((m) => m.init()));
 });
 beforeEach(async () => {
   await clearAccounts();
+  owner = { ...owner, userId: await createOwner(owner, { name: "Owner", email: "owner@example.com", password: "owner password 1" }) };
   for (const m of [Booking, StatusHistory, Enquiry, Quotation, QuotationRevision, BookingSnapshot, ChangeRequest, ServicePricingRule]) await m.collection.deleteMany({});
   const { userId } = await registerCustomer(owner);
   const customer = (await Customer.findOne({ userId }).lean())!;
@@ -67,7 +69,7 @@ async function newBooking(customerId = me.customerId): Promise<string> {
       guests: "80",
       categoryIds: [categories[0]!.id],
       message: "",
-      key: randomUUID(),
+      key: newRequestKey(),
     }),
   );
 }

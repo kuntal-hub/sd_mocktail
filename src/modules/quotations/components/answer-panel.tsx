@@ -12,6 +12,9 @@ import { Textarea } from "@/components/ui/input";
 import { answerQuotationAction } from "../actions";
 import type { QuotationAnswer } from "../schema";
 
+/** The field appears because the person asked for it, so writing can begin at once. */
+const focusNow = (field: HTMLTextAreaElement | null) => field?.focus();
+
 /** Accept, ask for changes, or say no (WF-03). After the last day only a new quotation can be asked for. */
 export function AnswerPanel({
   revisionId,
@@ -113,7 +116,7 @@ export function AnswerPanel({
             <Textarea
               rows={4}
               maxLength={1000}
-              autoFocus
+              ref={focusNow}
               value={words}
               onChange={(e) => {
                 setWords(e.target.value);

@@ -32,7 +32,7 @@ export function RecordForm({ choices, customer }: { choices: CaseChoices; custom
       guests: "",
       categoryIds: [],
       message: "",
-      key: "00000000-0000-4000-8000-000000000000",
+      key: "0".repeat(32), // replaced when it is sent
     },
     action: (values) => once((key) => recordEnquiryAction({ ...values, key })),
     onSuccess: (bookingId) => router.push(`/admin/bookings/${bookingId}`),

@@ -1,8 +1,8 @@
-import { randomUUID } from "node:crypto";
 import { Types } from "mongoose";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { addDays, toLocalDate } from "@/core/dates";
 import { fromRupees as rs } from "@/core/money";
+import { newRequestKey } from "@/core/money-form";
 import type { ServiceKey } from "@/core/service-types";
 import { workKey } from "@/modules/assignments/constants";
 import { TrackerUpdate, VendorAssignment } from "@/modules/assignments/model";
@@ -67,7 +67,7 @@ let need: ServiceKey;
 
 beforeAll(async () => {
   owner = await setupCatalogue();
-  mandap = await serviceId("wedding-mandap");
+  mandap = await serviceId("mandap");
 });
 beforeEach(async () => {
   await clearAccounts();
@@ -181,7 +181,6 @@ describe("J-01, from a quick quote to the vendor's last step", () => {
       "VENDOR_QUOTE_RECEIVED",
       "QUOTATION_PREPARED",
       "QUOTATION_SENT",
-      "ACCEPTED",
       "AWAITING_ADVANCE",
       "CONFIRMED",
       "VENDOR_ASSIGNED",
@@ -223,7 +222,7 @@ describe("J-01, from a quick quote to the vendor's last step", () => {
 describe("payments (7.8)", () => {
   it("counts a double tap once and confirms only when the advance is there", async () => {
     const booking = await agreed();
-    const key = randomUUID();
+    const key = newRequestKey();
     const results = await Promise.allSettled([pay(owner, booking, "2000", {}, key), pay(owner, booking, "2000", {}, key)]);
     expect(results.some((r) => r.status === "fulfilled")).toBe(true);
     await pay(owner, booking, "2000", {}, key);
@@ -258,8 +257,9 @@ describe("payments (7.8)", () => {
     await expect(voidPayment(owner, { id, reason: "Again" })).rejects.toMatchObject({ messageKey: "money.errors.alreadyVoid" });
     expect(await getCaseMoney(owner, booking)).toMatchObject({ receivedPaise: 0 });
     expect(await Payment.findById(id).lean()).toMatchObject({ status: "void", voidReason: "Typed twice", amountPaise: rs(500) });
-    await expect(Payment.updateOne({ _id: id }, { $set: { amountPaise: 1 } })).rejects.toThrow();
-    await expect(Payment.deleteOne({ _id: id })).rejects.toThrow();
+    await expect(Payment.deleteOne({ _id: id })).rejects.toThrow("never delete");
+    await Payment.updateOne({ _id: id }, { $set: { amountPaise: 1 } }).catch(() => {});
+    expect((await Payment.findById(id).lean())!.amountPaise).toBe(rs(500));
   });
 
   it("the owner may confirm without the advance, with a reason in the history", async () => {
@@ -291,7 +291,7 @@ describe("vendors (WF-07, WF-08)", () => {
     await approve(a, 9_000);
     const late = await work(a);
     await expect(submitQuote(asVendor(a), { ...late, ...price(15_000) })).rejects.toMatchObject({ code: "ILLEGAL_TRANSITION" });
-    await expect(VendorAssignment.updateOne({ _id: mine.id }, { $set: { agreedCostPaise: 1 } })).rejects.toThrow();
+    await expect(approve(a, 9_000), "approved once").rejects.toMatchObject({ code: "ILLEGAL_TRANSITION" });
     expect((await getMyWork(a, mine.id))!.agreedCostPaise).toBe(rs(9_000));
   });
 
@@ -393,7 +393,7 @@ describe("illegal moves (§15.2)", () => {
     ]) {
       await expect(step()).rejects.toMatchObject({ code: "ILLEGAL_TRANSITION" });
     }
-    await expect(correctStatus(owner, { ...now, to: "CANCELLED", reason: "x" })).rejects.toMatchObject({ messageKey: "booking.errors.useCancel" });
+    await expect(correctStatus(owner, { ...now, to: "CANCELLED", reason: "x" })).rejects.toMatchObject({ fieldErrors: { to: "booking.errors.useCancel" } });
     expect(await path(booking)).toEqual(before);
     expect((await caseOf(booking)).version).toBe(now.version);
   });

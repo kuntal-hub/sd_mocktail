@@ -1,10 +1,10 @@
-import { randomUUID } from "node:crypto";
 import { Types } from "mongoose";
 import type { ReactElement } from "react";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { GET, POST } from "@/app/api/cron/daily/route";
 import PrintQuotationPage from "@/app/print/quotation/[revisionId]/page";
 import { addDays, toLocalDate } from "@/core/dates";
+import { newRequestKey } from "@/core/money-form";
 import { workKey } from "@/modules/assignments/constants";
 import * as assignmentActions from "@/modules/assignments/actions";
 import { VendorAssignment } from "@/modules/assignments/model";
@@ -47,7 +47,7 @@ import { rule, serviceId, servicePrice, setupCatalogue, type TestOwner } from ".
 /** SEC-01 to SEC-03, VEN-08, QT-04: who may do what with a booking, and what each of them receives. */
 const state = vi.hoisted(() => ({ headers: new Headers(), cronSecret: null as string | null }));
 vi.mock("@/lib/env", async (original) => {
-  const real = await original<typeof import("@/lib/env")>();
+  const real = await original<{ getEnv: () => object }>();
   return { ...real, getEnv: () => ({ ...real.getEnv(), cronSecret: state.cronSecret }) };
 });
 vi.mock("next/headers", () => ({
@@ -97,7 +97,7 @@ const OWNER_INPUT: Record<string, unknown[]> = {
   saveDraftAction: [{ revisionId: id, version: 0, input: DRAFT }],
   discardDraftAction: [id, 0],
   sendDraftAction: [{ revisionId: id, version: 0, expectedTotalPaise: 1 }],
-  recordPaymentAction: [randomUUID(), { ...payment(id, "1"), amount: "1" }],
+  recordPaymentAction: [newRequestKey(), payment(id, "1")],
   voidPaymentAction: [{ id, reason: "x" }],
   requestQuotesAction: [{ bookingId: id, vendorIds: [id], serviceKeys: ["catering"], message: "" }],
   decideQuoteAction: [{ ...booking, decision: "approve", expectedPaise: 1 }],
@@ -131,7 +131,7 @@ let me: TestCustomer;
 
 beforeAll(async () => {
   owner = await setupCatalogue();
-  mandap = await serviceId("wedding-mandap");
+  mandap = await serviceId("mandap");
 });
 beforeEach(async () => {
   await clearAccounts();
@@ -226,7 +226,7 @@ describe("what each person receives", () => {
       checkDate(me, addDays(today, 60)),
     ]);
     expect(sent[1]).toMatchObject({ receivedPaise: 8_000_00, progress: [{ step: "decoration_completed" }] });
-    expect(sent[3]?.quotation.document.totals.totalPaise).toBe(22_500_00);
+    expect(sent[3]?.quotation.document.totals.totalPaise).toBe(23_000_00);
     expect(forbiddenIn(sent, { planted: [...PLANTED, "RIVAL-VENDOR", "Test Flowers"] })).toEqual([]);
     const messages = [
       ...(await Notification.find({ recipientUserId: me.userId }).lean()).map((n) => n.params),
@@ -244,7 +244,7 @@ describe("what each person receives", () => {
     const sent = await Promise.all([listMyWork(vendor), getMyWork(vendor, job), getWorkFigures(vendor)]);
     expect(sent[1]).toMatchObject({ customer: "Test", customerPhone: null, agreedCostPaise: 9_877_00 });
     // Their own agreed cost is theirs to see.
-    const theirs = ["2000000", "2250000", "20,000", "22,500", "800000", "RIVAL-VENDOR", "OWNER-NOTE", "OVERRIDE-NOTE", "COST-NOTE", "Test Customer", me.email, "9830012345"];
+    const theirs = ["2000000", "2300000", "20,000", "23,000", "800000", "RIVAL-VENDOR", "OWNER-NOTE", "OVERRIDE-NOTE", "COST-NOTE", "Test Customer", me.email, "9830012345"];
     expect(forbiddenIn(sent, { planted: theirs, allow: ["agreedCostPaise"] })).toEqual([]);
     const messages = [
       ...(await Notification.find({ recipientUserId: vendor.userId }).lean()).map((n) => n.params),

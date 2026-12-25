@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import type { Types } from "mongoose";
 import { addDays, toLocalDate } from "@/core/dates";
+import { newRequestKey } from "@/core/money-form";
 import type { ServiceKey } from "@/core/service-types";
 import type { BusinessContext } from "@/lib/db/scoped";
 import { TrackerUpdate, VendorAssignment } from "@/modules/assignments/model";
@@ -35,6 +36,9 @@ export async function clearBookings(): Promise<void> {
   for (const m of MODELS) await m.collection.deleteMany({});
 }
 
+/** The category of the "mandap" service, which the tests give a price. */
+const decoration = <C extends { slug: string }>(categories: C[]): C => categories.find((c) => c.slug === "decoration")!;
+
 export type TestCustomer = TestOwner & { customerId: Types.ObjectId; email: string };
 export async function newCustomer(ctx: BusinessContext): Promise<TestCustomer> {
   const { userId, email } = await registerCustomer(ctx);
@@ -57,7 +61,7 @@ export async function quickQuote(me: TestCustomer, over: object = {}): Promise<s
   await submitQuickQuote(
     me,
     quickQuoteForm.parse({
-      eventType: eventTypes[0]!.slug, date: EVENT_DAY, place: "Salt Lake, Kolkata", guests: "80", services: [categories[0]!.slug],
+      eventType: eventTypes[0]!.slug, date: EVENT_DAY, place: "Salt Lake, Kolkata", guests: "80", services: [decoration(categories).slug],
       service: "", theme: "", dishes: [], message: "", name: "Test Customer", phone: "9830012345", email: "", locale: "en",
       website: "", elapsedMs: 9000, key: randomUUID(), ...over,
     }),
@@ -73,7 +77,7 @@ export async function ownerCase(owner: TestOwner, me: TestCustomer, date = EVENT
     owner,
     ownerEnquiryForm.parse({
       customerId: me.customerId.toHexString(), name: "", phone: "", email: "", locale: "en", eventTypeId: eventTypes[0]!.id,
-      date, place: "Howrah", guests: "80", categoryIds: [categories[0]!.id], message: "", key: randomUUID(),
+      date, place: "Howrah", guests: "80", categoryIds: [decoration(categories).id], message: "", key: newRequestKey(),
     }),
   );
 }
@@ -93,10 +97,10 @@ export const accept = (me: TestCustomer, revisionId: string) =>
 
 export const payment = (bookingId: string, rupees: string, over: object = {}) =>
   paymentForm.parse({
-    bookingId, kind: "advance", amount: rupees, paidOn: toLocalDate(), method: "cash", reference: "", notes: "",
+    bookingId, kind: "advance", amount: Number(rupees) * 100, paidOn: toLocalDate(), method: "cash", reference: "", notes: "",
     sameReferenceOk: false, overpaymentOk: false, ...over,
   });
-export const pay = (owner: TestOwner, bookingId: string, rupees: string, over: object = {}, key: string = randomUUID()) =>
+export const pay = (owner: TestOwner, bookingId: string, rupees: string, over: object = {}, key: string = newRequestKey()) =>
   recordPayment(owner, key, payment(bookingId, rupees, over));
 
 export const ask = (owner: TestOwner, bookingId: string, vendors: TestVendor[], serviceKeys: ServiceKey[]) =>

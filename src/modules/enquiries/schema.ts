@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { isLocalDate, toLocalDate } from "@/core/dates";
+import { requestKey } from "@/core/money-form";
 import { emptyableText, objectIdString, optionalEmail, optionalPhoneIN, phoneIN, requiredText, wholeNumber } from "@/core/validation";
 import { PLATE_KEYS } from "./plate";
 
@@ -69,7 +70,7 @@ export const ownerEnquiryForm = z
     guests: wholeNumber(1, 100_000),
     categoryIds: z.array(objectIdString).min(1, "validation.chooseOne").max(30, "validation.tooLarge"),
     message: emptyableText(1500),
-    key: z.uuid("validation.invalid"),
+    key: requestKey,
   })
   .refine((v) => v.customerId !== "" || v.name !== "", { path: ["name"], message: "validation.required" })
   .refine((v) => v.customerId !== "" || v.phone !== "", { path: ["phone"], message: "validation.required" });

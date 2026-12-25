@@ -128,7 +128,7 @@ export default async function MyBookingPage({ params }: PageProps<"/[locale]/acc
                     </p>
                     <p className="whitespace-pre-line wrap-anywhere">{c.note}</p>
                     <p className="text-small text-charcoal-muted">
-                      {formatDate(new Date(c.at), locale, "long")}, {t(`changes.statuses.${c.status}`)}
+                      {`${formatDate(new Date(c.at), locale, "long")}, ${t(`changes.statuses.${c.status}`)}`}
                     </p>
                     {c.answer ? <p className="whitespace-pre-line wrap-anywhere">{t("changes.answer", { text: c.answer })}</p> : null}
                   </li>

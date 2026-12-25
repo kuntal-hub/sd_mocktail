@@ -1,4 +1,4 @@
-import { Types } from "mongoose";
+import type { Types } from "mongoose";
 import { AppError, notFound } from "@/core/errors";
 import { bookingFigures, isCancelled, received } from "@/core/finance";
 import { formatINR } from "@/core/money";
@@ -17,7 +17,7 @@ import { normalReference } from "./queries";
 import type { PaymentInput } from "./schema";
 
 type Owner = BusinessContext & { userId: Types.ObjectId };
-const asked = (field: string, name: string) => new AppError("VALIDATION", { fieldErrors: { [field]: `money.errors.${name}` } });
+const asked = (field: string, messageKey: string) => new AppError("VALIDATION", { fieldErrors: { [field]: messageKey } });
 
 /**
  * Money the owner has really received and checked (PAY-02, PAY-04). It gets its receipt number at
@@ -35,13 +35,13 @@ export async function recordPayment(owner: Owner, key: string, input: PaymentInp
       }
       const money = await loadBookingMoney(owner, booking);
       const due = bookingFigures(money).customerOutstandingPaise;
-      if (input.amount > due && !input.overpaymentOk) throw asked("overpaymentOk", "overpayment");
+      if (input.amount > due && !input.overpaymentOk) throw asked("overpaymentOk", "money.errors.overpayment");
       const reference = cleanText(input.reference) || null;
       const isUpi = input.method === "upi";
       const normal = reference ? normalReference(reference) || null : null;
       if (normal && !input.sameReferenceOk) {
         const again = await Payment.exists({ businessId: owner.businessId, upiRefNormalized: normal, status: { $in: ["verified", "awaiting_verification"] } });
-        if (again) throw asked("sameReferenceOk", "sameReference");
+        if (again) throw asked("sameReferenceOk", "money.errors.sameReference");
       }
       const { number } = await issueNumber(owner, "RC");
       const [payment] = await Payment.create([
@@ -79,7 +79,7 @@ export async function recordPayment(owner: Owner, key: string, input: PaymentInp
       });
       emails.push(...(await tellCustomer(owner, booking, "advanceReceived", { amount: formatINR(input.amount) })));
       const verified = received(money.payments) + input.amount;
-      if (booking.status !== "AWAITING_ADVANCE" || booking.advanceRequiredPaise == null || verified < booking.advanceRequiredPaise) return "";
+      if (booking.status !== "AWAITING_ADVANCE" || booking.advanceRequiredPaise == null || verified < booking.advanceRequiredPaise) return "recorded";
       emails.push(...(await confirmCase(owner, booking, { role: "owner", userId: owner.userId })).emails);
       return "confirmed";
     });
