@@ -1,3 +1,4 @@
+import { connection } from "next/server";
 import { toLocalDate } from "@/core/dates";
 import { CATERING_TYPES, type PricingConfig } from "@/core/pricing";
 import type { BusinessContext } from "@/lib/db/scoped";
@@ -44,6 +45,7 @@ export async function planChoices(ctx: BusinessContext, record: DraftRecord | nu
 /** What every builder page hands to the browser: selling prices, dishes and the open record. No costs. */
 export async function builderSetup(ctx: BusinessContext, record: DraftRecord | null) {
   const [config, dishes] = await Promise.all([getPublicPricingConfig(ctx), listPublicDishes(ctx)]);
+  await connection(); // "today" belongs to the visit, never to a page prepared ahead of it
   return {
     today: toLocalDate(),
     config,

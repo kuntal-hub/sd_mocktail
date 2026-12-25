@@ -17,7 +17,7 @@ export const dishName = (slug: string, locale: AppLocale) => SEED_DISHES.find((d
 export function builderPage(page: Page, locale: AppLocale) {
   const t = builderText(locale);
   const wide = (page.viewportSize()?.width ?? 0) >= 1280;
-  const tab = (at: 0 | 1) => page.getByRole("group", { name: t.menu.tabs }).getByRole("radio").nth(at);
+  const tab = (at: 0 | 1) => page.getByRole("radiogroup", { name: t.menu.tabs }).getByRole("radio").nth(at);
   const show = async (part: "dishes" | "plan") => {
     if (!wide) await tab(part === "dishes" ? 0 : 1).click();
   };

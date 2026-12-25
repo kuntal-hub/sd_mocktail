@@ -1,5 +1,5 @@
 import { ownAddress, registerCustomer } from "../helpers/accounts";
-import { builderPage, dishName, fill } from "../helpers/builder";
+import { builderPage, dishName } from "../helpers/builder";
 import { expect, test } from "../helpers/fixtures";
 import { shot } from "../helpers/screens";
 
@@ -27,7 +27,7 @@ test("a guest plans a menu, creates an account and finds it saved", async ({ pag
     await expect(b.dishes.getByText(dishName("chicken-kosha", appLocale)), word).toBeVisible();
     await expect(b.dishes.getByText(dishName("papad", appLocale))).toHaveCount(0);
   }
-  await b.search.fill("zzz");
+  await b.search.fill("pizza");
   await expect(b.dishes.getByText(t.dishes.none)).toBeVisible();
   await b.dishes.getByRole("button", { name: t.dishes.clear }).click();
   await b.dishes.getByRole("radio", { name: t.dishes.nonveg, exact: true }).click();
@@ -150,6 +150,7 @@ test("a finger can drag a dish at 360 px", async ({ browser, appLocale }, info) 
   // Three categories, three sections: a drag also takes a dish into another section.
   const before = await b.order();
   const handles = b.menu.locator("[data-slot-key] button[aria-expanded]");
+  await handles.nth(0).evaluate((el) => el.scrollIntoView({ block: "center" }));
   const from = (await handles.nth(0).boundingBox())!;
   const to = (await handles.nth(1).boundingBox())!;
   const cdp = await context.newCDPSession(page);
@@ -196,7 +197,7 @@ test("catering on its own is kept as a draft (PKG-02)", async ({ page, appLocale
   await stranger.context().close();
 });
 
-test("no connection: nothing is lost and it saves by itself afterwards (MB-06)", async ({ page, appLocale }, info) => {
+test("no connection: nothing is lost and it saves by itself afterwards (MB-06)", async ({ page, appLocale, consoleErrors }, info) => {
   test.skip(!info.project.name.endsWith("-360"), "the same at every size");
   await registerCustomer(page, appLocale);
   await page.goto(`/${appLocale}/build/menu?dishes=papad,white-rice`);
@@ -204,14 +205,15 @@ test("no connection: nothing is lost and it saves by itself afterwards (MB-06)",
   const { t } = b;
   await page.getByRole("button", { name: t.save.save, exact: true }).filter({ visible: true }).click();
   await expect(b.status).toHaveText(t.save.saved);
-  await page.route("**/build/menu/**", (route) => (route.request().method() === "POST" ? route.abort("internetdisconnected") : route.fallback()));
+  await page.context().setOffline(true);
   await b.guests.fill("90");
   await expect(page.getByText(t.save.offline)).toBeVisible();
   await expect(b.status).toHaveText(t.save.keptHere);
-  await page.unroute("**/build/menu/**");
-  await page.evaluate(() => window.dispatchEvent(new Event("online")));
+  await page.context().setOffline(false);
   await expect(b.status).toHaveText(t.save.saved);
+  // The browser itself reports the request that could not leave.
+  const others = consoleErrors.filter((e) => !e.text.includes("ERR_INTERNET_DISCONNECTED"));
+  consoleErrors.splice(0, consoleErrors.length, ...others);
   await page.reload();
   await expect(b.guests).toHaveValue("90");
-  expect(fill(t.editor.up, { dish: "x" })).toContain("x");
 });

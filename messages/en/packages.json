@@ -1,7 +1,5 @@
 {
   "errors": {
-    "guestsOutside": "The number of guests the base price is for must fit.",
-    "emptyMenu": "Add dishes first. A package on the website needs a menu.",
     "gone": "This package is no longer offered."
   },
   "title": "Make this package yours",
