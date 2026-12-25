@@ -60,7 +60,7 @@ test("a vendor fills in days, rates, areas and photos, and the owner decides", a
   await day(9).click();
   await day(11).click();
   await page.getByRole("button", { name: t.calendar.setBlocked, exact: true }).click();
-  await expect(page.getByRole("status")).toContainText(t.calendar.blocked);
+  await expect(page.locator("p[role=status]")).toContainText(t.calendar.blocked);
   await day(14).click();
   await page.getByRole("button", { name: t.calendar.setAvailable, exact: true }).click();
   await expect(day(14)).toHaveAccessibleName(new RegExp(t.calendar.available));
