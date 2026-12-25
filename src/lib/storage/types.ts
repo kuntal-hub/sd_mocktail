@@ -26,6 +26,8 @@ export interface StorageProvider {
   /** Expiring URL for a private file, such as a vendor document or payment proof (SEC-07). */
   signedUrl(key: string, expiresInSeconds: number): Promise<string>;
   delete(key: string, visibility: Visibility): Promise<void>;
+  /** The whole stored file, for making the website's own copies of a photo; null when it is not there. */
+  read(key: string, visibility: Visibility): Promise<Uint8Array | null>;
   /** Lets the browser send one file straight to storage, to this key only (§3.3, SEC-07). */
   createUpload(request: UploadRequest): Promise<UploadTicket>;
   /** Size and real type of a stored file, read from storage itself; null when it is not there. */

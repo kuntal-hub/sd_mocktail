@@ -20,12 +20,31 @@ const mediaAssetSchema = new Schema(
     ownerId: { type: Schema.Types.ObjectId, required: true },
     purpose: { type: String, enum: MEDIA_PURPOSE_KEYS, required: true },
     status: { type: String, enum: ["pending", "ready"], required: true, default: "pending" },
+    /** Pictures only: the website's own copies, smallest first. `key` is then the largest WebP. */
+    width: { type: Number, default: null },
+    height: { type: Number, default: null },
+    blurDataUrl: { type: String, default: null },
+    variants: {
+      type: [
+        {
+          _id: false,
+          key: { type: String, required: true },
+          contentType: { type: String, enum: ["image/avif", "image/webp"], required: true },
+          width: { type: Number, required: true },
+          bytes: { type: Number, required: true },
+        },
+      ],
+      default: [],
+    },
+    /** SHA-256 of the original file, so the same photo is never added twice. */
+    contentHash: { type: String, default: null },
   },
   { collection: "mediaAssets" },
 );
 mediaAssetSchema.plugin(basePlugin);
 mediaAssetSchema.index({ businessId: 1, ownerKind: 1, ownerId: 1, purpose: 1 });
 mediaAssetSchema.index({ status: 1, createdAt: 1 });
+mediaAssetSchema.index({ businessId: 1, contentHash: 1 });
 
 export type MediaAssetDoc = InferSchemaType<typeof mediaAssetSchema> & BaseFields;
 export const MediaAsset = defineModel<MediaAssetDoc>("MediaAsset", mediaAssetSchema);

@@ -72,6 +72,14 @@ export function createLocalProvider(options: { root?: string; secret: string; ba
     async delete(key: string, visibility: Visibility): Promise<void> {
       await rm(localFilePath(root, key, visibility), { force: true });
     },
+    async read(key: string, visibility: Visibility): Promise<Uint8Array | null> {
+      try {
+        return new Uint8Array(await readFile(localFilePath(root, key, visibility)));
+      } catch (error) {
+        if ((error as NodeJS.ErrnoException).code === "ENOENT") return null;
+        throw error;
+      }
+    },
     async createUpload({ key, visibility, maxBytes }: UploadRequest): Promise<UploadTicket> {
       assertValidStorageKey(key);
       const exp = Math.floor(Date.now() / 1000) + UPLOAD_SECONDS;

@@ -52,8 +52,8 @@ export async function POST(request: NextRequest, ctx: RouteContext<"/api/dev-sto
   const env = getEnv();
   const key = (await ctx.params).key.join("/");
   if (env.storage.provider !== "local" || !isValidStorageKey(key)) return refuse(404);
-  // The form around the file is small; anything much larger than the largest allowed file is not read.
-  if (Number(request.headers.get("content-length") ?? Infinity) > 12_000_000) return refuse(413);
+  // The form around the file is small; anything much larger than the largest allowed file (a video) is not read.
+  if (Number(request.headers.get("content-length") ?? Infinity) > 102_000_000) return refuse(413);
 
   const form = await request.formData().catch(() => null);
   const field = (name: string) => String(form?.get(name) ?? "");
