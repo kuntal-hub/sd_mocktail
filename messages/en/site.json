@@ -160,6 +160,7 @@
     "lead": "Choose what you need. Each service can be booked alone or with others.",
     "search": "Search services",
     "go": "Search",
+    "serviceDescription": "{name} for your wedding, birthday, annaprashan or company event. Ask for a quotation.",
     "single": "Book just one thing",
     "singleLead": "These can also be asked for by themselves.",
     "filter": "Kind of service",

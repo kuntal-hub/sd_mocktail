@@ -58,7 +58,9 @@ const pages = readdirSync(path.join(NEXT, "server/app"), { recursive: true, enco
     const scope = {};
     new Function("globalThis", readFileSync(path.join(NEXT, "server/app", file), "utf8"))(scope);
     const [name, manifest] = Object.entries(scope.__RSC_MANIFEST)[0];
-    const first = new Set([...shared, ...Object.values(manifest.entryJSFiles ?? {}).flat().map(clean).filter(isScript)]);
+    // The "not found" screens are listed with every page, but a page that exists does not load them.
+    const entries = Object.entries(manifest.entryJSFiles ?? {}).filter(([entry]) => !entry.endsWith("not-found"));
+    const first = new Set([...shared, ...entries.flatMap(([, files]) => files).map(clean).filter(isScript)]);
     // Client parts of the page that are not in its first files still belong to it.
     const all = new Set([...first, ...Object.values(manifest.clientModules ?? {}).flatMap((m) => m.chunks ?? []).filter((c) => typeof c === "string").map(clean).filter(isScript)]);
     return { name, first, all: reachable(all) };

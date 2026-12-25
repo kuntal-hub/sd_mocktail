@@ -3,6 +3,7 @@ import { connection } from "next/server";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { AreaMessages } from "@/components/area-messages";
+import { AppProviders } from "@/components/providers";
 import { LanguageSwitch } from "@/components/ui/language-switch";
 import { Skeleton } from "@/components/ui/skeleton";
 import { addDays, toLocalDate } from "@/core/dates";
@@ -49,7 +50,9 @@ export default async function ComponentGalleryPage() {
       </header>
       <Suspense fallback={<Skeleton className="h-[60vh] w-full" />}>
         <AreaMessages only={["dev"]}>
-          <GalleryWithToday />
+          <AppProviders>
+            <GalleryWithToday />
+          </AppProviders>
         </AreaMessages>
       </Suspense>
     </main>

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getLocale } from "next-intl/server";
 import { AreaMessages } from "@/components/area-messages";
 import { PanelShell } from "@/components/panel/panel-shell";
+import { AppProviders } from "@/components/providers";
 import { vendorPage } from "@/lib/auth/page-guards";
 import { brandName, getBrand } from "@/modules/business/queries";
 import { NotificationBell } from "@/modules/notifications/components/bell";
@@ -23,7 +24,7 @@ export default async function VendorLayout({ children }: { children: React.React
         locked={locked}
         actions={locked ? null : <NotificationBell initial={unread} href={`/${locale}/vendor/notifications`} />}
       >
-        {children}
+        <AppProviders>{children}</AppProviders>
       </PanelShell>
     </AreaMessages>
   );

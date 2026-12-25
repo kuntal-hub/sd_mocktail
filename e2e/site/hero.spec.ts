@@ -20,7 +20,18 @@ const allowSlowDrawing = (page: Page) =>
     HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, type: string, options?: object) {
       return original.call(this, type, { ...options, failIfMajorPerformanceCaveat: false, preserveDrawingBuffer: true });
     } as typeof original;
+    // A test computer may draw with its processor; let it pass for a graphics chip here.
+    const read = WebGL2RenderingContext.prototype.getParameter;
+    WebGL2RenderingContext.prototype.getParameter = function (name: number) {
+      const value = read.call(this, name) as unknown;
+      return typeof value === "string" && /swiftshader|llvmpipe|software|basic render/i.test(value) ? "Test chip" : value;
+    };
   });
+/** The 3D code waits for a first sign of the visitor. */
+const move = async (page: Page) => {
+  await page.mouse.move(200, 300);
+  await page.mouse.move(260, 340);
+};
 
 const threeFiles = (page: Page) => {
   const files: string[] = [];
@@ -40,7 +51,11 @@ test("draws the glass in 3D on a device that can", async ({ page, gotoLocale }, 
   test.skip(info.project.name !== "en-1440", "one size is enough for drawing");
   test.setTimeout(120_000);
   await allowSlowDrawing(page);
+  const files = threeFiles(page);
   await gotoLocale("/");
+  await page.waitForTimeout(1500);
+  expect(files, "nothing is fetched before the visitor moves").toEqual([]);
+  await move(page);
   await expect(hero(page)).toHaveAttribute("data-hero-glass", "3d", { timeout: 60_000 });
   await page.waitForTimeout(1500);
   await page.screenshot({ path: "e2e/.screenshots/hero-3d.png" });
@@ -60,6 +75,7 @@ test("keeps the still picture without a graphics chip, and never fetches the 3D 
   const files = threeFiles(page);
   await noGraphicsChip(page);
   await gotoLocale("/");
+  await move(page);
   await page.waitForTimeout(3000);
   await expect(hero(page)).toHaveAttribute("data-hero-glass", "still");
   await expect(hero(page).locator("canvas")).toHaveCount(0);
@@ -72,6 +88,7 @@ test("keeps the still picture for reduced motion and for data saver", async ({ p
   await allowSlowDrawing(page);
   await page.emulateMedia({ reducedMotion: "reduce" });
   await gotoLocale("/");
+  await move(page);
   await page.waitForTimeout(2500);
   await expect(hero(page)).toHaveAttribute("data-hero-glass", "still");
   await page.screenshot({ path: `e2e/.screenshots/hero-reduced-motion-${info.project.name}.png` });

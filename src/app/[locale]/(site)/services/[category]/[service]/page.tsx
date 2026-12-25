@@ -23,11 +23,12 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/services
   const locale = lang as Locale;
   const service = await getPublicService(await siteContext(), category, slug);
   if (!service) return {};
+  const t = await getTranslations("site.services");
   return pageMetadata({
     locale,
     path: `/services/${category}/${slug}`,
     title: service.name[locale],
-    description: service.description[locale] || service.name[locale],
+    description: service.description[locale] || t("serviceDescription", { name: service.name[locale] }),
     image: service.imageUrl ? { url: service.imageUrl } : null,
   });
 }

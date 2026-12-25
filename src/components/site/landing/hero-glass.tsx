@@ -11,13 +11,19 @@ interface Navigator3d extends Navigator {
   deviceMemory?: number;
 }
 
+/** Names of renderers that draw with the processor: the page would stutter for the sake of an ornament. */
+const NO_CHIP = /swiftshader|llvmpipe|software|basic render/i;
+
 /** Only devices that can draw it well: WebGL 2 on a real graphics chip, enough memory, no data saver. */
 function canDraw3d(): boolean {
   const nav = navigator as Navigator3d;
   if (nav.connection?.saveData || (nav.deviceMemory ?? 8) < 4) return false;
   const gl = document.createElement("canvas").getContext("webgl2", { failIfMajorPerformanceCaveat: true });
-  gl?.getExtension("WEBGL_lose_context")?.loseContext();
-  return Boolean(gl);
+  if (!gl) return false;
+  const info = gl.getExtension("WEBGL_debug_renderer_info");
+  const renderer = String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER));
+  gl.getExtension("WEBGL_lose_context")?.loseContext();
+  return !NO_CHIP.test(renderer);
 }
 
 /** A lost graphics chip or a failed download leaves the still picture in place. */
@@ -31,8 +37,9 @@ class KeepStill extends React.Component<{ children: React.ReactNode }, { failed:
 
 /**
  * The still picture (`children`, in the server HTML) and, on devices that suit it, the 3D glass over
- * it. The 3D code is fetched after the page has loaded and the browser is idle, never for reduced
- * motion, and it stops drawing off screen and in a hidden tab (ANIM-05, MOT-09).
+ * it. The glass answers to scrolling and to the pointer, so its code is fetched only when the visitor
+ * first moves, touches or scrolls: reading the page never waits for it. Never for reduced motion, and
+ * it stops drawing off screen and in a hidden tab (ANIM-05, MOT-09).
  */
 export function HeroGlass({ children, className }: { children: React.ReactNode; className?: string }) {
   const box = React.useRef<HTMLDivElement>(null);
@@ -46,12 +53,16 @@ export function HeroGlass({ children, className }: { children: React.ReactNode; 
     if (reduced) return;
     let ended = false;
     const idle = window.requestIdleCallback ?? ((run: () => void) => window.setTimeout(run, 1200));
-    const plan = () => idle(() => !ended && canDraw3d() && setWanted(true));
-    if (document.readyState === "complete") plan();
-    else window.addEventListener("load", plan, { once: true });
+    const signs = ["pointermove", "pointerdown", "touchstart", "scroll", "keydown"] as const;
+    const stop = () => signs.forEach((s) => window.removeEventListener(s, start));
+    const start = () => {
+      stop();
+      idle(() => !ended && canDraw3d() && setWanted(true));
+    };
+    for (const s of signs) window.addEventListener(s, start, { passive: true });
     return () => {
       ended = true;
-      window.removeEventListener("load", plan);
+      stop();
     };
   }, [reduced]);
 
