@@ -61,13 +61,16 @@ export interface PublicServicePrice {
   unit: PriceUnit;
   /** The owner's own word for the unit ("table", "vehicle"); "" when none. */
   unitLabel: Text2;
+  /** The price depends on the quantity, the guests or an agreement, so show it as "From". */
+  startsAt: boolean;
 }
 
 export interface PublicServiceDetail extends PublicService {
   details: Text2;
   imageUrls: string[];
   includedItems: Text2[];
-  additionalOptions: { key: string; name: Text2; price: PriceView }[];
+  /** Extras that can be added to the service, each with its own price. */
+  additionalOptions: PublicServicePrice[];
   availabilityNote: Text2;
   /** Areas the service is limited to; empty means no limit is stated. */
   zones: { slug: string; name: Text2 }[];

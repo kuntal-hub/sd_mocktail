@@ -3,7 +3,7 @@ import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { SERVICE_KEYS } from "@/core/service-types";
 import type { BusinessContext } from "@/lib/db/scoped";
 import { ADD_ON_KINDS } from "@/modules/catalog/constants";
-import { EventType, Service, ServiceCategory } from "@/modules/catalog/model";
+import { EventType, Service, ServiceCategory, ServicePricingRule } from "@/modules/catalog/model";
 import {
   getPublicService,
   listEventTypes,
@@ -46,7 +46,7 @@ describe("starting data (SRV-01, SRV-03, PKG-01)", () => {
     const services = await listPublicServices(ctx);
     expect(new Set(services.map((s) => s.addOnKind))).toEqual(new Set(ADD_ON_KINDS));
     expect(services.every((s) => s.fromPrice.status === "ON_REQUEST")).toBe(true);
-    expect(await Service.countDocuments({ publicFromPricePaise: { $ne: null } })).toBe(0);
+    expect(await ServicePricingRule.countDocuments({})).toBe(0);
   });
 
   it("adds nothing the second time and keeps what the owner changed or archived", async () => {

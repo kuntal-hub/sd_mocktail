@@ -1,0 +1,59 @@
+{
+  "cateringTypes": {
+    "FOOD_ONLY": "Food only",
+    "SERVING_ONLY": "Serving only",
+    "FOOD_SERVING": "Food and serving",
+    "COMPLETE": "Complete catering"
+  },
+  "components": {
+    "serving_staff": "Serving staff",
+    "buffet_setup": "Buffet setup",
+    "buffet_management": "Buffet management",
+    "plate_distribution": "Plate distribution",
+    "water_service": "Water service",
+    "table_service": "Table service",
+    "utensils_crockery": "Plates and utensils",
+    "transport": "Transport",
+    "cleanup": "Cleaning up",
+    "additional_counters": "Extra counters",
+    "catering_management": "Catering manager"
+  },
+  "lines": {
+    "food": "Food",
+    "premium": "Premium dish",
+    "serving": "Serving",
+    "component": "Extra",
+    "counter": "Live counter",
+    "service": "Service",
+    "service_extra": "Additional charge",
+    "transport": "Transport",
+    "owner_line": "Additional charge",
+    "discount": "Discount",
+    "owner_discount": "Special discount",
+    "tax": "Tax",
+    "rounding": "Rounding",
+    "floor": "Adjustment to zero",
+    "package_base": "Original base price",
+    "package_menu": "Menu price difference",
+    "package_premium": "Upgrade: premium dishes",
+    "package_type": "Upgrade: catering type",
+    "package_guests": "Change in number of guests",
+    "package_added": "Added service",
+    "package_removed": "Removed service",
+    "package_quantity": "Change in quantity"
+  },
+  "errors": {
+    "dateOrder": "The last day cannot be before the first day.",
+    "maxBelowMin": "This must not be smaller than the lowest number.",
+    "rangeOrder": "This must be at least the “from” number of this row.",
+    "rangeFit": "This row must start right after the row above it.",
+    "rangeOpen": "Only the last row may be left open (“and more”).",
+    "categoryInUse": "This category still has something in it. Move or archive that first.",
+    "defaultNeeded": "One price has to be the main price. Choose another one as the main price instead.",
+    "nothingToPublish": "Fill in the English name first.",
+    "dishTwice": "The same dish is in this place twice.",
+    "oneDish": "Choose one dish here.",
+    "twoDishes": "Choose at least two dishes, or change the kind of place.",
+    "noChoice": "Nothing is chosen yet."
+  }
+}
