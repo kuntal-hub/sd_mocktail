@@ -1,4 +1,5 @@
 import { Types } from "mongoose";
+import type { MenuForCard } from "@/core/designs";
 import type { CateringType } from "@/core/pricing";
 import { connectDb } from "@/lib/db/mongoose";
 import { publicCache } from "@/lib/db/public-cache";
@@ -166,4 +167,11 @@ export async function getSharedMenu(ctx: BusinessContext, id: Types.ObjectId): P
         .filter((place) => place.length > 0),
     })),
   };
+}
+
+/** One of the customer's own menus, for the words of a printed menu card (MENU-07). */
+export async function getMenuForCard(customer: CustomerContext, id: string): Promise<MenuForCard | null> {
+  if (!(await getSavedMenu(customer, id))) return null;
+  const menu = await getSharedMenu(customer, new Types.ObjectId(id));
+  return menu && { courses: menu.sections.map((s) => ({ name: s.title, dishes: s.places.flat().map((name) => ({ name })) })) };
 }

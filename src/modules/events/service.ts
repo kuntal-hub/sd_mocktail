@@ -107,3 +107,8 @@ export async function deletePlanDraft(customer: Customer, id: string): Promise<v
   if (!(await ownDraft(customer, null, { _id: id }))) throw notFound();
   await changeOwnDraft(EventPlan, customer, id, { archivedAt: new Date(), status: "archived" });
 }
+
+/** When a customer's personal details are removed (SEC-12): plans that were never sent. Works inside the caller's transaction. */
+export async function forgetPlanDrafts(ctx: BusinessContext, customerId: Types.ObjectId): Promise<void> {
+  await EventPlan.deleteMany({ businessId: ctx.businessId, customerId, status: { $in: ["draft", "archived"] } });
+}

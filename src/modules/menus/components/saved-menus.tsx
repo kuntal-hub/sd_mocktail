@@ -83,6 +83,11 @@ function MenuCard({ menu }: { menu: SavedMenuRow }) {
             {t("share.button")}
           </Link>
         </Button>
+        <Button asChild variant="quiet" size="sm" className="px-2.5">
+          <Link href={`/account/designs/menu-cards/new?menu=${menu.id}`} aria-label={`${t("list.card")}: ${name}`}>
+            {t("list.card")}
+          </Link>
+        </Button>
         <Rename id={menu.id} name={menu.name} />
         <Button variant="quiet" size="sm" className="px-2.5" loading={busy} onClick={copy}>
           {t("list.duplicate")}

@@ -14,6 +14,8 @@ import { SharedDesign } from "@/modules/designs/components/shared-design";
 import { designPrintPath } from "@/modules/designs/paths";
 import { getSharedDesign } from "@/modules/designs/queries";
 import { cardDictionary, lookOf } from "@/modules/designs/texts";
+import { SharedMenu } from "@/modules/menus/components/shared-menu";
+import { getSharedMenu } from "@/modules/menus/queries";
 import { RecordOpened } from "@/modules/shares/components/record-opened";
 import { findShare } from "@/modules/shares/queries";
 
@@ -28,10 +30,14 @@ export async function generateMetadata(): Promise<Metadata> {
 type View = (ctx: BusinessContext, id: Types.ObjectId, token: string) => Promise<React.ReactNode | null>;
 
 /**
- * What each kind of link shows; null when the thing itself is gone. A menu, a quotation and an event
- * (Phases 5 to 9) join here with a view of their own; until then no link of those kinds can be made.
+ * What each kind of link shows; null when the thing itself is gone. A quotation and an event
+ * (Phases 7 to 9) join here with a view of their own; until then no link of those kinds can be made.
  */
 const VIEWS: Partial<Record<ShareKind, View>> = {
+  async menu(ctx, id) {
+    const menu = await getSharedMenu(ctx, id);
+    return menu && <SharedMenu menu={menu} />;
+  },
   async design(ctx, id, token) {
     const shared = await getSharedDesign(ctx, id);
     if (!shared) return null;

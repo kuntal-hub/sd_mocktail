@@ -1,3 +1,5 @@
+import share_bn from "../../messages/bn/share.json";
+import share_en from "../../messages/en/share.json";
 import { ownAddress, registerCustomer } from "../helpers/accounts";
 import { builderPage, dishName } from "../helpers/builder";
 import { expect, test } from "../helpers/fixtures";
@@ -90,6 +92,30 @@ test("a guest plans a menu, creates an account and finds it saved", async ({ pag
   await page.getByRole("dialog").getByRole("button", { name: t.list.rename }).click();
   await expect(page.getByRole("heading", { name: "Aiburobhat" })).toBeVisible();
   await shot(page, info, "account-menus");
+
+  // A private link shows the dishes to somebody without an account, and stops when it is stopped (MB-07).
+  const share = appLocale === "bn" ? share_bn : share_en;
+  await page.getByRole("link", { name: `${t.share.button}: Aiburobhat` }).click();
+  await page.getByRole("button", { name: share.create }).click();
+  const url = await page.getByRole("textbox", { name: share.link }).inputValue();
+  await shot(page, info, "account-menu-share");
+  const guest = await (await page.context().browser()!.newContext({ viewport: page.viewportSize() })).newPage();
+  await ownAddress(guest);
+  await guest.goto(url);
+  await expect(guest.getByText(dishName("mutton-kosha", appLocale))).toBeVisible();
+  await expect(guest.getByText("₹")).toHaveCount(0);
+  await shot(guest, info, "shared-menu");
+  await page.getByRole("button", { name: share.stop }).first().click();
+  await page.getByRole("alertdialog").getByRole("button", { name: share.stop }).click();
+  await expect(page.getByText(share.state.revoked)).toBeVisible();
+  await guest.reload();
+  await expect(guest.getByRole("heading", { name: share.gone.title })).toBeVisible();
+  await guest.context().close();
+
+  await page.goto(`/${appLocale}/account/menus`);
+  await page.getByRole("link", { name: `${t.list.card}: Aiburobhat` }).click();
+  await expect(page.getByText(dishName("white-rice", appLocale)).first()).toBeVisible();
+  await page.goto(`/${appLocale}/account/menus`);
   await card.filter({ hasText: "Boubhat" }).first().getByRole("button", { name: t.list.delete }).click();
   await page.getByRole("alertdialog").getByRole("button", { name: t.list.delete }).click();
   await expect(page.getByRole("heading", { name: /^Boubhat/ })).toHaveCount(0);

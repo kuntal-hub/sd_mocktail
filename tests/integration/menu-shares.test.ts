@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { emptyDraft } from "@/modules/menus/draft";
-import { getSharedMenu } from "@/modules/menus/queries";
+import { getMenuForCard, getSharedMenu } from "@/modules/menus/queries";
 import { deleteOwnMenu, forgetMenus, saveOwnMenu, shareOwnMenu } from "@/modules/menus/service";
 import { findShare, listShareLinks } from "@/modules/shares/queries";
 import { draftMenu, newCustomer, plainDishes, saveInput, setTestRates } from "../setup/packages";
@@ -31,6 +31,14 @@ describe("sharing a saved menu", () => {
     expect(view.sections[0]!.places).toHaveLength(3);
     const text = JSON.stringify(view);
     expect(text).not.toMatch(/paise|price|cost|customer|[a-f0-9]{24}/i);
+  });
+
+  it("fills a menu card only from one's own menu", async () => {
+    const me = newCustomer(owner);
+    const id = await saved(me);
+    expect((await getMenuForCard(me, id))?.courses[0]?.dishes).toHaveLength(3);
+    expect(await getMenuForCard(newCustomer(owner), id)).toBeNull();
+    expect(await getMenuForCard(me, "nonsense")).toBeNull();
   });
 
   it("is refused for another customer's menu", async () => {
