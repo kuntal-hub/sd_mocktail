@@ -2,7 +2,7 @@
 
 import { MEDIA_PURPOSES } from "@/core/media";
 import { type Result, toResult } from "@/core/result";
-import { requireOwner, requireVendor } from "@/lib/auth/guards";
+import { requireCustomer, requireOwner, requireVendor } from "@/lib/auth/guards";
 import { enforceRateLimit } from "@/lib/rate-limit";
 import type { UploadTicket } from "@/lib/storage/types";
 import { uploadStart } from "./schema";
@@ -15,7 +15,13 @@ import { startUpload } from "./service";
 export async function startUploadAction(input: unknown): Promise<Result<{ assetId: string; ticket: UploadTicket }>> {
   return toResult(async () => {
     const data = uploadStart.parse(input);
-    if (MEDIA_PURPOSES[data.purpose].by === "vendor") {
+    const { by } = MEDIA_PURPOSES[data.purpose];
+    if (by === "customer") {
+      const customer = await requireCustomer();
+      await enforceRateLimit("upload", "user", customer.userId.toHexString());
+      return startUpload({ ...customer, ownerKind: "customer", ownerId: customer.customerId }, data);
+    }
+    if (by === "vendor") {
       const vendor = await requireVendor();
       await enforceRateLimit("upload", "user", vendor.userId.toHexString());
       return startUpload({ ...vendor, ownerKind: "vendor", ownerId: vendor.vendorId }, data);

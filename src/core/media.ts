@@ -7,7 +7,7 @@ import type { Role } from "./permissions";
 export type UploadType = "application/pdf" | "image/jpeg" | "image/png" | "image/webp";
 
 interface PurposeRule {
-  by: Extract<Role, "owner" | "vendor">;
+  by: Role;
   visibility: "public" | "private";
   types: readonly UploadType[];
   maxBytes: number;
@@ -25,6 +25,13 @@ export const MEDIA_PURPOSES = {
   /** Private until the owner approves it, and shown only through /api/photos, never by its own address. */
   vendor_portfolio: {
     by: "vendor",
+    visibility: "private",
+    types: ["image/jpeg", "image/png", "image/webp"],
+    maxBytes: 4 * MB,
+  },
+  /** Seen by the customer and by people with their private link, through /api/photos. */
+  design_photo: {
+    by: "customer",
     visibility: "private",
     types: ["image/jpeg", "image/png", "image/webp"],
     maxBytes: 4 * MB,
