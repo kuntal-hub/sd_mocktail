@@ -3,12 +3,13 @@
  * Renders every illustration on ivory and forest for design review.
  */
 import sharp from "sharp";
+import { DISH_ILLUSTRATIONS } from "../../src/components/brand/illustrations/dishes";
 import { EVENT_TYPE_ILLUSTRATIONS } from "../../src/components/brand/illustrations/event-types";
 import { SERVICE_ILLUSTRATIONS } from "../../src/components/brand/illustrations/services";
 import { THEME_ILLUSTRATIONS } from "../../src/components/brand/illustrations/themes";
 
 const COLUMNS = 6;
-const ALL = [EVENT_TYPE_ILLUSTRATIONS, SERVICE_ILLUSTRATIONS, THEME_ILLUSTRATIONS].flatMap((set) => Object.values(set));
+const ALL = [EVENT_TYPE_ILLUSTRATIONS, SERVICE_ILLUSTRATIONS, THEME_ILLUSTRATIONS, DISH_ILLUSTRATIONS].flatMap((set) => Object.values(set));
 const ROWS = Math.ceil(ALL.length / COLUMNS);
 
 async function main(): Promise<void> {

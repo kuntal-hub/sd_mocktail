@@ -222,6 +222,16 @@ Keyed blocks for owner-edited text.
 - `costWarning { belowCost: bool, at }` [O] (PKG-07)
 - Indexes: `{ businessId, slug }` unique; `{ businessId, status, featured }`; `{ businessId, status, eventTypeIds }`
 
+### As built (2026-12-25, D-130 to D-146); where it differs from the lists above, this is right
+- `services`: no `publicFromPricePaise` (D-138) and no `additionalOptions` (D-137). The twelfth category slug is `custom` (D-093).
+- `servicePricingRules`: new `isOption`. `internalCostPaise` and `vendorRatePaise` are separate and both count as cost.
+- `menuItems`: `counterRule` (embedded rule with cost, or null) instead of `counterRuleId`.
+- `cateringConfigVersions.types.*.components.*`: `{ mode, rule }`, where `rule` is the shared embedded rule.
+- `serviceZones.transportRule`: the same embedded rule; no `perKmPaise` (D-144).
+- `menuTemplates` slots have no `chosenId`: a choice belongs to a saved menu, not to the template.
+- Optional bilingual texts of these collections are stored as `""`, not left out.
+- New media purposes `service` and `dish`.
+
 ---
 
 ## 5. Customer planning

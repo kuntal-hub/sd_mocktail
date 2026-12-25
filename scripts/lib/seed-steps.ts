@@ -21,6 +21,18 @@ export const SEED_STEPS: SeedStep[] = [
     label: "Theme collections",
     run: async (ctx) => (await import("../../src/modules/themes/service")).ensureThemes(ctx),
   },
+  {
+    label: "Dish categories and the dishes of the sample menu",
+    run: async (ctx) => (await import("../../src/modules/food/service")).seedFood(ctx),
+  },
+  {
+    label: "Sample menu",
+    run: async (ctx) => (await import("../../src/modules/menus/service")).seedMenus(ctx),
+  },
+  {
+    label: "Catering ranges and types (no rates)",
+    run: async (ctx) => (await import("../../src/modules/catering/service")).seedCatering(ctx),
+  },
 ];
 
 export async function runSeedSteps(ctx: BusinessContext): Promise<void> {

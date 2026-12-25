@@ -1,0 +1,59 @@
+{
+  "cateringTypes": {
+    "FOOD_ONLY": "শুধু খাবার",
+    "SERVING_ONLY": "শুধু পরিবেশন",
+    "FOOD_SERVING": "খাবার ও পরিবেশন",
+    "COMPLETE": "সম্পূর্ণ ক্যাটারিং"
+  },
+  "components": {
+    "serving_staff": "পরিবেশনের কর্মী",
+    "buffet_setup": "বুফে সাজানো",
+    "buffet_management": "বুফে পরিচালনা",
+    "plate_distribution": "প্লেট বিতরণ",
+    "water_service": "জল পরিবেশন",
+    "table_service": "টেবিলে পরিবেশন",
+    "utensils_crockery": "প্লেট ও বাসনপত্র",
+    "transport": "যাতায়াত",
+    "cleanup": "পরিষ্কার করা",
+    "additional_counters": "অতিরিক্ত কাউন্টার",
+    "catering_management": "ক্যাটারিং ম্যানেজার"
+  },
+  "lines": {
+    "food": "খাবার",
+    "premium": "প্রিমিয়াম পদ",
+    "serving": "পরিবেশন",
+    "component": "অতিরিক্ত",
+    "counter": "লাইভ কাউন্টার",
+    "service": "পরিষেবা",
+    "service_extra": "অতিরিক্ত খরচ",
+    "transport": "যাতায়াত",
+    "owner_line": "অতিরিক্ত খরচ",
+    "discount": "ছাড়",
+    "owner_discount": "বিশেষ ছাড়",
+    "tax": "কর",
+    "rounding": "পূর্ণ টাকায় মেলানো",
+    "floor": "শূন্যে মেলানো",
+    "package_base": "মূল দাম",
+    "package_menu": "মেনুর দামের তফাত",
+    "package_premium": "আপগ্রেড: প্রিমিয়াম পদ",
+    "package_type": "আপগ্রেড: ক্যাটারিংয়ের ধরন",
+    "package_guests": "অতিথি সংখ্যার বদল",
+    "package_added": "যোগ করা পরিষেবা",
+    "package_removed": "বাদ দেওয়া পরিষেবা",
+    "package_quantity": "পরিমাণের বদল"
+  },
+  "errors": {
+    "dateOrder": "শেষ দিন প্রথম দিনের আগে হতে পারে না।",
+    "maxBelowMin": "এটি সবচেয়ে কম সংখ্যার চেয়ে ছোট হতে পারে না।",
+    "rangeOrder": "এটি এই সারির শুরুর সংখ্যার চেয়ে কম হতে পারে না।",
+    "rangeFit": "এই সারি আগের সারির ঠিক পর থেকে শুরু হতে হবে।",
+    "rangeOpen": "শুধু শেষ সারিটি খোলা রাখা যায়।",
+    "categoryInUse": "এই বিভাগে এখনও কিছু আছে। আগে সেগুলি সরান বা আর্কাইভ করুন।",
+    "defaultNeeded": "একটি দাম প্রধান দাম হতে হবে। তার বদলে অন্য একটিকে প্রধান দাম করুন।",
+    "nothingToPublish": "আগে ইংরেজি নামটি লিখুন।",
+    "dishTwice": "একই পদ এখানে দুবার আছে।",
+    "oneDish": "এখানে একটি পদ বেছে নিন।",
+    "twoDishes": "অন্তত দুটি পদ বেছে নিন, অথবা জায়গার ধরন বদলান।",
+    "noChoice": "এখনও কিছু বেছে নেওয়া হয়নি।"
+  }
+}

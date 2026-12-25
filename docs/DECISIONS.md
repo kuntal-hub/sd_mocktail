@@ -125,6 +125,28 @@ Last reviewed: 2026-12-22 (Phase 1A).
 | D-100 | **Two-step sign-in and the security page.** Switching on needs the password and a code from the app; recovery codes are shown once, only after that. Every change asks for the password again. The session check reads the current cookies, not the request's `Cookie` header: an action that renews the session redraws its page in the same request. The owner's password has at least 12 characters, in the terminal and in the panel. The sign-in history shows people with an account only, and is kept for a year. | IMP-13, ADM-04, SEC-09. Without the cookie rule the owner was sent to the sign-in page before seeing the recovery codes; found by the browser test. | Accepted |
 | D-101 | **Forbidden-field tests.** `tests/setup/forbidden.ts` looks for names of private fields and for private values planted in the database. `e2e/security/forbidden.spec.ts` opens every page under `src/app/[locale]` as visitor, customer, waiting vendor and approved vendor and reads all responses; a new page joins by itself, and one with an id in its address fails the test until an example is given. Each phase adds its new reads to `tests/security/forbidden-fields.test.ts`. | SEC-03. | Accepted |
 
+## Added in the parallel build: catalogue and pricing
+
+| ID | Decision and reason | Status |
+|---|---|---|
+| D-130 | A live counter holds its price rule itself (`menuItems.counterRule`), not a reference to a service price. Counters, catering components and zones share one stored rule shape, with a cost. | Accepted |
+| D-131 | Quantity tiers are a price for each piece; guest tiers are one price for the whole event. "Agreed for each event" (CUSTOM) shows its amount as "From" and is Price on Request in an estimate. | Accepted |
+| D-132 | The dates of a service price are compared with the event date (today while it is unknown). The dates of a discount are compared with today. | Accepted |
+| D-133 | An additional charge is its own line, and only when the main price is known: "on request + ₹500 delivery" would look like a price. | Accepted |
+| D-134 | With the main plate rate missing, or no service priced, the whole result is `ON_REQUEST` even next to known extras. Otherwise a missing part gives `PARTIAL`. | Accepted |
+| D-135 | Serving Only never charges dishes, surcharges or counters. Food Only never treats serving as included, whatever a setting says. A zone's transport price replaces the transport component. | Accepted |
+| D-136 | Packages use only the offers attached to them. Steps: menu, premium, type, guests, services. When a rate in between is missing, its step joins the next one, so the total stays right. | Accepted |
+| D-137 | A service with prices has exactly one main price; the first price is it. An extra is a price rule flagged `isOption`. | Accepted |
+| D-138 | `services.publicFromPricePaise` is not stored. It depends on today's date, so it is worked out when read, inside the cached copy. | Accepted |
+| D-139 | Catering types and plate rates are one versioned configuration: saving either makes a new version. Older versions have a read-only screen. | Accepted |
+| D-140 | In the range editor the owner types only where a range ends; the next one starts right after. Gaps and overlaps cannot be typed, and the server still checks. Removing a range removes its rates. | Accepted |
+| D-141 | The percentage tool rounds to whole rupees and leaves empty rates empty. | Accepted |
+| D-142 | The dish CSV is all or nothing: checked first, saved only after the owner agrees. An empty price stays empty, never 0. | Accepted |
+| D-143 | A category is archived only when it is empty. An archived service or menu comes back as a draft. | Accepted |
+| D-144 | `perKmPaise` for zones is not built: the app knows no distances, so the amount would be a guess. A zone uses the ordinary kinds of price. | Accepted |
+| D-145 | In the setup guide "Dishes" is done once the owner has added or saved one; the starting dishes do not count. "Plate rates" needs one selling rate; a cost alone does not count. | Accepted |
+| D-146 | The change log holds the names of linked records (category, dishes, areas, event types), not their ids: `withNames` in `src/modules/pricing/log-names.ts`. Later modules with linked records should use it too. | Accepted |
+
 ## Added in the parallel build: accounts and workflow core
 
 | ID | Decision and reason | Status |

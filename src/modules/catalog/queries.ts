@@ -1,20 +1,34 @@
 import { Types } from "mongoose";
 import { EVENT_TYPE_KEYS } from "@/components/brand/illustrations/event-types";
+import { toLocalDate } from "@/core/dates";
+import { fromPriceOf, ruleFromPrice } from "@/core/pricing";
 import { SERVICE_KEYS } from "@/core/service-types";
 import { connectDb } from "@/lib/db/mongoose";
 import { publicCache } from "@/lib/db/public-cache";
 import { type BusinessContext, scoped } from "@/lib/db/scoped";
 import { searchKey } from "@/lib/sanitize";
 import { publicMediaUrls } from "@/modules/media/queries";
+import { ServiceZone } from "@/modules/pricing/model";
+import { engineRule } from "@/modules/pricing/rule-fields";
+import { fromPriceView } from "@/modules/pricing/view";
 import {
   type PublicCategory,
   type PublicEventType,
   type PublicService,
   type PublicServiceDetail,
+  type PublicServicePrice,
   type PublicSubcategory,
+  type Text2,
   text2,
 } from "./dto";
-import { EventType, Service, ServiceCategory, type ServiceCategoryDoc } from "./model";
+import {
+  EventType,
+  Service,
+  ServiceCategory,
+  type ServiceCategoryDoc,
+  ServicePricingRule,
+  type ServicePricingRuleDoc,
+} from "./model";
 
 /*
  * Public reads. One cached copy of the whole public catalogue per business (a few dozen rows); every
@@ -31,10 +45,13 @@ async function publicCatalog(businessId: string): Promise<PublicCatalog> {
   publicCache("catalog", "pricing", "zones");
   await connectDb();
   const ctx: BusinessContext = { businessId: new Types.ObjectId(businessId) };
-  const [categoryRows, serviceRows] = await Promise.all([
+  const [categoryRows, serviceRows, ruleRows, zoneRows] = await Promise.all([
     scoped(ServiceCategory, ctx).find({ active: true }).sort({ order: 1, _id: 1 }),
     scoped(Service, ctx).find({ status: "active" }).sort({ order: 1, _id: 1 }),
+    scoped(ServicePricingRule, ctx).find({ active: true }).sort({ isDefault: -1, _id: 1 }),
+    scoped(ServiceZone, ctx).find({ active: true, showPublicly: true }).sort({ order: 1, _id: 1 }),
   ]);
+  const today = toLocalDate();
   const urls = await publicMediaUrls(ctx, [
     ...categoryRows.flatMap((c) => c.imageAssetId ?? []),
     ...serviceRows.flatMap((s) => s.imageAssetIds),
@@ -53,6 +70,8 @@ async function publicCatalog(businessId: string): Promise<PublicCatalog> {
       .filter((s) => s.categoryId.toHexString() === category.id)
       .map((s): PublicServiceDetail => {
         const imageUrls = s.imageAssetIds.flatMap((id) => urls.get(id.toHexString()) ?? []);
+        const rules = ruleRows.filter((r) => r.serviceId.equals(s._id) && (!r.validTo || r.validTo >= today));
+        const from = fromPriceOf(rules.filter((r) => !r.isOption).map(priceRule), today);
         return {
           id: s._id.toHexString(),
           slug: s.slug,
@@ -68,20 +87,38 @@ async function publicCatalog(businessId: string): Promise<PublicCatalog> {
           addOnKind: s.addOnKind ?? null,
           includedItems: s.includedItems.map(text2),
           availabilityNote: text2(s.availabilityNote),
-          // No pricing rules exist yet, so every price is on request (never 0, never a guess).
-          fromPrice: { status: "ON_REQUEST" },
-          fromPriceUnit: "FIXED",
-          additionalOptions: s.additionalOptions.map((o) => ({
-            key: o.key,
-            name: text2(o.name),
-            price: { status: "ON_REQUEST" as const },
-          })),
-          zones: [],
-          prices: [],
+          fromPrice: fromPriceView(from),
+          fromPriceUnit: from?.unit ?? "FIXED",
+          additionalOptions: rules.filter((r) => r.isOption).map(toPublicPrice),
+          zones: zoneRows
+            .filter((z) => s.zoneIds.some((id) => id.equals(z._id)))
+            .map((z) => ({ slug: z.slug, name: text2(z.name) })),
+          prices: rules.filter((r) => !r.isOption).map(toPublicPrice),
         };
       }),
   );
   return { categories, services };
+}
+
+/** The engine's view of a stored price. Costs stay behind: fields are listed by hand (SEC-03). */
+const priceRule = (r: ServicePricingRuleDoc) => ({
+  ...engineRule(r, "price", r.sellingPaise),
+  additionalPaise: r.additionalChargesPaise,
+  validFrom: r.validFrom,
+  validTo: r.validTo,
+  isDefault: r.isDefault,
+});
+
+function toPublicPrice(r: ServicePricingRuleDoc): PublicServicePrice {
+  const from = ruleFromPrice(priceRule(r));
+  return {
+    id: r._id.toHexString(),
+    name: text2(r.name),
+    price: fromPriceView(from),
+    unit: from?.unit ?? "FIXED",
+    unitLabel: text2(r.unitLabel),
+    startsAt: r.type === "CUSTOM" || r.type === "QUANTITY_TIERS" || r.type === "GUEST_TIERS",
+  };
 }
 
 const toRef = (c: Pick<ServiceCategoryDoc, "_id" | "slug" | "name">): PublicSubcategory => ({
@@ -169,4 +206,34 @@ async function cachedEventTypes(businessId: string): Promise<PublicEventType[]> 
     name: text2(r.name),
     illustrationKey: EVENT_TYPE_KEYS.find((key) => key === r.illustrationKey) ?? null,
   }));
+}
+
+// --- For drafts (SRV-07) ---
+
+export interface ServiceReplacement {
+  id: string;
+  name: Text2;
+  /** Active services of the same kind to offer instead: first the same subcategory, then the category. */
+  alternatives: PublicService[];
+}
+
+/**
+ * Which of these services can no longer be booked, with alternatives, for the notice in a draft.
+ * Services that never existed here are left out.
+ */
+export async function listServiceReplacements(ctx: BusinessContext, serviceIds: string[]): Promise<ServiceReplacement[]> {
+  const { services } = await publicCatalog(ctx.businessId.toHexString());
+  const gone = serviceIds.filter((id) => Types.ObjectId.isValid(id) && !services.some((s) => s.id === id));
+  if (gone.length === 0) return [];
+  await connectDb();
+  const rows = await scoped(Service, ctx, { includeArchived: true }).find({ _id: { $in: gone } });
+  return rows.map((row) => {
+    const sameKind = (s: PublicService) => s.subcategory !== null && s.subcategory.id === row.subcategoryId?.toHexString();
+    const near = services.filter((s) => s.category.id === row.categoryId.toHexString()).map(toListItem);
+    return {
+      id: row._id.toHexString(),
+      name: text2(row.name),
+      alternatives: [...near.filter(sameKind), ...near.filter((s) => !sameKind(s))].slice(0, 3),
+    };
+  });
 }
