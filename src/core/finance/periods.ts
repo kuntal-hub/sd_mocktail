@@ -1,4 +1,4 @@
-import { addDays, type LocalDate } from "../dates";
+import { addDays, isLocalDate, type LocalDate } from "../dates";
 import { type Paise, sum } from "../money";
 import type { BookingStatus } from "../workflow/booking";
 import { type BookingFigures, type BookingMoney, bookingFigures, isCancelled, netProfit } from "./booking";
@@ -21,6 +21,29 @@ export function monthOf(date: LocalDate): { from: LocalDate; to: LocalDate } {
   return { from, to: addDays(`${next}-01`, -1) };
 }
 
+/** The periods an owner list offers as one tap; "all" has no first or last day. */
+export const PERIOD_PRESETS = ["month", "last_month", "year", "all"] as const;
+export type PeriodPreset = (typeof PERIOD_PRESETS)[number];
+
+export function presetPeriod(preset: PeriodPreset, today: LocalDate): Period {
+  const month = monthOf(today);
+  if (preset === "month") return month;
+  if (preset === "last_month") return monthOf(addDays(month.from, -1));
+  if (preset === "year") return { from: `${today.slice(0, 4)}-01-01`, to: `${today.slice(0, 4)}-12-31` };
+  return { from: null, to: null };
+}
+
+/** The period an address asks for: chosen days first, then a preset, else this month. */
+export function choosePeriod(
+  asked: { period?: unknown; from?: unknown; to?: unknown },
+  today: LocalDate,
+): { preset: PeriodPreset | null; period: Period } {
+  const from = isLocalDate(asked.from) ? asked.from : null;
+  const to = isLocalDate(asked.to) ? asked.to : null;
+  if ((from || to) && !(from && to && from > to)) return { preset: null, period: { from, to } };
+  const preset = PERIOD_PRESETS.find((p) => p === asked.period) ?? "month";
+  return { preset, period: presetPeriod(preset, today) };
+}
 /**
  * "actual": bookings that are finished. "projection": also confirmed ones still to come, and must be
  * labelled as a projection wherever it is shown (§16.2).

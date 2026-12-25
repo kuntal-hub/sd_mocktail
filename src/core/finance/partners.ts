@@ -79,6 +79,14 @@ export interface PartnerShare {
   percentBp: Bp;
 }
 
+/** "33.33" or "33.33%" as basis points. Null for anything else, and for shares of 0 or above 100. */
+export function parsePercent(text: string): Bp | null {
+  const match = /^(\d{1,3})(?:\.(\d{1,2}))?\s*%?$/.exec(text.trim());
+  if (!match) return null;
+  const bp = Number(match[1]) * 100 + Number((match[2] ?? "").padEnd(2, "0"));
+  return bp > 0 && bp <= BP_100_PERCENT ? bp : null;
+}
+
 export function sharesTotal(shares: readonly { percentBp: Bp }[]): Bp {
   return shares.reduce((total, s) => total + s.percentBp, 0);
 }
