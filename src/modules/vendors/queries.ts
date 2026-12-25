@@ -149,3 +149,16 @@ export async function getVendorRecord(ctx: BusinessContext, id: string): Promise
     documents: await withNames(ctx, row.documents),
   };
 }
+
+/** Every vendor, oldest first, for the owner's export. Never send this to anyone else. */
+export async function allVendors(ctx: BusinessContext) {
+  await connectDb();
+  const rows = await scoped(Vendor, ctx).find().sort({ createdAt: 1, _id: 1 });
+  return rows.map((r) => ({
+    ...toProfile(r),
+    status: r.status,
+    registered: Boolean(r.userId),
+    createdAt: r.createdAt,
+    ownerNotes: r.ownerNotes ?? "",
+  }));
+}

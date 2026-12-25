@@ -1,0 +1,188 @@
+import { readdirSync, readFileSync, statSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { Types } from "mongoose";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { GET as downloadModule } from "@/app/api/export/[module]/route";
+import { GET as downloadBackup } from "@/app/api/export/backup/route";
+import { GET as openFile } from "@/app/api/files/[assetId]/route";
+import { toLocalDate } from "@/core/dates";
+import { newRequestKey } from "@/core/money-form";
+import type { BusinessContext } from "@/lib/db/scoped";
+import { CSV_EXPORTS } from "@/modules/backup/exports";
+import * as expenseActions from "@/modules/expenses/actions";
+import { Expense } from "@/modules/expenses/model";
+import { startUploadAction } from "@/modules/media/actions";
+import { MediaAsset } from "@/modules/media/model";
+import * as partnerActions from "@/modules/partnership/actions";
+import { Partner, PartnerLedgerEntry, PartnerShareAgreement } from "@/modules/partnership/model";
+import { AuditLog } from "@/modules/system/model";
+import { createOwner } from "@/modules/users/service";
+import { clearAccounts, headersFor, registerCustomer, registerVendor, setupBusiness, setVendorStatus } from "../setup/auth";
+
+/** SEC-01 to SEC-03: expenses, partners and exports are for the owner and nobody else. */
+const state = vi.hoisted(() => ({ headers: new Headers() }));
+vi.mock("next/headers", () => ({
+  headers: async () => state.headers,
+  cookies: async () => ({ set: () => {}, toString: () => state.headers.get("cookie") ?? "" }),
+}));
+vi.mock("next/cache", () => ({ refresh: () => {} }));
+vi.mock("@/lib/email", async () => (await import("../setup/outbox")).emailMock);
+
+const today = toLocalDate();
+const OWNER = { name: "Owner", email: "owner@example.com", password: "owner password 1" };
+const id = new Types.ObjectId().toHexString();
+const money = { date: today, method: "cash", ref: "", notes: "" };
+
+/** Valid input for every action, so a refusal is about who asks and not about what was sent. */
+const INPUT: Record<string, unknown[]> = {
+  addExpenseAction: [
+    newRequestKey(),
+    {
+      category: "staff",
+      description: "Helpers",
+      amount: 100_00,
+      date: today,
+      paid: "paid",
+      paidAmount: null,
+      paidOn: today,
+      method: "cash",
+      partnerId: "",
+      notes: "",
+      billAssetId: "",
+    },
+  ],
+  addExpensePaymentAction: [{ id, version: 0, amount: 1, paidOn: today, method: "cash", partnerId: "" }],
+  attachBillAction: [{ id, assetId: id }],
+  voidExpenseAction: [{ id, reason: "x" }],
+  savePartnerAction: [{ id: "", name: "Ravi", phone: "", email: "", joinedOn: today, active: true, notes: "", version: 0 }],
+  addAgreementAction: [{ effectiveFrom: today, shares: [{ partnerId: id, percent: "100" }], note: "" }],
+  voidAgreementAction: [{ id, reason: "x" }],
+  addLedgerEntryAction: [newRequestKey(), { partnerId: id, type: "contribution", amount: 1, ...money }],
+  settlePartnerAction: [{ partnerId: id, balancePaise: 1, ...money }],
+  voidLedgerEntryAction: [{ id, reason: "x" }],
+};
+type Action = (...input: unknown[]) => Promise<{ ok: boolean; error?: { code: string } }>;
+const ACTIONS = Object.entries({ ...expenseActions, ...partnerActions }) as unknown as [string, Action][];
+
+let ctx: BusinessContext;
+beforeAll(async () => {
+  ctx = await setupBusiness();
+  await Promise.all([Expense, Partner, PartnerLedgerEntry, PartnerShareAgreement, MediaAsset, AuditLog].map((m) => m.init()));
+});
+beforeEach(async () => {
+  await clearAccounts();
+  for (const m of [Expense, Partner, PartnerLedgerEntry, PartnerShareAgreement, MediaAsset, AuditLog]) {
+    await m.collection.deleteMany({});
+  }
+  state.headers = new Headers();
+});
+
+const PEOPLE = {
+  "a visitor": async () => new Headers(),
+  "a customer": async () => headersFor((await registerCustomer(ctx)).email),
+  "an approved vendor": async () => {
+    const vendor = await registerVendor(ctx);
+    await setVendorStatus(vendor.userId, "approved");
+    return headersFor(vendor.email);
+  },
+};
+const download = (name: string) =>
+  downloadModule(new Request(`http://localhost/api/export/${name}?period=all`), { params: Promise.resolve({ module: name }) });
+
+describe.each(Object.entries(PEOPLE))("%s", (who, signIn) => {
+  const code = who === "a visitor" ? "UNAUTHENTICATED" : "NOT_FOUND";
+  const status = who === "a visitor" ? 401 : 404;
+  beforeEach(async () => {
+    state.headers = await signIn();
+  });
+
+  it("is refused by every expense and partner action", async () => {
+    expect(ACTIONS.map(([name]) => name).sort()).toEqual(Object.keys(INPUT).sort());
+    for (const [name, action] of ACTIONS) {
+      expect(await action(...INPUT[name]!), name).toMatchObject({ ok: false, error: { code } });
+    }
+    expect(await Expense.countDocuments()).toBe(0);
+    expect(await Partner.countDocuments()).toBe(0);
+  });
+
+  it("gets no export and no backup", async () => {
+    for (const { key } of CSV_EXPORTS) {
+      const response = await download(key);
+      expect([key, response.status, await response.text()]).toEqual([key, status, ""]);
+    }
+    const backup = await downloadBackup();
+    expect([backup.status, await backup.text()]).toEqual([status, ""]);
+    expect(await AuditLog.countDocuments({ category: "export" })).toBe(0);
+  });
+
+  it("cannot upload a bill or open one", async () => {
+    const started = await startUploadAction({ purpose: "bill", name: "bill.pdf", type: "application/pdf", size: 10 });
+    expect(started.ok).toBe(false);
+    const { insertedId } = await MediaAsset.collection.insertOne({
+      businessId: ctx.businessId,
+      ownerKind: "business",
+      ownerId: ctx.businessId,
+      purpose: "bill",
+      visibility: "private",
+      key: "bills/x.pdf",
+      provider: "local",
+      status: "ready",
+      archivedAt: null,
+      isDemo: false,
+    });
+    const response = await openFile(new Request("http://localhost"), {
+      params: Promise.resolve({ assetId: insertedId.toHexString() }),
+    });
+    expect(response.status).toBe(status);
+    expect(response.headers.get("location")).toBeNull();
+  });
+});
+
+describe("the owner", () => {
+  beforeEach(async () => {
+    await createOwner(ctx, OWNER);
+    state.headers = await headersFor(OWNER.email, OWNER.password);
+  });
+
+  it("can use them, and every download is in the audit log", async () => {
+    expect(await expenseActions.addExpenseAction(...(INPUT.addExpenseAction as [unknown, unknown]))).toMatchObject({
+      ok: true,
+      data: { billSaved: true },
+    });
+    const csv = await download("expenses");
+    expect(csv.status).toBe(200);
+    expect(csv.headers.get("content-disposition")).toBe(`attachment; filename="expenses-${today}.csv"`);
+    expect(csv.headers.get("cache-control")).toContain("no-store");
+    expect(await csv.text()).toContain("Helpers");
+    const backup = await downloadBackup();
+    expect(await backup.text()).toContain('"end":true');
+    expect((await download("users")).status).toBe(404);
+    const log = await AuditLog.find({ category: "export" }).sort({ at: 1, _id: 1 }).lean();
+    expect(log.map((l) => l.action)).toEqual(["expenses.downloaded", "backup.downloaded"]);
+  });
+
+  it("saves the expense and says so when only its bill is missing", async () => {
+    const input = INPUT.addExpenseAction![1] as object;
+    expect(await expenseActions.addExpenseAction(newRequestKey(), { ...input, billAssetId: id })).toMatchObject({
+      ok: true,
+      data: { billSaved: false },
+    });
+    expect(await Expense.countDocuments()).toBe(1);
+  });
+});
+
+it("no public, customer or vendor file uses the money modules (SEC-03)", () => {
+  const src = fileURLToPath(new URL("../../src/", import.meta.url));
+  const files = (dir: string): string[] =>
+    readdirSync(dir).flatMap((name) => {
+      const full = path.join(dir, name);
+      return statSync(full).isDirectory() ? files(full) : [full];
+    });
+  const using = files(src)
+    .filter((f) => /@\/modules\/(expenses|partnership|reports|backup)\/|components\/admin\/owner-messages/.test(readFileSync(f, "utf8")))
+    .map((f) => path.relative(src, f).replaceAll("\\", "/"));
+  const allowed = /^(app\/admin\/|app\/api\/export\/|modules\/(expenses|partnership|reports|backup)\/)/;
+  expect(using.length).toBeGreaterThan(5);
+  expect(using.filter((f) => !allowed.test(f))).toEqual([]);
+});
