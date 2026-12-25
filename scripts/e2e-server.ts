@@ -80,7 +80,9 @@ async function main(): Promise<void> {
   await disconnectDb();
 
   if (!skipBuild) {
-    await run("pnpm", ["exec", "next", "build"], { ...env, NODE_ENV: "production" });
+    // E2E_DEBUG_BUILD=1 shows the full text of errors in prepared pages; never test the site on such a build.
+    const debug = process.env.E2E_DEBUG_BUILD === "1" ? ["--debug-prerender"] : [];
+    await run("pnpm", ["exec", "next", "build", ...debug], { ...env, NODE_ENV: "production" });
     await keepSeed(seed);
   }
   const server = spawn("pnpm", ["exec", "next", "start", "-p", PORT], {

@@ -8,6 +8,7 @@ import { cleanText } from "@/lib/sanitize";
 import { getStorage, type UploadTicket } from "@/lib/storage";
 import { MediaAsset, type MediaAssetDoc } from "./model";
 import { makeCopies } from "./pictures";
+import { withoutPersonalDetails } from "./videos";
 import type { UploadStart } from "./schema";
 
 /** Who the file will belong to. Built from the session by the action, never from the browser. */
@@ -140,6 +141,38 @@ export async function storePicture(
     },
   ]);
   if (!asset) throw new Error("picture was not created");
+  return asset.toObject();
+}
+
+/** Stores a video from the asset import without the place and device that phones write into it. */
+export async function storeVideo(
+  owner: Omit<MediaOwner, "userId"> & { userId: Types.ObjectId | null },
+  original: Uint8Array,
+  options: { name: string; contentType: "video/mp4" | "video/webm" },
+): Promise<MediaAssetDoc> {
+  const body = options.contentType === "video/mp4" ? withoutPersonalDetails(original) : original;
+  await connectDb();
+  const storage = getStorage();
+  const key = `video/${randomBytes(16).toString("hex")}.${EXTENSIONS[options.contentType]}`;
+  await storage.put(body, { key, contentType: options.contentType, visibility: "public" });
+  const [asset] = await MediaAsset.create([
+    {
+      businessId: owner.businessId,
+      createdBy: owner.userId,
+      provider: storage.name,
+      key,
+      contentType: options.contentType,
+      bytes: body.byteLength,
+      name: cleanText(options.name, { maxLength: 200 }) || "video",
+      visibility: "public",
+      ownerKind: owner.ownerKind,
+      ownerId: owner.ownerId,
+      purpose: "video",
+      status: "ready",
+      contentHash: hashOf(original),
+    },
+  ]);
+  if (!asset) throw new Error("video was not created");
   return asset.toObject();
 }
 
