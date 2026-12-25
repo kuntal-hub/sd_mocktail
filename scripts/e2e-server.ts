@@ -14,6 +14,7 @@ import { createInterface } from "node:readline";
 import { E2E_OWNER, OUTBOX_PORT } from "../e2e/helpers/server-config";
 import { startReplicaSet } from "./lib/memory-db";
 import { runSeedSteps } from "./lib/seed-steps";
+import { addSamplePictures } from "./sample-pictures";
 
 const PORT = process.env.E2E_PORT ?? "3100";
 
@@ -71,6 +72,7 @@ async function main(): Promise<void> {
   const { businessId } = await ensureBusiness();
   await createOwner({ businessId }, E2E_OWNER);
   await runSeedSteps({ businessId });
+  await addSamplePictures({ businessId });
   await disconnectDb();
 
   if (process.env.E2E_SKIP_BUILD !== "1") {
