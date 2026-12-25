@@ -16,7 +16,7 @@ export const ADMIN_GROUPS: AdminGroup[] = [
   {
     label: "Sales",
     items: [
-      { label: "Enquiries" },
+      { label: "Enquiries", href: "/admin/enquiries" },
       { label: "Quotations" },
       { label: "Bookings" },
       { label: "Vendor Assignments" },
@@ -26,19 +26,19 @@ export const ADMIN_GROUPS: AdminGroup[] = [
   {
     label: "Catalogue",
     items: [
-      { label: "Services" },
-      { label: "Service Categories" },
+      { label: "Services", href: "/admin/services" },
+      { label: "Service Categories", href: "/admin/service-categories" },
       { label: "Packages" },
       { label: "Package Builder" },
-      { label: "Menu Builder" },
+      { label: "Menu Builder", href: "/admin/menus" },
     ],
   },
   {
     label: "Pricing",
     items: [
-      { label: "Pricing Management" },
-      { label: "Catering Management" },
-      { label: "Catering Pricing Manager" },
+      { label: "Pricing Management", href: "/admin/pricing" },
+      { label: "Catering Management", href: "/admin/catering" },
+      { label: "Catering Pricing Manager", href: "/admin/catering/pricing" },
     ],
   },
   {
@@ -57,7 +57,12 @@ export const ADMIN_GROUPS: AdminGroup[] = [
   },
   {
     label: "Marketing",
-    items: [{ label: "Gallery" }, { label: "Reviews" }, { label: "Referrals" }, { label: "Notifications", href: "/admin/notifications" }],
+    items: [
+      { label: "Gallery", href: "/admin/gallery" },
+      { label: "Reviews", href: "/admin/reviews" },
+      { label: "Referrals" },
+      { label: "Notifications", href: "/admin/notifications" },
+    ],
   },
   {
     label: "System",

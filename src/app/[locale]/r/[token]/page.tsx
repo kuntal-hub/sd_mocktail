@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { getLocale, getTranslations } from "next-intl/server";
 import type * as React from "react";
+import { AreaMessages } from "@/components/area-messages";
 import { BrandMark } from "@/components/brand/logo/brand-mark";
 import { LanguageSwitch } from "@/components/ui/language-switch";
 import type { ShareKind } from "@/core/share";
@@ -67,11 +68,11 @@ export default async function SharedPage({ params }: PageProps<"/[locale]/r/[tok
       </header>
       <main id="main" className="mx-auto w-full max-w-3xl flex-1 px-4 pt-2 pb-16">
         {view ? (
-          <>
+          <AreaMessages only={["share", "designs"]}>
             <h1 className="sr-only">{t("viewTitle")}</h1>
             {view}
             <RecordOpened token={token} />
-          </>
+          </AreaMessages>
         ) : (
           <div className="mx-auto flex max-w-measure flex-col gap-2 py-16">
             <h1 className="font-display text-h2 text-forest">{t("gone.title")}</h1>

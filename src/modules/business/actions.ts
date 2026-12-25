@@ -1,9 +1,9 @@
 "use server";
 
 import { Types } from "mongoose";
-import { refresh } from "next/cache";
 import { type Result, toResult } from "@/core/result";
 import { type OwnerActor, requireOwner } from "@/lib/auth/guards";
+import { changed } from "@/lib/site-cache";
 import { bookingSettings, businessProfile, logoOption, logoUpload } from "./schema";
 import { chooseLogo, replaceLogo, saveBookingSettings, saveBusinessProfile } from "./service";
 
@@ -12,7 +12,7 @@ async function asOwner(work: (owner: OwnerActor) => Promise<void>): Promise<Resu
     await work(await requireOwner());
     return null;
   });
-  if (result.ok) refresh();
+  if (result.ok) changed("business");
   return result;
 }
 

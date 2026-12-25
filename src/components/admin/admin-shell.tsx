@@ -87,8 +87,16 @@ function Brand({ logo, compact = false }: { logo: BrandLogo; compact?: boolean }
   );
 }
 
+const HREFS = ADMIN_GROUPS.flatMap((g) => g.items.flatMap((i) => i.href ?? []));
+
+/** The menu item a page belongs to: the longest address it starts with, so only one is marked. */
+export function currentHref(pathname: string): string | undefined {
+  const matches = HREFS.filter((h) => pathname === h || (h !== "/admin" && pathname.startsWith(`${h}/`)));
+  return matches.sort((a, b) => b.length - a.length)[0];
+}
+
 function Groups({ onNavigate }: { onNavigate?: () => void }) {
-  const pathname = usePathname();
+  const here = currentHref(usePathname());
   return (
     <nav aria-label="Owner panel" className="flex flex-col gap-4 px-3 py-3">
       {ADMIN_GROUPS.map((group) => (
@@ -104,7 +112,7 @@ function Groups({ onNavigate }: { onNavigate?: () => void }) {
                   </li>
                 );
               }
-              const current = href === "/admin" ? pathname === href : pathname.startsWith(href);
+              const current = href === here;
               return (
                 <li key={label}>
                   <Link

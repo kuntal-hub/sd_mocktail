@@ -1,5 +1,6 @@
 import type { EventTypeKey } from "@/components/brand/illustrations/event-types";
 import type { PriceView } from "@/components/ui/price/price-display";
+import type { PriceUnit } from "@/core/pricing/types";
 import type { ServiceKey } from "@/core/service-types";
 import type { AddOnKind } from "./constants";
 
@@ -34,8 +35,7 @@ export interface PublicCategory extends PublicSubcategory {
   subcategories: PublicSubcategory[];
 }
 
-/** What one price counts, for the words after an amount ("per person"). FIXED needs no words. */
-export type PriceUnit = "FIXED" | "PER_PERSON" | "PER_PLATE" | "PER_UNIT" | "PER_HOUR" | "PER_DAY" | "PER_TRIP";
+export type { PriceUnit };
 
 export interface PublicService {
   id: string;
@@ -61,13 +61,16 @@ export interface PublicServicePrice {
   unit: PriceUnit;
   /** The owner's own word for the unit ("table", "vehicle"); "" when none. */
   unitLabel: Text2;
+  /** The price depends on the quantity, the guests or an agreement, so show it as "From". */
+  startsAt: boolean;
 }
 
 export interface PublicServiceDetail extends PublicService {
   details: Text2;
   imageUrls: string[];
   includedItems: Text2[];
-  additionalOptions: { key: string; name: Text2; price: PriceView }[];
+  /** Extras that can be added to the service, each with its own price. */
+  additionalOptions: PublicServicePrice[];
   availabilityNote: Text2;
   /** Areas the service is limited to; empty means no limit is stated. */
   zones: { slug: string; name: Text2 }[];

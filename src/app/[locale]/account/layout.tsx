@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { getLocale } from "next-intl/server";
+import { AreaMessages } from "@/components/area-messages";
 import { PanelShell } from "@/components/panel/panel-shell";
+import { AppProviders } from "@/components/providers";
 import { customerPage } from "@/lib/auth/page-guards";
 import { brandName, getBrand } from "@/modules/business/queries";
 import { NotificationBell } from "@/modules/notifications/components/bell";
@@ -14,12 +16,14 @@ export default async function AccountLayout({ children }: { children: React.Reac
   const customer = await customerPage();
   const [locale, unread, brand] = await Promise.all([getLocale(), unreadCount(customer), getBrand(customer)]);
   return (
-    <PanelShell
-      area="account"
-      brand={{ name: brandName(brand, locale === "bn" ? "bn" : "en"), logo: brand.logo }}
-      actions={<NotificationBell initial={unread} href={`/${locale}/account/notifications`} />}
-    >
-      {children}
-    </PanelShell>
+    <AreaMessages>
+      <PanelShell
+        area="account"
+        brand={{ name: brandName(brand, locale === "bn" ? "bn" : "en"), logo: brand.logo }}
+        actions={<NotificationBell initial={unread} href={`/${locale}/account/notifications`} />}
+      >
+        <AppProviders>{children}</AppProviders>
+      </PanelShell>
+    </AreaMessages>
   );
 }

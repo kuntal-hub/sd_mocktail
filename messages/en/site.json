@@ -1,0 +1,371 @@
+{
+  "nav": {
+    "label": "Main menu",
+    "home": "Home",
+    "services": "Services",
+    "catering": "Catering",
+    "gallery": "Gallery",
+    "themes": "Themes",
+    "about": "About us",
+    "reviews": "Reviews",
+    "team": "Our team",
+    "areas": "Service areas",
+    "faq": "Questions and answers",
+    "contact": "Contact",
+    "menu": "Menu",
+    "quote": "Get a quote",
+    "signIn": "Sign in",
+    "customerSignIn": "Customer sign in",
+    "customerRegister": "Create a customer account",
+    "vendorSignIn": "Vendor sign in",
+    "vendorRegister": "Work with us as a vendor"
+  },
+  "whatsapp": {
+    "label": "Chat on WhatsApp",
+    "message": "Hello, I would like to plan an event with you."
+  },
+  "bengaliPrompt": {
+    "label": "Choose a language",
+    "yes": "বাংলায় দেখুন",
+    "no": "Stay in English"
+  },
+  "footer": {
+    "explore": "Look around",
+    "contact": "Reach us",
+    "policies": "Policies",
+    "account": "Your account",
+    "map": "Open the map",
+    "social": {
+      "facebook": "Facebook",
+      "instagram": "Instagram",
+      "youtube": "YouTube",
+      "x": "X",
+      "linkedin": "LinkedIn"
+    },
+    "terms": "Terms and conditions",
+    "privacy": "Privacy policy",
+    "cancellation": "Cancellation and refunds"
+  },
+  "call": {
+    "title": "Tell us about your day",
+    "body": "Give us the date, the place and roughly how many guests. We read every request and answer with a quotation.",
+    "phone": "Call {phone}"
+  },
+  "common": {
+    "sample": "Sample picture",
+    "illustration": "Illustration",
+    "drawings": "The drawings are illustrations, not photographs of our work.",
+    "inspiration": "Inspiration",
+    "all": "All"
+  },
+  "home": {
+    "title": "Mocktails, catering and events",
+    "description": "Mocktails, catering, decoration, lighting, photography and music for Bengali weddings, receptions, birthdays, annaprashan and company events.",
+    "hero": {
+      "title": "From the first sip to the last plate",
+      "lead": "Mocktails, catering, decoration, lights and music for weddings, birthdays, annaprashan and company evenings, planned in one place.",
+      "second": "See our services",
+      "still": "A tall glass with a gold rim, green and amber drink, and an orange wheel"
+    },
+    "services": {
+      "title": "What we do",
+      "lead": "Take one service or the whole event.",
+      "all": "All services",
+      "open": "About {name}"
+    },
+    "popular": {
+      "title": "Often asked for"
+    },
+    "plate": {
+      "title": "Build your plate",
+      "lead": "Tap the dishes you would like to serve. They land on the thali, and you can send the list with your request.",
+      "empty": "Your plate is empty. Tap a dish to begin.",
+      "count": "{count, plural, one {# dish} other {# dishes}} on your plate",
+      "clear": "Start again",
+      "quote": "Ask for a quote with this plate",
+      "groups": {
+        "start": "To begin",
+        "main": "Main course",
+        "sweet": "To finish"
+      },
+      "dishes": {
+        "fuchka": "Fuchka",
+        "reshmi": "Chicken reshmi kebab",
+        "babycorn": "Chilli baby corn",
+        "radhaballabhi": "Radhaballabhi",
+        "pulao": "Basanti pulao",
+        "rice": "White rice",
+        "chana": "Chana masala",
+        "katla": "Doi katla",
+        "kosha": "Mutton kosha",
+        "paneer": "Paneer",
+        "chutney": "Khejur chutney",
+        "papad": "Papad",
+        "rosogolla": "Nolen gurer rosogolla",
+        "doi": "Mishti doi"
+      }
+    },
+    "celebrations": {
+      "title": "The days we help with",
+      "lead": "Each has its own order of things. We start from yours.",
+      "gallery": "See {name} pictures",
+      "wedding": "Topor, mukut and a mandap that keeps every ritual in view, with food and drinks timed around the lagna.",
+      "reception": "Bou bhat for the family and an evening for everyone else: a stage, a full meal and a mocktail counter.",
+      "birthday": "A small table at home or a hall full of children. Balloons, cake, something bright to drink.",
+      "engagement": "Ashirbad with paddy, durba and sweets, and flowers that suit the room.",
+      "annaprashan": "The first rice, served on time and in quiet, then lunch for the family.",
+      "corporate": "Stage, sound and lights that work when the speeches begin, and dinner that is not late."
+    },
+    "gallery": {
+      "title": "Recent pictures",
+      "sampleTitle": "What it could look like",
+      "all": "Open the gallery"
+    },
+    "why": {
+      "title": "Why families choose us"
+    },
+    "process": {
+      "title": "How a booking goes",
+      "steps": {
+        "plan": {
+          "title": "Plan",
+          "text": "You tell us the event, date, place and number of guests."
+        },
+        "customise": {
+          "title": "Customise",
+          "text": "Together we settle the menu, the services and the look."
+        },
+        "quotation": {
+          "title": "Quotation",
+          "text": "You get a written price with every item on it."
+        },
+        "advance": {
+          "title": "Advance",
+          "text": "An advance payment confirms your date."
+        },
+        "celebrate": {
+          "title": "Celebrate",
+          "text": "We do the work on the day. You receive your guests."
+        }
+      }
+    },
+    "reviews": {
+      "title": "What people told us",
+      "all": "Read all reviews"
+    }
+  },
+  "services": {
+    "title": "Services",
+    "description": "Catering, decoration, lighting, photography, makeup, mocktails, sound, tents, flowers, staff and transport for your event.",
+    "lead": "Choose what you need. Each service can be booked alone or with others.",
+    "search": "Search services",
+    "go": "Search",
+    "serviceDescription": "{name} for your wedding, birthday, annaprashan or company event. Ask for a quotation.",
+    "single": "Book just one thing",
+    "singleLead": "These can also be asked for by themselves.",
+    "filter": "Kind of service",
+    "none": "No service matches that",
+    "noneBody": "Try another word, or tell us what you are looking for.",
+    "clear": "Show all services",
+    "count": "{count, plural, one {# service} other {# services}}",
+    "soon": "Ask us about this service. We will tell you what is possible for your date and place.",
+    "about": "About this service",
+    "included": "What is included",
+    "options": "You can add",
+    "price": "Price",
+    "availability": "Availability",
+    "availabilityAsk": "Ask for your date. We confirm it in the quotation.",
+    "areas": "Where we offer it",
+    "pictures": "Pictures",
+    "quote": "Ask for a quote",
+    "book": "Request a booking",
+    "related": "More in {name}",
+    "part": "Kinds of {name}"
+  },
+  "catering": {
+    "title": "Catering",
+    "description": "Four ways to book catering for a Bengali wedding, bou bhat, annaprashan or company event: food only, serving only, food with serving, or complete.",
+    "lead": "Cooked, served, or everything from the first plate to the last. Choose how much of the work you want to hand over.",
+    "compare": "Four ways to book",
+    "youGet": "What we do",
+    "does": {
+      "food": "Cook the food",
+      "serve": "Serve the guests",
+      "setup": "Set up the buffet and utensils",
+      "clear": "Clear up afterwards"
+    },
+    "yes": "Included",
+    "no": "Not included",
+    "types": {
+      "food": {
+        "name": "Food only",
+        "text": "We cook and deliver. Your own people serve."
+      },
+      "serving": {
+        "name": "Serving only",
+        "text": "The food is yours. Our staff serve your guests."
+      },
+      "foodServing": {
+        "name": "Food and serving",
+        "text": "We cook the food and serve it to your guests."
+      },
+      "complete": {
+        "name": "Complete catering",
+        "text": "Food, serving, buffet setup, utensils and clearing up."
+      }
+    },
+    "note": "The final list of what is included is written in your quotation.",
+    "pictures": "From the kitchen and the counter"
+  },
+  "gallery": {
+    "title": "Gallery",
+    "description": "Pictures of weddings, receptions, birthdays, annaprashan and company events: decoration, food, lights and flowers.",
+    "lead": "Look by the kind of event, the service or the theme.",
+    "sampleLead": "Our own photographs are on their way. Until then these labelled sample pictures show the kind of work we plan.",
+    "filters": "Filter the pictures",
+    "event": "Event",
+    "service": "Service",
+    "theme": "Theme",
+    "budgetLabel": "Budget",
+    "any": "Any",
+    "apply": "Show pictures",
+    "clear": "Clear filters",
+    "count": "{count, plural, one {# picture} other {# pictures}}",
+    "none": "No pictures match that",
+    "noneBody": "Remove a filter to see more.",
+    "empty": "The gallery is being filled",
+    "emptyBody": "Photos appear here once families agree to share them.",
+    "open": "Open the picture: {title}",
+    "untitled": "Event picture",
+    "previous": "Previous picture",
+    "next": "Next picture",
+    "position": "{current} of {total}",
+    "playVideo": "Play the video: {title}",
+    "youtubeNote": "Playing the video loads it from YouTube.",
+    "budget": {
+      "under-1l": "Under ₹1 lakh",
+      "1-3l": "₹1 to 3 lakh",
+      "3-5l": "₹3 to 5 lakh",
+      "5-10l": "₹5 to 10 lakh",
+      "over-10l": "Over ₹10 lakh"
+    },
+    "guests": {
+      "under-100": "Under 100 guests",
+      "100-250": "100 to 250 guests",
+      "250-500": "250 to 500 guests",
+      "over-500": "Over 500 guests"
+    }
+  },
+  "themes": {
+    "title": "Themes and inspiration",
+    "description": "Six starting points for how your event could look: Bengali traditional, royal, floral, minimal, modern and rustic.",
+    "lead": "Six starting points. Take one as it is, or mix two.",
+    "open": "See the {name} theme",
+    "colours": "Colours",
+    "ideas": "Ideas for each part",
+    "areas": {
+      "entrance": "Entrance",
+      "stage": "Stage",
+      "seating": "Seating",
+      "tables": "Tables",
+      "lighting": "Lighting",
+      "flowers": "Flowers"
+    },
+    "services": "Services that suit it",
+    "pictures": "Pictures in this theme",
+    "others": "Other themes",
+    "quote": "Ask for a quote in this theme"
+  },
+  "about": {
+    "title": "About us",
+    "description": "Who we are and how we work.",
+    "lead": "We plan drinks, food and celebrations for Bengali families and companies.",
+    "story": "Our story",
+    "values": "What we stand by",
+    "team": "The people you will meet",
+    "teamLink": "Meet the team",
+    "workTitle": "What we take care of",
+    "empty": "We are writing our story. Until then, the best way to know us is to talk to us."
+  },
+  "team": {
+    "title": "Our team",
+    "description": "The people who plan, cook, decorate and serve.",
+    "lead": "The people who plan, cook, decorate and serve.",
+    "empty": "This page is being prepared",
+    "emptyBody": "You can still reach us by phone, WhatsApp or the contact form."
+  },
+  "areas": {
+    "title": "Service areas",
+    "description": "Where we work, and how to ask about your place.",
+    "lead": "Where we work.",
+    "empty": "Tell us your place",
+    "emptyBody": "Send us the location of your event. We will tell you whether we can come, and what travel would cost.",
+    "pins": "PIN codes: {pins}"
+  },
+  "faq": {
+    "title": "Questions and answers",
+    "description": "Answers to what people ask before they book.",
+    "lead": "Answers to what people ask before they book.",
+    "empty": "No questions listed yet",
+    "emptyBody": "Ask us directly. We are glad to answer."
+  },
+  "reviews": {
+    "title": "Reviews",
+    "description": "What customers and families have told us after their events.",
+    "lead": "Words from people we have worked for.",
+    "average": "{average} out of 5",
+    "averageFrom": "From {count, plural, one {# customer review} other {# customer reviews}}",
+    "external": "Shared with us directly",
+    "verified": "Customer with a completed booking",
+    "stars": "{rating} out of 5",
+    "reply": "Our reply",
+    "empty": "No reviews yet",
+    "emptyBody": "Only customers with a completed booking can review us, so this page fills slowly and honestly."
+  },
+  "contact": {
+    "title": "Contact",
+    "description": "Phone, WhatsApp, email, address and opening hours, or send us a message.",
+    "lead": "Ask anything. For a price, the quote form is quicker.",
+    "form": "Send a message",
+    "reach": "Reach us directly",
+    "phone": "Phone",
+    "whatsapp": "WhatsApp",
+    "email": "Email",
+    "address": "Address",
+    "hours": "Opening hours",
+    "closed": "Closed",
+    "noDetails": "Our phone number and address will be listed here soon. The form reaches us today.",
+    "map": "Find us",
+    "mapShow": "Show the map",
+    "mapNote": "The map is loaded from Google when you tap.",
+    "mapTitle": "Map showing our address",
+    "mapOpen": "Open in Google Maps"
+  },
+  "quote": {
+    "title": "Get a quote",
+    "description": "Tell us the event, date, place and number of guests. We answer with a written quotation.",
+    "lead": "It takes about two minutes. You do not need an account, and nothing is booked until you accept a quotation.",
+    "next": "What happens next",
+    "steps": {
+      "read": "We read your request and check your date.",
+      "talk": "We call or write if something is unclear.",
+      "price": "You get a written quotation. The price is final only when it is in there."
+    }
+  },
+  "policy": {
+    "draft": "Draft: owner must review. This text is not final yet.",
+    "updated": "Last changed on {date}",
+    "terms": {
+      "title": "Terms and conditions",
+      "description": "The terms for booking an event with us."
+    },
+    "privacy": {
+      "title": "Privacy policy",
+      "description": "What we store about you, why, and how to have it removed."
+    },
+    "cancellation": {
+      "title": "Cancellation and refunds",
+      "description": "What happens when a booking is cancelled."
+    }
+  }
+}

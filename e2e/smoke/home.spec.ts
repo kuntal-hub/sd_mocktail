@@ -1,20 +1,24 @@
 import { expect, expectNoHorizontalScroll, test } from "../helpers/fixtures";
 
-test.describe("temporary home page", () => {
-  test("shows the business name in the page language", async ({ page, gotoLocale, appLocale }) => {
+test.describe("home page", () => {
+  test("greets in the page language, with the business name in the header", async ({ page, gotoLocale, appLocale }) => {
     await gotoLocale("/");
     await expect(page.locator("html")).toHaveAttribute("lang", appLocale);
     const heading = page.getByRole("heading", { level: 1 });
     await expect(heading).toHaveText(
-      appLocale === "bn" ? "এসডি মকটেল অ্যান্ড ইভেন্ট ম্যানেজমেন্ট" : "SD Mocktail & Event Management",
+      appLocale === "bn" ? "প্রথম চুমুক থেকে শেষ পাত" : "From the first sip to the last plate",
     );
+    await expect(page.locator("header").first()).toContainText(appLocale === "bn" ? "এসডি মকটেল" : "SD Mocktail");
     await expectNoHorizontalScroll(page);
   });
 
   test("switches language and keeps the page", async ({ page, gotoLocale, appLocale }) => {
     await gotoLocale("/");
     const other = appLocale === "en" ? "bn" : "en";
-    await page.getByRole("link", { name: appLocale === "en" ? "বাংলায় দেখুন" : "View in English" }).click();
+    const menu = page.getByRole("button", { name: appLocale === "en" ? "Menu" : "মেনু", exact: true });
+    const change = page.locator("header, #site-menu").getByRole("link", { name: appLocale === "en" ? "বাংলায় দেখুন" : "View in English" });
+    if ((await change.count()) === 0) await menu.click(); // on phones it is in the menu
+    await change.first().click();
     await expect(page).toHaveURL(new RegExp(`/${other}$`));
     await expect(page.locator("html")).toHaveAttribute("lang", other);
   });

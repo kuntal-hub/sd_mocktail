@@ -194,6 +194,13 @@ The image uses Next.js standalone output, runs as a non-root user, and checks `/
 3. In the same terminal, run `pnpm owner:create` once. It shows the name of the database first, so you can check that it is the right one.
 4. Sign in at `/admin/sign-in` and follow the Setup guide on the dashboard.
 
+### 7.5 Backup and restore
+
+- `pnpm backup` saves every record to one file in `backups/` (another place: `--out=file`). The file contains sign-in data such as password hashes: keep it private and never send it by email. Uploaded photos and documents are not in it.
+- The owner can also download a backup at **Backup & Export**. That file has no sign-in secrets.
+- `pnpm restore <file>` puts a backup into an empty database. A database that already holds records also needs `--replace`; the live or a remote database also needs `--confirm=<database name>`.
+- After restoring a file from the owner's download, run `pnpm owner:reset` to set a password.
+
 ## 8. Windows and OneDrive notes
 
 - The project currently lives inside a OneDrive folder. OneDrive tries to sync `node_modules` (over 600 MB) and `.next`, which slows installs and builds and can lock files. If installs fail with "EPERM" or builds are slow, move the project to a folder outside OneDrive (for example `C:\dev\sd-mocktail`), or pause OneDrive syncing while you work. The code itself should be backed up through GitHub, not OneDrive.

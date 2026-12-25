@@ -84,5 +84,6 @@ export async function signInOwner(page: Page) {
   await page.getByLabel("Email").fill(E2E_OWNER.email);
   await page.getByLabel("Password", { exact: true }).fill(E2E_OWNER.password);
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
-  await expect(page).toHaveURL(/\/admin$/);
+  // Checking a password is slow on purpose, and slower while many tests sign in at once.
+  await expect(page).toHaveURL(/\/admin$/, { timeout: 20_000 });
 }

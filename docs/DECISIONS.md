@@ -125,6 +125,49 @@ Last reviewed: 2026-12-22 (Phase 1A).
 | D-100 | **Two-step sign-in and the security page.** Switching on needs the password and a code from the app; recovery codes are shown once, only after that. Every change asks for the password again. The session check reads the current cookies, not the request's `Cookie` header: an action that renews the session redraws its page in the same request. The owner's password has at least 12 characters, in the terminal and in the panel. The sign-in history shows people with an account only, and is kept for a year. | IMP-13, ADM-04, SEC-09. Without the cookie rule the owner was sent to the sign-in page before seeing the recovery codes; found by the browser test. | Accepted |
 | D-101 | **Forbidden-field tests.** `tests/setup/forbidden.ts` looks for names of private fields and for private values planted in the database. `e2e/security/forbidden.spec.ts` opens every page under `src/app/[locale]` as visitor, customer, waiting vendor and approved vendor and reads all responses; a new page joins by itself, and one with an id in its address fails the test until an example is given. Each phase adds its new reads to `tests/security/forbidden-fields.test.ts`. | SEC-03. | Accepted |
 
+## Added in the parallel build: catalogue and pricing
+
+| ID | Decision and reason | Status |
+|---|---|---|
+| D-130 | A live counter holds its price rule itself (`menuItems.counterRule`), not a reference to a service price. Counters, catering components and zones share one stored rule shape, with a cost. | Accepted |
+| D-131 | Quantity tiers are a price for each piece; guest tiers are one price for the whole event. "Agreed for each event" (CUSTOM) shows its amount as "From" and is Price on Request in an estimate. | Accepted |
+| D-132 | The dates of a service price are compared with the event date (today while it is unknown). The dates of a discount are compared with today. | Accepted |
+| D-133 | An additional charge is its own line, and only when the main price is known: "on request + ₹500 delivery" would look like a price. | Accepted |
+| D-134 | With the main plate rate missing, or no service priced, the whole result is `ON_REQUEST` even next to known extras. Otherwise a missing part gives `PARTIAL`. | Accepted |
+| D-135 | Serving Only never charges dishes, surcharges or counters. Food Only never treats serving as included, whatever a setting says. A zone's transport price replaces the transport component. | Accepted |
+| D-136 | Packages use only the offers attached to them. Steps: menu, premium, type, guests, services. When a rate in between is missing, its step joins the next one, so the total stays right. | Accepted |
+| D-137 | A service with prices has exactly one main price; the first price is it. An extra is a price rule flagged `isOption`. | Accepted |
+| D-138 | `services.publicFromPricePaise` is not stored. It depends on today's date, so it is worked out when read, inside the cached copy. | Accepted |
+| D-139 | Catering types and plate rates are one versioned configuration: saving either makes a new version. Older versions have a read-only screen. | Accepted |
+| D-140 | In the range editor the owner types only where a range ends; the next one starts right after. Gaps and overlaps cannot be typed, and the server still checks. Removing a range removes its rates. | Accepted |
+| D-141 | The percentage tool rounds to whole rupees and leaves empty rates empty. | Accepted |
+| D-142 | The dish CSV is all or nothing: checked first, saved only after the owner agrees. An empty price stays empty, never 0. | Accepted |
+| D-143 | A category is archived only when it is empty. An archived service or menu comes back as a draft. | Accepted |
+| D-144 | `perKmPaise` for zones is not built: the app knows no distances, so the amount would be a guess. A zone uses the ordinary kinds of price. | Accepted |
+| D-145 | In the setup guide "Dishes" is done once the owner has added or saved one; the starting dishes do not count. "Plate rates" needs one selling rate; a cost alone does not count. | Accepted |
+| D-146 | The change log holds the names of linked records (category, dishes, areas, event types), not their ids: `withNames` in `src/modules/pricing/log-names.ts`. Later modules with linked records should use it too. | Accepted |
+
+## Added in the parallel build: accounts and workflow core
+
+| ID | Decision and reason | Status |
+|---|---|---|
+| D-150 | A customer may close a sent quotation as Cancelled (cause `quotation_rejected`, WF-03). Guests act as `customer`. Owner corrections need a reason, never go to or from Draft, and need an accepted price for every stage from Awaiting Advance on. | Accepted |
+| D-151 | In a cancelled booking the cancellation charge replaces the price: no tax, earlier price reductions ignored. The charge must be decided (0 is allowed), so the cancel action always stores it. The booking counts in the period of its event date. | Accepted |
+| D-152 | A price reduction lowers the price as soon as it is granted; it counts as refunded only when verified. Its tax part is worked out from the totals and need not be stored. | Accepted |
+| D-153 | Vendor cost after a cancellation is the settled cost, or else what was paid less what came back. A vendor without an agreed cost is counted in `vendorsWithoutCost`, never taken as 0. | Accepted |
+| D-154 | Cash flow leaves out bills a partner paid personally, and shows partner money on its own lines. | Accepted |
+| D-155 | Profit is split by largest remainder, so it always adds up. One distribution needs one share agreement for its whole period; where shares changed, the period has to be split. | Accepted |
+| D-156 | Profit not shared out = net profit of all time up to today, minus confirmed distributions. | Accepted |
+| D-157 | No separate ledger type "partnership expense": it is an expense paid personally, so it is recorded once. | Accepted |
+| D-158 | An expense keeps a list of payments (amount, day, method, who paid) instead of one status, so cash flow knows the day. The status is worked out. Amounts are never edited: void and enter again. Only a further payment or a missing bill can be added. | Accepted |
+| D-159 | Expenses, partner entries and payments cannot have a future date. | Accepted |
+| D-160 | Entries that belong to an expense or a distribution are voided only through that record. | Accepted |
+| D-161 | Every ledger change also updates its partner (`ledgerChanges`), so two changes at once cannot both use the same balance. A settlement is refused if the balance changed since the page was opened. | Accepted |
+| D-162 | Texts only the owner can meet about costs and partners are not in `messages/`, because those files are sent to public pages (SEC-03). | Accepted |
+| D-163 | The backup is one JSON record per line (Extended JSON) with counts at the end; a cut or changed file is refused before anything is written. `pnpm backup` includes password hashes and two-step secrets; the owner's download does not. Restoring a download turns two-step sign-in off. | Accepted |
+| D-164 | A restore into production or a remote database needs `--confirm=<database name>`, and one that holds records also needs `--replace`. | Accepted |
+| D-165 | Every CSV and backup download is written to the audit log before it is sent. | Accepted |
+
 ---
 
 ## Assumptions to confirm with the client (requirements §22)

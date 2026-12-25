@@ -20,7 +20,7 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 | HON-01 | No fake payment success; no "Delivered" for WhatsApp | 0.4 | 7, 8 | PLANNED | `modules/payments`, `lib/whatsapp.ts` | `e2e/journeys/payments.spec.ts`, `whatsapp.test.ts` |
 | HON-02 | No fake AI; manual planner, named as such, when AI is unavailable | 0.4 | 9 | PLANNED | `modules/ai`, `ManualThemePlanner` | `ai-fallback.test.ts` |
 | HON-03 | No fake/stock photos; no invented reviews, ratings, team, counts, awards | 0.4 | 3 | PLANNED | seed, `siteContent`, landing sections | `e2e/site/no-invented-content.spec.ts` |
-| HON-04 | Missing price = "Price on Request" | 0.4 | 4 | PLANNED | `core/pricing`, `PriceDisplay` | `pricing/*.test.ts` |
+| HON-04 | Missing price = "Price on Request" | 0.4 | 4 | DONE | `core/pricing`, `PriceDisplay` | `core/pricing/engine.test.ts`, `core/pricing/properties.test.ts` |
 | HON-05 | No dead buttons; unavailable things hidden or labelled | 0.4 | every, 10 | PLANNED | all areas | `e2e/crawl/links.spec.ts` (10) |
 | HON-06 | Demo seed data `isDemo`, refused in production, never public in production | 0.4 | 1 | DONE | `lib/db/base-plugin.ts`, `scripts/seed.ts`, `scoped()` | `demo-guard.test.ts`, `scoped.test.ts` (demo hidden in production) |
 
@@ -47,9 +47,9 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 | ID | Feature | § | Phase | Status | Where | Test |
 |---|---|---|---|---|---|---|
 | IMP-01 | Package pricing by difference from the engine | 2 | 4, 5 | PLANNED | `core/pricing/package.ts`, `PackageCustomiser` | cases 12–13 |
-| IMP-02 | One rate table: catering type × item slab × guest slab | 2 | 4 | PLANNED | `cateringConfigVersions`, `core/pricing/catering.ts` | `catering.test.ts` |
-| IMP-03 | Menus made of slots; a slot counts once | 2 | 4 | PLANNED | `core/pricing/items.ts`, `menuTemplates` | `items.test.ts` |
-| IMP-04 | `countsTowardSlab` switch per dish | 2 | 4 | PLANNED | `menuItems` | `items.test.ts` |
+| IMP-02 | One rate table: catering type × item slab × guest slab | 2 | 4 | DONE | `cateringConfigVersions`, `core/pricing/catering.ts` | `core/pricing/engine.test.ts`, `tests/integration/pricing-config.test.ts` |
+| IMP-03 | Menus made of slots; a slot counts once | 2 | 4 | DONE | `core/pricing/items.ts`, `menuTemplates` | `core/pricing/engine.test.ts`, `tests/integration/pricing-config.test.ts` |
+| IMP-04 | `countsTowardSlab` switch per dish | 2 | 4 | DONE | `menuItems` | `core/pricing/engine.test.ts`, `tests/integration/pricing-config.test.ts` |
 | IMP-05 | Exact accounting definitions without double counting | 2 | 8 | PLANNED | `core/finance` | `finance.test.ts` |
 | IMP-06 | Commission with direction payable/receivable | 2 | 8 | PLANNED | `commissions` | `commissions.test.ts` |
 | IMP-07 | Change orders: new revision, new snapshot, old untouched | 2 | 7 | PLANNED | `changeRequests`, `bookingSnapshots` | `e2e/journeys/j3-change-order.spec.ts` |
@@ -112,7 +112,7 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 | ARCH-06 | Multi-collection changes in MongoDB transactions | 4.2 | 1 | DONE | `lib/db/transaction.ts` | `transaction.test.ts` |
 | ARCH-07 | Store UTC, show Asia/Kolkata; event date = calendar date + local times | 4.2 | 1 | DONE | `core/dates.ts` (D-015) | `dates.test.ts` |
 | MON-01 | Integer paise everywhere | 4.3 | 1 | DONE | `core/money.ts` (D-014) | `money.test.ts` |
-| MON-02 | Round each line to paisa; final total to rupee; rounding line if non-zero | 4.3 | 1, 4 | IN PROGRESS | `core/money.ts`, engine (D-036) | `money.test.ts` |
+| MON-02 | Round each line to paisa; final total to rupee; rounding line if non-zero | 4.3 | 1, 4 | DONE | `core/money.ts`, engine (D-036) | `core/pricing/engine.test.ts`, `tests/integration/pricing-config.test.ts` |
 | MON-03 | Indian grouping `₹1,14,000`; Western digits in both languages | 4.3 | 1 | DONE | `core/money.ts`, `lib/i18n/format.ts` | `money.test.ts`, `format.test.ts` |
 | ID-01 | Readable numbers: ENQ, BK, QT (+R revision), RC, EX, VP, TS | 4.4 | 1 | DONE | `core/ids.ts` | `ids.test.ts` |
 | ID-02 | Atomic counters; numbers never reused; URLs use DB IDs or tokens | 4.4 | 1 | DONE | `counters`, `modules/system` | `counters.test.ts` |
@@ -198,7 +198,7 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 | AST-07 | Skip already-imported files by content hash; report added/skipped/failed | 6 | 3 | PLANNED | `contentHash` | `import-assets.test.ts` |
 | AST-08 | Handle HEIC or list files that need converting | 6 | 3 | PLANNED | D-064 | `import-assets.test.ts` |
 | AST-09 | Raw files git-ignored and excluded from deployment; README says keep a backup | 6 | 1 | DONE | `.gitignore`, `.dockerignore`, `.vercelignore` | file check |
-| AST-10 | No stock photos; branded illustration and ornament; dish category icons | 6 | 1, 3, 4 | IN PROGRESS | `components/brand/illustrations` | review |
+| AST-10 | No stock photos; branded illustration and ornament; dish category icons | 6 | 1, 3, 4 | DONE | `components/brand/illustrations` | `components/brand/illustrations/dishes.ts` |
 | AST-11 | Owner reviews, tags and publishes imports in admin gallery, incl. bulk | 6 | 3 | PLANNED | `/admin/gallery` | e2e |
 
 ## §7 Public website
@@ -232,22 +232,22 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 
 | ID | Feature | § | Phase | Status | Where | Test |
 |---|---|---|---|---|---|---|
-| SRV-01 | Seed 12 categories; owner adds, edits, reorders, activates, archives categories and subcategories | 8.1 | 3 | PLANNED | `serviceCategories`, `/admin/service-categories` | `categories.test.ts` |
-| SRV-02 | Service fields: bilingual name/description, images, details, included items, options, locations, availability, status, featured, popular, linked packages | 8.1 | 3, 4 | PLANNED | `services`, `/admin/services/[id]` | `services.test.ts` |
-| SRV-03 | Seed wizard add-ons: stage, entrance, mandap, return gifts, invitation cards, extra counters, special arrangements | 8.1 | 4 | PLANNED | seed | `seed.test.ts` |
-| SRV-04 | Several pricing rules per service: 11 types | 8.1 | 4 | PLANNED | `servicePricingRules`, `core/pricing/rules.ts` | `rules.test.ts` |
-| SRV-05 | Selling price, internal cost, additional charges, vendor rate set separately; only selling + additional reach customers | 8.1 | 4 | PLANNED | rule model + DTOs | forbidden-field tests |
-| SRV-06 | Min/max quantity, minimum charge, start/end dates | 8.1 | 4 | PLANNED | rule model, engine | `rules.test.ts` |
-| SRV-07 | Archived service stays in old bookings; drafts show notice and alternative | 8.1 | 4, 6 | PLANNED | services + builder notices | `archive.test.ts` |
-| FOOD-01 | Dish fields (BN/EN names, image, category, veg, premium, prices, surcharge, description, availability, alternatives, countsTowardSlab, active) | 8.2 | 4 | PLANNED | `menuItems` | `food.test.ts` |
-| FOOD-02 | 17 food categories | 8.2 | 4 | PLANNED | `menuCategories` seed | `seed.test.ts` |
-| FOOD-03 | Quick add, bulk edit, CSV import and export | 8.2 | 4 | PLANNED | `/admin/catering/dishes` | `food-csv.test.ts` |
-| FOOD-04 | Price-field meanings as admin help text (normal, premium, live counter) | 8.2 | 4 | PLANNED | dish form `HelpTip` | review |
-| FOOD-05 | Customers never change dish prices; server ignores browser prices | 8.2 | 4 | PLANNED | actions ignore price fields | `price-tamper.test.ts` |
-| MENU-01 | Menu = ordered sections of slots; single, choose-one, alternatives | 8.3 | 4 | PLANNED | `menuTemplates` | `menus.test.ts` |
-| MENU-02 | Slot counts once; alternatives use highest surcharge | 8.3 | 4 | PLANNED | `core/pricing/items.ts` (D-030) | `items.test.ts` |
-| MENU-03 | Owner creates, edits, duplicates, archives, features templates | 8.3 | 4 | PLANNED | `/admin/menus` | e2e |
-| MENU-04 | Seed "Bengali Wedding Catering, 800 guests": 19 slots, Bengali names, no prices | 8.3 | 4 | PLANNED | seed | `seed.test.ts` (19 slots, all POR) |
+| SRV-01 | Seed 12 categories; owner adds, edits, reorders, activates, archives categories and subcategories | 8.1 | 3 | DONE | `serviceCategories`, `/admin/service-categories` | `tests/integration/catalog-admin.test.ts`, `tests/integration/catalog-public.test.ts` |
+| SRV-02 | Service fields: bilingual name/description, images, details, included items, options, locations, availability, status, featured, popular, linked packages | 8.1 | 3, 4 | IN PROGRESS | `services`, `/admin/services/[id]` | `tests/integration/catalog-admin.test.ts`, `tests/integration/catalog-public.test.ts` |
+| SRV-03 | Seed wizard add-ons: stage, entrance, mandap, return gifts, invitation cards, extra counters, special arrangements | 8.1 | 4 | DONE | seed | `tests/integration/catalog-public.test.ts`, `core/pricing/rules.test.ts`, `tests/integration/pricing-config.test.ts` |
+| SRV-04 | Several pricing rules per service: 11 types | 8.1 | 4 | DONE | `servicePricingRules`, `core/pricing/rules.ts` | `tests/integration/catalog-public.test.ts`, `core/pricing/rules.test.ts`, `tests/integration/pricing-config.test.ts` |
+| SRV-05 | Selling price, internal cost, additional charges, vendor rate set separately; only selling + additional reach customers | 8.1 | 4 | DONE | rule model + DTOs | `tests/security/forbidden-pricing.test.ts`, `tests/integration/pricing-config.test.ts`, `tests/integration/catalog-admin.test.ts` |
+| SRV-06 | Min/max quantity, minimum charge, start/end dates | 8.1 | 4 | DONE | rule model, engine | `tests/integration/catalog-public.test.ts`, `core/pricing/rules.test.ts`, `tests/integration/pricing-config.test.ts` |
+| SRV-07 | Archived service stays in old bookings; drafts show notice and alternative | 8.1 | 4, 6 | IN PROGRESS | services + builder notices | `tests/integration/catalog-admin.test.ts`, `tests/integration/catalog-public.test.ts` |
+| FOOD-01 | Dish fields (BN/EN names, image, category, veg, premium, prices, surcharge, description, availability, alternatives, countsTowardSlab, active) | 8.2 | 4 | DONE | `menuItems` | `tests/integration/catalog-admin.test.ts` |
+| FOOD-02 | 17 food categories | 8.2 | 4 | DONE | `menuCategories` seed | `tests/integration/catalog-admin.test.ts` |
+| FOOD-03 | Quick add, bulk edit, CSV import and export | 8.2 | 4 | DONE | `/admin/catering/dishes` | `tests/integration/catalog-admin.test.ts` |
+| FOOD-04 | Price-field meanings as admin help text (normal, premium, live counter) | 8.2 | 4 | DONE | dish form `HelpTip` | `tests/integration/catalog-admin.test.ts` |
+| FOOD-05 | Customers never change dish prices; server ignores browser prices | 8.2 | 4 | DONE | actions ignore price fields | `tests/security/forbidden-pricing.test.ts`, `tests/integration/pricing-config.test.ts`, `tests/integration/catalog-admin.test.ts` |
+| MENU-01 | Menu = ordered sections of slots; single, choose-one, alternatives | 8.3 | 4 | DONE | `menuTemplates` | `tests/integration/catalog-admin.test.ts`, `e2e/flows/owner-pricing.spec.ts` |
+| MENU-02 | Slot counts once; alternatives use highest surcharge | 8.3 | 4 | DONE | `core/pricing/items.ts` (D-030) | `core/pricing/engine.test.ts`, `tests/integration/pricing-config.test.ts` |
+| MENU-03 | Owner creates, edits, duplicates, archives, features templates | 8.3 | 4 | DONE | `/admin/menus` | `tests/integration/catalog-admin.test.ts`, `e2e/flows/owner-pricing.spec.ts` |
+| MENU-04 | Seed "Bengali Wedding Catering, 800 guests": 19 slots, Bengali names, no prices | 8.3 | 4 | DONE | seed | `tests/integration/catalog-admin.test.ts`, `e2e/flows/owner-pricing.spec.ts` |
 | MB-01 | Search in Bengali, English, Latin spellings; per-dish keywords | 8.4 | 5 | PLANNED | dish browser (D-070) | `dish-search.test.ts` |
 | MB-02 | Filters: category, veg/non-veg, premium, live counters | 8.4 | 5 | PLANNED | dish browser | e2e |
 | MB-03 | Add, remove, replace with suggested alternatives, reorder | 8.4 | 5 | PLANNED | `MenuBuilder` | e2e |
@@ -263,62 +263,62 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 
 | ID | Feature | § | Phase | Status | Where | Test |
 |---|---|---|---|---|---|---|
-| PRC-00 | One engine for catering, Catering Base Package, packages, BME and quotations; no price arithmetic elsewhere | 9 | 4 | PLANNED | `src/core/pricing` | ESLint/review |
-| PRC-01 | Pure functions: config + selection → breakdown | 9.1 | 4 | PLANNED | `core/pricing/index.ts` | unit |
-| PRC-02 | Browser preview; server recalculates before saving and wins; "price was updated" notice | 9.1 | 4, 5 | PLANNED | actions, builders | `browser-server-parity.test.ts` |
-| PRC-03 | Browser config has selling prices only; costs from a separate server-only function | 9.1 | 4 | PLANNED | `getPublicPricingConfig`, `core/pricing/cost.ts` | forbidden-field test on config |
-| PRC-04 | Each result includes the configuration version | 9.1 | 4 | PLANNED | D-017 | unit |
-| PRC-05 | Missing price never becomes zero or a guess | 9.1 | 4 | PLANNED | engine | property tests |
-| RATE-01 | Lookup by catering type × item slab × guest slab | 9.2 | 4 | PLANNED | `core/pricing/catering.ts` | unit |
-| RATE-02 | Seed item slabs (1–6 … 19+) and guest slabs (1–99 … 800+); owner edits | 9.2 | 4 | PLANNED | seed, `SlabEditor` | `seed.test.ts` |
-| RATE-03 | Editor rejects gaps, overlaps, inverted ranges | 9.2 | 4 | PLANNED | `core/pricing/slabs.ts` | `slabs.test.ts` |
-| RATE-04 | Cell holds selling and internal cost per plate; both may be empty | 9.2 | 4 | PLANNED | `cateringConfigVersions` | unit |
-| RATE-05 | "Any item count" cells (Serving Only) | 9.2 | 4 | PLANNED | engine | unit |
-| RATE-06 | Lookup: exact slab → any → POR; never a neighbouring cell | 9.2 | 4 | PLANNED | engine | unit |
-| RATE-07 | Spreadsheet-like grid per type with copy, % adjust, test calculator | 9.2 | 4 | PLANNED | `RateGrid`, `TestCalculator` | e2e |
-| RATE-08 | Saving creates a dated version; quotations keep their version | 9.2 | 4 | PLANNED | versions | `versions.test.ts` |
-| CT-01 | FOOD_ONLY: food yes; serving only if customer adds it | 9.3 | 4 | PLANNED | engine | property test |
-| CT-02 | SERVING_ONLY: no food cost, surcharges or dish charges; menu informational | 9.3 | 4 | PLANNED | engine | property test |
-| CT-03 | FOOD_SERVING: serving included (default) or separate; shows "Included" or an amount, never both | 9.3 | 4 | PLANNED | engine | unit |
-| CT-04 | COMPLETE: full service inclusions | 9.3 | 4 | PLANNED | engine (D-031) | unit |
-| CT-05 | Component matrix per type: included / optional / not offered; SRV-04 pricing + "one per N guests" | 9.3 | 4 | PLANNED | `ComponentMatrix` | unit |
-| CALC-01 | Calculation formula (per plate, food subtotal, serving, counters, add-ons, transport, discount, tax) | 9.4 | 4 | PLANNED | engine | cases 1–11 |
-| CALC-02 | Service zones with transport rule; missing rule → transport POR only | 9.4 | 4 | PLANNED | `serviceZones` | case 9 |
-| CALC-03 | Discounts: % or fixed, cap, min order, dates, event types; best single automatic; manual in quotation; total ≥ 0 | 9.4 | 4, 7 | PLANNED | `discounts`, engine | `discounts.test.ts`, case 8 |
-| CALC-04 | Tax off by default; GST rate and inclusive flag; own line | 9.4 | 4 | PLANNED | `settings.tax`, engine (D-034) | `tax.test.ts` |
-| RES-01 | Status `PRICED` / `PARTIAL` / `ON_REQUEST` | 9.5 | 4 | PLANNED | engine | unit |
+| PRC-00 | One engine for catering, Catering Base Package, packages, BME and quotations; no price arithmetic elsewhere | 9 | 4 | DONE | `src/core/pricing` | `core/pricing/engine.test.ts`, `core/pricing/properties.test.ts` |
+| PRC-01 | Pure functions: config + selection → breakdown | 9.1 | 4 | DONE | `core/pricing/index.ts` | `core/pricing/engine.test.ts`, `core/pricing/properties.test.ts` |
+| PRC-02 | Browser preview; server recalculates before saving and wins; "price was updated" notice | 9.1 | 4, 5 | IN PROGRESS | actions, builders | `core/pricing/engine.test.ts` (engine side) |
+| PRC-03 | Browser config has selling prices only; costs from a separate server-only function | 9.1 | 4 | DONE | `getPublicPricingConfig`, `core/pricing/cost.ts` | `tests/security/forbidden-pricing.test.ts`, `tests/integration/pricing-config.test.ts`, `tests/integration/catalog-admin.test.ts` |
+| PRC-04 | Each result includes the configuration version | 9.1 | 4 | DONE | D-017 | `core/pricing/engine.test.ts`, `core/pricing/properties.test.ts` |
+| PRC-05 | Missing price never becomes zero or a guess | 9.1 | 4 | DONE | engine | `core/pricing/engine.test.ts`, `core/pricing/properties.test.ts` |
+| RATE-01 | Lookup by catering type × item slab × guest slab | 9.2 | 4 | DONE | `core/pricing/catering.ts` | `core/pricing/engine.test.ts`, `tests/integration/pricing-config.test.ts` |
+| RATE-02 | Seed item slabs (1–6 … 19+) and guest slabs (1–99 … 800+); owner edits | 9.2 | 4 | DONE | seed, `SlabEditor` | `core/pricing/slabs.test.ts`, `tests/integration/pricing-config.test.ts` |
+| RATE-03 | Editor rejects gaps, overlaps, inverted ranges | 9.2 | 4 | DONE | `core/pricing/slabs.ts` | `core/pricing/slabs.test.ts`, `tests/integration/pricing-config.test.ts` |
+| RATE-04 | Cell holds selling and internal cost per plate; both may be empty | 9.2 | 4 | DONE | `cateringConfigVersions` | `core/pricing/engine.test.ts`, `tests/integration/pricing-config.test.ts` |
+| RATE-05 | "Any item count" cells (Serving Only) | 9.2 | 4 | DONE | engine | `core/pricing/engine.test.ts`, `tests/integration/pricing-config.test.ts` |
+| RATE-06 | Lookup: exact slab → any → POR; never a neighbouring cell | 9.2 | 4 | DONE | engine | `core/pricing/engine.test.ts`, `tests/integration/pricing-config.test.ts` |
+| RATE-07 | Spreadsheet-like grid per type with copy, % adjust, test calculator | 9.2 | 4 | DONE | `RateGrid`, `TestCalculator` | `components/admin/pricing/rate-screens.test.tsx`, `e2e/flows/owner-pricing.spec.ts` |
+| RATE-08 | Saving creates a dated version; quotations keep their version | 9.2 | 4 | DONE | versions | `core/pricing/slabs.test.ts`, `tests/integration/pricing-config.test.ts` |
+| CT-01 | FOOD_ONLY: food yes; serving only if customer adds it | 9.3 | 4 | DONE | engine | `core/pricing/engine.test.ts`, `core/pricing/properties.test.ts`, `tests/integration/pricing-config.test.ts` |
+| CT-02 | SERVING_ONLY: no food cost, surcharges or dish charges; menu informational | 9.3 | 4 | DONE | engine | `core/pricing/engine.test.ts`, `core/pricing/properties.test.ts`, `tests/integration/pricing-config.test.ts` |
+| CT-03 | FOOD_SERVING: serving included (default) or separate; shows "Included" or an amount, never both | 9.3 | 4 | DONE | engine | `core/pricing/engine.test.ts`, `core/pricing/properties.test.ts`, `tests/integration/pricing-config.test.ts` |
+| CT-04 | COMPLETE: full service inclusions | 9.3 | 4 | DONE | engine (D-031) | `core/pricing/engine.test.ts`, `core/pricing/properties.test.ts`, `tests/integration/pricing-config.test.ts` |
+| CT-05 | Component matrix per type: included / optional / not offered; SRV-04 pricing + "one per N guests" | 9.3 | 4 | DONE | `ComponentMatrix` | `core/pricing/engine.test.ts`, `core/pricing/properties.test.ts`, `tests/integration/pricing-config.test.ts` |
+| CALC-01 | Calculation formula (per plate, food subtotal, serving, counters, add-ons, transport, discount, tax) | 9.4 | 4 | DONE | engine | `core/pricing/engine.test.ts`, `core/pricing/properties.test.ts`, `tests/integration/pricing-config.test.ts` |
+| CALC-02 | Service zones with transport rule; missing rule → transport POR only | 9.4 | 4 | DONE | `serviceZones` | `core/pricing/engine.test.ts`, `core/pricing/properties.test.ts`, `tests/integration/pricing-config.test.ts` |
+| CALC-03 | Discounts: % or fixed, cap, min order, dates, event types; best single automatic; manual in quotation; total ≥ 0 | 9.4 | 4, 7 | IN PROGRESS | `discounts`, engine | `core/pricing/engine.test.ts`, `tests/integration/pricing-config.test.ts` |
+| CALC-04 | Tax off by default; GST rate and inclusive flag; own line | 9.4 | 4 | DONE | `settings.tax`, engine (D-034) | `core/pricing/engine.test.ts`, `tests/integration/pricing-config.test.ts` |
+| RES-01 | Status `PRICED` / `PARTIAL` / `ON_REQUEST` | 9.5 | 4 | DONE | engine | `core/pricing/engine.test.ts`, `core/pricing/properties.test.ts` |
 | RES-02 | PARTIAL shown as "₹1,14,000 + items on request" with items listed | 9.5 | 4, 5 | IN PROGRESS | `PriceDisplay` | unit + e2e |
 | RES-03 | Live panel fields (items, counts, slab, per plate, guests, subtotals, counters, other, discount, final) | 9.5 | 5 | PLANNED | `PriceBreakdown` | e2e |
 | RES-04 | Every total labelled "Estimate. Final price is confirmed in your quotation." | 9.5 | 5 | PLANNED | `PriceBreakdown` | e2e |
-| PKP-01 | Package base price for a stated base set | 9.6 | 4, 5 | PLANNED | `core/pricing/package.ts` | unit |
-| PKP-02 | Uncustomised package costs exactly its base price | 9.6 | 4 | PLANNED | engine | property test |
-| PKP-03 | Step attribution order: menu, premium, type, guests, services; lines sum exactly | 9.6 | 4 | PLANNED | engine (D-032) | property test |
-| PKP-04 | Special per-plate rate stored as offset and carried through | 9.6 | 4 | PLANNED | D-033 | unit |
-| PKP-05 | Missing comparison rate → PARTIAL / ON_REQUEST | 9.6 | 4 | PLANNED | engine | unit |
-| PKP-06 | Required services not removable; optional removals show saving | 9.6 | 4, 5 | PLANNED | engine + customiser | unit + e2e |
+| PKP-01 | Package base price for a stated base set | 9.6 | 4, 5 | IN PROGRESS | `core/pricing/package.ts` | `core/pricing/packages.test.ts`, `core/pricing/properties.test.ts` |
+| PKP-02 | Uncustomised package costs exactly its base price | 9.6 | 4 | DONE | engine | `core/pricing/packages.test.ts`, `core/pricing/properties.test.ts` |
+| PKP-03 | Step attribution order: menu, premium, type, guests, services; lines sum exactly | 9.6 | 4 | DONE | engine (D-032) | `core/pricing/packages.test.ts`, `core/pricing/properties.test.ts` |
+| PKP-04 | Special per-plate rate stored as offset and carried through | 9.6 | 4 | DONE | D-033 | `core/pricing/packages.test.ts`, `core/pricing/properties.test.ts` |
+| PKP-05 | Missing comparison rate → PARTIAL / ON_REQUEST | 9.6 | 4 | DONE | engine | `core/pricing/packages.test.ts`, `core/pricing/properties.test.ts` |
+| PKP-06 | Required services not removable; optional removals show saving | 9.6 | 4, 5 | IN PROGRESS | engine + customiser | `core/pricing/packages.test.ts`, `core/pricing/properties.test.ts` |
 | PKP-07 | Lines shown (base, menu diff, guests, added, removed, quantity, upgrade, discount, additional, final) | 9.6 | 5 | PLANNED | `PackageCustomiser` | e2e |
-| CASE-01 | Food Only, 10 items, 300 guests = ₹1,14,000; serving ₹0 | 9.7 | 4 | PLANNED | — | `cases.test.ts` |
-| CASE-02 | 14 items = ₹1,44,000 | 9.7 | 4 | PLANNED | — | `cases.test.ts` |
-| CASE-03 | Food + Serving = ₹1,68,000; serving "Included" | 9.7 | 4 | PLANNED | — | `cases.test.ts` |
-| CASE-04 | Complete = ₹1,89,000 | 9.7 | 4 | PLANNED | — | `cases.test.ts` |
-| CASE-05 | Serving Only + buffet + utensils: food ₹0; ₹33,500 | 9.7 | 4 | PLANNED | — | `cases.test.ts` |
-| CASE-06 | Case 2 + serving staff: 12 staff, ₹9,600; ₹1,53,600 | 9.7 | 4 | PLANNED | — | `cases.test.ts` |
-| CASE-07 | Food Only, 8 items, 50 guests = ₹20,000 | 9.7 | 4 | PLANNED | — | `cases.test.ts` |
-| CASE-08 | Complete, 18 items, 800 guests, surcharges 60+40, fuchka counter, 5% capped ₹20,000 = ₹6,34,000 | 9.7 | 4 | PLANNED | — | `cases.test.ts` |
-| CASE-09 | Case 1 + Zone B transport: PARTIAL ₹1,14,000 + transport on request | 9.7 | 4 | PLANNED | — | `cases.test.ts` |
-| CASE-10 | 199 then 200 guests: ₹79,600 then ₹76,000 | 9.7 | 4 | PLANNED | — | `cases.test.ts` |
-| CASE-11 | 100 and 500 guests: ₹40,000 and ₹1,80,000 | 9.7 | 4 | PLANNED | — | `cases.test.ts` |
-| CASE-12 | Package base ₹1,35,000 → 14 items, 350 guests: +30,000 menu, +28,000 guests = ₹1,93,000 | 9.7 | 4, 5 | PLANNED | engine + customiser | `cases.test.ts`, `e2e/builder/package-cases.spec.ts` |
-| CASE-13 | Case 12 + Complete: +30,000, +21,000 upgrade, +31,500 guests = ₹2,17,500 | 9.7 | 4, 5 | PLANNED | engine + customiser | `cases.test.ts`, e2e |
-| HINT-01 | Hint when crossing a guest slab lowers the total ("One more guest moves you to a lower rate.") | 9.7 | 4, 5 | PLANNED | engine hints | `hints.test.ts` |
-| PTEST-01 | Property: lines always sum to the total | 9.7 | 4 | PLANNED | — | `properties.test.ts` (fast-check) |
-| PTEST-02 | No food line can exist in Serving Only | 9.7 | 4 | PLANNED | — | `properties.test.ts` |
-| PTEST-03 | No automatic serving in Food Only | 9.7 | 4 | PLANNED | — | `properties.test.ts` |
-| PTEST-04 | Browser and server results match | 9.7 | 4, 5 | PLANNED | — | `browser-server-parity.test.ts` |
-| PTEST-05 | Original package template unchanged after customising | 9.7 | 4, 5 | PLANNED | — | `package-immutability.test.ts` |
-| PTEST-06 | Slab boundaries | 9.7 | 4 | PLANNED | — | `properties.test.ts` |
-| PTEST-07 | Empty cells | 9.7 | 4 | PLANNED | — | `properties.test.ts` |
-| PTEST-08 | Negative, zero and very large quantities | 9.7 | 4 | PLANNED | — | `properties.test.ts` |
+| CASE-01 | Food Only, 10 items, 300 guests = ₹1,14,000; serving ₹0 | 9.7 | 4 | DONE | — | `core/pricing/engine.test.ts` ("required cases") |
+| CASE-02 | 14 items = ₹1,44,000 | 9.7 | 4 | DONE | — | `core/pricing/engine.test.ts` ("required cases") |
+| CASE-03 | Food + Serving = ₹1,68,000; serving "Included" | 9.7 | 4 | DONE | — | `core/pricing/engine.test.ts` ("required cases") |
+| CASE-04 | Complete = ₹1,89,000 | 9.7 | 4 | DONE | — | `core/pricing/engine.test.ts` ("required cases") |
+| CASE-05 | Serving Only + buffet + utensils: food ₹0; ₹33,500 | 9.7 | 4 | DONE | — | `core/pricing/engine.test.ts` ("required cases") |
+| CASE-06 | Case 2 + serving staff: 12 staff, ₹9,600; ₹1,53,600 | 9.7 | 4 | DONE | — | `core/pricing/engine.test.ts` ("required cases") |
+| CASE-07 | Food Only, 8 items, 50 guests = ₹20,000 | 9.7 | 4 | DONE | — | `core/pricing/engine.test.ts` ("required cases") |
+| CASE-08 | Complete, 18 items, 800 guests, surcharges 60+40, fuchka counter, 5% capped ₹20,000 = ₹6,34,000 | 9.7 | 4 | DONE | — | `core/pricing/engine.test.ts` ("required cases") |
+| CASE-09 | Case 1 + Zone B transport: PARTIAL ₹1,14,000 + transport on request | 9.7 | 4 | DONE | — | `core/pricing/engine.test.ts` ("required cases") |
+| CASE-10 | 199 then 200 guests: ₹79,600 then ₹76,000 | 9.7 | 4 | DONE | — | `core/pricing/engine.test.ts` ("required cases") |
+| CASE-11 | 100 and 500 guests: ₹40,000 and ₹1,80,000 | 9.7 | 4 | DONE | — | `core/pricing/engine.test.ts` ("required cases") |
+| CASE-12 | Package base ₹1,35,000 → 14 items, 350 guests: +30,000 menu, +28,000 guests = ₹1,93,000 | 9.7 | 4, 5 | IN PROGRESS | engine + customiser | `core/pricing/packages.test.ts`, `core/pricing/properties.test.ts` |
+| CASE-13 | Case 12 + Complete: +30,000, +21,000 upgrade, +31,500 guests = ₹2,17,500 | 9.7 | 4, 5 | IN PROGRESS | engine + customiser | `core/pricing/packages.test.ts`, `core/pricing/properties.test.ts` |
+| HINT-01 | Hint when crossing a guest slab lowers the total ("One more guest moves you to a lower rate.") | 9.7 | 4, 5 | IN PROGRESS | engine hints | `core/pricing/engine.test.ts`, `core/pricing/properties.test.ts`, `core/pricing/rules.test.ts` |
+| PTEST-01 | Property: lines always sum to the total | 9.7 | 4 | DONE | — | `core/pricing/engine.test.ts`, `core/pricing/properties.test.ts`, `core/pricing/rules.test.ts` |
+| PTEST-02 | No food line can exist in Serving Only | 9.7 | 4 | DONE | — | `core/pricing/engine.test.ts`, `core/pricing/properties.test.ts`, `core/pricing/rules.test.ts` |
+| PTEST-03 | No automatic serving in Food Only | 9.7 | 4 | DONE | — | `core/pricing/engine.test.ts`, `core/pricing/properties.test.ts`, `core/pricing/rules.test.ts` |
+| PTEST-04 | Browser and server results match | 9.7 | 4, 5 | IN PROGRESS | — | `core/pricing/engine.test.ts`, `core/pricing/properties.test.ts`, `core/pricing/rules.test.ts` |
+| PTEST-05 | Original package template unchanged after customising | 9.7 | 4, 5 | IN PROGRESS | — | `core/pricing/engine.test.ts`, `core/pricing/properties.test.ts`, `core/pricing/rules.test.ts` |
+| PTEST-06 | Slab boundaries | 9.7 | 4 | DONE | — | `core/pricing/engine.test.ts`, `core/pricing/properties.test.ts`, `core/pricing/rules.test.ts` |
+| PTEST-07 | Empty cells | 9.7 | 4 | DONE | — | `core/pricing/engine.test.ts`, `core/pricing/properties.test.ts`, `core/pricing/rules.test.ts` |
+| PTEST-08 | Negative, zero and very large quantities | 9.7 | 4 | DONE | — | `core/pricing/engine.test.ts`, `core/pricing/properties.test.ts`, `core/pricing/rules.test.ts` |
 
 ## §10 Packages
 
@@ -466,14 +466,14 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 | ADM-NAV-04 | Bookings | 15.1 | 7 | PLANNED | `/admin/bookings` | e2e |
 | ADM-NAV-05 | Vendor Assignments | 15.1 | 7 | PLANNED | `/admin/assignments` | e2e |
 | ADM-NAV-06 | Customers | 15.1 | 2 | DONE | `/admin/customers` | `e2e/flows/owner-people.spec.ts` |
-| ADM-NAV-07 | Services | 15.1 | 3, 4 | PLANNED | `/admin/services` | e2e |
-| ADM-NAV-08 | Service Categories | 15.1 | 3 | PLANNED | `/admin/service-categories` | e2e |
+| ADM-NAV-07 | Services | 15.1 | 3, 4 | DONE | `/admin/services` | `e2e/flows/owner-pricing.spec.ts` |
+| ADM-NAV-08 | Service Categories | 15.1 | 3 | DONE | `/admin/service-categories` | `e2e/flows/owner-pricing.spec.ts` |
 | ADM-NAV-09 | Packages | 15.1 | 5 | PLANNED | `/admin/packages` | e2e |
 | ADM-NAV-10 | Package Builder | 15.1 | 5 | PLANNED | `/admin/packages/[id]/builder` | e2e |
-| ADM-NAV-11 | Menu Builder | 15.1 | 4 | PLANNED | `/admin/menus` | e2e |
-| ADM-NAV-12 | Pricing Management | 15.1 | 4 | PLANNED | `/admin/pricing` (D-043) | e2e |
-| ADM-NAV-13 | Catering Management | 15.1 | 4 | PLANNED | `/admin/catering` | e2e |
-| ADM-NAV-14 | Catering Pricing Manager | 15.1 | 4 | PLANNED | `/admin/catering/pricing` | e2e |
+| ADM-NAV-11 | Menu Builder | 15.1 | 4 | DONE | `/admin/menus` | `e2e/flows/owner-pricing.spec.ts` |
+| ADM-NAV-12 | Pricing Management | 15.1 | 4 | DONE | `/admin/pricing` (D-043) | `e2e/flows/owner-pricing.spec.ts` |
+| ADM-NAV-13 | Catering Management | 15.1 | 4 | DONE | `/admin/catering` | `e2e/flows/owner-pricing.spec.ts` |
+| ADM-NAV-14 | Catering Pricing Manager | 15.1 | 4 | DONE | `/admin/catering/pricing` | `e2e/flows/owner-pricing.spec.ts` |
 | ADM-NAV-15 | Vendors | 15.1 | 2 | DONE | `/admin/vendors` | `e2e/flows/owner-people.spec.ts` |
 | ADM-NAV-16 | Featured Vendors | 15.1 | 9 | PLANNED | `/admin/vendors/featured` | e2e |
 | ADM-NAV-17 | Commissions & Vendor Costs | 15.1 | 8 | PLANNED | `/admin/commissions` | e2e |
@@ -493,13 +493,13 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 | ADM-01 | Dashboard metrics, monthly revenue chart, booking analytics, "Needs attention" list; every number opens its list and explains its definition | 15.1 | 8 | PLANNED | `/admin` | e2e |
 | ADM-02.a | Customers: add, edit, view, block | 15.1 | 2 | DONE | `/admin/customers` | `people-admin.test.ts`, `e2e/flows/owner-people.spec.ts` |
 | ADM-02.b | Vendors: add, edit, approve, reject | 15.1 | 2 | DONE | `/admin/vendors` | `people-admin.test.ts`, `e2e/flows/owner-people.spec.ts` |
-| ADM-02.c | Services: add, edit, delete (archive), activate | 15.1 | 3, 4 | PLANNED | `/admin/services` | e2e |
-| ADM-02.d | Categories | 15.1 | 3 | PLANNED | `/admin/service-categories` | e2e |
+| ADM-02.c | Services: add, edit, delete (archive), activate | 15.1 | 3, 4 | DONE | `/admin/services` | `e2e/flows/owner-pricing.spec.ts` |
+| ADM-02.d | Categories | 15.1 | 3 | DONE | `/admin/service-categories` | `e2e/flows/owner-pricing.spec.ts` |
 | ADM-02.e | Packages and customisation rules | 15.1 | 5 | PLANNED | `/admin/packages` | e2e |
-| ADM-02.f | Menus | 15.1 | 4 | PLANNED | `/admin/menus` | e2e |
-| ADM-02.g | Food, catering and guest slab pricing | 15.1 | 4 | PLANNED | `/admin/catering/*` | e2e |
+| ADM-02.f | Menus | 15.1 | 4 | DONE | `/admin/menus` | `e2e/flows/owner-pricing.spec.ts` |
+| ADM-02.g | Food, catering and guest slab pricing | 15.1 | 4 | DONE | `/admin/catering/*` | `e2e/flows/owner-pricing.spec.ts` |
 | ADM-02.h | Vendor rates | 15.1 | 7 | PLANNED | `/admin/vendors/[id]` rate cards | e2e |
-| ADM-02.i | Service availability | 15.1 | 4 | PLANNED | service form | e2e |
+| ADM-02.i | Service availability | 15.1 | 4 | DONE | service form | `e2e/flows/owner-pricing.spec.ts` |
 | ADM-02.j | Quotations | 15.1 | 7 | PLANNED | `/admin/quotations` | e2e |
 | ADM-02.k | Booking approval | 15.1 | 7 | PLANNED | `/admin/bookings/[id]` | e2e |
 | ADM-02.l | Vendor assignment | 15.1 | 7 | PLANNED | `/admin/assignments` | e2e |
@@ -516,47 +516,47 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 | SET-03 | Setting: minimum notice | 15.1 | 6 | PLANNED | `settings` | unit |
 | SET-04 | Setting: blocked dates | 15.1 | 6 | PLANNED | `calendarBlocks` | unit |
 | SET-05 | Setting: maximum events per day | 15.1 | 7 | PLANNED | `settings` | unit |
-| SET-06 | Setting: tax | 15.1 | 4 | PLANNED | `settings.tax` | unit |
+| SET-06 | Setting: tax | 15.1 | 4 | DONE | `settings.tax` | `core/pricing/engine.test.ts`, `tests/integration/pricing-config.test.ts` |
 | SET-07 | Setting: UPI ID | 15.1 | 8 | PLANNED | `businesses.upiId` | unit |
-| SET-08 | Setting: discounts | 15.1 | 4 | PLANNED | `discounts` | unit |
-| SET-09 | Setting: service zones | 15.1 | 4 | PLANNED | `serviceZones` | unit |
+| SET-08 | Setting: discounts | 15.1 | 4 | DONE | `discounts` | `core/pricing/engine.test.ts`, `tests/integration/pricing-config.test.ts` |
+| SET-09 | Setting: service zones | 15.1 | 4 | DONE | `serviceZones` | `core/pricing/engine.test.ts`, `tests/integration/pricing-config.test.ts` |
 | SET-10 | Setting: AI limits | 15.1 | 9 | PLANNED | `settings.ai` | unit |
 | SET-11 | Setting: notification templates | 15.1 | 2 | DONE | `/admin/notifications?view=wording` | `notifications.test.ts` |
 | SET-12 | Setting: default timeline | 15.1 | 9 | PLANNED | `settings.defaultTimeline` | unit |
 | ADM-04 | Security: active sessions, two-step login, sign-in history, audit log, read-only role table | 15.1 | 2 | DONE | `/admin/security` (D-100) | `owner-security.test.ts`, `e2e/last/owner-security.spec.ts` |
 | ADM-05 | Referrals (off by default; codes; reward records approved by owner; discount or payout; counted once) | 15.1 | 8 | PLANNED | `/admin/referrals`, `referrals` | `referrals.test.ts` |
-| ADM-06 | Setup guide checklist: profile, rates, dishes, packages, photos, policies, UPI | 15.1 | 2, 8 | IN PROGRESS | `/admin/setup` (items light up as features land) | `business.test.ts`, `e2e/flows/owner-business.spec.ts` |
+| ADM-06 | Setup guide checklist: profile, rates, dishes, packages, photos, policies, UPI | 15.1 | 2, 8 | IN PROGRESS | `/admin/setup` (items light up as features land) | `tests/integration/owner-guides.test.ts` |
 | ADM-07 | Global search by name, phone, booking or enquiry number | 15.1 | 7 | PLANNED | `/admin/search` (D-071) | `search.test.ts` |
-| ADM-07.T | Bengali translation gaps report | 15.1 | 4 | PLANNED | `/admin/settings/translations` | unit |
+| ADM-07.T | Bengali translation gaps report | 15.1 | 4 | DONE | `/admin/settings/translations` | `tests/integration/owner-guides.test.ts` |
 
 ## §15.2 Booking workflow
 
 | ID | Feature | § | Phase | Status | Where | Test |
 |---|---|---|---|---|---|---|
 | WF-00 | One booking case per journey, created at enquiry with enquiry number and booking ID; called "enquiry" until confirmed | 15.2 | 3, 6 | PLANNED | `bookings` (D-011, Q-1) | `enquiry-submit.test.ts` |
-| WF-T01 | Draft → Enquiry Submitted (customer submits) | 15.2 | 6 | PLANNED | `core/workflow` | `workflow.test.ts` |
-| WF-T02 | Enquiry Submitted → Under Review (owner opens) | 15.2 | 6 | PLANNED | `core/workflow` | `workflow.test.ts` |
-| WF-T03 | Under Review → Vendor Quote Requested | 15.2 | 7 | PLANNED | `core/workflow` | `workflow.test.ts` |
-| WF-T04 | Vendor Quote Requested → Vendor Quote Received | 15.2 | 7 | PLANNED | `core/workflow` | `workflow.test.ts` |
-| WF-T05 | Under Review / Vendor Quote Received → Quotation Prepared | 15.2 | 7 | PLANNED | `core/workflow` | `workflow.test.ts` |
-| WF-T06 | Quotation Prepared → Quotation Sent | 15.2 | 7 | PLANNED | `core/workflow` | `workflow.test.ts` |
-| WF-T07 | Quotation Sent → Negotiation (customer asks for changes) | 15.2 | 7 | PLANNED | `core/workflow` | `workflow.test.ts` |
-| WF-T08 | Negotiation → Quotation Prepared (owner revises) | 15.2 | 7 | PLANNED | `core/workflow` | `workflow.test.ts` |
-| WF-T09 | Quotation Sent → Awaiting Advance (accept; snapshot created) | 15.2 | 7 | PLANNED | `core/workflow` | `workflow.test.ts` |
-| WF-T10 | Awaiting Advance → Confirmed (enough advance verified, or override with reason) | 15.2 | 7 | PLANNED | `core/workflow` | `workflow.test.ts` |
-| WF-T11 | Confirmed → Vendor Assigned (every vendor service has an accepted assignment) | 15.2 | 7 | PLANNED | `core/workflow` | `workflow.test.ts` |
-| WF-T12 | Vendor Assigned → Preparation | 15.2 | 7 | PLANNED | `core/workflow` | `workflow.test.ts` |
-| WF-T13 | Preparation → In Progress | 15.2 | 7 | PLANNED | `core/workflow` | `workflow.test.ts` |
-| WF-T14 | In Progress → Completed (owner, or owner approving vendor completion) | 15.2 | 7 | PLANNED | `core/workflow` | `workflow.test.ts` |
-| WF-T15 | Any before Completed → Cancelled (owner, or owner approving customer request) | 15.2 | 7 | PLANNED | `core/workflow` | `workflow.test.ts` |
-| WF-T16 | Cancelled → Refund Pending → Refunded (only when money is owed back) | 15.2 | 8 | PLANNED | `core/workflow`, refunds | J-04 |
-| WF-01 | State machine in `core/workflow`; other moves rejected clearly; owner correction with reason | 15.2 | 7 | PLANNED | `core/workflow` | `workflow.test.ts` (all illegal moves) |
-| WF-02 | History: old, new, person, time, note; simplified customer timeline | 15.2 | 7 | PLANNED | `statusHistory`, `Timeline` | unit + e2e |
+| WF-T01 | Draft → Enquiry Submitted (customer submits) | 15.2 | 6 | IN PROGRESS | `core/workflow` | `src/core/workflow/booking.test.ts`; screens to come |
+| WF-T02 | Enquiry Submitted → Under Review (owner opens) | 15.2 | 6 | IN PROGRESS | `core/workflow` | `src/core/workflow/booking.test.ts`; screens to come |
+| WF-T03 | Under Review → Vendor Quote Requested | 15.2 | 7 | IN PROGRESS | `core/workflow` | `src/core/workflow/booking.test.ts`; screens to come |
+| WF-T04 | Vendor Quote Requested → Vendor Quote Received | 15.2 | 7 | IN PROGRESS | `core/workflow` | `src/core/workflow/booking.test.ts`; screens to come |
+| WF-T05 | Under Review / Vendor Quote Received → Quotation Prepared | 15.2 | 7 | IN PROGRESS | `core/workflow` | `src/core/workflow/booking.test.ts`; screens to come |
+| WF-T06 | Quotation Prepared → Quotation Sent | 15.2 | 7 | IN PROGRESS | `core/workflow` | `src/core/workflow/booking.test.ts`; screens to come |
+| WF-T07 | Quotation Sent → Negotiation (customer asks for changes) | 15.2 | 7 | IN PROGRESS | `core/workflow` | `src/core/workflow/booking.test.ts`; screens to come |
+| WF-T08 | Negotiation → Quotation Prepared (owner revises) | 15.2 | 7 | IN PROGRESS | `core/workflow` | `src/core/workflow/booking.test.ts`; screens to come |
+| WF-T09 | Quotation Sent → Awaiting Advance (accept; snapshot created) | 15.2 | 7 | IN PROGRESS | `core/workflow` | `src/core/workflow/booking.test.ts`; screens to come |
+| WF-T10 | Awaiting Advance → Confirmed (enough advance verified, or override with reason) | 15.2 | 7 | IN PROGRESS | `core/workflow` | `src/core/workflow/booking.test.ts`; screens to come |
+| WF-T11 | Confirmed → Vendor Assigned (every vendor service has an accepted assignment) | 15.2 | 7 | IN PROGRESS | `core/workflow` | `src/core/workflow/booking.test.ts`; screens to come |
+| WF-T12 | Vendor Assigned → Preparation | 15.2 | 7 | IN PROGRESS | `core/workflow` | `src/core/workflow/booking.test.ts`; screens to come |
+| WF-T13 | Preparation → In Progress | 15.2 | 7 | IN PROGRESS | `core/workflow` | `src/core/workflow/booking.test.ts`; screens to come |
+| WF-T14 | In Progress → Completed (owner, or owner approving vendor completion) | 15.2 | 7 | IN PROGRESS | `core/workflow` | `src/core/workflow/booking.test.ts`; screens to come |
+| WF-T15 | Any before Completed → Cancelled (owner, or owner approving customer request) | 15.2 | 7 | IN PROGRESS | `core/workflow` | `src/core/workflow/booking.test.ts`; screens to come |
+| WF-T16 | Cancelled → Refund Pending → Refunded (only when money is owed back) | 15.2 | 8 | IN PROGRESS | `core/workflow`, refunds | `src/core/workflow/booking.test.ts`; screens to come |
+| WF-01 | State machine in `core/workflow`; other moves rejected clearly; owner correction with reason | 15.2 | 7 | IN PROGRESS | `core/workflow` | `src/core/workflow/booking.test.ts`; screens to come |
+| WF-02 | History: old, new, person, time, note; simplified customer timeline | 15.2 | 7 | IN PROGRESS | `statusHistory`, `Timeline` | `src/core/workflow/timeline.test.ts`; screens to come |
 | WF-03 | Customer rejects quotation → Negotiation or Cancelled "Quotation rejected" | 15.2 | 7 | PLANNED | quotation actions | unit |
 | WF-04 | Quotations expire; expired cannot be accepted; renewal requestable | 15.2 | 7 | PLANNED | computed on read + daily job | `expiry.test.ts` |
 | WF-05 | In-house services need no vendor | 15.2 | 7 | PLANNED | `services.fulfilment` | unit |
 | WF-06 | Immutable snapshot on acceptance; later prices never affect it; change orders add new snapshots | 15.2 | 7 | PLANNED | `bookingSnapshots` | `snapshot.test.ts`, J-05 |
-| WF-07 | Assignment status per vendor (requested … cancelled) | 15.2 | 7 | PLANNED | `core/workflow/assignment.ts` | unit |
+| WF-07 | Assignment status per vendor (requested … cancelled) | 15.2 | 7 | IN PROGRESS | `core/workflow/assignment.ts` | `src/core/workflow/assignment.test.ts`; screens to come |
 | WF-08 | Compare vendor quotes (rating, availability, past work), set selling price, live margin; vendor cost frozen | 15.2 | 7 | PLANNED | `VendorQuoteCompare` | e2e |
 
 ## §15.3 Quotations
@@ -590,36 +590,36 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 
 | ID | Feature | § | Phase | Status | Where | Test |
 |---|---|---|---|---|---|---|
-| EXP-01 | Expense categories (10) | 16.1 | 8 | PLANNED | `expenses` | unit |
-| EXP-02 | Expense fields incl. optional booking and bill photo | 16.1 | 8 | PLANNED | `/admin/expenses` | e2e |
-| EXP-03 | Date-wise and category-wise reports | 16.1 | 8 | PLANNED | `/admin/reports` | unit |
+| EXP-01 | Expense categories (10) | 16.1 | 8 | DONE | `/admin/expenses` | `tests/integration/money.test.ts`, `e2e/flows/owner-money.spec.ts` |
+| EXP-02 | Expense fields incl. optional booking and bill photo | 16.1 | 8 | IN PROGRESS | `/admin/expenses` (booking link to come) | `tests/integration/money.test.ts`, `e2e/flows/owner-money.spec.ts` |
+| EXP-03 | Date-wise and category-wise reports | 16.1 | 8 | DONE | `/admin/expenses` | `tests/integration/money.test.ts`, `e2e/flows/owner-money.spec.ts` |
 | EXP-04 | Warn about double counting against recorded vendor cost on same booking | 16.1 | 8 | PLANNED | expense service | unit |
-| FDEF-01 | Gross price definition | 16.2 | 8 | PLANNED | `core/finance` (D-034) | `finance.test.ts` |
-| FDEF-02 | Agreed price definition | 16.2 | 8 | PLANNED | `core/finance` | `finance.test.ts` |
-| FDEF-03 | Received = verified customer payments | 16.2 | 8 | PLANNED | `core/finance` | `finance.test.ts` |
-| FDEF-04 | Customer outstanding (incl. cancelled bookings; negative = owed to customer) | 16.2 | 8 | PLANNED | `core/finance` | `finance.test.ts` |
-| FDEF-05 | Vendor outstanding | 16.2 | 8 | PLANNED | `core/finance` | `finance.test.ts` |
-| FDEF-06 | Revenue (excl. tax, minus price-reduction refunds; cancellation charge for cancelled) | 16.2 | 8 | PLANNED | `core/finance` | `finance.test.ts` |
-| FDEF-07 | Gross margin | 16.2 | 8 | PLANNED | `core/finance` | `finance.test.ts` |
-| FDEF-08 | Net profit | 16.2 | 8 | PLANNED | `core/finance` (D-035) | `finance.test.ts` |
+| FDEF-01 | Gross price definition | 16.2 | 8 | DONE | `src/core/finance` | `src/core/finance/*.test.ts` |
+| FDEF-02 | Agreed price definition | 16.2 | 8 | DONE | `src/core/finance` | `src/core/finance/*.test.ts` |
+| FDEF-03 | Received = verified customer payments | 16.2 | 8 | DONE | `src/core/finance` | `src/core/finance/*.test.ts` |
+| FDEF-04 | Customer outstanding (incl. cancelled bookings; negative = owed to customer) | 16.2 | 8 | DONE | `src/core/finance` | `src/core/finance/*.test.ts` |
+| FDEF-05 | Vendor outstanding | 16.2 | 8 | DONE | `src/core/finance` | `src/core/finance/*.test.ts` |
+| FDEF-06 | Revenue (excl. tax, minus price-reduction refunds; cancellation charge for cancelled) | 16.2 | 8 | DONE | `src/core/finance` | `src/core/finance/*.test.ts` |
+| FDEF-07 | Gross margin | 16.2 | 8 | DONE | `src/core/finance` | `src/core/finance/*.test.ts` |
+| FDEF-08 | Net profit | 16.2 | 8 | DONE | `src/core/finance` | `src/core/finance/*.test.ts` |
 | FRULE-01 | Period: booking counted in its event-date month once completed; expenses on own date; labelled projection view | 16.2 | 8 | PLANNED | `core/finance/period.ts` | `finance.test.ts` |
 | FRULE-02 | Cross-check: net profit = revenue − vendor cost − commissions payable + receivable − expenses (incl. cancelled) | 16.2 | 8 | PLANNED | `core/finance` | property test |
 | FRULE-03 | Cash flow separate, by payment date | 16.2 | 8 | PLANNED | `core/finance/cashflow.ts` | `finance.test.ts` |
 | FRULE-04 | Cancellation and overpayment refunds do not reduce profit | 16.2 | 8 | PLANNED | `core/finance` | `finance.test.ts` |
 | FRULE-05 | Tax collected is not revenue | 16.2 | 8 | PLANNED | `core/finance` | tax test |
 | FRULE-06 | Each definition shown in a help tip | 16.2 | 8 | PLANNED | `HelpTip` on metrics | e2e |
-| FTEST-01 | Required test (₹2,00,000 gross … net profit ₹54,000, margin ₹67,000, due ₹0) | 16.2 | 8 | PLANNED | — | `finance-examples.test.ts` |
-| FTEST-02 | Tax test (revenue ₹1,00,000, margin ₹30,000) | 16.2 | 8 | PLANNED | — | `finance-examples.test.ts` |
-| FTEST-03 | Cancellation test (refund due ₹20,000, revenue ₹10,000) | 16.2 | 8 | PLANNED | — | `finance-examples.test.ts` |
+| FTEST-01 | Required test (₹2,00,000 gross … net profit ₹54,000, margin ₹67,000, due ₹0) | 16.2 | 8 | DONE | `src/core/finance` | `src/core/finance/*.test.ts` |
+| FTEST-02 | Tax test (revenue ₹1,00,000, margin ₹30,000) | 16.2 | 8 | DONE | `src/core/finance` | `src/core/finance/*.test.ts` |
+| FTEST-03 | Cancellation test (refund due ₹20,000, revenue ₹10,000) | 16.2 | 8 | DONE | `src/core/finance` | `src/core/finance/*.test.ts` |
 | FIN-01 | Central financial dashboard (8 figures) | 16.3 | 8 | PLANNED | `/admin` money section | e2e |
 | FIN-02 | Reports: date-wise, monthly, booking-wise, service-wise, cash flow, P&L; date filter, CSV, print | 16.3 | 8 | PLANNED | `/admin/reports`, `/admin/profit-loss` | `reports-agree.test.ts` |
-| FIN-03 | Commissions: payable/receivable, party, booking, fixed or % with base, due/paid; no default rate | 16.3 | 8 | PLANNED | `/admin/commissions` | unit |
-| PTR-01 | Partners as records, no login | 16.4 | 8 | PLANNED | `partners` | unit |
-| PTR-02 | Contributions, withdrawals, partnership expenses, distribution, settlement, history | 16.4 | 8 | PLANNED | `partnerLedger` | unit |
-| PTR-03 | Shares follow agreement; no default %; start dates; must total 100%; old distributions keep their shares | 16.4 | 8 | PLANNED | `partnerShareAgreements` | unit |
-| PTR-04 | Distribution shows net profit, amount, shares; waits for confirmation; warns over undistributed profit | 16.4 | 8 | PLANNED | `profitDistributions` | unit |
-| PTR-05 | Separate ledger: contributions not revenue, withdrawals/distributions not expenses, no vendor payments, no effect on net profit; partner-paid expense recorded once and credited | 16.4 | 8 | PLANNED | `partnerLedger` | `partnership.test.ts` |
-| PTR-06 | Test: net profit ₹54,000, shares 60/40, distribute ₹40,000 → ₹24,000 / ₹16,000; net profit unchanged | 16.4 | 8 | PLANNED | — | `partnership.test.ts` |
+| FIN-03 | Commissions: payable/receivable, party, booking, fixed or % with base, due/paid; no default rate | 16.3 | 8 | IN PROGRESS | `/admin/commissions` | `src/core/finance/commissions.test.ts` (calculation only) |
+| PTR-01 | Partners as records, no login | 16.4 | 8 | DONE | `/admin/partners` | `tests/integration/money.test.ts`, `e2e/flows/owner-money.spec.ts` |
+| PTR-02 | Contributions, withdrawals, partnership expenses, distribution, settlement, history | 16.4 | 8 | IN PROGRESS | `/admin/partners` (distribution has no button until bookings exist) | `tests/integration/money.test.ts`, `e2e/flows/owner-money.spec.ts` |
+| PTR-03 | Shares follow agreement; no default %; start dates; must total 100%; old distributions keep their shares | 16.4 | 8 | DONE | `/admin/partners` | `tests/integration/money.test.ts`, `e2e/flows/owner-money.spec.ts` |
+| PTR-04 | Distribution shows net profit, amount, shares; waits for confirmation; warns over undistributed profit | 16.4 | 8 | IN PROGRESS | `/admin/partners` (distribution has no button until bookings exist) | `tests/integration/money.test.ts`, `e2e/flows/owner-money.spec.ts` |
+| PTR-05 | Separate ledger: contributions not revenue, withdrawals/distributions not expenses, no vendor payments, no effect on net profit; partner-paid expense recorded once and credited | 16.4 | 8 | DONE | `/admin/partners` | `tests/integration/money.test.ts`, `e2e/flows/owner-money.spec.ts` |
+| PTR-06 | Test: net profit ₹54,000, shares 60/40, distribute ₹40,000 → ₹24,000 / ₹16,000; net profit unchanged | 16.4 | 8 | DONE | `src/core/finance/partners.ts` | `src/core/finance/partners.test.ts` |
 
 ## §17 Notifications and communication
 
@@ -687,11 +687,11 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 |---|---|---|---|---|---|---|
 | ENT-01 | Businesses, Users, Partners, Customers, Vendors collections; customer may have no user | 19.1 | 1, 2, 8 | IN PROGRESS | DATA-MODEL §1–3 | model tests |
 | ENT-02 | Roles fixed in code with permission map | 19.1 | 1, 2 | DONE | `core/permissions.ts` | `permissions.test.ts` |
-| ENT-03 | Service Categories (subcategories via `parentId`), Services | 19.1 | 3 | PLANNED | DATA-MODEL §4 | model tests |
-| ENT-04 | Service Pricing Rules, Vendor Rate Cards, Vendor Availability | 19.1 | 4, 7 | PLANNED | DATA-MODEL §4, §7 | model tests |
+| ENT-03 | Service Categories (subcategories via `parentId`), Services | 19.1 | 3 | DONE | DATA-MODEL §4 | `tests/integration/catalog-admin.test.ts`, `tests/integration/catalog-public.test.ts` |
+| ENT-04 | Service Pricing Rules, Vendor Rate Cards, Vendor Availability | 19.1 | 4, 7 | IN PROGRESS | DATA-MODEL §4, §7 | `tests/integration/catalog-public.test.ts`, `core/pricing/rules.test.ts`, `tests/integration/pricing-config.test.ts` |
 | ENT-05 | Packages with services and rules embedded | 19.1 | 5 | PLANNED | DATA-MODEL §4 | model tests |
-| ENT-06 | Menu Templates, Menu Categories, Menu Items | 19.1 | 4 | PLANNED | DATA-MODEL §4 | model tests |
-| ENT-07 | Catering types and slabs as versioned configuration | 19.1 | 4 | PLANNED | `cateringConfigVersions` | `versions.test.ts` |
+| ENT-06 | Menu Templates, Menu Categories, Menu Items | 19.1 | 4 | DONE | DATA-MODEL §4 | `tests/integration/catalog-admin.test.ts` |
+| ENT-07 | Catering types and slabs as versioned configuration | 19.1 | 4 | DONE | `cateringConfigVersions` | `core/pricing/slabs.test.ts`, `tests/integration/pricing-config.test.ts` |
 | ENT-08 | Menu and event selections embedded in event; copied into enquiry, quotation, booking | 19.1 | 5, 6, 7 | PLANNED | DATA-MODEL §5–6 | unit |
 | ENT-09 | Events, Guests, Tasks, Activity Logs, Family Collaborators | 19.1 | 6, 9 | PLANNED | DATA-MODEL §5 | model tests |
 | ENT-10 | Enquiries, Quotations, Quotation Revisions (own documents), Bookings | 19.1 | 3, 6, 7 | PLANNED | DATA-MODEL §6 | model tests |
@@ -714,18 +714,18 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 | SEC-11 | Blocked users signed out at once | 19.2 | 2 | DONE | D-067, `setCustomerBlockedByOwner()` | `sign-in.test.ts`, `people-admin.test.ts`, `e2e/flows/owner-people.spec.ts` |
 | SEC-12 | Registration consent linked to privacy policy; deletion removes personal details, keeps financial records | 19.2 | 2 | DONE | register form, `deleteCustomerAccount()`, the button on `/admin/customers/[id]` | `customer-profile.test.ts`, `e2e/flows/owner-people.spec.ts` |
 | BAK-01 | Archive, not delete; only unsent drafts permanently deleted | 19.3 | 1, every | IN PROGRESS | `base-plugin`, services | `archive.test.ts` |
-| BAK-02 | Admin export: CSV per module + full JSON backup | 19.3 | 8 | PLANNED | `/admin/backup`, `/api/export/*` | `export.test.ts` |
-| BAK-03 | `pnpm backup` and `pnpm restore`; restore tested into an empty DB | 19.3 | 8, 10 | PLANNED | `scripts/backup.ts`, `scripts/restore.ts` | `restore.test.ts` |
+| BAK-02 | Admin export: CSV per module + full JSON backup | 19.3 | 8 | IN PROGRESS | `/admin/backup`, `/api/export/*` | `tests/integration/backup.test.ts`; later modules add their exports |
+| BAK-03 | `pnpm backup` and `pnpm restore`; restore tested into an empty DB | 19.3 | 8, 10 | IN PROGRESS | `scripts/backup.ts`, `scripts/restore.ts` | `tests/integration/backup.test.ts` (runs both scripts) |
 | BAK-04 | SETUP explains Atlas snapshots if the free plan offers them | 19.3 | 10 | PLANNED | `docs/SETUP.md` | review |
 | ERR-01 | Empty form | 19.4 | 1, 6, 10 | IN PROGRESS | form kit | e2e |
 | ERR-02 | Invalid phone | 19.4 | 2 | DONE | `PhoneInput`, schema | `validation.test.ts`, `ui.test.tsx` |
 | ERR-03 | Invalid date | 19.4 | 6 | PLANNED | date schema | unit |
-| ERR-04 | Negative quantity | 19.4 | 4 | PLANNED | engine + schema | property test |
-| ERR-05 | Zero quantity | 19.4 | 4 | PLANNED | engine + schema | property test |
-| ERR-06 | Missing price | 19.4 | 4 | PLANNED | engine | unit |
+| ERR-04 | Negative quantity | 19.4 | 4 | DONE | engine + schema | `core/pricing/engine.test.ts`, `core/pricing/properties.test.ts`, `core/pricing/rules.test.ts` |
+| ERR-05 | Zero quantity | 19.4 | 4 | DONE | engine + schema | `core/pricing/engine.test.ts`, `core/pricing/properties.test.ts`, `core/pricing/rules.test.ts` |
+| ERR-06 | Missing price | 19.4 | 4 | DONE | engine | `core/pricing/engine.test.ts`, `core/pricing/properties.test.ts`, `core/pricing/rules.test.ts` |
 | ERR-07 | Failed save | 19.4 | 5, 6 | PLANNED | builders | e2e |
 | ERR-08 | Duplicate submit | 19.4 | 6 | PLANNED | idempotency | `idempotency.test.ts` |
-| ERR-09 | Deleted (archived) service | 19.4 | 4, 6 | PLANNED | SRV-07 | `archive.test.ts` |
+| ERR-09 | Deleted (archived) service | 19.4 | 4, 6 | IN PROGRESS | SRV-07 | `tests/integration/catalog-admin.test.ts`, `tests/integration/catalog-public.test.ts` |
 | ERR-10 | Unavailable vendor | 19.4 | 7 | PLANNED | assignments | unit |
 | ERR-11 | Unauthorised access | 19.4 | 2 | DONE | guards | `access.test.ts`, `e2e/flows/accounts.spec.ts` |
 | ERR-12 | Lost connection | 19.4 | 5, 6 | PLANNED | local drafts | `e2e/builder/offline.spec.ts` |
