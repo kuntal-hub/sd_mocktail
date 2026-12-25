@@ -29,6 +29,10 @@ export const SEED_STEPS: SeedStep[] = [
     label: "Catering ranges and types (no rates)",
     run: async (ctx) => (await import("../../src/modules/catering/service")).seedCatering(ctx),
   },
+  {
+    label: "Catering Base Package (no price, not on the website)",
+    run: async (ctx) => (await import("../../src/modules/packages/service")).seedPackages(ctx),
+  },
 ];
 
 export async function runSeedSteps(ctx: BusinessContext): Promise<void> {
