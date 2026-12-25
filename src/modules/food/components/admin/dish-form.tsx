@@ -121,24 +121,24 @@ export function DishForm({
                   <RupeeInput {...bind("surcharge")} />
                 </Field>
               ) : null}
+              <div className="grid gap-5 sm:grid-cols-2">
+                <Field
+                  label="Selling price per plate"
+                  optional
+                  help="Only for your own reference and single orders. It never changes the price of a menu."
+                  error={errorFor("selling")}
+                >
+                  <RupeeInput {...bind("selling")} />
+                </Field>
+                <Field label="What it costs you per plate" optional help={COST_HELP} error={errorFor("cost")}>
+                  <RupeeInput {...bind("cost")} />
+                </Field>
+              </div>
             </>
           )}
-          <div className="grid gap-5 sm:grid-cols-2">
-            <Field
-              label="Selling price per plate"
-              optional
-              help="Only for your own reference and single orders. It never changes the price of a menu."
-              error={errorFor("selling")}
-            >
-              <RupeeInput {...bind("selling")} />
-            </Field>
-            <Field label="What it costs you per plate" optional help={COST_HELP} error={errorFor("cost")}>
-              <RupeeInput {...bind("cost")} />
-            </Field>
-          </div>
           <CheckField
             label="Counts as an item"
-            help="The plate rate depends on the number of items. Take the tick away for things like water, paan masala or a counter."
+            help="The plate rate depends on the number of items. Water, papad and paan masala count too, unless you take the tick away."
             {...bind("countsTowardSlab")}
           />
         </div>

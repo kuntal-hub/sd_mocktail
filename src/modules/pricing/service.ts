@@ -6,7 +6,9 @@ import { withTransaction } from "@/lib/db/transaction";
 import { updateVersioned } from "@/lib/db/versioned";
 import { cleanText } from "@/lib/sanitize";
 import { Business, Settings } from "@/modules/business/model";
+import { EventType } from "@/modules/catalog/model";
 import { recordAudit } from "@/modules/system/service";
+import { withNames } from "./log-names";
 import { Discount, ServiceZone } from "./model";
 import type { DiscountInput, TaxInput, ZoneInput } from "./schema";
 import { freeSlug } from "./slug";
@@ -61,8 +63,7 @@ export async function saveDiscount(owner: OwnerContext, input: DiscountInput): P
       action: input.id ? "discount.changed" : "discount.added",
       entity: "discount",
       entityId: id,
-      before,
-      after,
+      ...(await withNames(owner, { before, after }, { eventTypeIds: { model: EventType, as: "eventTypes" } })),
     });
     return id;
   });

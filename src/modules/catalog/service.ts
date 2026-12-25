@@ -5,6 +5,7 @@ import { withTransaction } from "@/lib/db/transaction";
 import { updateVersioned } from "@/lib/db/versioned";
 import { finishUpload, type MediaOwner, removeAsset } from "@/modules/media/service";
 import { ServiceZone } from "@/modules/pricing/model";
+import { withNames } from "@/modules/pricing/log-names";
 import { type MoveInput, orderWrites } from "@/modules/pricing/order";
 import { archived, l10n, type OwnerContext, pick, recordPricingChange } from "@/modules/pricing/service";
 import { freeSlug } from "@/modules/pricing/slug";
@@ -114,6 +115,12 @@ const restored = (name: string) => [{ field: name, from: "archived", to: "in the
 
 // --- Services (SRV-02, SRV-07) ---
 
+const LINKED = {
+  categoryId: { model: ServiceCategory, as: "category" },
+  subcategoryId: { model: ServiceCategory, as: "subcategory" },
+  zoneIds: { model: ServiceZone, as: "areas" },
+};
+
 export async function saveService(owner: OwnerContext, input: ServiceInput): Promise<string> {
   const after = {
     categoryId: new Types.ObjectId(input.categoryId),
@@ -134,7 +141,7 @@ export async function saveService(owner: OwnerContext, input: ServiceInput): Pro
       const old = await Service.findOne(own(owner, input.id)).lean();
       if (!old) throw notFound();
       await updateVersioned(Service, owner, input.id, input.version, { $set: after });
-      await logContent(owner, "service.changed", "service", input.id, { before: pick(old, after), after });
+      await logContent(owner, "service.changed", "service", input.id, await withNames(owner, { before: pick(old, after), after }, LINKED));
       return input.id;
     }
     const [row] = await Service.create([
@@ -148,7 +155,7 @@ export async function saveService(owner: OwnerContext, input: ServiceInput): Pro
       },
     ]);
     const id = row!._id.toHexString();
-    await logContent(owner, "service.added", "service", id, { after });
+    await logContent(owner, "service.added", "service", id, await withNames(owner, { after }, LINKED));
     return id;
   });
 }

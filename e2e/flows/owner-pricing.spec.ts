@@ -157,16 +157,19 @@ test("a saved price reaches the customer's price, and old rates stay readable", 
 
   await page.goto("/admin/menus");
   await page.getByRole("link", { name: /Bengali Wedding/ }).first().click();
+  const original = page.url();
   await page.getByRole("button", { name: "Make a copy" }).click();
   await page.getByRole("alertdialog").getByRole("button", { name: "Make a copy" }).click();
   await expect(page.getByText("This is the copy.", { exact: false })).toBeVisible();
-  await expect(page.getByText("Draft", { exact: true }).first()).toBeVisible();
-  await page.getByLabel("Name in English").fill("Browser test menu");
+  await expect(page).not.toHaveURL(original);
+  await expect(page.getByText("Draft", { exact: true }).filter({ visible: true }).first()).toBeVisible();
+  // Next.js keeps the page we came from, hidden; only roles leave hidden fields out.
+  await page.getByRole("textbox", { name: "Name in English" }).fill("Browser test menu");
   await page.getByRole("button", { name: "Add a place" }).first().click();
   await page.getByRole("combobox", { name: /^Dish for place/ }).filter({ hasText: "Choose a dish" }).click();
   await page.getByPlaceholder("Search in English or Bengali").fill("Browser");
   await page.getByRole("option", { name: /Browser Test Dish/ }).click();
-  await expect(page.getByText("20 places on the menu, 19 items", { exact: false })).toBeVisible();
+  await expect(page.getByText("20 places on the menu, 19 items", { exact: false }).filter({ visible: true })).toBeVisible();
   await page.getByRole("button", { name: "Save changes" }).click();
   await expect(page.getByText("Saved.", { exact: true })).toBeVisible();
 

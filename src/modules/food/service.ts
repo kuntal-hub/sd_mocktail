@@ -6,6 +6,7 @@ import { withTransaction } from "@/lib/db/transaction";
 import { updateVersioned } from "@/lib/db/versioned";
 import { cleanText, searchKey } from "@/lib/sanitize";
 import { finishUpload, type MediaOwner, removeAsset } from "@/modules/media/service";
+import { withNames } from "@/modules/pricing/log-names";
 import { type MoveInput, orderWrites } from "@/modules/pricing/order";
 import { archived, l10n, type OwnerContext, pick, recordPricingChange } from "@/modules/pricing/service";
 import { freeSlug, slugify } from "@/modules/pricing/slug";
@@ -27,6 +28,8 @@ const PRICE_FIELDS = new Set([
   "premiumSurchargePaise",
   "countsTowardSlab",
 ]);
+
+const LINKED = { categoryId: { model: MenuCategory, as: "category" }, alternativeIds: { model: MenuItem, as: "alternatives" } };
 
 async function logDish(
   owner: OwnerContext,
@@ -74,7 +77,7 @@ export async function saveDish(owner: OwnerContext, input: DishInput): Promise<s
     await updateVersioned(MenuItem, owner, input.id, input.version, { $set: after });
     const before = pick(old, after);
     const pricing = diffChanges(before, after).some((c) => PRICE_FIELDS.has(c.field.split(".")[0]!));
-    await logDish(owner, input.id, "dish.changed", { before, after }, pricing);
+    await logDish(owner, input.id, "dish.changed", await withNames(owner, { before, after }, LINKED), pricing);
     return input.id;
   });
 }
@@ -90,7 +93,7 @@ async function createDish(owner: OwnerContext, after: Partial<MenuItemDoc> & { n
     { ...after, slug: await freeSlug(MenuItem, owner, after.nameEn), businessId: owner.businessId, createdBy: owner.userId },
   ]);
   const id = row!._id.toHexString();
-  await logDish(owner, id, "dish.added", { after }, true);
+  await logDish(owner, id, "dish.added", await withNames(owner, { after }, LINKED), true);
   return id;
 }
 
@@ -131,11 +134,12 @@ export async function bulkEditDishes(owner: OwnerContext, input: BulkDishInput):
     const name = (id: unknown) => names.get(String(id)) ?? id;
     const names = new Map((await MenuCategory.find({ businessId: owner.businessId }).lean()).map((c) => [String(c._id), c.name.en]));
     const shown = (v: unknown) => (input.field === "categoryId" ? name(v) : v);
+    const label = input.field === "categoryId" ? LINKED.categoryId.as : field;
     await logDish(
       owner,
       "many",
       "dishes.changed_together",
-      { changes: changing.map((r) => ({ field: `${r.nameEn}: ${field}`, from: shown(r[field as keyof MenuItemDoc]), to: shown(value) })) },
+      { changes: changing.map((r) => ({ field: `${r.nameEn}: ${label}`, from: shown(r[field as keyof MenuItemDoc]), to: shown(value) })) },
       PRICE_FIELDS.has(field),
     );
     return changing.length;
@@ -203,7 +207,9 @@ export interface DishImportResult {
 /** All or nothing: with one problem in the file no dish is touched. */
 export async function importDishes(owner: OwnerContext, text: string, save: boolean): Promise<DishImportResult> {
   return withTransaction(async () => {
-    const categories = await MenuCategory.find({ businessId: owner.businessId, archivedAt: null }).lean();
+    const everyCategory = await MenuCategory.find({ businessId: owner.businessId }).lean();
+    const categoryNames = new Map(everyCategory.map((c) => [String(c._id), c.name.en]));
+    const categories = everyCategory.filter((c) => !c.archivedAt);
     const { dishes, problems } = readDishCsv(text, new Map(categories.map((c) => [c.slug, c._id])), keywordList);
     const rows = await MenuItem.find({ businessId: owner.businessId }).lean();
     const bySlug = new Map(rows.map((r) => [r.slug, r]));
@@ -232,7 +238,13 @@ export async function importDishes(owner: OwnerContext, text: string, save: bool
       const differences = diffChanges(pick(old, set), set);
       if (differences.length === 0) continue;
       changed += 1;
-      changes.push(...differences.map((d) => ({ ...d, field: `${old.nameEn}: ${d.field}` })));
+      changes.push(
+        ...differences.map((d) =>
+          d.field === "categoryId"
+            ? { field: `${old.nameEn}: category`, from: categoryNames.get(String(d.from)), to: categoryNames.get(String(d.to)) }
+            : { ...d, field: `${old.nameEn}: ${d.field}` },
+        ),
+      );
       writes.push({
         updateOne: {
           filter: { _id: old._id },

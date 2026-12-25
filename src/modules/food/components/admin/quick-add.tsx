@@ -1,5 +1,6 @@
 "use client";
 
+import { ChevronDownIcon } from "lucide-react";
 import * as React from "react";
 import { ChoiceSelect } from "@/components/admin/fields";
 import { FormMessage } from "@/components/forms/form-message";
@@ -25,8 +26,11 @@ export function QuickAdd({ categories, categoryId }: { categories: { id: string;
     },
   });
   return (
-    <details className="mb-6 rounded-panel border border-line bg-white" open={categoryId !== "" || undefined}>
-      <summary className="flex min-h-13 cursor-pointer items-center px-4 font-medium text-forest">Quick add</summary>
+    <details className="group mb-6 rounded-panel border border-line bg-white" open={categoryId !== "" || undefined}>
+      <summary className="flex min-h-13 cursor-pointer items-center justify-between px-4 font-medium text-forest">
+        Quick add
+        <ChevronDownIcon aria-hidden="true" className="size-5 group-open:rotate-180" />
+      </summary>
       <form onSubmit={submit} noValidate className="flex flex-col gap-4 border-t border-line p-4">
         <p className="text-charcoal-muted">For several dishes in a row. Everything else can be filled in later.</p>
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-[1.2fr_1.2fr_1fr_1fr_auto] xl:items-start">
