@@ -96,7 +96,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
           <div className="mt-8 grid gap-8 lg:mt-12 lg:grid-cols-[7fr_5fr] lg:grid-rows-2 lg:gap-x-12">
             {popular.slice(0, 3).map((s, i) => (
               <div key={s.id} className={cn(i === 0 && "lg:row-span-2")}>
-                <ServiceCard service={s} art={art(s.category.slug)} note={t("common.illustration")} locale={locale} large={i === 0} />
+                <ServiceCard service={s} art={art(s.category.slug)} note={i === 0 ? t("common.illustration") : undefined} locale={locale} large={i === 0} />
               </div>
             ))}
           </div>

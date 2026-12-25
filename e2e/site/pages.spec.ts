@@ -94,7 +94,7 @@ test("the plate counts dishes and carries them to the quote form", async ({ page
   await dish(t.dishes.pulao).click();
   await page.getByRole("link", { name: t.quote }).click();
   await expect(page).toHaveURL(/\/quote\?dishes=kosha(%2C|,)pulao/);
-  await expect(page.locator("main section").getByText(t.dishes.kosha)).toBeVisible();
+  await expect(page.locator("main section li").getByText(t.dishes.kosha)).toBeVisible();
 });
 
 test("the gallery filters and opens pictures", async ({ page, gotoLocale, appLocale }) => {

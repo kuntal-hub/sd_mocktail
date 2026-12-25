@@ -7,7 +7,7 @@ import { ServiceIllustration } from "@/components/brand/illustrations";
 import { PageTop, Section, SectionTitle } from "@/components/site/section";
 import { pageMetadata } from "@/components/site/seo";
 import { ServiceCard } from "@/components/site/service-card";
-import { PictureNote, UrlPicture } from "@/components/site/site-picture";
+import { DrawingsNote, PictureNote, UrlPicture } from "@/components/site/site-picture";
 import { Button } from "@/components/ui/button";
 import { PriceDisplay } from "@/components/ui/price/price-display";
 import { Link } from "@/lib/i18n/navigation";
@@ -142,10 +142,11 @@ export default async function ServicePage({ params }: PageProps<"/[locale]/servi
           <ul className="mt-8 grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-x-8 sm:gap-y-10 lg:grid-cols-3">
             {related.map((s) => (
               <li key={s.id}>
-                <ServiceCard service={s} art={art} note={t("site.common.illustration")} locale={locale} />
+                <ServiceCard service={s} art={art} locale={locale} />
               </li>
             ))}
           </ul>
+          {related.some((s) => !s.imageUrl) ? <DrawingsNote>{t("site.common.drawings")}</DrawingsNote> : null}
         </Section>
       ) : null}
     </>

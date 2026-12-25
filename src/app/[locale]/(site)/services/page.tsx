@@ -2,10 +2,10 @@ import { SearchIcon } from "lucide-react";
 import type { Metadata } from "next";
 import Form from "next/form";
 import { getTranslations } from "next-intl/server";
-import { PageTop, Section } from "@/components/site/section";
+import { PageTop, Section, SectionTitle } from "@/components/site/section";
 import { pageMetadata } from "@/components/site/seo";
 import { ServiceIllustration } from "@/components/brand/illustrations";
-import { PictureNote, UrlPicture } from "@/components/site/site-picture";
+import { DrawingsNote, UrlPicture } from "@/components/site/site-picture";
 import { ServiceCard } from "@/components/site/service-card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -13,6 +13,7 @@ import { EmptyState } from "@/components/ui/states";
 import { Link } from "@/lib/i18n/navigation";
 import type { Locale } from "@/lib/i18n/routing";
 import { siteContext } from "@/modules/business/site";
+import type { PublicCategory, PublicService } from "@/modules/catalog/dto";
 import { listPublicCategories, listPublicServices } from "@/modules/catalog/queries";
 
 export const instant = false;
@@ -24,6 +25,18 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/services
 }
 
 const one = (v: string | string[] | undefined) => (typeof v === "string" ? v.trim().slice(0, 100) : "");
+
+function ServiceList({ services, categories, locale }: { services: PublicService[]; categories: PublicCategory[]; locale: Locale }) {
+  return (
+    <ul className="mt-8 grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-x-8 sm:gap-y-10 lg:grid-cols-4">
+      {services.map((s) => (
+        <li key={s.id}>
+          <ServiceCard service={s} art={categories.find((c) => c.slug === s.category.slug)?.illustrationKey ?? null} locale={locale} />
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 /** Every kind of service, and the single services in them with search and a filter (PUB-03). Works without JavaScript. */
 export default async function ServicesPage({ params, searchParams }: PageProps<"/[locale]/services">) {
@@ -45,7 +58,7 @@ export default async function ServicesPage({ params, searchParams }: PageProps<"
       <PageTop title={t("services.title")} lead={t("services.lead")} />
       <Section className="py-10 lg:py-16">
         {all.length > 0 ? (
-          <div className="mb-14 lg:mb-20">
+          <div className="mb-10 lg:mb-14">
             <Form action={`/${locale}/services`} role="search" className="grid gap-3 sm:grid-cols-[1fr_auto_auto] sm:items-end">
               <label className="flex flex-col gap-1.5 font-medium">
                 {t("services.search")}
@@ -67,7 +80,7 @@ export default async function ServicesPage({ params, searchParams }: PageProps<"
                 {t("services.go")}
               </Button>
             </Form>
-            {services.length === 0 ? (
+            {!searching ? null : services.length === 0 ? (
               <EmptyState
                 className="mt-10"
                 title={t("services.none")}
@@ -83,48 +96,43 @@ export default async function ServicesPage({ params, searchParams }: PageProps<"
                 <p className="mt-6 text-charcoal-muted" role="status">
                   {t("services.count", { count: services.length })}
                 </p>
-                <ul className="mt-4 grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-x-8 sm:gap-y-10 lg:grid-cols-3">
-                  {services.map((s) => (
-                    <li key={s.id}>
-                      <ServiceCard
-                        service={s}
-                        art={categories.find((c) => c.slug === s.category.slug)?.illustrationKey ?? null}
-                        note={t("common.illustration")}
-                        locale={locale}
-                      />
-                    </li>
-                  ))}
-                </ul>
+                <ServiceList services={services} categories={categories} locale={locale} />
               </>
             )}
           </div>
         ) : null}
         {searching ? null : (
-          <ul className="border-t border-line">
+          <ul className="grid border-t border-line lg:grid-cols-2 lg:gap-x-16">
             {categories.map((c) => (
               <li key={c.id} className="border-b border-line">
-                <article className="group/line relative grid grid-cols-[8.5rem_1fr] gap-x-4 gap-y-1 py-5 sm:grid-cols-[12rem_1fr] sm:gap-x-10 sm:gap-y-3 sm:py-6 sm:items-center lg:grid-cols-[14rem_1fr_1fr] lg:py-8">
-                  <div className="relative flex aspect-16/10 items-center max-sm:row-span-2 max-sm:self-start justify-center overflow-hidden rounded-panel bg-ivory-deep text-forest">
+                <article className="group/line relative grid grid-cols-[8.5rem_1fr] gap-x-4 py-5 sm:grid-cols-[12rem_1fr] sm:gap-x-8 sm:py-6">
+                  <div className="relative flex row-span-2 aspect-16/10 items-center justify-center self-start overflow-hidden rounded-panel bg-ivory-deep text-forest">
                     {c.imageUrl ? (
                       <UrlPicture src={c.imageUrl} className="size-full object-cover" />
                     ) : c.illustrationKey ? (
-                      <>
-                        <ServiceIllustration kind={c.illustrationKey} className="h-4/5 w-4/5" />
-                        <PictureNote className="top-2 left-2">{t("common.illustration")}</PictureNote>
-                      </>
+                      <ServiceIllustration kind={c.illustrationKey} className="h-4/5 w-4/5" />
                     ) : null}
                   </div>
-                  <h2 className="font-display text-h4 text-forest max-sm:self-end sm:text-h3 lg:text-h2">
+                  <h2 className="font-display self-end text-h4 text-forest sm:text-h3">
                     <Link href={`/services/${c.slug}`} className="underline-offset-8 after:absolute after:inset-0 group-hover/line:underline">
                       {c.name[locale]}
                     </Link>
                   </h2>
-                  {c.summary[locale] ? <p className="text-charcoal-muted col-start-2 lg:col-start-3 lg:text-lead">{c.summary[locale]}</p> : null}
+                  {c.summary[locale] ? <p className="col-start-2 mt-1 text-charcoal-muted">{c.summary[locale]}</p> : null}
                 </article>
               </li>
             ))}
           </ul>
         )}
+        {searching || services.length === 0 ? null : (
+          <section aria-labelledby="single" className="mt-16 lg:mt-24">
+            <SectionTitle id="single" lead={t("services.singleLead")}>
+              {t("services.single")}
+            </SectionTitle>
+            <ServiceList services={services} categories={categories} locale={locale} />
+          </section>
+        )}
+        {[...(searching ? [] : categories), ...services].some((x) => !x.imageUrl) ? <DrawingsNote>{t("common.drawings")}</DrawingsNote> : null}
       </Section>
     </>
   );

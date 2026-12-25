@@ -7,7 +7,7 @@ import { PictureGrid } from "@/components/site/lightbox";
 import { PageTop, Section, SectionTitle } from "@/components/site/section";
 import { pageMetadata } from "@/components/site/seo";
 import { ServiceCard } from "@/components/site/service-card";
-import { PictureNote, UrlPicture } from "@/components/site/site-picture";
+import { DrawingsNote, PictureNote, UrlPicture } from "@/components/site/site-picture";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/lib/i18n/navigation";
 import type { Locale } from "@/lib/i18n/routing";
@@ -50,13 +50,16 @@ export default async function CategoryPage({ params }: PageProps<"/[locale]/serv
       </PageTop>
       <Section className="flex flex-col gap-16 py-10 lg:gap-24 lg:py-16">
         {services.length > 0 ? (
+          <div>
           <ul className="grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-x-8 sm:gap-y-10 lg:grid-cols-3">
             {services.map((s) => (
               <li key={s.id}>
-                <ServiceCard service={s} art={category.illustrationKey} note={t("common.illustration")} locale={locale} />
+                <ServiceCard service={s} art={category.illustrationKey} locale={locale} />
               </li>
             ))}
           </ul>
+          {services.some((s) => !s.imageUrl) ? <DrawingsNote>{t("common.drawings")}</DrawingsNote> : null}
+          </div>
         ) : (
           <div className="grid items-center gap-8 lg:grid-cols-2 lg:gap-16">
             <div className="relative flex aspect-4/3 items-center justify-center overflow-hidden rounded-arch bg-ivory-deep text-forest">

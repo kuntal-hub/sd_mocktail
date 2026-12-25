@@ -55,6 +55,11 @@ export function SampleNote({ children }: { children: string }) {
   return <PictureNote className="pointer-events-none inset-x-0 top-auto bottom-3 mx-auto w-max min-w-1/5 text-center">{children}</PictureNote>;
 }
 
+/** Said once for a list of small drawings, where a label on each would cover them (AST-10). */
+export function DrawingsNote({ children }: { children: string }) {
+  return <p className="mt-6 text-small text-charcoal-muted">{children}</p>;
+}
+
 /** Small words on a picture: "Sample picture", "Illustration", "Inspiration" (D-091, AST-10). */
 export function PictureNote({ children, className }: { children: string; className?: string }) {
   return <span className={cn("absolute top-3 left-3 rounded-pill bg-ivory px-3 py-1 text-caption font-medium text-forest", className)}>{children}</span>;

@@ -18,7 +18,8 @@ export function ServiceCard({
   service: PublicService;
   /** drawing of its category, used while there is no photo */
   art: ServiceKey | null;
-  note: string;
+  /** "Illustration" on a large drawing. In a list of small ones, one DrawingsNote under the list says it once. */
+  note?: string;
   locale: Locale;
   large?: boolean;
 }) {
@@ -30,7 +31,7 @@ export function ServiceCard({
         ) : art ? (
           <>
             <ServiceIllustration kind={art} className="absolute inset-0 m-auto h-4/5 w-4/5" />
-            <PictureNote>{note}</PictureNote>
+            {note ? <PictureNote>{note}</PictureNote> : null}
           </>
         ) : null}
       </div>

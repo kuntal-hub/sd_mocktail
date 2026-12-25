@@ -54,6 +54,7 @@
   "common": {
     "sample": "Sample picture",
     "illustration": "Illustration",
+    "drawings": "The drawings are illustrations, not photographs of our work.",
     "inspiration": "Inspiration",
     "all": "All"
   },
@@ -159,6 +160,8 @@
     "lead": "Choose what you need. Each service can be booked alone or with others.",
     "search": "Search services",
     "go": "Search",
+    "single": "Book just one thing",
+    "singleLead": "These can also be asked for by themselves.",
     "filter": "Kind of service",
     "none": "No service matches that",
     "noneBody": "Try another word, or tell us what you are looking for.",
