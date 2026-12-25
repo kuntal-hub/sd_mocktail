@@ -1,4 +1,6 @@
+import { Types } from "mongoose";
 import { connectDb } from "@/lib/db/mongoose";
+import { publicCache } from "@/lib/db/public-cache";
 import { type BusinessContext, scoped } from "@/lib/db/scoped";
 import { DECOR_AREAS, type DecorArea } from "./constants";
 import { Theme, type ThemeDoc } from "./model";
@@ -8,7 +10,8 @@ interface L10n {
   en: string;
   bn: string;
 }
-const l10n = (v: { en?: string | null; bn?: string | null } | null | undefined): L10n => ({ en: v?.en ?? "", bn: v?.bn ?? "" });
+/** Bengali falls back to English, so pages can show `text[locale]`. */
+const l10n = (v: { en?: string | null; bn?: string | null } | null | undefined): L10n => ({ en: v?.en ?? "", bn: v?.bn || (v?.en ?? "") });
 
 export interface PublicTheme {
   id: string;
@@ -32,7 +35,14 @@ const toPublic = (row: ThemeDoc): PublicTheme => ({
 
 /** The collections visitors see, in the owner's order (PUB-09). */
 export async function listPublicThemes(ctx: BusinessContext): Promise<PublicTheme[]> {
+  return cachedThemes(ctx.businessId.toHexString());
+}
+
+async function cachedThemes(businessId: string): Promise<PublicTheme[]> {
+  "use cache";
+  publicCache("themes");
   await connectDb();
+  const ctx = { businessId: new Types.ObjectId(businessId) };
   return (await scoped(Theme, ctx).find({ active: true }).sort({ order: 1 })).map(toPublic);
 }
 

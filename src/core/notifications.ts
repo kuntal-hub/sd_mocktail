@@ -19,6 +19,8 @@ interface NotificationDefinition {
 export const NOTIFICATIONS = {
   newCustomer: { to: "owner", params: ["name"], email: false, group: "updates" },
   newVendor: { to: "owner", params: ["business", "name"], email: true, group: "updates" },
+  newEnquiry: { to: "owner", params: ["number", "name", "event"], email: true, group: "updates" },
+  newMessage: { to: "owner", params: ["name"], email: true, group: "updates" },
   deletionRequest: { to: "owner", params: ["name"], email: true, group: "updates" },
   vendorApproved: { to: "vendor", params: ["business"], email: true, group: "updates" },
   vendorRejected: { to: "vendor", params: ["business", "reason"], email: true, group: "updates" },

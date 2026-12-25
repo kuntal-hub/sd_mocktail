@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { getLocale } from "next-intl/server";
+import { AreaMessages } from "@/components/area-messages";
 import { PanelShell } from "@/components/panel/panel-shell";
 import { vendorPage } from "@/lib/auth/page-guards";
 import { brandName, getBrand } from "@/modules/business/queries";
@@ -15,13 +16,15 @@ export default async function VendorLayout({ children }: { children: React.React
   const locked = vendor.vendorStatus !== "approved";
   const [locale, unread, brand] = await Promise.all([getLocale(), locked ? 0 : unreadCount(vendor), getBrand(vendor)]);
   return (
-    <PanelShell
-      area="vendor"
-      brand={{ name: brandName(brand, locale === "bn" ? "bn" : "en"), logo: brand.logo }}
-      locked={locked}
-      actions={locked ? null : <NotificationBell initial={unread} href={`/${locale}/vendor/notifications`} />}
-    >
-      {children}
-    </PanelShell>
+    <AreaMessages>
+      <PanelShell
+        area="vendor"
+        brand={{ name: brandName(brand, locale === "bn" ? "bn" : "en"), logo: brand.logo }}
+        locked={locked}
+        actions={locked ? null : <NotificationBell initial={unread} href={`/${locale}/vendor/notifications`} />}
+      >
+        {children}
+      </PanelShell>
+    </AreaMessages>
   );
 }

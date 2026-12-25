@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { NextIntlClientProvider } from "next-intl";
-import { getMessages, getTranslations } from "next-intl/server";
+import { getTranslations } from "next-intl/server";
+import { AreaMessages } from "@/components/area-messages";
 import { AppProviders } from "@/components/providers";
 import { fontVariables } from "@/lib/fonts";
 import { isLocale, locales } from "@/lib/i18n/routing";
@@ -27,15 +27,13 @@ export async function generateMetadata({ params }: LayoutProps<"/[locale]">): Pr
 export default async function LocaleLayout({ children, params }: LayoutProps<"/[locale]">) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
-  // Email and policy texts are only used on the server; keep them out of the page.
-  const { email: _email, legal: _legal, ...messages } = await getMessages();
-
   return (
     <html lang={locale} dir="ltr" className={fontVariables}>
       <body>
-        <NextIntlClientProvider messages={messages}>
+        {/* Each area adds the texts its own client components need (AreaMessages). */}
+        <AreaMessages only={[]}>
           <AppProviders>{children}</AppProviders>
-        </NextIntlClientProvider>
+        </AreaMessages>
       </body>
     </html>
   );

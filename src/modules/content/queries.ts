@@ -1,4 +1,6 @@
+import { Types } from "mongoose";
 import { connectDb } from "@/lib/db/mongoose";
+import { publicCache } from "@/lib/db/public-cache";
 import { type BusinessContext, scoped } from "@/lib/db/scoped";
 import { getPictures, type Picture } from "@/modules/media/queries";
 import { BLOCK_KEYS, type BlockKey, isPolicy, POLICY_KEYS } from "./blocks";
@@ -10,9 +12,10 @@ export interface L10n {
   en: string;
   bn: string;
 }
+/** Bengali falls back to English, so pages can show `text[locale]`. */
 const l10n = (value: { en?: string | null; bn?: string | null } | null | undefined): L10n => ({
   en: value?.en ?? "",
-  bn: value?.bn ?? "",
+  bn: value?.bn || (value?.en ?? ""),
 });
 
 export interface ContentItem {
@@ -34,7 +37,14 @@ const startingItems = (key: BlockKey): Items => (isPolicy(key) ? (POLICY_DRAFTS[
 
 /** What the website shows for one block. A policy the owner has never saved shows its draft. */
 export async function getPublicBlock(ctx: BusinessContext, key: BlockKey): Promise<PublicBlock> {
+  return cachedBlock(ctx.businessId.toHexString(), key);
+}
+
+async function cachedBlock(businessId: string, key: BlockKey): Promise<PublicBlock> {
+  "use cache";
+  publicCache("site");
   await connectDb();
+  const ctx = { businessId: new Types.ObjectId(businessId) };
   const row = await scoped(SiteContent, ctx).findOne({ key });
   const items = row ? row.items : startingItems(key);
   const pictures = await getPictures(ctx, items.map((i) => i.photoAssetId));

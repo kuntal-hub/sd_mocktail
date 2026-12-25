@@ -53,6 +53,36 @@ export async function createOrLinkCustomer(
   return { customerId: created._id, linked: false, blockedAt: null };
 }
 
+export interface Guest {
+  name: string;
+  phone: string;
+  email: string | null;
+  locale: "en" | "bn";
+  source: "quick_quote" | "contact";
+}
+
+/**
+ * The customer record of someone who writes without an account. A record made the same way earlier is
+ * used again (same email, or same phone). A registered customer's record is never touched: an email
+ * typed into a public form proves nothing (D-012). Call inside withTransaction().
+ */
+export async function findOrCreateGuest(ctx: BusinessContext, guest: Guest): Promise<Types.ObjectId> {
+  const phoneDigits = digitsOnly(guest.phone);
+  const same = guest.email ? { email: guest.email } : { phoneDigits };
+  const existing = await Customer.findOne(
+    { businessId: ctx.businessId, userId: null, archivedAt: null, anonymizedAt: null, ...same },
+    { _id: 1 },
+  )
+    .sort({ createdAt: 1 })
+    .lean();
+  if (existing) return existing._id;
+  const [created] = await Customer.create([
+    { ...guest, businessId: ctx.businessId, nameLower: searchKey(guest.name), phoneDigits },
+  ]);
+  if (!created) throw new Error("customer was not created");
+  return created._id;
+}
+
 /** The customer part of a profile change; users/service.ts changes the login in the same transaction. */
 export async function updateCustomerDetails(
   ctx: BusinessContext,

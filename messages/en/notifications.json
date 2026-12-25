@@ -16,6 +16,14 @@
       "title": "New vendor to approve: {business}",
       "body": "{business} ({name}) registered as a vendor. Check the details, then approve or reject them."
     },
+    "newEnquiry": {
+      "title": "New enquiry {number}: {event}",
+      "body": "{name} asked for a quotation. Open the enquiry to see the date, place, guests and services."
+    },
+    "newMessage": {
+      "title": "New message from {name}",
+      "body": "{name} wrote to you through the contact form. Open the messages to read it."
+    },
     "deletionRequest": {
       "title": "{name} asked to delete their account",
       "body": "Open the customer to remove their personal details. Booking and payment records are kept."

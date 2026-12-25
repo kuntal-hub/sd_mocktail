@@ -1,0 +1,46 @@
+{
+  "errors": {
+    "robot": "This form was filled in by a program. Reload the page and type your details yourself.",
+    "tooFast": "That was very quick. Check your details and send it again.",
+    "pastDate": "This day has already passed. Choose a later date."
+  },
+  "quote": {
+    "event": "What are you celebrating?",
+    "date": "Date of the event",
+    "dateHelp": "Leave it empty if the date is not fixed yet.",
+    "place": "Place",
+    "placeHelp": "Area and town, or the name of the venue.",
+    "guests": "Number of guests",
+    "guestsHelp": "A rough number is enough.",
+    "services": "What do you need?",
+    "chosen": "You are asking about",
+    "theme": "Theme: {name}",
+    "dishes": "Your plate",
+    "remove": "Remove {name}",
+    "message": "Anything else we should know",
+    "you": "How do we reach you?",
+    "name": "Your name",
+    "phone": "Mobile number",
+    "email": "Email",
+    "emailHelp": "If you create an account with this email later, you will find this request there.",
+    "privacy": "We use these details only to answer you.",
+    "privacyLink": "Privacy policy",
+    "send": "Send my request",
+    "doneTitle": "We have your request",
+    "doneNumber": "Your request number is {number}",
+    "doneBody": "Keep this number. We will read your request and answer you on {phone}.",
+    "doneWhatsapp": "Tell us more on WhatsApp",
+    "doneMessage": "Hello, my request number is {number}.",
+    "again": "Send another request"
+  },
+  "contact": {
+    "name": "Your name",
+    "phone": "Mobile number",
+    "email": "Email",
+    "message": "Your message",
+    "send": "Send message",
+    "doneTitle": "We have your message",
+    "doneBody": "We will answer you on the number you gave us.",
+    "again": "Write another message"
+  }
+}

@@ -18,6 +18,8 @@ import { templateForm } from "../../schema";
 const NAMES: Record<NotificationType, string> = {
   newCustomer: "New customer",
   newVendor: "New vendor registration",
+  newEnquiry: "New quotation request",
+  newMessage: "New message from the website",
   deletionRequest: "Customer asks to delete their account",
   vendorApproved: "Vendor approved",
   vendorRejected: "Vendor not approved",

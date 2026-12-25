@@ -1,5 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
+import { AreaMessages } from "@/components/area-messages";
 import { AlponaRosette, MeniscusEdge } from "@/components/brand/alpona";
 import { LanguageSwitch } from "@/components/ui/language-switch";
 import { Link } from "@/lib/i18n/navigation";
@@ -35,7 +36,9 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
         <MeniscusEdge from="forest" to="ivory" className="h-8 sm:h-10 lg:hidden" />
       </header>
       <main id="main" className="flex justify-center px-4 pt-4 pb-16 sm:px-6 lg:items-center lg:py-16">
-        <div className="w-full max-w-md">{children}</div>
+        <div className="w-full max-w-md">
+          <AreaMessages>{children}</AreaMessages>
+        </div>
       </main>
     </div>
   );

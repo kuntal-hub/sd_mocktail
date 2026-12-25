@@ -17,6 +17,12 @@ export async function findCustomerIdByUser(
   return row && !row.blockedAt ? row._id : null;
 }
 
+/** For removing what else a person sent us (SEC-12). */
+export async function findCustomerContact(ctx: BusinessContext, customerId: Types.ObjectId): Promise<{ email: string | null; phone: string | null }> {
+  const row = await scoped(Customer, ctx, { includeArchived: true }).findById(customerId);
+  return { email: row?.email ?? null, phone: row?.phone ?? null };
+}
+
 export async function countCustomers(ctx: BusinessContext): Promise<number> {
   await connectDb();
   return scoped(Customer, ctx).countDocuments({ anonymizedAt: null });
