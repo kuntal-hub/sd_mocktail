@@ -125,6 +125,27 @@ Last reviewed: 2026-12-22 (Phase 1A).
 | D-100 | **Two-step sign-in and the security page.** Switching on needs the password and a code from the app; recovery codes are shown once, only after that. Every change asks for the password again. The session check reads the current cookies, not the request's `Cookie` header: an action that renews the session redraws its page in the same request. The owner's password has at least 12 characters, in the terminal and in the panel. The sign-in history shows people with an account only, and is kept for a year. | IMP-13, ADM-04, SEC-09. Without the cookie rule the owner was sent to the sign-in page before seeing the recovery codes; found by the browser test. | Accepted |
 | D-101 | **Forbidden-field tests.** `tests/setup/forbidden.ts` looks for names of private fields and for private values planted in the database. `e2e/security/forbidden.spec.ts` opens every page under `src/app/[locale]` as visitor, customer, waiting vendor and approved vendor and reads all responses; a new page joins by itself, and one with an id in its address fails the test until an example is given. Each phase adds its new reads to `tests/security/forbidden-fields.test.ts`. | SEC-03. | Accepted |
 
+## Added in the parallel build: accounts and workflow core
+
+| ID | Decision and reason | Status |
+|---|---|---|
+| D-150 | A customer may close a sent quotation as Cancelled (cause `quotation_rejected`, WF-03). Guests act as `customer`. Owner corrections need a reason, never go to or from Draft, and need an accepted price for every stage from Awaiting Advance on. | Accepted |
+| D-151 | In a cancelled booking the cancellation charge replaces the price: no tax, earlier price reductions ignored. The charge must be decided (0 is allowed), so the cancel action always stores it. The booking counts in the period of its event date. | Accepted |
+| D-152 | A price reduction lowers the price as soon as it is granted; it counts as refunded only when verified. Its tax part is worked out from the totals and need not be stored. | Accepted |
+| D-153 | Vendor cost after a cancellation is the settled cost, or else what was paid less what came back. A vendor without an agreed cost is counted in `vendorsWithoutCost`, never taken as 0. | Accepted |
+| D-154 | Cash flow leaves out bills a partner paid personally, and shows partner money on its own lines. | Accepted |
+| D-155 | Profit is split by largest remainder, so it always adds up. One distribution needs one share agreement for its whole period; where shares changed, the period has to be split. | Accepted |
+| D-156 | Profit not shared out = net profit of all time up to today, minus confirmed distributions. | Accepted |
+| D-157 | No separate ledger type "partnership expense": it is an expense paid personally, so it is recorded once. | Accepted |
+| D-158 | An expense keeps a list of payments (amount, day, method, who paid) instead of one status, so cash flow knows the day. The status is worked out. Amounts are never edited: void and enter again. Only a further payment or a missing bill can be added. | Accepted |
+| D-159 | Expenses, partner entries and payments cannot have a future date. | Accepted |
+| D-160 | Entries that belong to an expense or a distribution are voided only through that record. | Accepted |
+| D-161 | Every ledger change also updates its partner (`ledgerChanges`), so two changes at once cannot both use the same balance. A settlement is refused if the balance changed since the page was opened. | Accepted |
+| D-162 | Texts only the owner can meet about costs and partners are not in `messages/`, because those files are sent to public pages (SEC-03). | Accepted |
+| D-163 | The backup is one JSON record per line (Extended JSON) with counts at the end; a cut or changed file is refused before anything is written. `pnpm backup` includes password hashes and two-step secrets; the owner's download does not. Restoring a download turns two-step sign-in off. | Accepted |
+| D-164 | A restore into production or a remote database needs `--confirm=<database name>`, and one that holds records also needs `--replace`. | Accepted |
+| D-165 | Every CSV and backup download is written to the audit log before it is sent. | Accepted |
+
 ---
 
 ## Assumptions to confirm with the client (requirements §22)
