@@ -75,7 +75,7 @@ export default async function MyBookingPage({ params }: PageProps<"/[locale]/acc
               ) : null}
             </dl>
           ) : null}
-          {booking.step === "advance_due" && advanceRequiredPaise ? <p>{t("payAdvance", { amount: formatINR(advanceRequiredPaise) })}</p> : null}
+          {booking.step === "advance_due" && advanceRequiredPaise && cancellation?.status !== "requested" ? <p>{t("payAdvance", { amount: formatINR(advanceRequiredPaise) })}</p> : null}
           {waiting ? <p className="font-medium">{agreedPaise === null ? t("waiting") : t("waitingChange")}</p> : null}
           {offer ? (
             <Button asChild variant={waiting ? "primary" : "secondary"}>

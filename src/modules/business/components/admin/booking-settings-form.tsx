@@ -3,7 +3,7 @@
 import { PlusIcon, XIcon } from "lucide-react";
 import { Controller, useFieldArray } from "react-hook-form";
 import { CheckField } from "@/components/admin/fields";
-import { FormMessage } from "@/components/forms/form-message";
+import { FormEnd } from "@/components/admin/owner-form";
 import { useActionForm } from "@/components/forms/use-action-form";
 import { useVersionedSave } from "@/components/forms/use-versioned-save";
 import { Button, IconButton } from "@/components/ui/button";
@@ -34,8 +34,6 @@ export function BookingSettingsForm({ settings }: { settings: BookingSettings })
   );
   return (
     <form onSubmit={submit} noValidate className="flex flex-col gap-5">
-      {saved ? <FormMessage tone="success">Saved.</FormMessage> : null}
-      <FormMessage>{formError}</FormMessage>
       {number("quotationValidityDays", "Days a quotation stays valid", "After this, the customer has to ask for a new price.")}
       {number("defaultAdvancePercent", "Advance payment in %", "The part of the price you suggest as advance. You can change it for each booking.")}
       {number("minNoticeDays", "Days of notice you need", "Customers cannot ask for an event sooner than this.")}
@@ -81,9 +79,7 @@ export function BookingSettingsForm({ settings }: { settings: BookingSettings })
           />
         )}
       />
-      <Button type="submit" loading={busy} className="self-start">
-        Save settings
-      </Button>
+      <FormEnd label="Save settings" busy={busy} saved={saved} invalid={Object.keys(form.formState.errors).length > 0} formError={formError} />
     </form>
   );
 }
