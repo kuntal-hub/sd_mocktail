@@ -1,0 +1,35 @@
+{
+  "daysLabel": "How long should the link work?",
+  "days": "{count, plural, one {# day} other {# days}}",
+  "create": "Create private link",
+  "another": "Create another link",
+  "link": "Private link",
+  "once": "Anyone with this link can look at it, but nobody can change it. Copy it now: for your safety we cannot show it again later.",
+  "copyLink": "Copy link",
+  "linkCopied": "Link copied.",
+  "whatsapp": "Send on WhatsApp",
+  "inWhatsapp": "Opened in WhatsApp. Choose there who gets it.",
+  "copyMessage": "Copy message",
+  "messageCopied": "Message copied.",
+  "copyYourself": "Your browser did not let us copy. Select the link above and copy it.",
+  "list": "Links you made",
+  "made": "Link shared, made {date}",
+  "until": "Works until {date}.",
+  "state": {
+    "expired": "This link has expired.",
+    "revoked": "You stopped this link."
+  },
+  "opened": "{count, plural, one {Opened once} other {Opened # times}}, last on {date}.",
+  "notOpened": "Not opened yet.",
+  "stop": "Stop link",
+  "stopNamed": "Stop the link made {date}",
+  "stopTitle": "Stop this link?",
+  "stopBody": "It stops working at once for everyone who has it. You can create a new one at any time.",
+  "full": "There are already 10 working links for this. Stop one you no longer need first.",
+  "gone": {
+    "title": "This link does not work",
+    "body": "It may have ended, been stopped, or been copied only in part. Ask the person who sent it for a new one."
+  },
+  "viewTitle": "Shared with you",
+  "sharedBy": "Made with {business}"
+}

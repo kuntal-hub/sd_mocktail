@@ -1,0 +1,85 @@
+import type { Types } from "mongoose";
+import type { Metadata } from "next";
+import { headers } from "next/headers";
+import { getLocale, getTranslations } from "next-intl/server";
+import type * as React from "react";
+import { AreaMessages } from "@/components/area-messages";
+import { BrandMark } from "@/components/brand/logo/brand-mark";
+import { LanguageSwitch } from "@/components/ui/language-switch";
+import type { ShareKind } from "@/core/share";
+import { requestInfo } from "@/lib/auth/request";
+import type { BusinessContext } from "@/lib/db/scoped";
+import { enforceRateLimit } from "@/lib/rate-limit";
+import { brandName, getBrand, getBusinessContext } from "@/modules/business/queries";
+import { SharedDesign } from "@/modules/designs/components/shared-design";
+import { designPrintPath } from "@/modules/designs/paths";
+import { getSharedDesign } from "@/modules/designs/queries";
+import { cardDictionary, lookOf } from "@/modules/designs/texts";
+import { RecordOpened } from "@/modules/shares/components/record-opened";
+import { findShare } from "@/modules/shares/queries";
+
+export const instant = false;
+
+/** Private: never in a search result, and the address is not passed on to other websites. */
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("share");
+  return { title: t("viewTitle"), robots: { index: false, follow: false }, referrer: "no-referrer" };
+}
+
+type View = (ctx: BusinessContext, id: Types.ObjectId, token: string) => Promise<React.ReactNode | null>;
+
+/**
+ * What each kind of link shows; null when the thing itself is gone. A menu, a quotation and an event
+ * (Phases 5 to 9) join here with a view of their own; until then no link of those kinds can be made.
+ */
+const VIEWS: Partial<Record<ShareKind, View>> = {
+  async design(ctx, id, token) {
+    const shared = await getSharedDesign(ctx, id);
+    if (!shared) return null;
+    const { design } = shared;
+    return <SharedDesign look={lookOf(design, await cardDictionary(), token)} printHref={designPrintPath(design.kind, design.id, token)} />;
+  },
+};
+
+async function open(ctx: BusinessContext, token: string): Promise<React.ReactNode | null> {
+  const { ip } = requestInfo(await headers());
+  // Someone trying addresses reads the same words as for a link that has ended.
+  const allowed = await enforceRateLimit("shareView", "ip", ip ?? "unknown").then(
+    () => true,
+    () => false,
+  );
+  const share = allowed ? await findShare(ctx, token) : null;
+  return (share && (await VIEWS[share.kind]?.(ctx, share.resourceId, token))) ?? null;
+}
+
+export default async function SharedPage({ params }: PageProps<"/[locale]/r/[token]">) {
+  const { token } = await params;
+  const ctx = await getBusinessContext();
+  const [t, locale, brand, view] = await Promise.all([getTranslations("share"), getLocale(), getBrand(ctx), open(ctx, token)]);
+  const name = brandName(brand, locale === "bn" ? "bn" : "en");
+  return (
+    <div className="flex min-h-dvh flex-col bg-ivory-deep">
+      <header className="mx-auto flex w-full max-w-3xl items-center justify-between gap-3 px-4 py-3">
+        <div className="flex min-w-0 items-center gap-3">
+          <BrandMark logo={brand.logo} surface="light" size={36} className="shrink-0" />
+          <span className="min-w-0 font-display text-body text-forest">{name}</span>
+        </div>
+        <LanguageSwitch className="shrink-0 whitespace-nowrap" />
+      </header>
+      <main id="main" className="mx-auto w-full max-w-3xl flex-1 px-4 pt-2 pb-16">
+        {view ? (
+          <AreaMessages only={["share", "designs"]}>
+            <h1 className="sr-only">{t("viewTitle")}</h1>
+            {view}
+            <RecordOpened token={token} />
+          </AreaMessages>
+        ) : (
+          <div className="mx-auto flex max-w-measure flex-col gap-2 py-16">
+            <h1 className="font-display text-h2 text-forest">{t("gone.title")}</h1>
+            <p>{t("gone.body")}</p>
+          </div>
+        )}
+      </main>
+    </div>
+  );
+}

@@ -254,7 +254,7 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 | MB-04 | Start empty, from template, or from saved menu | 8.4 | 5 | PLANNED | `/build/menu` | e2e |
 | MB-05 | Live price panel and menu preview | 8.4 | 5 | PLANNED | `PriceBreakdown` | e2e |
 | MB-06 | Save, rename, duplicate, reopen, delete; offline-tolerant | 8.4 | 5 | PLANNED | `savedMenus` (D-049) | `e2e/builder/offline.spec.ts` |
-| MB-07 | Share by private revocable view link, WhatsApp | 8.4 | 5 | PLANNED | `shareLinks`, `/[locale]/r/[token]` | `share-links.test.ts` |
+| MB-07 | Share by private revocable view link, WhatsApp | 8.4 | 5 | IN PROGRESS | `shareLinks`, `/[locale]/r/[token]` | `tests/integration/shares.test.ts`, `e2e/flows/designs.spec.ts`; the menu view comes with Phase 5 |
 | MB-07.F | Share menu with family members | 8.4 | 9 | PLANNED | `familyCollaborators` | `family.test.ts` |
 | MB-08 | Undo last removal | 8.4 | 5 | PLANNED | Redux slice | unit |
 | MB-09 | Distance to next slab ("1 more item keeps the same rate") | 8.4 | 5 | PLANNED | engine hints | `hints.test.ts` |
@@ -383,10 +383,10 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 |---|---|---|---|---|---|---|
 | VEN-01 | Registration (business info, contact, services, areas, OTP, password); statuses pending/approved/rejected with reason/suspended | 13 | 2 | DONE | `/[locale]/vendor-register`, `/[locale]/vendor`, `/admin/vendors/[id]` | `registration.test.ts`, `people-admin.test.ts`, `e2e/flows/owner-people.spec.ts` |
 | VEN-02 | Private documents visible to that vendor and owner via expiring links; no typed identity numbers | 13 | 2 | DONE | `/[locale]/vendor/documents`, `/api/files/[assetId]` (D-096) | `uploads.test.ts`, `e2e/flows/owner-people.spec.ts` |
-| VEN-03 | Dashboard: new assignments, pending, accepted, upcoming, completed, pending payments, notifications | 13 | 7 | PLANNED | `/[locale]/vendor` | e2e |
-| VEN-04 | My Services and Rate Card; changes need owner approval; never affect customer prices | 13 | 7 | PLANNED | `/vendor/services`, `vendorRateCards` | `rate-cards.test.ts` |
-| VEN-05 | Availability calendar (available/busy/blocked); assignments mark dates; clash warning | 13 | 7 | PLANNED | `/vendor/calendar` | `availability.test.ts` |
-| VEN-06 | Service areas; portfolio public only after owner approval | 13 | 7 | PLANNED | `/vendor/areas`, `/vendor/portfolio` | e2e |
+| VEN-03 | Dashboard: new assignments, pending, accepted, upcoming, completed, pending payments, notifications | 13 | 7 | IN PROGRESS | `/[locale]/vendor` | `tests/integration/vendor-panel.test.ts`, `tests/security/forbidden-vendor-panel.test.ts`, `e2e/flows/vendor-panel.spec.ts` |
+| VEN-04 | My Services and Rate Card; changes need owner approval; never affect customer prices | 13 | 7 | DONE | `/vendor/services`, `vendorRateCards` | `tests/integration/vendor-panel.test.ts`, `tests/security/forbidden-vendor-panel.test.ts`, `e2e/flows/vendor-panel.spec.ts` |
+| VEN-05 | Availability calendar (available/busy/blocked); assignments mark dates; clash warning | 13 | 7 | IN PROGRESS | `/vendor/calendar` | `tests/integration/vendor-panel.test.ts`, `tests/security/forbidden-vendor-panel.test.ts`, `e2e/flows/vendor-panel.spec.ts`; days from assignments wait for bookings |
+| VEN-06 | Service areas; portfolio public only after owner approval | 13 | 7 | IN PROGRESS | `/vendor/areas`, `/vendor/portfolio` | `tests/integration/vendor-panel.test.ts`, `tests/security/forbidden-vendor-panel.test.ts`, `e2e/flows/vendor-panel.spec.ts`; areas are text until zones are connected |
 | VEN-07 | Assignments: accept, reject with reason, quote (amount, breakdown, notes, validity), revise | 13 | 7 | PLANNED | `/vendor/assignments/[id]` | `assignments.test.ts` |
 | VEN-08 | Booking details incl. customer first name; phone only after confirmation and owner permission | 13 | 7 | PLANNED | vendor DTO | forbidden-field tests |
 | VEN-09 | Progress updates and completion photos | 13 | 7 | PLANNED | `trackerUpdates` | e2e |
@@ -412,14 +412,14 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 | OPT-03 | Every suggestion priced by the engine with exact saving | 14.2 | 6 | PLANNED | optimizer | `optimizer.test.ts` |
 | OPT-04 | Apply with one tap, with undo | 14.2 | 6 | PLANNED | wizard | e2e |
 | OPT-05 | POR never presented as fitting; not called AI | 14.2 | 6 | PLANNED | optimizer, copy | unit + copy review |
-| MD-01 | Saved menu → menu card in Bengali, English or both | 14.3 | 9 | PLANNED | `MenuCardEditor` | e2e |
-| MD-02 | At least 6 original templates | 14.3 | 9 | PLANNED | `modules/designs/menu-templates` | count test |
-| MD-03 | Edit title, names, date, message, colours | 14.3 | 9 | PLANNED | editor | e2e |
-| MD-04 | Preview, save, share link, image download, print/save as PDF | 14.3 | 9 | PLANNED | `/print/menu-card/[id]` | e2e |
-| INV-01 | At least 8 original invitation templates in Bengali and English across event types | 14.4 | 9 | PLANNED | `modules/designs/invitation-templates` | count test |
-| INV-02 | Custom text, event details, optional photo | 14.4 | 9 | PLANNED | `InvitationEditor` | e2e |
-| INV-03 | Preview, save, share, image and PDF export | 14.4 | 9 | PLANNED | `/print/invitation/[id]` | e2e |
-| INV-04 | Carries RSVP link and QR code | 14.4 | 9 | PLANNED | editor | e2e |
+| MD-01 | Saved menu → menu card in Bengali, English or both | 14.3 | 9 | IN PROGRESS | `MenuCardEditor` | `src/modules/designs/components/cards.test.tsx`, `e2e/flows/designs.spec.ts`; filling from a saved menu comes with Phase 5 |
+| MD-02 | At least 6 original templates | 14.3 | 9 | DONE | `modules/designs/menu-templates` | `src/modules/designs/components/cards.test.tsx`, `e2e/flows/designs.spec.ts` |
+| MD-03 | Edit title, names, date, message, colours | 14.3 | 9 | DONE | editor | `src/modules/designs/components/cards.test.tsx`, `e2e/flows/designs.spec.ts` |
+| MD-04 | Preview, save, share link, image download, print/save as PDF | 14.3 | 9 | DONE | `/print/menu-card/[id]` | `src/modules/designs/components/cards.test.tsx`, `e2e/flows/designs.spec.ts` |
+| INV-01 | At least 8 original invitation templates in Bengali and English across event types | 14.4 | 9 | DONE | `modules/designs/invitation-templates` | `src/modules/designs/components/cards.test.tsx`, `e2e/flows/designs.spec.ts` |
+| INV-02 | Custom text, event details, optional photo | 14.4 | 9 | DONE | `InvitationEditor` | `src/modules/designs/components/cards.test.tsx`, `e2e/flows/designs.spec.ts` |
+| INV-03 | Preview, save, share, image and PDF export | 14.4 | 9 | DONE | `/print/invitation/[id]` | `src/modules/designs/components/cards.test.tsx`, `e2e/flows/designs.spec.ts` |
+| INV-04 | Carries RSVP link and QR code | 14.4 | 9 | IN PROGRESS | editor | `src/modules/designs/components/cards.test.tsx`, `e2e/flows/designs.spec.ts`; offered when events have RSVP |
 | GALF-01 | Real Event Gallery feature = PUB-08 + §18.1 | 14.5 | 3 | PLANNED | gallery | GAL rows |
 | RSVP-01 | Guest list: add, CSV import, paste from a list; groups | 14.6 | 9 | PLANNED | `GuestList` | `guests-import.test.ts` |
 | RSVP-02 | Invitation status, RSVP, attendance, confirmed guest count | 14.6 | 9 | PLANNED | `eventGuests` | e2e |
@@ -676,10 +676,10 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 | REV-02 | Owner approves, hides, features, replies; cannot edit text or rating; hiding low ratings needs a recorded reason | 18.2 | 9 | PLANNED | `/admin/reviews` | `reviews.test.ts` |
 | REV-03 | External testimonial with name, date, permission; "Shared with us directly"; excluded from average | 18.2 | 3 | PLANNED | `/admin/reviews`, `reviews.source` | unit |
 | REV-04 | Average shown only with ≥ 3 approved reviews | 18.2 | 3 | PLANNED | reviews query | unit |
-| DOC-01 | Quotation, receipt, menu card, invitation as HTML print pages; "Download PDF" opens print dialog with guidance | 18.3 | 7, 8, 9 | PLANNED | `/print/*` | e2e |
+| DOC-01 | Quotation, receipt, menu card, invitation as HTML print pages; "Download PDF" opens print dialog with guidance | 18.3 | 7, 8, 9 | IN PROGRESS | `/print/*` | `src/modules/designs/components/cards.test.tsx`, `e2e/flows/designs.spec.ts` |
 | DOC-02 | Image export in the browser after fonts load; card PDF from that image | 18.3 | 9 | PLANNED | export helper | e2e |
 | DOC-03 | No Bengali drawn by a PDF library; conjunct test string renders correctly | 18.3 | 7, 9 | PLANNED | print pages | `e2e/print/bengali.spec.ts` (screenshot) |
-| DOC-04 | Print pages check access like normal pages; shared tokens expire and can be revoked | 18.3 | 7 | PLANNED | guards, `shareLinks` | `print-access.test.ts` |
+| DOC-04 | Print pages check access like normal pages; shared tokens expire and can be revoked | 18.3 | 7 | IN PROGRESS | guards, `shareLinks` | `src/modules/designs/components/cards.test.tsx`, `e2e/flows/designs.spec.ts` |
 
 ## §19 Data, security, quality
 

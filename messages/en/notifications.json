@@ -39,6 +39,42 @@
     "vendorSuspended": {
       "title": "Your vendor account is paused",
       "body": "{business} cannot take new work for now. Reason: {reason}"
+    },
+    "ratesSent": {
+      "title": "Rates to approve: {business}",
+      "body": "{business} sent rates for their work. Approve or reject them on the vendor's page."
+    },
+    "servicesSent": {
+      "title": "Change of services: {business}",
+      "body": "{business} asked to change the services they offer."
+    },
+    "photosSent": {
+      "title": "Photos to approve: {business}",
+      "body": "{business} sent photos of their work. Nobody else sees them until you approve them."
+    },
+    "rateApproved": {
+      "title": "Your rate is approved",
+      "body": "“{rate}” is now on your rate card."
+    },
+    "rateRejected": {
+      "title": "Your rate was not approved",
+      "body": "“{rate}” was not approved. Reason: {reason}"
+    },
+    "servicesApproved": {
+      "title": "Your services are updated",
+      "body": "The services of {business} are changed as you asked."
+    },
+    "servicesRejected": {
+      "title": "Your services were not changed",
+      "body": "We did not change the services of {business}. Reason: {reason}"
+    },
+    "photoApproved": {
+      "title": "Your photo is approved",
+      "body": "We may now show this photo of {business} to customers."
+    },
+    "photoRejected": {
+      "title": "Your photo was not approved",
+      "body": "A photo of {business} was not approved. Reason: {reason}"
     }
   }
 }
