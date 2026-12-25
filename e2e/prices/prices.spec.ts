@@ -140,8 +140,9 @@ for (const [appLocale, viewport] of [["en", { width: 1440, height: 900 }], ["bn"
     const names = (appLocale === "bn" ? pricing_bn : pricing_en).cateringTypes;
     const lines = (appLocale === "bn" ? pricing_bn : pricing_en).lines;
     const extra = (appLocale === "bn" ? pricing_bn : pricing_en).components;
+    /** The number that counts up and the one that is read out must both have arrived. */
     const total = (page: Page, amount: string) =>
-      expect(builderPage(page, appLocale as AppLocale).total.locator('[data-slot="price"]').last()).toHaveText(amount);
+      expect(builderPage(page, appLocale as AppLocale).total.locator('[data-slot="price"]').last()).toHaveText(new RegExp(`^(${amount}){1,2}$`));
     const type = async (page: Page, to: keyof typeof names) => {
       const { t } = builderPage(page, appLocale);
       await page.getByRole("combobox", { name: t.basics.type, exact: true }).click();
@@ -193,7 +194,7 @@ for (const [appLocale, viewport] of [["en", { width: 1440, height: 900 }], ["bn"
         page,
         async (inside) => {
           await expect(inside.getByText(lines.counter, { exact: false }).or(inside.getByText(dishName("fuchka", appLocale))).first()).toBeVisible();
-          await expect(inside.getByText("₹3,000")).toBeVisible();
+          await expect(inside.getByText("₹3,000").first()).toBeVisible();
         },
         "builder-price",
       );
@@ -213,7 +214,7 @@ for (const [appLocale, viewport] of [["en", { width: 1440, height: 900 }], ["bn"
       await expect(b.guests).toHaveValue("200");
       await total(page, "₹1,25,000");
       await page.goto(`/${appLocale}/account/menus`);
-      await expect(page.getByText("₹1,25,000")).toBeVisible();
+      await expect(page.getByText("₹1,25,000").first()).toBeVisible();
     });
 
     test("a package made one's own: cases 12 and 13, services, save and reopen (TP-02)", async ({ page }) => {
@@ -234,9 +235,9 @@ for (const [appLocale, viewport] of [["en", { width: 1440, height: 900 }], ["bn"
       await breakdown(
         page,
         async (inside) => {
-          await expect(inside.getByText(lines.package_base)).toBeVisible();
-          await expect(inside.getByText("₹30,000")).toBeVisible();
-          await expect(inside.getByText("₹28,000")).toBeVisible();
+          await expect(inside.getByText(lines.package_base).first()).toBeVisible();
+          await expect(inside.getByText("₹30,000").first()).toBeVisible();
+          await expect(inside.getByText("₹28,000").first()).toBeVisible();
         },
         "builder-case-12",
       );

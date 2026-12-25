@@ -264,6 +264,25 @@ describe("the owner's packages", () => {
     expect(await getPublicPackage(owner, slug)).toBeNull();
   });
 
+  it("gives a renamed draft the address of its new name, and keeps it once customers can have the link", async () => {
+    const slugOf = async (id: string) => (await Package.findById(id).lean())!.slug;
+    const copy = await duplicatePackage(owner, await example({ nameEn: "Garden dinner" }));
+    expect(await slugOf(copy)).toBe("garden-dinner-copy");
+    await change(copy, { nameEn: "Terrace dinner" });
+    expect(await slugOf(copy)).toBe("terrace-dinner");
+    await setPackageStatus(owner, copy, "active");
+    await change(copy, { nameEn: "Roof dinner" });
+    await setPackageStatus(owner, copy, "inactive");
+    await change(copy, { nameEn: "River dinner" });
+    expect(await slugOf(copy)).toBe("terrace-dinner");
+
+    // The seed knows its own package by its address, so a new name must not bring it back a second time.
+    const base = String((await Package.findOne({ isCateringBase: true }).lean())!._id);
+    await change(base, { nameEn: "Our catering" });
+    expect(await seedPackages(owner)).toBe(0);
+    await change(base, { nameEn: "Catering Base Package" });
+  });
+
   it("needs a menu before it goes on the website, and refuses things of another business", async () => {
     const empty = await savePackage(owner, packageInput.parse({ ...(await getPackageRecord(owner, await example()))!.form, id: "", nameEn: "Empty", sections: [] }));
     expect(await code(setPackageStatus(owner, empty, "active"))).toBe("VALIDATION");

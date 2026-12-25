@@ -14,7 +14,7 @@ import { withNames } from "@/modules/pricing/log-names";
 import { Discount } from "@/modules/pricing/model";
 import { getPricingConfig } from "@/modules/pricing/queries";
 import { l10n, type OwnerContext, pick, recordPricingChange } from "@/modules/pricing/service";
-import { freeSlug } from "@/modules/pricing/slug";
+import { freeSlug, slugify } from "@/modules/pricing/slug";
 import { draftCatering } from "@/modules/menus/draft";
 import { baseOf, pricedParts } from "./copy";
 import { MAX_PACKAGE_IMAGES, type PackageStatus } from "./constants";
@@ -67,7 +67,10 @@ export async function savePackage(owner: OwnerContext, input: PackageInput): Pro
     if (old.status === "active") checkComplete(baseSet);
     // Customers with their own copy are told only when something in it would be different (PKG-06).
     const noticed = JSON.stringify(inCopy(old)) !== JSON.stringify(inCopy({ ...old, ...after }));
-    await updateVersioned(Package, owner, input.id, input.version, { $set: { ...after, revision: old.revision + (noticed ? 1 : 0) } });
+    // The address follows the name until the package is on the website (D-201). The seed finds its own package by its address.
+    const renamed = old.status === "draft" && !old.isCateringBase && slugify(input.nameEn) !== slugify(old.name.en);
+    const slug = renamed ? await freeSlug(Package, owner, input.nameEn) : old.slug;
+    await updateVersioned(Package, owner, input.id, input.version, { $set: { ...after, slug, revision: old.revision + (noticed ? 1 : 0) } });
     await log(owner, "package.changed", input.id, pick(old, after), after);
     return input.id;
   });
