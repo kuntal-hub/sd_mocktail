@@ -53,8 +53,17 @@ describe("editing a menu (MB-03)", () => {
   });
 
   it("replaces a dish in its place and refuses one that is already there", () => {
-    expect(shape(replaceDish(template, "main-2", "doi", "pulao"))[1]).toBe("main: RICE PULAO/sandesh");
-    expect(replaceDish(template, "main-2", "doi", "rice")).toEqual(template);
+    expect(shape(replaceDish(template, "main-2", "doi", "pulao", places))[1]).toBe("main: RICE PULAO/sandesh");
+    expect(replaceDish(template, "main-2", "doi", "rice", places)).toEqual(template);
+  });
+
+  it("never leaves a dish under the title of another category", () => {
+    const m = menu("pulao", "doi");
+    const key = keyOf(m, "doi");
+    const next = replaceDish(m, key, "doi", "katla", places);
+    expect(shape(next)).toEqual(["rice: PULAO", "fish: KATLA"]);
+    expect(keyOf(next, "katla")).toBe(key);
+    expect(shape(replaceDish(m, key, "doi", "sandesh", places))).toEqual(["rice: PULAO", "sweet: SANDESH"]);
   });
 
   it("changes the choice, and always leaves one alternative served", () => {

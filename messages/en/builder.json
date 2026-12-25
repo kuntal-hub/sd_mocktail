@@ -131,7 +131,7 @@
   "editor": {
     "title": "Your menu",
     "count": "{count, plural, =0 {No dishes yet} one {# dish} other {# dishes}}",
-    "reorderHelp": "Drag a dish by its handle to change the order, or use the up and down buttons.",
+    "reorderHelp": "Drag a dish by its handle to change the order, or use the up and down buttons. On a small screen, tap the handle to see them.",
     "emptyTitle": "Your menu is empty",
     "emptyBody": "Add dishes one by one, or start with a ready menu and change what you like.",
     "browse": "Choose dishes",

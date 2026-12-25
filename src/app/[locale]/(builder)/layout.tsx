@@ -8,6 +8,9 @@ import { Link } from "@/lib/i18n/navigation";
 import { SiteBrand, SiteBrandFallback } from "@/modules/business/components/site-brand";
 import { StoreProvider } from "@/store/provider";
 
+/** Not fetched ahead: every save would fetch the linked pages again, and the next click would wait for it (D-127). */
+export const prefetch = "force-disabled";
+
 /** The builders: little around the work itself, and one store for all of them (D-040). */
 export default async function BuilderLayout({ children }: { children: React.ReactNode }) {
   const t = await getTranslations("common");
@@ -19,7 +22,7 @@ export default async function BuilderLayout({ children }: { children: React.Reac
       </a>
       <header className="surface-forest">
         <div className="mx-auto flex w-full max-w-[90rem] items-center justify-between gap-3 px-4 pt-3 md:px-6">
-          <Link href="/" className="flex min-h-11 min-w-0 items-center gap-3">
+          <Link href="/" prefetch={false} className="flex min-h-11 min-w-0 items-center gap-3">
             <Suspense fallback={<SiteBrandFallback {...brand} />}>
               <SiteBrand {...brand} />
             </Suspense>
@@ -47,6 +50,7 @@ async function AccountLink() {
   return (
     <Link
       href={viewer === "customer" ? "/account" : "/login"}
+      prefetch={false}
       className="inline-flex min-h-11 items-center gap-2 rounded-pill px-3 font-medium text-ivory hover:bg-ivory/8"
     >
       <UserRoundIcon className="size-5" aria-hidden="true" />

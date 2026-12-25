@@ -12,14 +12,14 @@ import { DishFacts, DishFinder } from "./dish-browser";
 export function ReplaceDish({ slotKey, dishId, onClose }: { slotKey: string; dishId: string; onClose: () => void }) {
   const t = useTranslations("builder.replace");
   const locale = useLocale() as "en" | "bn";
-  const { setup, draft, dishInfo, edit, locks } = useBuilder();
+  const { setup, draft, dishInfo, edit, locks, places } = useBuilder();
   const old = dishInfo(dishId);
   const onMenu = new Set(menuDishIds(draft.sections));
   const free = setup.dishes.dishes.filter((d) => !onMenu.has(d.id) && !(locks.premium && d.premium));
   const suggested = old.alternativeIds.flatMap((id) => free.find((d) => d.id === id) ?? []);
   const same = free.filter((d) => d.categoryId === old.categoryId && !suggested.includes(d));
   const pick = (dish: PublicDish) => {
-    edit((d) => ({ sections: replaceDish(d.sections, slotKey, dishId, dish.id) }));
+    edit((d) => ({ sections: replaceDish(d.sections, slotKey, dishId, dish.id, places) }));
     onClose();
   };
   const button = (dish: PublicDish) => (

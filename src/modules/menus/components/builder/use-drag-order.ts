@@ -15,7 +15,7 @@ export interface DragState {
 
 /** A finger or mouse has to travel this far before a press on the handle becomes a drag. */
 const START_PX = 6;
-/** Near the top or bottom of the window the page scrolls along. */
+/** Near the top or bottom of the window the page scrolls along, but never against the way the row is taken. */
 const EDGE_PX = 90;
 
 /**
@@ -43,7 +43,8 @@ export function useDragOrder(root: React.RefObject<HTMLElement | null>, onDrop: 
       setDrag({ key, dy: y - y0 + window.scrollY - scroll0, target });
     };
     const scrollAlong = () => {
-      const speed = y < EDGE_PX ? y - EDGE_PX : y > window.innerHeight - EDGE_PX ? y - window.innerHeight + EDGE_PX : 0;
+      const [above, below] = [y - EDGE_PX, y - window.innerHeight + EDGE_PX];
+      const speed = above < 0 && y < y0 ? above : below > 0 && y > y0 ? below : 0;
       if (speed !== 0) {
         window.scrollBy({ top: speed / 6, behavior: "instant" });
         update();

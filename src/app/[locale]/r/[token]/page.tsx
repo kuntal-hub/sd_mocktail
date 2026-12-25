@@ -1,6 +1,7 @@
 import type { Types } from "mongoose";
 import type { Metadata } from "next";
 import { headers } from "next/headers";
+import { connection } from "next/server";
 import { getLocale, getTranslations } from "next-intl/server";
 import type * as React from "react";
 import { BrandMark } from "@/components/brand/logo/brand-mark";
@@ -58,6 +59,7 @@ async function open(ctx: BusinessContext, token: string): Promise<React.ReactNod
 }
 
 export default async function SharedPage({ params }: PageProps<"/[locale]/r/[token]">) {
+  await connection(); // whether a link still works depends on the moment of the visit
   const { token } = await params;
   const ctx = await getBusinessContext();
   const [t, locale, brand, view] = await Promise.all([getTranslations("share"), getLocale(), getBrand(ctx), open(ctx, token)]);

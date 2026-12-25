@@ -22,7 +22,7 @@ const PACKAGE = "Case 12 package";
 
 const saved = (page: Page) => expect(page.getByText(/^Saved\./).filter({ visible: true }).first()).toBeVisible();
 const choose = async (page: Page, label: string, option: string | RegExp) => {
-  await page.getByLabel(label, { exact: true }).filter({ visible: true }).click();
+  await page.getByRole("combobox", { name: label, exact: true }).click();
   await page.getByRole("option", { name: option }).first().click();
 };
 
@@ -124,7 +124,7 @@ test("the owner makes the package of case 12 from the Catering Base Package", as
     await page.getByRole("option", { name: new RegExp(`^${dishName(slug, "en")}`) }).first().click();
   }
   await expect(page.getByText("10 places on the menu, 10 items", { exact: false })).toBeVisible();
-  await page.getByRole("textbox", { name: "Base price", exact: true }).fill("135000");
+  await page.getByRole("textbox", { name: /^Base price/ }).fill("135000");
   await page.getByRole("button", { name: "Save changes" }).click();
   await saved(page);
   await expect(page.getByText("₹1,35,000").first()).toBeVisible();
@@ -281,5 +281,5 @@ test("the customers' versions left the owner's package as it was (PKG-06)", asyn
   await page.getByRole("link", { name: PACKAGE }).first().click();
   await expect(page.getByText("10 places on the menu, 10 items", { exact: false })).toBeVisible();
   await expect(page.getByRole("textbox", { name: "Number of guests the base price is for" })).toHaveValue("300");
-  await expect(page.getByRole("textbox", { name: "Base price", exact: true })).toHaveValue(/135000|1,35,000/);
+  await expect(page.getByRole("textbox", { name: /^Base price/ })).toHaveValue(/135000|1,35,000/);
 });

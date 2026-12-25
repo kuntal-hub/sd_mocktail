@@ -98,6 +98,7 @@ test("a guest plans a menu, creates an account and finds it saved", async ({ pag
   await page.getByRole("link", { name: `${t.share.button}: Aiburobhat` }).click();
   await page.getByRole("button", { name: share.create }).click();
   const url = await page.getByRole("textbox", { name: share.link }).inputValue();
+  await expect(page.locator("[data-sonner-toast]")).toHaveCount(0, { timeout: 15_000 }); // half faded, it has no contrast
   await shot(page, info, "account-menu-share");
   const guest = await (await page.context().browser()!.newContext({ viewport: page.viewportSize() })).newPage();
   await ownAddress(guest);
@@ -105,7 +106,7 @@ test("a guest plans a menu, creates an account and finds it saved", async ({ pag
   await expect(guest.getByText(dishName("mutton-kosha", appLocale))).toBeVisible();
   await expect(guest.getByText("₹")).toHaveCount(0);
   await shot(guest, info, "shared-menu");
-  await page.getByRole("button", { name: share.stop }).first().click();
+  await page.getByRole("button", { name: new RegExp(share.stopNamed.split("{date}").map((x) => x.trim()).filter(Boolean)[0]!) }).first().click();
   await page.getByRole("alertdialog").getByRole("button", { name: share.stop }).click();
   await expect(page.getByText(share.state.revoked)).toBeVisible();
   await guest.reload();
@@ -139,11 +140,13 @@ test("dishes move by dragging, by buttons and by keyboard (MB-03)", async ({ pag
   await handle("coffee").press("ArrowDown");
   await expect.poll(() => b.order().then((o) => o.slice(0, 2))).toEqual([name("fuchka"), name("coffee")]);
 
-  if (info.project.use.viewport!.width < 640) await handle("coffee").click(); // the buttons open under the row
+  if (info.project.use.viewport!.width < 1024) await handle("coffee").click(); // the buttons open under the row
   await b.button(t.editor.up, "coffee").filter({ visible: true }).click();
   await expect.poll(() => b.order().then((o) => o.slice(0, 2))).toEqual([name("coffee"), name("fuchka")]);
 
-  await handle("coffee").scrollIntoViewIfNeeded();
+  // Away from the edges, where the page scrolls along with the row, and after the rows have settled.
+  await handle("coffee").evaluate((el) => el.scrollIntoView({ block: "center" }));
+  for (const slug of ["fuchka", "chilli-baby-corn", "coffee"]) await handle(slug).hover();
   const from = (await handle("coffee").boundingBox())!;
   const to = (await handle("chilli-baby-corn").boundingBox())!;
   await page.mouse.move(from.x + 20, from.y + 20);

@@ -162,7 +162,7 @@ function Slot({
         )}
         <div className="min-w-0 flex-1 py-2">
           {several ? (
-            <Choices slot={slot} />
+            <p className="pt-0.5 text-small text-charcoal-muted">{t(slot.rule === "choose_one" ? "chooseOne" : "alternatives")}</p>
           ) : (
             <>
               <p className="font-medium">{name}</p>
@@ -172,7 +172,7 @@ function Slot({
         </div>
         {locks.menu ? null : (
           <>
-            {buttons("max-sm:hidden")}
+            {buttons("max-lg:hidden")}
             <IconButton label={t("replace", { dish: name })} onClick={() => onReplace(info.id)}>
               <RefreshCwIcon aria-hidden="true" />
             </IconButton>
@@ -185,8 +185,9 @@ function Slot({
           </>
         )}
       </div>
-      {/* On a phone the buttons open under the row when the handle is tapped, so names keep their room. */}
-      {moving && !locks.menu ? buttons("justify-center border-t border-line sm:hidden") : null}
+      {several ? <Choices slot={slot} className={cn("pr-3 pb-3", locks.menu ? "pl-4" : "pl-13")} /> : null}
+      {/* On phones and tablets the buttons open under the row when the handle is tapped, so names keep their room. */}
+      {moving && !locks.menu ? buttons("justify-center border-t border-line lg:hidden") : null}
     </li>
   );
 }
@@ -196,15 +197,14 @@ const DropLine = ({ className }: { className: string }) => (
 );
 
 /** A place with several dishes: one is chosen, or some are served side by side (MENU-01). */
-function Choices({ slot }: { slot: DraftSlot }) {
+function Choices({ slot, className }: { slot: DraftSlot; className?: string }) {
   const t = useTranslations("builder.editor");
   const locale = useLocale() as "en" | "bn";
   const { edit, dishInfo, locks } = useBuilder();
   const label = t(slot.rule === "choose_one" ? "chooseOne" : "alternatives");
   return (
-    <fieldset className="min-w-0">
-      <legend className="text-small text-charcoal-muted">{label}</legend>
-      <ul className="mt-1.5 flex flex-wrap gap-2">
+    <fieldset aria-label={label} className={cn("min-w-0", className)}>
+      <ul className="flex flex-wrap gap-2">
         {slot.options.map((o) => {
           const { name, dish } = dishInfo(o.menuItemId);
           return (

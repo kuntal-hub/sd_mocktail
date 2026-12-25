@@ -94,9 +94,23 @@ export const removeOption = (sections: Sections, slotKey: string, dishId: string
     slot.key === slotKey ? tidy({ ...slot, options: slot.options.filter((o) => o.menuItemId !== dishId) }) : slot,
   );
 
-/** The new dish takes the place of the old one, with the same choice. A dish already on the menu is refused. */
-export function replaceDish(sections: Sections, slotKey: string, oldId: string, newId: string): DraftSection[] {
+/**
+ * The new dish takes the place of the old one, with the same choice. A dish already on the menu is refused.
+ * Under the title of a category only its own dishes stay: another kind of dish moves to its category.
+ */
+export function replaceDish(sections: Sections, slotKey: string, oldId: string, newId: string, places: DishPlaces): DraftSection[] {
   if (menuDishIds(sections).includes(newId)) return [...sections];
+  const section = sections.find((s) => s.slots.some((slot) => slot.key === slotKey));
+  const titleOf = places.categories.find((c) => c.slug === section?.key);
+  if (titleOf && titleOf.id !== places.categoryOf(newId) && findSlot(sections, slotKey)?.options.length === 1) {
+    const before = new Set(all(sections).map((s) => s.key));
+    return addDish(sections, newId, places).flatMap((s) => {
+      const slots = s.slots
+        .filter((slot) => slot.key !== slotKey)
+        .map((slot) => (before.has(slot.key) ? slot : { ...slot, key: slotKey }));
+      return slots.length > 0 ? [{ ...s, slots }] : [];
+    });
+  }
   return mapSlots(sections, (slot) =>
     slot.key === slotKey
       ? { ...slot, options: slot.options.map((o) => (o.menuItemId === oldId ? { ...o, menuItemId: newId } : o)) }

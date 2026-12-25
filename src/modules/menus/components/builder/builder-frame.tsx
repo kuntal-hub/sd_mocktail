@@ -19,7 +19,11 @@ export function BuilderBar({ title, nameLabel, back, actions }: { title: string;
   return (
     <div className="flex flex-col gap-3">
       <div className="flex min-h-11 items-center justify-between gap-4">
-        <Link href={back} className="-ml-2 inline-flex min-h-11 items-center gap-1 rounded-pill pr-3 pl-1 font-medium text-forest hover:bg-forest/6">
+        <Link
+          href={back}
+          prefetch={false}
+          className="-ml-2 inline-flex min-h-11 items-center gap-1 rounded-pill pr-3 pl-1 font-medium text-forest hover:bg-forest/6"
+        >
           <ChevronLeftIcon className="size-5" aria-hidden="true" />
           {t("back")}
         </Link>
