@@ -128,12 +128,37 @@ export async function replaceLogo(owner: OwnerContext, assetId: Types.ObjectId):
   await setLogo(owner, { mediaAssetId: asset._id });
 }
 
+/** The booking settings as the log shows them: short values that a person can compare. */
+const readable = (s: {
+  quotationValidityDays: number;
+  defaultAdvancePercentBp: number;
+  minNoticeDays: number;
+  maxEventsPerDay?: number | null;
+  quotationTerms?: { en?: string | null; bn?: string | null } | null;
+  cancellationPolicy?: { tiers: readonly { daysBefore: number; percentBp: number }[] } | null;
+  vendorPhoneShareDefault: boolean;
+}) => ({
+  quotationValidityDays: s.quotationValidityDays,
+  defaultAdvancePercentBp: s.defaultAdvancePercentBp,
+  minNoticeDays: s.minNoticeDays,
+  maxEventsPerDay: s.maxEventsPerDay ?? null,
+  termsEn: s.quotationTerms?.en ?? "",
+  termsBn: s.quotationTerms?.bn ?? "",
+  cancellationRules: (s.cancellationPolicy?.tiers ?? []).map((t) => `${t.daysBefore} days: ${t.percentBp / 100}%`).join(", "),
+  vendorPhoneShareDefault: s.vendorPhoneShareDefault,
+});
+
 export async function saveBookingSettings(owner: OwnerContext, input: BookingSettingsInput): Promise<void> {
   const after = {
     quotationValidityDays: input.quotationValidityDays,
     defaultAdvancePercentBp: input.defaultAdvancePercent * 100,
     minNoticeDays: input.minNoticeDays,
     maxEventsPerDay: input.maxEventsPerDay,
+    quotationTerms: { en: cleanText(input.termsEn, { multiline: true, maxLength: 4000 }), bn: cleanText(input.termsBn, { multiline: true, maxLength: 4000 }) },
+    "cancellationPolicy.tiers": input.cancellationTiers
+      .map((t) => ({ daysBefore: t.daysBefore, percentBp: t.percent * 100 }))
+      .sort((a, b) => b.daysBefore - a.daysBefore),
+    vendorPhoneShareDefault: input.vendorPhoneShareDefault,
   };
   await withTransaction(async () => {
     const row = await Settings.findOneAndUpdate(
@@ -142,7 +167,6 @@ export async function saveBookingSettings(owner: OwnerContext, input: BookingSet
       { returnDocument: "before", runValidators: true },
     ).lean();
     if (!row) throw conflict();
-    const before = Object.fromEntries(Object.keys(after).map((key) => [key, row[key as keyof typeof after] ?? null]));
-    await auditSettings(owner, "settings.bookings_changed", before, after);
+    await auditSettings(owner, "settings.bookings_changed", readable(row), readable({ ...after, cancellationPolicy: { tiers: after["cancellationPolicy.tiers"] } }));
   });
 }

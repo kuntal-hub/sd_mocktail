@@ -124,6 +124,14 @@ export async function moveVendorDays(ctx: BusinessContext, booking: BookingDoc):
   return emails;
 }
 
+/** The daily job reminds every vendor who has a job on this day. */
+export async function remindVendors(ctx: BusinessContext, booking: BookingDoc): Promise<Types.ObjectId[]> {
+  const rows = (await scoped(VendorAssignment, ctx).find({ bookingId: booking._id, status: { $in: ["assigned", "preparing"] } })) as VendorAssignmentDoc[];
+  const emails: Types.ObjectId[] = [];
+  for (const row of rows) emails.push(...(await tellVendor(ctx, booking, row, "jobReminder", () => ({ place: booking.place }))));
+  return emails;
+}
+
 /** The whole booking is cancelled. Vendors read a general reason, never what the customer wrote. */
 export async function cancelAllWork(owner: OwnerContext, booking: BookingDoc): Promise<Types.ObjectId[]> {
   const rows = (await scoped(VendorAssignment, owner).find({ bookingId: booking._id })) as VendorAssignmentDoc[];

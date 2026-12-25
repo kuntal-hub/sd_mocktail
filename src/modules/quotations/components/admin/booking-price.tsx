@@ -5,7 +5,7 @@ import { DecisionButton } from "@/components/admin/decision-button";
 import { Button } from "@/components/ui/button";
 import { formatDate, formatDateTime } from "@/core/dates";
 import { formatINR } from "@/core/money";
-import { isCancelledStatus } from "@/core/workflow";
+import { isCancelled } from "@/core/finance";
 import { declineChangeAction } from "@/modules/bookings/actions";
 import { CHANGE_KIND_NAMES } from "@/modules/bookings/constants";
 import type { CaseRecord, ChangeRow } from "@/modules/bookings/queries";
@@ -18,7 +18,7 @@ export function BookingQuotations({ booking, revisions }: { booking: CaseRecord;
   const shown = revisions.filter((r) => r.status !== "discarded");
   const draft = shown.find((r) => r.status === "draft");
   const agreed = booking.agreedPaise !== null;
-  const open = !isCancelledStatus(booking.status) && booking.status !== "COMPLETED" && booking.status !== "IN_PROGRESS";
+  const open = !isCancelled(booking.status) && booking.status !== "COMPLETED" && booking.status !== "IN_PROGRESS";
   return (
     <div className="flex flex-col gap-4">
       {shown.length > 0 ? (

@@ -1,7 +1,9 @@
 import { Types } from "mongoose";
-import { eventWindow, isLocalTime } from "@/core/dates";
+import { eventWindow, isLocalTime, type LocalDate } from "@/core/dates";
+import { isCancelled } from "@/core/finance";
 import { AppError, conflict, notFound } from "@/core/errors";
-import { type BookingActor, type BookingFacts, type BookingMove, type BookingStatus, isCancelledStatus, moveBooking } from "@/core/workflow";
+import { type BookingActor, type BookingFacts, type BookingMove, type BookingStatus, moveBooking } from "@/core/workflow";
+import { datesBetween } from "@/core/vendor-work";
 import { type BusinessContext, scoped } from "@/lib/db/scoped";
 import { withTransaction } from "@/lib/db/transaction";
 import { updateVersioned } from "@/lib/db/versioned";
@@ -10,7 +12,7 @@ import { sendQueuedEmails } from "@/modules/notifications/service";
 import { findPersonName } from "@/modules/customers/queries";
 import type { QuotationDocument } from "@/modules/quotations/document";
 import { issueNumber, recordAudit } from "@/modules/system/service";
-import { Booking, type BookingDoc, BookingSnapshot, ChangeRequest, type ChangeRequestDoc, StatusHistory } from "./model";
+import { Booking, type BookingDoc, BookingSnapshot, CalendarBlock, ChangeRequest, type ChangeRequestDoc, StatusHistory } from "./model";
 import { tellCustomer, tellOwner } from "./notices";
 import { findCaseChoices } from "./queries";
 import { CANCEL_REQUESTS, CHANGEABLE, type ChangeKind } from "./constants";
@@ -367,6 +369,47 @@ export async function declineOpenChanges(ctx: BusinessContext, bookingId: Types.
   await ChangeRequest.updateMany({ businessId: ctx.businessId, bookingId, status: { $in: ["open", "quoted"] } }, { $set: { status: "declined" }, $inc: { version: 1 } });
 }
 
+/** The owner takes no more events on these days (IMP-12). Bookings that are already there stay. */
+export async function blockDays(owner: OwnerContext, input: { from: LocalDate; to: LocalDate; reason: string }): Promise<void> {
+  const reason = cleanText(input.reason, { maxLength: 200 }) || null;
+  await withTransaction(async () => {
+    const dates = datesBetween(input.from, input.to);
+    const before = await scoped(CalendarBlock, owner).find({ date: { $in: dates } });
+    await CalendarBlock.updateMany({ businessId: owner.businessId, date: { $in: dates }, archivedAt: null }, { $set: { reason }, $inc: { version: 1 } });
+    const have = new Set(before.map((b) => b.date));
+    const fresh = dates.filter((d) => !have.has(d));
+    if (fresh.length > 0) await CalendarBlock.insertMany(fresh.map((date) => ({ businessId: owner.businessId, createdBy: owner.userId, date, reason })));
+    await recordAudit(owner, {
+      actorUserId: owner.userId,
+      actorRole: "owner",
+      category: "settings",
+      action: "calendar.daysClosed",
+      entity: "calendarBlock",
+      after: { from: input.from, to: input.to, reason },
+    });
+  });
+}
+
+/** Opens a day again. */
+export async function openDay(owner: OwnerContext, id: string): Promise<void> {
+  await withTransaction(async () => {
+    const row = await CalendarBlock.findOneAndUpdate(
+      { _id: id, businessId: owner.businessId, archivedAt: null },
+      { $set: { archivedAt: new Date() }, $inc: { version: 1 } },
+    ).lean();
+    if (!row) throw notFound();
+    await recordAudit(owner, {
+      actorUserId: owner.userId,
+      actorRole: "owner",
+      category: "settings",
+      action: "calendar.dayOpened",
+      entity: "calendarBlock",
+      entityId: id,
+      after: { date: row.date },
+    });
+  });
+}
+
 export async function saveCaseNotes(owner: OwnerContext, input: { id: string; version: number; notes: string }): Promise<void> {
   await updateVersioned<BookingDoc>(Booking, owner, input.id, input.version, {
     $set: { ownerNotes: cleanText(input.notes, { multiline: true, maxLength: 5000 }) || null },
@@ -379,7 +422,7 @@ export async function correctStatus(owner: OwnerContext, input: { id: string; ve
     const booking = await loadCase(owner, input.id);
     if (booking.version !== input.version) throw conflict();
     // The reports read the charge of a cancelled booking, so it is cancelled only with one (§16.2).
-    if (isCancelledStatus(input.to) && booking.cancellation?.status !== "approved") {
+    if (isCancelled(input.to) && booking.cancellation?.status !== "approved") {
       throw new AppError("VALIDATION", { fieldErrors: { to: "booking.errors.useCancel" } });
     }
     await moveCase(owner, booking, input.to, {

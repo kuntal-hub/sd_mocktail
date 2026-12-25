@@ -2,6 +2,7 @@ import type { Types } from "mongoose";
 import { limits } from "@/config/limits";
 import { runAfterResponse } from "@/lib/background";
 import type { BusinessContext } from "@/lib/db/scoped";
+import { withTransaction } from "@/lib/db/transaction";
 import { getEmailProvider } from "@/lib/email";
 import { getEnv } from "@/lib/env";
 import type { Locale } from "@/lib/i18n/routing";
@@ -15,7 +16,7 @@ import { findCustomerEmailOff } from "@/modules/customers/queries";
 import { recordAudit } from "@/modules/system/service";
 import { findOwnerRecipient, findRecipient } from "@/modules/users/queries";
 import { type EmailContent, renderEmailHtml, renderEmailText } from "./email-layout";
-import { EmailLog, type EmailLogDoc, Notification, NotificationTemplate } from "./model";
+import { EmailLog, type EmailLogDoc, Notification, NotificationTemplate, ReminderKey } from "./model";
 import { getTemplate, renderNotification } from "./queries";
 import type { TemplateInput } from "./schema";
 
@@ -186,6 +187,49 @@ async function deliverNotificationEmail(ctx: BusinessContext, row: EmailLogDoc):
     content.action = { label: t("open"), url: `${getEnv().appUrl}${base}${row.link}` };
   }
   await deliver(row._id, row.to, title, content);
+}
+
+const RETRY_DAYS = 3;
+const MAX_ATTEMPTS = 4;
+
+/**
+ * For the daily job: tries notification emails again that failed in the last days, and those a
+ * restart left waiting. Codes are never kept, so account emails are not among them.
+ */
+export async function retryFailedEmails(ctx: BusinessContext, now = new Date()): Promise<number> {
+  const rows = await EmailLog.find({
+    businessId: ctx.businessId,
+    params: { $ne: null },
+    attempts: { $lt: MAX_ATTEMPTS },
+    createdAt: { $gte: new Date(now.getTime() - RETRY_DAYS * 86_400_000) },
+    $or: [{ status: "failed" }, { status: "queued", createdAt: { $lt: new Date(now.getTime() - 3_600_000) } }],
+  })
+    .sort({ createdAt: 1 })
+    .limit(50)
+    .lean();
+  for (const row of rows) await deliverNotificationEmail(ctx, row);
+  return rows.length;
+}
+
+/**
+ * Sends a reminder once, whoever runs the job and however often: its key is written in the same
+ * transaction as the messages (§17.4). Returns false when it was sent before.
+ */
+export async function remindOnce(ctx: BusinessContext, key: string, send: () => Promise<Types.ObjectId[]>): Promise<boolean> {
+  const full = `${ctx.businessId.toHexString()}:${key}`;
+  try {
+    const emails = await withTransaction(async () => {
+      if (await ReminderKey.exists({ key: full })) return null;
+      await ReminderKey.create([{ key: full, sentAt: new Date() }]);
+      return send();
+    });
+    if (!emails) return false;
+    await sendQueuedEmails(ctx, emails);
+    return true;
+  } catch (error) {
+    if ((error as { code?: unknown }).code === 11000) return false; // another run was a moment faster
+    throw error;
+  }
 }
 
 export type ResendOutcome = "sent" | "logged" | "failed";

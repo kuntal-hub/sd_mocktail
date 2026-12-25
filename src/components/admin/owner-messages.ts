@@ -19,6 +19,7 @@ export const ownerMessages = {
       bothTimes: "Give both the start and the end, or neither.",
       sameTime: "The end must differ from the start.",
       useCancel: "Use “Cancel this booking” instead, so that the charge is decided.",
+      tooManyDays: "Choose at most 92 days at a time.",
       dateNeeded: "Fill in the event date first. The reports need it.",
       noCharge: "No price was agreed, so there can be no charge. Enter 0.",
       chargeTooHigh: "The charge cannot be more than the agreed price.",
@@ -29,6 +30,11 @@ export const ownerMessages = {
       notApproved: "Choose vendors who are approved.",
       alreadyAsked: "One of these vendors is already asked for this. Choose others, or cancel the earlier request.",
       waitForNew: "You asked for a new price. Wait for it, or decline the old one.",
+    },
+  },
+  settings: {
+    errors: {
+      sameDays: "There is already a line with this number of days.",
     },
   },
   workflow: {

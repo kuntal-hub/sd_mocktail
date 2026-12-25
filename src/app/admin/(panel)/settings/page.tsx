@@ -2,7 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { PanelSection } from "@/components/panel/section";
 import { PageHeader } from "@/components/ui/page-header";
+import { toLocalDate } from "@/core/dates";
 import { ownerPage } from "@/lib/auth/page-guards";
+import { listBlockedDays } from "@/modules/bookings/availability";
+import { BlockedDays } from "@/modules/bookings/components/admin/blocked-days";
 import { BookingSettingsForm } from "@/modules/business/components/admin/booking-settings-form";
 import { getBookingSettings } from "@/modules/business/queries";
 
@@ -20,12 +23,15 @@ const ELSEWHERE = [
 
 export default async function SettingsPage() {
   const owner = await ownerPage();
-  const settings = await getBookingSettings(owner);
+  const [settings, closed] = await Promise.all([getBookingSettings(owner), listBlockedDays(owner)]);
   return (
     <>
       <PageHeader title="Settings" description="How bookings work, and where to find everything else you can set." />
-      <PanelSection title="Bookings" description="Saved now and used as soon as enquiries, quotations and bookings are built.">
+      <PanelSection title="Bookings" description="What new quotations and bookings start from. What is already agreed never changes.">
         <BookingSettingsForm settings={settings} />
+      </PanelSection>
+      <PanelSection title="Closed days" description="Days on which you take no more events. Customers read “Please check with us for this date” and can still ask.">
+        <BlockedDays days={closed} today={toLocalDate()} />
       </PanelSection>
       <PanelSection title="Set on other pages">
         <ul className="divide-y divide-line rounded-panel border border-line bg-white">

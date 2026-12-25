@@ -6,7 +6,8 @@ import { withTransaction } from "@/lib/db/transaction";
 import { Booking, StatusHistory } from "@/modules/bookings/model";
 import { findCaseChoices, getCase, getMyBooking, listCases, listMyBookings } from "@/modules/bookings/queries";
 import { caseDetails } from "@/modules/bookings/schema";
-import { correctStatus, loadCase, moveCase, openEnquiry, type OwnerContext, saveCaseDetails } from "@/modules/bookings/service";
+import { correctStatus, loadCase, moveCase, openEnquiry, type OwnerContext } from "@/modules/bookings/service";
+import { saveDetails } from "@/modules/bookings/stages";
 import { Customer } from "@/modules/customers/model";
 import { Enquiry } from "@/modules/enquiries/model";
 import { ownerEnquiryForm, quickQuoteForm } from "@/modules/enquiries/schema";
@@ -170,11 +171,11 @@ describe("event details", () => {
       zoneId: "",
       services: before.services.map((s) => ({ categoryId: s.categoryId, serviceId: "", fulfilment: "vendor" })),
     });
-    await saveCaseDetails(owner, input);
+    await saveDetails(owner, input);
     const row = (await Booking.findById(id).lean())!;
     expect(row).toMatchObject({ eventDate: "2099-03-01", guestCount: 120, services: [{ fulfilment: "vendor" }] });
     expect(row.endsAt!.getTime() - row.startsAt!.getTime()).toBe(6 * 60 * 60 * 1000);
-    await expect(saveCaseDetails(owner, input)).rejects.toMatchObject({ code: "CONFLICT" });
+    await expect(saveDetails(owner, input)).rejects.toMatchObject({ code: "CONFLICT" });
   });
 });
 

@@ -5,6 +5,7 @@ import { withTransaction } from "@/lib/db/transaction";
 import { getEnv } from "@/lib/env";
 import { getTranslator } from "@/lib/i18n/translator";
 import { cleanText } from "@/lib/sanitize";
+import { tellCustomer } from "@/modules/bookings/notices";
 import { findCaseChoices } from "@/modules/bookings/queries";
 import {
   type CaseActor,
@@ -95,14 +96,15 @@ export async function createEnquiry(ctx: BusinessContext, input: NewEnquiry): Pr
     },
     now,
   );
-  const emails =
-    sentBy.role === "owner"
-      ? []
-      : await notify(ctx, "newEnquiry", {
-          to: "owner",
-          params: { number, name: contact.name, event: event.name.en },
-          link: `/admin/enquiries/${enquiry._id.toHexString()}`,
-        });
+  const emails: Types.ObjectId[] = [];
+  if (sentBy.role !== "owner") {
+    const told = await notify(ctx, "newEnquiry", {
+      to: "owner",
+      params: { number, name: contact.name, event: event.name.en },
+      link: `/admin/enquiries/${enquiry._id.toHexString()}`,
+    });
+    emails.push(...told, ...(await tellCustomer(ctx, await loadCase(ctx, booking.id), "enquirySubmitted", { number })));
+  }
   return { enquiryId: enquiry._id, bookingId: booking.id, number, emails };
 }
 

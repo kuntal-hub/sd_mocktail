@@ -8,7 +8,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { formatDate, formatDateTime } from "@/core/dates";
 import { formatBp, formatINR } from "@/core/money";
 import { estimatedMargin } from "@/core/finance";
-import { isCancelledStatus } from "@/core/workflow";
+import { isCancelled } from "@/core/finance";
 import { ownerPage } from "@/lib/auth/page-guards";
 import { getTranslator } from "@/lib/i18n/translator";
 import { getBrand } from "@/modules/business/queries";
@@ -60,7 +60,7 @@ async function SentQuotation({ quotation, owner }: { quotation: QuotationRecord;
   const newest = revisions.find((r) => r.status !== "discarded");
   const isNewest = newest?.id === quotation.id;
   const draft = revisions.find((r) => r.status === "draft");
-  const open = !isCancelledStatus(booking.status) && booking.status !== "COMPLETED";
+  const open = !isCancelled(booking.status) && booking.status !== "COMPLETED";
   return (
     <>
       <div className="mb-8 flex flex-wrap items-center gap-3">

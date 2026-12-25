@@ -11,6 +11,7 @@ import {
   type RuleType,
   type SelectedSlot,
 } from "@/core/pricing";
+import { objectIdString } from "@/core/validation";
 import type { BookingStatus } from "@/core/workflow";
 import { connectDb } from "@/lib/db/mongoose";
 import { personSearch } from "@/lib/db/person-search";

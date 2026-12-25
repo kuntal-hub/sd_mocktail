@@ -4,8 +4,8 @@ import { refresh } from "next/cache";
 import { type Result, toResult } from "@/core/result";
 import { objectIdString } from "@/core/validation";
 import { type CustomerActor, type OwnerActor, requireCustomer, requireOwner } from "@/lib/auth/guards";
-import { cancelDecision, cancelRefusal, cancelWish, caseDetails, caseNotes, changeDecline, changeWish, confirmReason, stageMove, statusCorrection } from "./schema";
-import { askForChange, askToCancel, correctStatus, declineChange, openEnquiry, saveCaseNotes } from "./service";
+import { blockedDays, cancelDecision, cancelRefusal, cancelWish, caseDetails, caseNotes, changeDecline, changeWish, confirmReason, stageMove, statusCorrection } from "./schema";
+import { askForChange, askToCancel, blockDays, correctStatus, declineChange, openDay, openEnquiry, saveCaseNotes } from "./service";
 import { advanceStage, cancelCase, completeCase, confirmWithoutAdvance, declineCancellation, saveDetails } from "./stages";
 
 /** Runs an owner's change and shows the new state when it worked. */
@@ -68,6 +68,14 @@ export async function askForChangeAction(input: unknown): Promise<Result<void>> 
 
 export async function askToCancelAction(input: unknown): Promise<Result<void>> {
   return asCustomer((me) => askToCancel(me, cancelWish.parse(input)));
+}
+
+export async function blockDaysAction(input: unknown): Promise<Result<void>> {
+  return asOwner((owner) => blockDays(owner, blockedDays.parse(input)));
+}
+
+export async function openDayAction(id: unknown): Promise<Result<void>> {
+  return asOwner((owner) => openDay(owner, objectIdString.parse(id)));
 }
 
 export async function correctStatusAction(input: unknown): Promise<Result<void>> {

@@ -60,8 +60,8 @@ export async function answerQuotationAction(input: unknown): Promise<Result<void
 
 /** The customer has their own quotation open. Says nothing about anyone else's. */
 export async function quotationViewedAction(revisionId: unknown): Promise<void> {
-  const me = await requireCustomer();
-  await markQuotationViewed(me, new Types.ObjectId(objectIdString.parse(revisionId)));
+  // A session that ran out meanwhile is not worth an error message.
+  await toResult(async () => markQuotationViewed(await requireCustomer(), new Types.ObjectId(objectIdString.parse(revisionId))));
 }
 
 /** A private link, for the customer whose quotation it is, or for the owner to send it (QT-06). */

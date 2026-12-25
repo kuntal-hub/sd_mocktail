@@ -1,7 +1,8 @@
 import { z } from "zod";
-import { isLocalDate, isLocalTime } from "@/core/dates";
+import { daysBetween, isLocalDate, isLocalTime } from "@/core/dates";
 import { isPaise } from "@/core/money";
-import { emptyableText, objectIdString, requiredText, version, wholeNumber } from "@/core/validation";
+import { emptyableText, localDate, objectIdString, requiredText, version, wholeNumber } from "@/core/validation";
+import { MAX_DAYS_PER_CHANGE } from "@/core/vendor-work";
 import { BOOKING_STATUSES } from "@/core/workflow";
 import { CHANGE_KINDS } from "./constants";
 
@@ -53,6 +54,13 @@ export const changeWish = z
 export type ChangeWishForm = z.input<typeof changeWish>;
 
 export const cancelWish = z.object({ bookingId: objectIdString, reason: requiredText(1000) });
+
+/** Days on which the owner takes no more events, one or several in a row. */
+export const blockedDays = z
+  .object({ from: localDate, to: z.union([z.literal(""), localDate]), reason: emptyableText(200) })
+  .transform((v) => ({ ...v, to: v.to || v.from }))
+  .refine((v) => v.to >= v.from, { path: ["to"], message: "validation.date" })
+  .refine((v) => daysBetween(v.from, v.to) < MAX_DAYS_PER_CHANGE, { path: ["to"], message: "booking.errors.tooManyDays" });
 
 export const confirmReason = z.object({ id: objectIdString, version, reason: requiredText(500) });
 export const stageMove = z.object({ id: objectIdString, version, to: z.enum(["PREPARATION", "IN_PROGRESS", "COMPLETED"]) });

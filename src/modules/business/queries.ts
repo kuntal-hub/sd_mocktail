@@ -144,6 +144,10 @@ export interface BookingSettings {
   defaultAdvancePercent: string;
   minNoticeDays: string;
   maxEventsPerDay: string;
+  termsEn: string;
+  termsBn: string;
+  cancellationTiers: { daysBefore: string; percent: string }[];
+  vendorPhoneShareDefault: boolean;
   version: number;
 }
 
@@ -156,6 +160,10 @@ export async function getBookingSettings(ctx: BusinessContext): Promise<BookingS
     defaultAdvancePercent: String(row.defaultAdvancePercentBp / 100),
     minNoticeDays: String(row.minNoticeDays),
     maxEventsPerDay: row.maxEventsPerDay == null ? "" : String(row.maxEventsPerDay),
+    termsEn: row.quotationTerms?.en ?? "",
+    termsBn: row.quotationTerms?.bn ?? "",
+    cancellationTiers: (row.cancellationPolicy?.tiers ?? []).map((t) => ({ daysBefore: String(t.daysBefore), percent: String(t.percentBp / 100) })),
+    vendorPhoneShareDefault: row.vendorPhoneShareDefault,
     version: row.version,
   };
 }

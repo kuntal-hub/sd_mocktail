@@ -15,6 +15,7 @@ import { localPhone } from "@/core/validation";
 import { ownerPage } from "@/lib/auth/page-guards";
 import { VendorBoard } from "@/modules/assignments/components/admin/vendor-board";
 import { findCandidates, listBookingWork, servicesWithoutVendor } from "@/modules/assignments/queries";
+import { dayWarnings } from "@/modules/bookings/availability";
 import { CorrectionForm, NotesForm } from "@/modules/bookings/components/admin/case-extras";
 import { DetailsForm } from "@/modules/bookings/components/admin/details-form";
 import { History } from "@/modules/bookings/components/admin/history";
@@ -45,7 +46,9 @@ export default async function BookingPage({ params }: PageProps<"/admin/bookings
   const owner = await ownerPage();
   const [booking, choices] = await Promise.all([getCase(owner, (await params).id), findCaseChoices(owner)]);
   if (!booking) notFound();
-  const [revisions, changes, work, candidates, payments, money, rules, texts] = await Promise.all([
+  const over = ["COMPLETED", "CANCELLED", "REFUND_PENDING", "REFUNDED"].includes(booking.status);
+  const [warnings, revisions, changes, work, candidates, payments, money, rules, texts] = await Promise.all([
+    over ? [] : dayWarnings(owner, booking.eventDate, booking.id),
     listRevisions(owner, booking.id),
     listChanges(owner, booking.id),
     listBookingWork(owner, booking),
@@ -62,7 +65,6 @@ export default async function BookingPage({ params }: PageProps<"/admin/bookings
   const when = booking.eventDate
     ? `${formatDate(booking.eventDate, "en", "full")}${booking.startTime && booking.endTime ? `, ${formatTime(booking.startTime, "en")} to ${formatTime(booking.endTime, "en")}` : ""}`
     : "Date not fixed";
-  const over = ["COMPLETED", "CANCELLED", "REFUND_PENDING", "REFUNDED"].includes(booking.status);
   return (
     <>
       {booking.status === "ENQUIRY_SUBMITTED" ? <OpenMarker enquiryId={booking.enquiryId} /> : null}
@@ -86,6 +88,7 @@ export default async function BookingPage({ params }: PageProps<"/admin/bookings
         <h2 id="next-heading" className="mb-1.5 font-display text-h4 text-forest">
           Next step
         </h2>
+        {warnings.length > 0 ? <p className="mb-2 font-medium text-warning">{warnings.join(" ")}</p> : null}
         <NextStep booking={booking} advanceLeftPaise={money?.advanceLeftPaise ?? 0} missing={missing} />
       </section>
       {booking.cancellation?.status === "requested" ? (
