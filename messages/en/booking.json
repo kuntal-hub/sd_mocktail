@@ -52,6 +52,7 @@
   },
   "cancel": {
     "title": "Cancel this booking",
+    "heading": "Cancellation",
     "lead": "We look at every request ourselves and tell you if there is a charge before anything is final.",
     "terms": "Read our cancellation and refund rules",
     "ask": "Ask to cancel",

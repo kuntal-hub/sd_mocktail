@@ -67,7 +67,7 @@ export default async function MyBookingPage({ params }: PageProps<"/[locale]/acc
                   <dt className="text-charcoal-muted">{t("paid")}</dt>
                   <dd className="font-display text-h3 text-forest tabular-nums">{formatINR(booking.receivedPaise)}</dd>
                 </div>
-              ) : advanceRequiredPaise ? (
+              ) : advanceRequiredPaise && cancellation?.status !== "approved" ? (
                 <div>
                   <dt className="text-charcoal-muted">{t("advance")}</dt>
                   <dd className="font-display text-h3 text-forest tabular-nums">{formatINR(advanceRequiredPaise)}</dd>
@@ -116,7 +116,7 @@ export default async function MyBookingPage({ params }: PageProps<"/[locale]/acc
       </PanelSection>
 
       {booking.canAskForChange || changes.length > 0 ? (
-        <PanelSection title={t("changes.title")} description={booking.canAskForChange ? t("changes.lead") : undefined}>
+        <PanelSection title={booking.canAskForChange ? t("changes.title") : t("changes.asked")} description={booking.canAskForChange ? t("changes.lead") : undefined}>
           <div className="flex flex-col gap-6">
             {changes.length > 0 ? (
               <ul className="divide-y divide-line border-y border-line" aria-label={t("changes.asked")}>
@@ -141,7 +141,7 @@ export default async function MyBookingPage({ params }: PageProps<"/[locale]/acc
       ) : null}
 
       {cancellation || booking.canAskToCancel ? (
-        <PanelSection title={t("cancel.title")} description={booking.canAskToCancel ? t("cancel.lead") : undefined}>
+        <PanelSection title={booking.canAskToCancel ? t("cancel.title") : t("cancel.heading")} description={booking.canAskToCancel ? t("cancel.lead") : undefined}>
           <div className="flex flex-col items-start gap-4">
             {cancellation ? (
               <div>
