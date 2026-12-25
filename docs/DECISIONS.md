@@ -168,6 +168,25 @@ Last reviewed: 2026-12-22 (Phase 1A).
 | D-164 | A restore into production or a remote database needs `--confirm=<database name>`, and one that holds records also needs `--replace`. | Accepted |
 | D-165 | Every CSV and backup download is written to the audit log before it is sent. | Accepted |
 
+## Added in the parallel build: vendor panel, share links, cards
+
+| ID | Decision and reason | Status |
+|---|---|---|
+| D-170 | A rate-card line has the vendor's own service (`serviceKey`), a title in their words, a unit and an amount, instead of a `serviceId`: vendors charge for work ("flowers for a stage of 20 feet"), not for our catalogue entries, and most catalogue services are still drafts. A change is a new row (`supersedesId`) that waits; the approved row stays in force until the owner approves, then it becomes `replaced`. Nothing that calculates a customer price reads it. | Accepted |
+| D-171 | Services are changed by a request (`vendors.serviceRequest`), because services decide which work a vendor gets. The owner's decision names the request they were looking at, so a newer request needs a new look. | Accepted |
+| D-172 | The calendar keeps the vendor's own mark (`manualState`) and our work (`assignmentIds`) apart instead of one `state` with a `source`. Taking work away then brings back what the vendor had said, and two changes at once cannot overwrite each other. A day without a mark is unknown, not free. `markAssignmentDays()` warns and never refuses. | Accepted |
+| D-173 | Portfolio photos stay private files. `/api/photos/[assetId]` decides on every request who may see one: its vendor, the owner, and everyone only while the owner's approval stands and the vendor is approved. It sends the bytes itself, because the content policy does not allow pictures from Cloudinary's private download address. | Accepted |
+| D-174 | Photos are made smaller in the browser before they are sent (1600 px, JPEG). That also removes the place and device that phones write into photos, and keeps the answers of `/api/photos` small. A person who avoids the page can still send an original of their own, up to 4 MB. | Accepted |
+| D-175 | The owner is told once for each batch (rates, services, photos), not for every line. | Accepted |
+| D-176 | A share link stores only the SHA-256 of its token (43 characters, 256 random bits). Wrong, ended and stopped links, and too many tries from one address, all read the same page. The address is shown once, when it is made. | Accepted |
+| D-177 | "Opened" is recorded by a server action that the page calls once it is really visible (D-048): never on GET, so previews by WhatsApp and prefetching do not count. The person who made the link is not counted. | Accepted |
+| D-178 | Card templates are code: React with inline styles and SVG only, at one fixed size (1080 × 1527, the shape of A4) that is scaled as a whole. Screen, picture and paper are therefore the same drawing. Text is sized by measuring (`fit.ts`): it grows or shrinks to fill its place, down to 55 percent; below that the editor says there is too much. | Accepted |
+| D-179 | The picture is made by the browser itself: the card's markup with its fonts and photo inside one SVG `foreignObject`, painted on a canvas at twice the size (2160 × 3054). No package. Bengali is shaped by the browser's own text engine. If a browser refuses, the page says so and points to printing. | Accepted |
+| D-180 | A photo on an invitation is a private file (`design_photo`, owner kind `customer`). `/api/photos` gives it to its customer and to holders of a working link to exactly that card (`?t=`). The owner of the business does not see customers' cards or photos: §4.7 names only the customer, collaborators and the link. | Accepted |
+| D-181 | Example words appear only in the preview, and the preview names the fields they stand for. Pictures, print, links and saved cards contain only the customer's own words. | Accepted |
+| D-182 | Print pages take their language from the card (D-044); a card in both languages gets a Bengali page. The controls stay off the paper. Page size A4 with no margin; other sizes are left to the print window. | Accepted |
+| D-183 | A customer can keep 50 cards. Removing one hides it (`archivedAt`) and stops its links at once. Deleting a customer's details (SEC-12) deletes the cards, photos and links for good: they hold names, addresses and faces. | Accepted |
+
 ---
 
 ## Assumptions to confirm with the client (requirements §22)

@@ -19,7 +19,7 @@ Status values: `NOT STARTED`, `IN PROGRESS`, `DONE` (phase gate passed, §0.3), 
 Parallel build (user, 2026-12-25: several phases at once, for a client demo). Wave 1 runs in three git worktrees:
 - `C:\dev\sdm\p3` (branch `wave1/phase-3`): Phase 3.
 - `C:\dev\sdm\p4` (branch `wave2/phase-5`): Phase 5. Phase 4 and task 3.4 are merged.
-- `C:\dev\sdm\p8` (branch `wave2/vendor-designs`): vendor panel, share links, menu cards, invitations. Tasks 7.1, 8.1, 8.6, 8.8 and 8.13 are merged.
+- `C:\dev\sdm\p8` (branch `wave3/phase-7`): Phase 7, quotations and bookings. The vendor panel without bookings, share links, menu cards and invitations are merged, and so are tasks 7.1, 8.1, 8.6, 8.8 and 8.13.
 
 Next step: read `C:\dev\sdm\STATE.md` (who is running, merge order, later waves). Do not start these phases again on main.
 Blocked by: nothing.
@@ -70,6 +70,8 @@ Local site: `pnpm db:local` keeps one data folder per port, because a replica se
 | Terminal questions of `owner:create` and `owner:reset` not tested | They need a person typing; the services behind them are tested | By hand at first setup (SETUP.md §5) |
 | No owner screen for event types; no photo upload for a service category | Left out of Phase 4; both show their seeded names and drawings | 10 |
 | Expenses: no booking field, no double-count warning (EXP-04); no button to distribute profit | They need bookings and vendor assignments | 8 |
+| Card pictures not tried on Safari or a real phone | Checked in Chromium only; Safari has its own code path (D-179) | 10 |
+| Days of neighbouring months in the shared date picker fail the contrast check | Found while building the vendor calendar, which hides them | 10 |
 | Docker image not built yet | Docker Desktop was not running during Phase 1; the Dockerfile is written | 10 (HOST-03) |
 
 ## Measurements
