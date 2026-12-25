@@ -16,7 +16,7 @@ import {
 
 /** requirements §15.2, written out by hand on purpose: it must not be read from the code it checks. */
 const TABLE: readonly [BookingStatus, BookingStatus, readonly BookingActor[]][] = [
-  ["DRAFT", "ENQUIRY_SUBMITTED", ["customer"]],
+  ["DRAFT", "ENQUIRY_SUBMITTED", ["customer", "owner"]],
   ["ENQUIRY_SUBMITTED", "UNDER_REVIEW", ["owner"]],
   ["UNDER_REVIEW", "VENDOR_QUOTE_REQUESTED", ["owner"]],
   ["VENDOR_QUOTE_REQUESTED", "VENDOR_QUOTE_RECEIVED", ["vendor"]],

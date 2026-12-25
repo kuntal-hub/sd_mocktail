@@ -8,8 +8,8 @@ import { requestInfo } from "@/lib/auth/request";
 import { enforceRateLimit, type RateLimitName } from "@/lib/rate-limit";
 import { getBusinessContext } from "@/modules/business/queries";
 import { findCustomerIdByUser } from "@/modules/customers/queries";
-import { contactForm, messageStatus, quickQuoteForm } from "./schema";
-import { type Sender, setMessageStatus, submitContactMessage, submitQuickQuote } from "./service";
+import { contactForm, messageStatus, ownerEnquiryForm, quickQuoteForm } from "./schema";
+import { recordEnquiry, type Sender, setMessageStatus, submitContactMessage, submitQuickQuote } from "./service";
 
 /** Per address, and per phone number, so changing one of the two does not reset the count (PUB-20). */
 async function limit(name: RateLimitName, phone: string): Promise<string | null> {
@@ -42,6 +42,11 @@ export async function submitContactMessageAction(input: unknown): Promise<Result
     await submitContactMessage(await getBusinessContext(), values, ip);
     return null;
   });
+}
+
+/** Returns the id of the booking case. */
+export async function recordEnquiryAction(input: unknown): Promise<Result<string>> {
+  return toResult(async () => recordEnquiry(await requireOwner(), ownerEnquiryForm.parse(input)));
 }
 
 export async function setMessageStatusAction(input: unknown): Promise<Result<null>> {

@@ -18,7 +18,7 @@ export const ADMIN_GROUPS: AdminGroup[] = [
     items: [
       { label: "Enquiries", href: "/admin/enquiries" },
       { label: "Quotations" },
-      { label: "Bookings" },
+      { label: "Bookings", href: "/admin/bookings" },
       { label: "Vendor Assignments" },
       { label: "Customers", href: "/admin/customers" },
     ],

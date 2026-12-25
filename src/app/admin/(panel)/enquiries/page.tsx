@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ActionButton } from "@/components/admin/action-button";
 import { ViewTabs } from "@/components/admin/view-tabs";
-import { StatusPill } from "@/components/ui/badge";
+import { Badge, StatusPill } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/ui/page-header";
 import { Pagination } from "@/components/ui/pagination";
@@ -12,6 +12,7 @@ import { formatDate } from "@/core/dates";
 import { ownerPage } from "@/lib/auth/page-guards";
 import type { BusinessContext } from "@/lib/db/scoped";
 import { pageNumber } from "@/lib/page-number";
+import { CaseStatus } from "@/modules/bookings/components/admin/status-pill";
 import { setMessageStatusAction } from "@/modules/enquiries/actions";
 import { listContactMessages, listEnquiries } from "@/modules/enquiries/queries";
 
@@ -28,7 +29,15 @@ export default async function EnquiriesPage({ searchParams }: PageProps<"/admin/
   const page = pageNumber(query.page);
   return (
     <>
-      <PageHeader title="Enquiries" description="People who asked for a quotation or wrote to you through the website." />
+      <PageHeader
+        title="Enquiries"
+        description="People who asked for a quotation or wrote to you through the website."
+        actions={
+          <Button asChild>
+            <Link href={`${PATH}/new`}>Write down a request</Link>
+          </Button>
+        }
+      />
       <ViewTabs
         label="Enquiry lists"
         current={messages ? "messages" : "quotes"}
@@ -59,6 +68,7 @@ async function Quotes({ owner, page }: { owner: BusinessContext; page: number })
             cell: (r) => (
               <Link href={`${PATH}/${r.id}`} className="inline-flex min-h-11 items-center font-medium wrap-anywhere text-forest underline underline-offset-4">
                 {r.name}
+                {r.unread ? <Badge variant="gold" className="ml-2">New</Badge> : null}
               </Link>
             ),
           },
@@ -67,7 +77,7 @@ async function Quotes({ owner, page }: { owner: BusinessContext; page: number })
           { key: "date", header: "Event date", cell: (r) => (r.eventDate ? formatDate(r.eventDate, "en") : "Not fixed") },
           { key: "guests", header: "Guests", cell: (r) => <span className="tabular-nums">{r.guests}</span> },
           { key: "sent", header: "Received", cell: (r) => formatDate(new Date(r.submittedAt), "en") },
-          { key: "status", header: "Status", cell: (r) => (r.status ? <StatusPill tone="info">{r.status.label}</StatusPill> : null) },
+          { key: "status", header: "Status", cell: (r) => (r.status ? <CaseStatus status={r.status.key} /> : null) },
         ]}
       />
       <Pagination className="mt-6" page={page} totalPages={totalPages} hrefFor={(p) => `${PATH}?page=${p}`} linkAs={Link} />

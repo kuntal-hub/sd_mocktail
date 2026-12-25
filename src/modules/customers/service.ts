@@ -58,7 +58,7 @@ export interface Guest {
   phone: string;
   email: string | null;
   locale: "en" | "bn";
-  source: "quick_quote" | "contact";
+  source: "quick_quote" | "contact" | "owner";
 }
 
 /**

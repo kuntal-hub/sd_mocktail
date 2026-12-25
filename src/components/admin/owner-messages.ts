@@ -5,6 +5,13 @@
  * checks that every key used in the code is here.
  */
 export const ownerMessages = {
+  booking: {
+    errors: {
+      serviceTwice: "Each kind of service can be in the list only once.",
+      bothTimes: "Give both the start and the end, or neither.",
+      sameTime: "The end must differ from the start.",
+    },
+  },
   workflow: {
     errors: {
       reasonNeeded: "Please write a reason first.",

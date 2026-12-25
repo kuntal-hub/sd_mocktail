@@ -18,7 +18,16 @@ export interface EnquiryRow {
   guests: number;
   place: string;
   submittedAt: string;
+  bookingId: string | null;
   status: { key: BookingStatus; label: string } | null;
+  /** the owner has not opened it yet */
+  unread: boolean;
+}
+
+function caseOf(cases: Awaited<ReturnType<typeof findCaseStatuses>>, enquiryId: string): Pick<EnquiryRow, "bookingId" | "status" | "unread"> {
+  const found = cases.get(enquiryId);
+  if (!found) return { bookingId: null, status: null, unread: false };
+  return { bookingId: found.bookingId, status: { key: found.status, label: BOOKING_STATUS_LABELS[found.status] }, unread: found.unread };
 }
 
 const PAGE = limits.pagination.defaultPageSize;
@@ -35,7 +44,6 @@ export async function listEnquiries(ctx: BusinessContext, page: number): Promise
     total,
     totalPages: pages(total),
     items: rows.map((r) => {
-      const status = statuses.get(r._id.toHexString());
       return {
         id: r._id.toHexString(),
         number: r.enquiryNumber,
@@ -46,7 +54,7 @@ export async function listEnquiries(ctx: BusinessContext, page: number): Promise
         guests: r.request?.guestCount ?? 0,
         place: r.request?.place ?? "",
         submittedAt: r.submittedAt.toISOString(),
-        status: status ? { key: status, label: BOOKING_STATUS_LABELS[status] } : null,
+        ...caseOf(statuses, r._id.toHexString()),
       };
     }),
   };
@@ -69,7 +77,7 @@ export async function getEnquiry(ctx: BusinessContext, id: string): Promise<Enqu
   await connectDb();
   const r = await scoped(Enquiry, ctx).findById(id);
   if (!r?.request) return null;
-  const status = (await findCaseStatuses(ctx, [r._id])).get(id);
+  const statuses = await findCaseStatuses(ctx, [r._id]);
   return {
     id,
     number: r.enquiryNumber,
@@ -84,7 +92,7 @@ export async function getEnquiry(ctx: BusinessContext, id: string): Promise<Enqu
     guests: r.request.guestCount,
     place: r.request.place,
     submittedAt: r.submittedAt.toISOString(),
-    status: status ? { key: status, label: BOOKING_STATUS_LABELS[status] } : null,
+    ...caseOf(statuses, id),
     categories: r.request.categories.map((c) => c.name?.en ?? c.slug),
     service: r.request.service?.name?.en ?? null,
     theme: r.request.theme?.name?.en ?? null,

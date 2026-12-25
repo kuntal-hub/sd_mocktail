@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { isLocalDate, toLocalDate } from "@/core/dates";
-import { emptyableText, objectIdString, optionalEmail, phoneIN, requiredText, wholeNumber } from "@/core/validation";
+import { emptyableText, objectIdString, optionalEmail, optionalPhoneIN, phoneIN, requiredText, wholeNumber } from "@/core/validation";
 import { PLATE_KEYS } from "./plate";
 
 /** People need longer than this to read and fill a form; scripts do not (PUB-20). */
@@ -54,5 +54,26 @@ export const contactForm = z.object({
 });
 export type ContactValues = z.input<typeof contactForm>;
 export type ContactInput = z.output<typeof contactForm>;
+
+/** The owner writes a request down (D-210): a known customer, or a name and a phone number. */
+export const ownerEnquiryForm = z
+  .object({
+    customerId: z.union([z.literal(""), objectIdString]),
+    name: emptyableText(100),
+    phone: optionalPhoneIN,
+    email: optionalEmail,
+    locale,
+    eventTypeId: z.string().refine((v) => objectIdString.safeParse(v).success, "validation.chooseOne"),
+    date: z.string().refine((v) => v === "" || isLocalDate(v), "validation.date"),
+    place: requiredText(200),
+    guests: wholeNumber(1, 100_000),
+    categoryIds: z.array(objectIdString).min(1, "validation.chooseOne").max(30, "validation.tooLarge"),
+    message: emptyableText(1500),
+    key: z.uuid("validation.invalid"),
+  })
+  .refine((v) => v.customerId !== "" || v.name !== "", { path: ["name"], message: "validation.required" })
+  .refine((v) => v.customerId !== "" || v.phone !== "", { path: ["phone"], message: "validation.required" });
+export type OwnerEnquiryValues = z.input<typeof ownerEnquiryForm>;
+export type OwnerEnquiryInput = z.output<typeof ownerEnquiryForm>;
 
 export const messageStatus = z.object({ id: objectIdString, status: z.enum(["new", "read", "archived"]) });

@@ -65,7 +65,8 @@ const SETTLE = ["owner", "system"] as const;
 
 /** The table of §15.2, one line per "From". */
 const TRANSITIONS: Readonly<Record<BookingStatus, Moves>> = {
-  DRAFT: { ENQUIRY_SUBMITTED: ["customer"], CANCELLED: OWNER },
+  // The owner writes down a request that came by phone or in person (D-210).
+  DRAFT: { ENQUIRY_SUBMITTED: ["customer", "owner"], CANCELLED: OWNER },
   ENQUIRY_SUBMITTED: { UNDER_REVIEW: OWNER, CANCELLED: OWNER },
   UNDER_REVIEW: { VENDOR_QUOTE_REQUESTED: OWNER, QUOTATION_PREPARED: OWNER, CANCELLED: OWNER },
   VENDOR_QUOTE_REQUESTED: { VENDOR_QUOTE_RECEIVED: ["vendor"], CANCELLED: OWNER },
