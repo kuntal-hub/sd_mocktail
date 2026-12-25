@@ -40,6 +40,10 @@
         "title": "Your vendor account is paused",
         "body": "You cannot take new work for now. Please contact us to sort it out."
       }
-    }
+    },
+    "calendar": "Calendar",
+    "services": "Services",
+    "portfolio": "Photos",
+    "areas": "Areas"
   }
 }

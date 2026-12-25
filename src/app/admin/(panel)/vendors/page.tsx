@@ -12,7 +12,7 @@ import { VENDOR_STATUSES } from "@/core/service-types";
 import { ownerPage } from "@/lib/auth/page-guards";
 import { pageNumber } from "@/lib/page-number";
 import { VENDOR_STATUS_LABELS, VendorStatusPill } from "@/modules/vendors/components/admin/vendor-status";
-import { listVendors } from "@/modules/vendors/queries";
+import { listVendors, listWaitingVendors } from "@/modules/vendors/queries";
 
 export const metadata: Metadata = { title: "Vendors" };
 export const instant = false;
@@ -25,8 +25,9 @@ export default async function VendorsPage({ searchParams }: PageProps<"/admin/ve
   const q = oneParam(query.q);
   const status = VENDOR_STATUSES.find((s) => s === query.status) ?? null;
   const page = pageNumber(query.page);
-  const [{ items, totalPages }, services] = await Promise.all([
+  const [{ items, totalPages }, waiting, services] = await Promise.all([
     listVendors(owner, { q, status, page }),
+    listWaitingVendors(owner),
     getTranslations({ locale: "en", namespace: "auth.services" }),
   ]);
   const href = (p: number) =>
@@ -37,9 +38,14 @@ export default async function VendorsPage({ searchParams }: PageProps<"/admin/ve
         title="Vendors"
         description="Everyone who works with you. Customers never see their contact details."
         actions={
-          <Button asChild>
-            <Link href={`${PATH}/new`}>Add vendor</Link>
-          </Button>
+          <>
+            <Button asChild variant="secondary">
+              <Link href={`${PATH}/waiting`}>{waiting.length > 0 ? `Waiting for you (${waiting.length})` : "Waiting for you"}</Link>
+            </Button>
+            <Button asChild>
+              <Link href={`${PATH}/new`}>Add vendor</Link>
+            </Button>
+          </>
         }
       />
       <ViewTabs

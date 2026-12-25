@@ -22,6 +22,15 @@ const NAMES: Record<NotificationType, string> = {
   vendorApproved: "Vendor approved",
   vendorRejected: "Vendor not approved",
   vendorSuspended: "Vendor suspended",
+  ratesSent: "Vendor sends rates to approve",
+  servicesSent: "Vendor asks to change their services",
+  photosSent: "Vendor sends photos to approve",
+  rateApproved: "Rate approved",
+  rateRejected: "Rate not approved",
+  servicesApproved: "Change of services approved",
+  servicesRejected: "Change of services not approved",
+  photoApproved: "Photo approved",
+  photoRejected: "Photo not approved",
 };
 const READERS = { owner: "To you", vendor: "To the vendor", customer: "To the customer" } as const;
 

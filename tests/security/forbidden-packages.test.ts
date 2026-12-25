@@ -1,4 +1,4 @@
-import { beforeAll, describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 import { servicePriceInput } from "@/modules/catalog/schema";
 import { saveServicePrice } from "@/modules/catalog/service";
 import { getCateringRatesForm } from "@/modules/catering/queries";
@@ -17,6 +17,8 @@ import { getPackageToCustomise, getPublicPackage, listPublicPackages } from "@/m
 import { forbiddenIn } from "../setup/forbidden";
 import { formSections, newCustomer, offerPackage, plainDishes, saveInput } from "../setup/packages";
 import { fillCells, rule, serviceId, servicePrice, setupCatalogue, type TestOwner } from "../setup/pricing";
+
+vi.mock("next/server", () => ({ connection: async () => {} }));
 
 /** SEC-03 for Phase 5: builders, saved menus, plans and package pages never receive a cost or the below-cost warning. */
 const planted = ["700101", "700606", "700707"];

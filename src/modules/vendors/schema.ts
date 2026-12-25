@@ -1,8 +1,12 @@
 import { z } from "zod";
+import { daysBetween } from "@/core/dates";
 import { DOCUMENT_KINDS } from "@/core/media";
+import { isPaise } from "@/core/money";
 import { SERVICE_KEYS, VENDOR_STATUSES } from "@/core/service-types";
+import { DAY_STATES, MAX_DAYS_PER_CHANGE, PHOTO_STATUSES, RATE_UNITS } from "@/core/vendor-work";
 import {
   emptyableText,
+  localDate,
   objectIdString,
   optionalEmail,
   phoneIN,
@@ -22,6 +26,60 @@ export const vendorDetails = z.object({
 export type VendorDetails = z.output<typeof vendorDetails>;
 
 export const documentForm = z.object({ kind: z.enum(DOCUMENT_KINDS), assetId: objectIdString });
+
+export const areasForm = z.object({ areaNotes: requiredText(500), version });
+export type AreasForm = z.output<typeof areasForm>;
+
+/** One crore rupees: more than any single rate, so a slip of the finger is caught. */
+const MAX_RATE_PAISE = 1_00_00_000_00;
+
+/** One line of the rate card. `supersedesId` names the approved rate it would replace, or "" for a new one. */
+export const rateForm = z.object({
+  supersedesId: recordId,
+  serviceKey: z.enum(SERVICE_KEYS, "validation.required"),
+  title: requiredText(100),
+  unit: z.enum(RATE_UNITS, "validation.required"),
+  // The money field gives null while it is empty or not an amount.
+  ratePaise: z
+    .number({ error: "validation.money" })
+    .nullable()
+    .transform((paise, ctx): number => {
+      if (paise !== null && isPaise(paise) && paise > 0 && paise <= MAX_RATE_PAISE) return paise;
+      ctx.addIssue({ code: "custom", message: paise && paise > MAX_RATE_PAISE ? "validation.tooLarge" : "validation.money" });
+      return z.NEVER;
+    }),
+  notes: emptyableText(500),
+});
+export type RateForm = z.output<typeof rateForm>;
+
+export const servicesForm = z.object({ serviceKeys: z.array(z.enum(SERVICE_KEYS)).min(1, "validation.chooseOne") });
+
+export const photoForm = z.object({
+  assetId: objectIdString,
+  serviceKey: z.enum(SERVICE_KEYS, "validation.required"),
+  captionEn: emptyableText(150),
+  captionBn: emptyableText(150),
+});
+export type PhotoForm = z.output<typeof photoForm>;
+
+/** `state` null takes the vendor's own mark away. */
+export const daysForm = z
+  .object({ from: localDate, to: localDate, state: z.enum(DAY_STATES).nullable() })
+  .refine((d) => d.to >= d.from, { path: ["to"], message: "validation.date" })
+  .refine((d) => d.to < d.from || daysBetween(d.from, d.to) < MAX_DAYS_PER_CHANGE, {
+    path: ["to"],
+    message: "vendor.calendar.tooMany",
+  });
+export type DaysForm = z.output<typeof daysForm>;
+
+const answer = { to: z.enum(["approved", "rejected"]), reason: emptyableText(500) };
+export const rateDecision = z.object({ id: objectIdString, ...answer });
+export type RateDecision = z.output<typeof rateDecision>;
+export const photoDecision = z.object({ id: objectIdString, from: z.enum(PHOTO_STATUSES), ...answer });
+export type PhotoDecision = z.output<typeof photoDecision>;
+/** `requestedAt` is the request the owner was looking at; a newer one needs a new look. */
+export const servicesDecision = z.object({ vendorId: objectIdString, requestedAt: z.iso.datetime(), ...answer });
+export type ServicesDecision = z.output<typeof servicesDecision>;
 
 /** The owner's form for adding or changing a vendor (ADM-02.b). */
 export const vendorRecord = z.object({
