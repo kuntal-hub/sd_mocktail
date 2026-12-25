@@ -1,5 +1,6 @@
 import type { EventTypeKey } from "@/components/brand/illustrations/event-types";
 import type { PriceView } from "@/components/ui/price/price-display";
+import type { PriceUnit } from "@/core/pricing/types";
 import type { ServiceKey } from "@/core/service-types";
 import type { AddOnKind } from "./constants";
 
@@ -34,8 +35,7 @@ export interface PublicCategory extends PublicSubcategory {
   subcategories: PublicSubcategory[];
 }
 
-/** What one price counts, for the words after an amount ("per person"). FIXED needs no words. */
-export type PriceUnit = "FIXED" | "PER_PERSON" | "PER_PLATE" | "PER_UNIT" | "PER_HOUR" | "PER_DAY" | "PER_TRIP";
+export type { PriceUnit };
 
 export interface PublicService {
   id: string;
