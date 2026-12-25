@@ -2,6 +2,7 @@
 
 import { PlusIcon, XIcon } from "lucide-react";
 import * as React from "react";
+import { toast } from "sonner";
 import { ChoiceSelect, DateField } from "@/components/admin/fields";
 import { FormEnd, useOwnerForm } from "@/components/admin/owner-form";
 import { Button, IconButton } from "@/components/ui/button";
@@ -20,7 +21,7 @@ const FULFILMENTS = [
 
 /** What the event is, as far as it is known. The request as the customer sent it stays unchanged. */
 export function DetailsForm({ booking, choices }: { booking: CaseRecord; choices: CaseChoices }) {
-  const { form, submit, bind, errorFor, formError, invalid, saved, busy } = useOwnerForm({
+  const { form, submit, bind, errorFor, formError, invalid, busy } = useOwnerForm({
     schema: caseDetails,
     values: {
       id: booking.id,
@@ -35,6 +36,8 @@ export function DetailsForm({ booking, choices }: { booking: CaseRecord; choices
       services: booking.services.map((s) => ({ categoryId: s.categoryId, serviceId: s.serviceId, fulfilment: s.fulfilment ?? "" })),
     } satisfies CaseDetailsForm,
     action: saveCaseDetailsAction,
+    // The page gives the saved booking a fresh form, so a message inside this one would vanish.
+    onSuccess: () => toast.success("Event details saved."),
   });
   const services = bind("services");
   const start = bind("startTime");
@@ -111,7 +114,7 @@ export function DetailsForm({ booking, choices }: { booking: CaseRecord; choices
           </p>
         ) : null}
       </fieldset>
-      <FormEnd label="Save event details" busy={busy} saved={saved} invalid={invalid} formError={formError} />
+      <FormEnd label="Save event details" busy={busy} invalid={invalid} formError={formError} />
     </form>
   );
 }

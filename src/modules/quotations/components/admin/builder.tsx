@@ -52,7 +52,8 @@ export function Builder({ quotation, choices, first }: { quotation: QuotationRec
   const [version, setVersion] = React.useState(quotation.version);
   const [savedDraft, setSavedDraft] = React.useState(quotation.input);
   const [preview, setPreview] = React.useState(first);
-  const [calculating, setCalculating] = React.useState(false);
+  /** the draft whose price is on the screen */
+  const [priced, setPriced] = React.useState(quotation.input);
   const [problems, setProblems] = React.useState<Map<string, string>>(new Map());
   const [message, setMessage] = React.useState<{ tone: "success" | "error"; text: string } | null>(null);
   const [busy, setBusy] = React.useState(false);
@@ -63,26 +64,20 @@ export function Builder({ quotation, choices, first }: { quotation: QuotationRec
   const changed = draft !== savedDraft;
 
   // Ask the server for the price a moment after the last change; a late answer never replaces a newer one.
-  const shown = React.useRef(quotation.input);
   React.useEffect(() => {
-    if (shown.current === draft) return;
+    if (priced === draft || !quoteInput.safeParse(draft).success) return;
     let current = true;
     const timer = setTimeout(async () => {
-      if (!quoteInput.safeParse(draft).success) return;
-      setCalculating(true);
       const result = await previewDraftAction({ revisionId: quotation.id, input: draft }).catch(() => null);
       if (!current) return;
-      setCalculating(false);
-      if (result?.ok) {
-        shown.current = draft;
-        setPreview(result.data);
-      }
+      if (result?.ok) setPreview(result.data);
+      setPriced(draft); // without an answer the old price stays, and sending asks the server again
     }, 350);
     return () => {
       current = false;
       clearTimeout(timer);
     };
-  }, [draft, quotation.id]);
+  }, [draft, priced, quotation.id]);
 
   /** Returns the version after saving, or null when it was not saved. */
   const save = async (): Promise<number | null> => {
@@ -133,6 +128,8 @@ export function Builder({ quotation, choices, first }: { quotation: QuotationRec
   const type = choices.cateringTypes.find((t) => t.type === draft.cateringType);
   const dish = React.useMemo(() => new Map(choices.dishes.map((d) => [d.id, d])), [choices.dishes]);
   const service = (id: string) => choices.services.find((s) => s.id === id);
+  // A draft with a mistake in it gets no new price; "send" then points at the mistake.
+  const calculating = priced !== draft && quoteInput.safeParse(draft).success;
   const canSend = preview.ready && !calculating && !busy;
 
   return (

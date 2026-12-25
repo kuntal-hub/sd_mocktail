@@ -36,7 +36,15 @@ export default async function QuotationPage({ params }: PageProps<"/admin/quotat
         description={`${REVISION_KIND_LABELS[quotation.kind]}. ${booking.event}, ${booking.eventDate ? formatDate(booking.eventDate, "en", "full") : "date not fixed"}${booking.place ? `, ${booking.place}` : ""}.`}
       />
       {quotation.preview ? (
-        <Builder quotation={quotation} choices={await findQuoteChoices(owner)} first={quotation.preview} />
+        <>
+          {quotation.asked ? (
+            <div className="mb-8 max-w-3xl rounded-panel bg-warning-bg p-4">
+              <h2 className="font-medium">What they asked for</h2>
+              <p className="whitespace-pre-line wrap-anywhere">{quotation.asked}</p>
+            </div>
+          ) : null}
+          <Builder quotation={quotation} choices={await findQuoteChoices(owner)} first={quotation.preview} />
+        </>
       ) : (
         <SentQuotation quotation={quotation} owner={owner} />
       )}
@@ -123,7 +131,7 @@ async function SentQuotation({ quotation, owner }: { quotation: QuotationRecord;
       ) : null}
       {sentCosts && document ? (
         <PanelSection title="Your figures" description="Only you see these. Costs are those of the day you sent it.">
-          <div className="overflow-x-auto rounded-panel border border-line bg-white">
+          <div tabIndex={0} role="region" aria-label="Your figures" className="overflow-x-auto rounded-panel border border-line bg-white">
             <table className="w-full min-w-md text-left tabular-nums">
               <thead className="border-b border-line text-small text-charcoal-muted">
                 <tr>

@@ -1,4 +1,5 @@
 import type { Types } from "mongoose";
+import { toLocalDate } from "@/core/dates";
 import { AppError, notFound } from "@/core/errors";
 import { bookingFigures, isCancelled, received } from "@/core/finance";
 import { formatINR } from "@/core/money";
@@ -10,7 +11,6 @@ import { tellCustomer } from "@/modules/bookings/notices";
 import { loadCase } from "@/modules/bookings/service";
 import { confirmCase } from "@/modules/bookings/stages";
 import { sendQueuedEmails } from "@/modules/notifications/service";
-import { refuseFutureDate } from "@/modules/partnership/service";
 import { issueNumber, recordAudit, runIdempotent } from "@/modules/system/service";
 import { Payment } from "./model";
 import { normalReference } from "./queries";
@@ -24,7 +24,7 @@ const asked = (field: string, messageKey: string) => new AppError("VALIDATION", 
  * once. When it completes the advance, the same transaction confirms the booking.
  */
 export async function recordPayment(owner: Owner, key: string, input: PaymentInput): Promise<{ confirmed: boolean }> {
-  refuseFutureDate(input.paidOn, "paidOn");
+  if (input.paidOn > toLocalDate()) throw asked("paidOn", "money.errors.futureDate");
   const emails: Types.ObjectId[] = [];
   const { resultRef } = await withTransaction(async () => {
     emails.length = 0;

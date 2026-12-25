@@ -12,7 +12,7 @@ import { getEnv } from "@/lib/env";
 import type { Locale } from "@/lib/i18n/routing";
 import { enforceRateLimit } from "@/lib/rate-limit";
 import { cleanText } from "@/lib/sanitize";
-import { type BookingDoc, ChangeRequest } from "@/modules/bookings/model";
+import { type BookingDoc, ChangeRequest, type ChangeRequestDoc } from "@/modules/bookings/model";
 import { caseNumber, tellCustomer, tellOwner } from "@/modules/bookings/notices";
 import { type CaseActor, changeCase, loadCase, moveCase, type OwnerContext, recordAcceptedPrice } from "@/modules/bookings/service";
 import { getBookingRules } from "@/modules/business/queries";
@@ -74,7 +74,7 @@ async function newestSent(ctx: BusinessContext, quotationId: Types.ObjectId): Pr
 async function addDraft(
   owner: OwnerContext,
   booking: BookingDoc,
-  { input, changeRequestId }: { input: QuoteInput | null; changeRequestId: Types.ObjectId | null },
+  { input, changeRequest }: { input: QuoteInput | null; changeRequest: ChangeRequestDoc | null },
 ): Promise<Types.ObjectId> {
   let quotation = (await scoped(Quotation, owner).findOne({ bookingId: booking._id })) as QuotationDoc | null;
   if (!quotation) {
@@ -108,8 +108,11 @@ async function addDraft(
       kind,
       locale: booking.locale,
       // The advance that was already asked for stays, unless the owner changes it.
-      input: kind === "change_order" && !input ? { ...start, message: "", advance: { kind: "fixed", paise: booking.advanceRequiredPaise ?? 0 } } : start,
-      changeRequestId,
+      input:
+        kind === "change_order" && !input
+          ? { ...start, guests: changeRequest?.guests ?? start.guests, message: "", advance: { kind: "fixed", paise: booking.advanceRequiredPaise ?? 0 } }
+          : start,
+      changeRequestId: changeRequest?._id ?? null,
     },
   ]);
   if (!row) throw new Error("revision was not created");
@@ -120,13 +123,23 @@ async function addDraft(
 export async function startDraft(owner: OwnerContext, input: { bookingId: string; changeRequestId: string }): Promise<string> {
   return withTransaction(async () => {
     let booking = await loadCase(owner, input.bookingId);
-    const draft = await scoped(QuotationRevision, owner).findOne({ bookingId: booking._id, status: "draft" });
-    if (draft) return draft._id.toHexString();
+    const request = input.changeRequestId
+      ? ((await scoped(ChangeRequest, owner).findOne({ _id: input.changeRequestId, bookingId: booking._id })) as ChangeRequestDoc | null)
+      : null;
+    if (input.changeRequestId && !request) throw notFound();
+    const draft = (await scoped(QuotationRevision, owner).findOne({ bookingId: booking._id, status: "draft" })) as QuotationRevisionDoc | null;
+    if (draft) {
+      // A draft that was started without a wish becomes the answer to it, so the wish is closed on sending.
+      if (request && !draft.changeRequestId) {
+        await updateVersioned<QuotationRevisionDoc>(QuotationRevision, owner, draft._id, draft.version, {
+          $set: { changeRequestId: request._id, ...(request.guests ? { "input.guests": request.guests } : {}) },
+        });
+      }
+      return draft._id.toHexString();
+    }
     if (booking.status === "ENQUIRY_SUBMITTED") booking = await moveCase(owner, booking, "UNDER_REVIEW", { actor: byOwner(owner), set: { ownerUnread: false } });
     if (!QUOTING.has(booking.status) && !AGREED.has(booking.status)) throw new AppError("ILLEGAL_TRANSITION");
-    const request = input.changeRequestId ? await scoped(ChangeRequest, owner).findOne({ _id: input.changeRequestId, bookingId: booking._id }) : null;
-    if (input.changeRequestId && !request) throw notFound();
-    return (await addDraft(owner, booking, { input: null, changeRequestId: request?._id ?? null })).toHexString();
+    return (await addDraft(owner, booking, { input: null, changeRequest: request })).toHexString();
   });
 }
 
@@ -148,7 +161,7 @@ export async function copyToBooking(owner: OwnerContext, input: { revisionId: st
       zoneId: booking.zoneId?.toHexString() ?? "",
       message: "",
     };
-    return (await addDraft(owner, ready, { input: copy, changeRequestId: null })).toHexString();
+    return (await addDraft(owner, ready, { input: copy, changeRequest: null })).toHexString();
   });
 }
 

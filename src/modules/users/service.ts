@@ -24,7 +24,6 @@ import { forgetDesigns } from "@/modules/designs/service";
 import { removeFilesOf } from "@/modules/media/service";
 import { forgetEnquirer } from "@/modules/enquiries/service";
 import { forgetPerson, notify, sendAccountEmail, sendQueuedEmails } from "@/modules/notifications/service";
-import { forgetQuotedCustomer } from "@/modules/quotations/service";
 import { recordAudit } from "@/modules/system/service";
 import type { VendorDetails, VendorRecordInput } from "@/modules/vendors/schema";
 import { createOrLinkVendor, saveVendorRecord, updateVendorDetails } from "@/modules/vendors/service";
@@ -440,6 +439,9 @@ export async function deleteCustomerAccount(
   owner: BusinessContext & { userId: Types.ObjectId },
   customerId: Types.ObjectId,
 ): Promise<void> {
+  // Loaded only here: it reaches cost files marked "server-only", which the owner:create and
+  // owner:reset scripts cannot load, and they import this file.
+  const { forgetQuotedCustomer } = await import("@/modules/quotations/service");
   await withTransaction(async () => {
     await forgetEnquirer(owner, customerId);
     await forgetQuotedCustomer(owner, customerId);

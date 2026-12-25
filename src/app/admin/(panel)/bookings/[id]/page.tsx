@@ -112,7 +112,7 @@ export default async function BookingPage({ params }: PageProps<"/admin/bookings
         <BookingQuotations booking={booking} revisions={revisions} />
       </PanelSection>
       {money ? (
-        <div id="payments" className="scroll-mt-24">
+        <div id="payments" className="scroll-mt-24 border-t border-line pt-8">
           <PanelSection title="Payments" description="Money you have really received and checked. The customer is told about each one.">
             <div className="flex flex-col gap-6">
               <MoneyFacts money={money} />

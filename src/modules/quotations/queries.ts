@@ -17,7 +17,7 @@ import { connectDb } from "@/lib/db/mongoose";
 import { personSearch } from "@/lib/db/person-search";
 import { type BusinessContext, scoped } from "@/lib/db/scoped";
 import { escapeRegExp } from "@/lib/sanitize";
-import { Booking, type BookingDoc } from "@/modules/bookings/model";
+import { Booking, type BookingDoc, ChangeRequest } from "@/modules/bookings/model";
 import { customerNames, listCases } from "@/modules/bookings/queries";
 import type { Text2 } from "@/modules/catalog/dto";
 import { listCategoryOptions } from "@/modules/catalog/admin-queries";
@@ -206,6 +206,8 @@ export interface QuotationRecord extends RevisionRow {
   locale: "en" | "bn";
   booking: { id: string; number: string; status: BookingStatus; event: string; eventDate: string | null; place: string };
   customerRegistered: boolean;
+  /** a draft: what the customer wants different, in their words */
+  asked: string | null;
   input: QuoteInput;
   /** draft: calculated now; sent: null, because everything is in `document` */
   preview: Preview | null;
@@ -223,6 +225,7 @@ export async function getQuotation(owner: BusinessContext, id: string): Promise<
   const customer = await scoped(Customer, owner, { includeArchived: true }).findById(row.customerId);
   // Older drafts get the fields that were added since, so the builder always has a whole form.
   const input = quoteInput.safeParse(row.input).data ?? row.input;
+  const asked = row.status === "draft" ? await whatTheyAsked(owner, row) : null;
   const cost = new Map(row.costs.map((c) => [c.id, c.paise]));
   const charged = row.document?.lines.filter((l) => !["discount", "tax", "rounding"].includes(l.group)) ?? [];
   return {
@@ -238,6 +241,7 @@ export async function getQuotation(owner: BusinessContext, id: string): Promise<
       place: booking.place,
     },
     customerRegistered: Boolean(customer?.userId),
+    asked,
     input,
     preview: row.status === "draft" ? await toPreview(await calculate(owner, booking, input)) : null,
     document: row.document,
@@ -259,6 +263,19 @@ export async function getQuotation(owner: BusinessContext, id: string): Promise<
         }
       : null,
   };
+}
+
+/** The wish a draft answers: a change request, or what they wrote about the revision before it. */
+async function whatTheyAsked(owner: BusinessContext, draft: QuotationRevisionDoc): Promise<string | null> {
+  if (draft.changeRequestId) {
+    const wish = await scoped(ChangeRequest, owner).findOne({ _id: draft.changeRequestId });
+    return wish ? `${wish.note}${wish.guests ? ` (${wish.guests} guests)` : ""}` : null;
+  }
+  const [before] = (await scoped(QuotationRevision, owner)
+    .find({ quotationId: draft.quotationId, revisionNo: { $lt: draft.revisionNo }, status: { $nin: ["draft", "discarded"] } })
+    .sort({ revisionNo: -1 })
+    .limit(1)) as QuotationRevisionDoc[];
+  return before?.response && before.response.action !== "accept" ? before.response.text || null : null;
 }
 
 /** Everything the builder offers to choose from. */

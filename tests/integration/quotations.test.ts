@@ -269,7 +269,14 @@ describe("changes after the agreement (IMP-07)", () => {
     await answerQuotation(me, customer(), { revisionId: await send(booking), action: "accept" });
     await askForChange(me, { source: "customer", userId: me.userId, customerId: me.customerId }, { bookingId: booking, kind: "guest_count", guests: 120, note: "More family" });
     const request = (await ChangeRequest.findOne().lean())!;
-    const change = await send(booking, { guests: 120, lines: [{ id: "a", nameEn: "Chairs", nameBn: "", amountPaise: rs(3000), note: "" }] }, request._id.toHexString());
+    // The number of guests comes from the wish, also when the draft was there before it was chosen.
+    const early = await startDraft(owner, { bookingId: booking, changeRequestId: "" });
+    expect(await startDraft(owner, { bookingId: booking, changeRequestId: request._id.toHexString() })).toBe(early);
+    const ready = (await getQuotation(owner, early))!;
+    expect(ready).toMatchObject({ asked: "More family (120 guests)", input: { guests: 120 } });
+    await discardDraft(owner, { revisionId: early, version: ready.version });
+    expect((await getQuotation(owner, await startDraft(owner, { bookingId: booking, changeRequestId: request._id.toHexString() })))!.input.guests).toBe(120);
+    const change = await send(booking, { lines: [{ id: "a", nameEn: "Chairs", nameBn: "", amountPaise: rs(3000), note: "" }] }, request._id.toHexString());
     expect((await getQuotation(owner, change))!.kind).toBe("change_order");
     expect(await getCase(owner, booking)).toMatchObject({ status: "AWAITING_ADVANCE", agreedPaise: rs(20000) });
     await answerQuotation(me, customer(), { revisionId: change, action: "accept" });

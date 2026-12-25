@@ -50,7 +50,7 @@ export function PriceTable({
         </ul>
       ) : null}
       {preview.lines.length > 0 ? (
-        <ul className={cn("divide-y divide-line transition-opacity", calculating && "opacity-60")}>
+        <ul className="divide-y divide-line">
           {preview.lines.map((line) => {
             const override = draft.overrides.findIndex((o) => o.lineId === line.id);
             const own = draft.overrides[override];

@@ -44,7 +44,10 @@ export default async function VendorAssignmentPage({ params }: PageProps<"/[loca
       <Link href="/vendor/assignments" prefetch={false} className="inline-flex min-h-11 items-center text-forest underline underline-offset-4">
         {t("back")}
       </Link>
-      <PageHeader title={work.eventDate ? formatDate(work.eventDate, locale, "full") : t("noDate")} description={work.event[locale] || work.event.en} />
+      <PageHeader
+        title={work.eventDate ? formatDate(work.eventDate, locale, "full") : work.event[locale] || work.event.en}
+        description={work.eventDate ? work.event[locale] || work.event.en : t("noDate")}
+      />
       <div className="mb-8 flex flex-col items-start gap-4">
         <WorkStatus status={work.status}>{statuses(work.status)}</WorkStatus>
         {work.canAnswer ? <AnswerRequest work={work} /> : null}

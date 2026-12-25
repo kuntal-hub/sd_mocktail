@@ -82,6 +82,12 @@ test("from a request to the day of the event", async ({ page, appLocale, browser
   await owner.getByRole("link", { name: /Ananya Test,/ }).filter({ visible: true }).first().click();
   await expect(pill(owner, "Under review")).toBeVisible();
   const caseUrl = owner.url();
+  // The customer did not fix the day; it is settled on the phone, and the reports need it at the end.
+  await owner.getByLabel(/^Event date/).click();
+  await owner.getByRole("button", { name: /next month/i }).click();
+  await owner.getByRole("gridcell").filter({ hasText: /^15$/ }).getByRole("button").click();
+  await button(owner, "Save event details").click();
+  await expect(owner.getByText("Event details saved.")).toBeVisible();
   await button(owner, "Ask vendors for a price").click();
   await owner.locator(`#vendor-${vendorId}`).click();
   await owner.getByLabel("Message").fill(`Marigold and rose, please. ${mark}`);
@@ -113,7 +119,7 @@ test("from a request to the day of the event", async ({ page, appLocale, browser
   await button(owner, "Add a line").click();
   await owner.getByLabel("Name in English").first().fill("Flower decoration of stage and gate");
   await owner.getByLabel("Name in Bengali").first().fill("মঞ্চ ও গেটের ফুলের সজ্জা");
-  await expect(owner.getByText("No price yet")).toBeVisible();
+  await expect(owner.getByRole("region", { name: "Price" }).getByText("No price yet")).toBeVisible();
   await expect(button(owner, "Send to the customer")).toBeDisabled();
   await owner.getByRole("textbox", { name: "Price", exact: true }).last().fill("20000");
   await button(owner, "Change Flower decoration of stage and gate").click();
@@ -144,7 +150,7 @@ test("from a request to the day of the event", async ({ page, appLocale, browser
   await button(owner, "Make a new revision").click();
   await owner.getByRole("combobox", { name: "A discount from you" }).click();
   await owner.getByRole("option", { name: "A percentage" }).click();
-  await owner.getByLabel("Percentage").fill("10");
+  await owner.getByLabel("Percentage", { exact: true }).fill("10");
   await expect(owner.getByText("₹18,000").first()).toBeVisible();
   await decide(owner, "Send to the customer", undefined, "Send the quotation");
   await expect(owner.getByRole("heading", { name: "Your figures" })).toBeVisible();
@@ -299,6 +305,9 @@ test("a change after the price is agreed, and a cancellation with a charge", asy
       await button(owner, "Add a line").click();
       await owner.getByLabel("Name in English").first().fill("Entrance gate with lights");
       await owner.getByLabel("Name in Bengali").first().fill("আলোকসজ্জিত প্রবেশদ্বার");
+    } else {
+      await expect(owner.getByRole("heading", { name: "What they asked for" })).toBeVisible();
+      await expect(owner.getByRole("textbox", { name: "Guests", exact: true })).toHaveValue("140");
     }
     await owner.getByRole("textbox", { name: "Price", exact: true }).last().fill(price);
     await expect(button(owner, "Send to the customer")).toBeEnabled();
