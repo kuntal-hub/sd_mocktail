@@ -66,6 +66,8 @@ test("from a request to the day of the event", async ({ page, appLocale, browser
   await page.goto(`${home}/quote?event=wedding&category=flower-decoration`);
   await page.getByLabel(t.enquiry.quote.guests).fill("120");
   await page.getByLabel(t.enquiry.quote.place).fill(bn ? "সল্ট লেক, কলকাতা" : "Salt Lake, Kolkata");
+  await page.getByLabel(t.enquiry.quote.name).fill("Ananya Test");
+  await page.getByLabel(t.enquiry.quote.phone).fill("9830012345");
   await page.waitForTimeout(2600); // a person needs at least this long (MIN_FILL_MS)
   await page.getByRole("button", { name: t.enquiry.quote.send }).click();
   await expect(page.getByRole("heading", { name: t.enquiry.quote.doneTitle })).toBeVisible();
@@ -113,7 +115,7 @@ test("from a request to the day of the event", async ({ page, appLocale, browser
   await owner.getByLabel("Name in Bengali").first().fill("মঞ্চ ও গেটের ফুলের সজ্জা");
   await expect(owner.getByText("No price yet")).toBeVisible();
   await expect(button(owner, "Send to the customer")).toBeDisabled();
-  await owner.getByLabel("Price", { exact: true }).last().fill("20000");
+  await owner.getByRole("textbox", { name: "Price", exact: true }).last().fill("20000");
   await button(owner, "Change Flower decoration of stage and gate").click();
   await owner.getByLabel("What it costs you").fill("12500");
   await expect(owner.getByText(/What is left/)).toBeVisible();
@@ -238,7 +240,7 @@ test("the printed quotation and its private link", async ({ page, appLocale, bro
   await button(page, "Add a line").click();
   await page.getByLabel("Name in English").first().fill("Reception stage with welcome drinks");
   await page.getByLabel("Name in Bengali").first().fill("সংবর্ধনা মঞ্চ, শ্রেষ্ঠ মিষ্টান্ন ও স্বাগত পানীয়");
-  await page.getByLabel("Price", { exact: true }).last().fill("45000");
+  await page.getByRole("textbox", { name: "Price", exact: true }).last().fill("45000");
   await page.getByLabel("Terms in English").fill("The advance holds the date.\nThe rest is due three days before the event.");
   await page.getByLabel("Terms in Bengali").fill("অগ্রিম পেলে তারিখটি নিশ্চিত হয়।\nবাকি টাকা অনুষ্ঠানের তিন দিন আগে দিতে হবে।");
   await expect(button(page, "Send to the customer")).toBeEnabled();
@@ -266,6 +268,90 @@ test("the printed quotation and its private link", async ({ page, appLocale, bro
   await page.goto(`/admin/quotations/${id}`);
   await decide(page, "They accept");
   await expect(pill(page, "Accepted").first()).toBeVisible();
+});
+
+test("a change after the price is agreed, and a cancellation with a charge", async ({ page, appLocale, browser }, info) => {
+  test.setTimeout(300_000);
+  const t = texts(appLocale);
+  const bn = appLocale === "bn";
+  const home = `/${appLocale}`;
+  await ownAddress(page);
+  const email = await registerCustomer(page, appLocale);
+  await page.goto(`${home}/quote?event=wedding&category=decoration`);
+  await page.getByLabel(t.enquiry.quote.guests).fill("100");
+  await page.getByLabel(t.enquiry.quote.place).fill(bn ? "হাওড়া" : "Howrah");
+  await page.getByLabel(t.enquiry.quote.name).fill("Ananya Test");
+  await page.getByLabel(t.enquiry.quote.phone).fill("9830012345");
+  await page.waitForTimeout(2600);
+  await page.getByRole("button", { name: t.enquiry.quote.send }).click();
+  await expect(page.getByRole("heading", { name: t.enquiry.quote.doneTitle })).toBeVisible();
+
+  const owner = await person(browser);
+  await signInOwner(owner);
+  await owner.goto(`/admin/search?q=${encodeURIComponent(email)}`);
+  await owner.getByRole("link", { name: /Ananya Test,/ }).filter({ visible: true }).first().click();
+  await expect(pill(owner, "Under review")).toBeVisible();
+  const caseUrl = owner.url();
+  const offer = async (start: string, price: string) => {
+    await button(owner, start).first().click();
+    await expect(owner).toHaveURL(/\/admin\/quotations\/[0-9a-f]{24}$/);
+    if (start === "Prepare a quotation") {
+      await button(owner, "Add a line").click();
+      await owner.getByLabel("Name in English").first().fill("Entrance gate with lights");
+      await owner.getByLabel("Name in Bengali").first().fill("আলোকসজ্জিত প্রবেশদ্বার");
+    }
+    await owner.getByRole("textbox", { name: "Price", exact: true }).last().fill(price);
+    await expect(button(owner, "Send to the customer")).toBeEnabled();
+    await decide(owner, "Send to the customer", undefined, "Send the quotation");
+    await expect(owner.getByRole("heading", { name: "Your figures" })).toBeVisible();
+  };
+  await offer("Prepare a quotation", "30000");
+
+  await page.goto(`${home}/account/bookings`);
+  await page.locator('main a[href*="/account/bookings/"]').filter({ visible: true }).first().click();
+  await expect(page.getByRole("heading", { name: t.booking.timeline })).toBeVisible();
+  const bookingUrl = page.url();
+  await page.goto(`${bookingUrl}/quotation`);
+  await decide(page, t.quotation.answer.accept);
+  await expect(pill(page, t.quotation.statuses.accepted)).toBeVisible();
+
+  // A wish after the price is agreed changes nothing until its own price is accepted (IMP-07).
+  await page.goto(bookingUrl);
+  await page.getByRole("combobox", { name: t.booking.changes.kind }).click();
+  await page.getByRole("option", { name: t.booking.changes.kinds.guest_count }).click();
+  await page.getByLabel(t.booking.changes.guests).fill("140");
+  await page.getByLabel(t.booking.changes.note).fill(bn ? "আরও চল্লিশ জন আসবেন।" : "Forty more people will come.");
+  await button(page, t.booking.changes.send).click();
+  await expect(page.getByText(t.booking.changes.statuses.open)).toBeVisible();
+  await owner.goto(caseUrl);
+  await expect(owner.getByRole("heading", { name: "Changes they asked for" })).toBeVisible();
+  await shot(owner, info, "admin-booking-change");
+  await offer("Offer a price for it", "36000");
+  await page.goto(bookingUrl);
+  await expect(page.getByText("₹30,000").first()).toBeVisible();
+  await shot(page, info, "booking-change-priced");
+  await page.goto(`${bookingUrl}/quotation`);
+  await expect(page.getByText(t.quotation.changeOrder)).toBeVisible();
+  await decide(page, t.quotation.answer.accept);
+  await page.goto(bookingUrl);
+  await expect(page.getByText("₹36,000").first()).toBeVisible();
+
+  await decide(page, t.booking.cancel.ask, bn ? "তারিখ বদলে গেছে।" : "The date has changed.");
+  await expect(page.getByText(t.booking.cancel.requested)).toBeVisible();
+  await shot(page, info, "booking-cancel-asked");
+  await owner.goto(caseUrl);
+  await expect(owner.getByRole("heading", { name: "They want to cancel" })).toBeVisible();
+  await button(owner, "Cancel the booking").click();
+  await expect(owner.getByLabel("Cancellation charge")).toHaveAttribute("aria-invalid", "true"); // never assumed
+  await owner.getByLabel("Cancellation charge").fill("2000");
+  await owner.getByLabel("Message to the customer").fill(bn ? "আবার দেখা হবে।" : "We hope to see you another time.");
+  await shot(owner, info, "admin-cancel");
+  await button(owner, "Cancel the booking").click();
+  await expect(pill(owner, "Cancelled")).toBeVisible();
+  await page.goto(bookingUrl);
+  await expect(page.getByText(t.booking.cancel.charge.replace("{amount}", "₹2,000"))).toBeVisible();
+  await expect(button(page, t.booking.cancel.ask)).toHaveCount(0);
+  await shot(page, info, "booking-cancelled");
 });
 
 test("settings for bookings", async ({ page }, info) => {

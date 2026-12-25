@@ -24,6 +24,7 @@ import { forgetDesigns } from "@/modules/designs/service";
 import { removeFilesOf } from "@/modules/media/service";
 import { forgetEnquirer } from "@/modules/enquiries/service";
 import { forgetPerson, notify, sendAccountEmail, sendQueuedEmails } from "@/modules/notifications/service";
+import { forgetQuotedCustomer } from "@/modules/quotations/service";
 import { recordAudit } from "@/modules/system/service";
 import type { VendorDetails, VendorRecordInput } from "@/modules/vendors/schema";
 import { createOrLinkVendor, saveVendorRecord, updateVendorDetails } from "@/modules/vendors/service";
@@ -441,6 +442,7 @@ export async function deleteCustomerAccount(
 ): Promise<void> {
   await withTransaction(async () => {
     await forgetEnquirer(owner, customerId);
+    await forgetQuotedCustomer(owner, customerId);
     const userId = await anonymizeCustomer(owner, customerId);
     if (userId) {
       const user = await User.findOneAndDelete({ _id: userId, businessId: owner.businessId, role: "customer" }).lean();

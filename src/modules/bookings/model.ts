@@ -136,7 +136,7 @@ const bookingSnapshotSchema = new Schema(
     acceptedAt: { type: Date, required: true },
     acceptedBy: { type: Schema.Types.ObjectId, ref: "User", default: null },
     configVersion: { type: String, required: true },
-    /** the whole customer-facing document: event, menu, lines with rates, totals and terms */
+    /** what the customer read: event, menu, lines with rates, totals and terms; not their name or phone */
     document: { type: Schema.Types.Mixed, required: true },
     /** owner only: the cost of each line on that day */
     costs: { type: Schema.Types.Mixed, default: [] },

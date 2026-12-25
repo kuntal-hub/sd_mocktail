@@ -239,7 +239,10 @@ describe("the customer's answer", () => {
     await expect(answerQuotation(me, customer(), { revisionId: id, action: "accept" })).rejects.toMatchObject({ messageKey: "workflow.errors.quotationExpired" });
     expect(await expireQuotations(owner)).toBe(1);
     expect(await expireQuotations(owner)).toBe(0);
+    expect(await getMyQuotation(me, booking)).toMatchObject({ canAnswer: true, renewalAsked: false });
     await answerQuotation(me, customer(), { revisionId: id, action: "renew", text: "" });
+    expect(await getMyQuotation(me, booking)).toMatchObject({ canAnswer: false, renewalAsked: true });
+    await expect(answerQuotation(me, customer(), { revisionId: id, action: "renew", text: "" }), "asked once").rejects.toMatchObject({ code: "CONFLICT" });
     expect(await statusOf(booking)).toBe("NEGOTIATION");
     expect((await getQuotation(owner, await startDraft(owner, { bookingId: booking, changeRequestId: "" })))!.kind).toBe("renewal");
   });

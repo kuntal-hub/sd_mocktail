@@ -55,7 +55,7 @@ export default async function MyQuotationPage({ params, searchParams }: PageProp
   return (
     <>
       <MarkViewed revisionId={quotation.id} />
-      <Link href={`/account/bookings/${id}`} className="inline-flex min-h-11 items-center text-forest underline underline-offset-4">
+      <Link href={`/account/bookings/${id}`} prefetch={false} className="inline-flex min-h-11 items-center text-forest underline underline-offset-4">
         {t("back")}
       </Link>
       <div className="mt-2 mb-6 flex flex-wrap items-center justify-between gap-4">
@@ -103,6 +103,10 @@ export default async function MyQuotationPage({ params, searchParams }: PageProp
               advance={formatINR(document.advancePaise)}
               until={formatDate(quotation.validUntil, locale, "long")}
             />
+          ) : offer.renewalAsked ? (
+            <p role="status" className="rounded-panel bg-ivory-deep p-5 font-medium">
+              {t("answer.renewed")}
+            </p>
           ) : null}
           {history.length > 1 ? (
             <section>

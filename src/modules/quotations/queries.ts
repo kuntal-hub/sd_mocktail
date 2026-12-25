@@ -29,7 +29,7 @@ import { toSelectedSlots } from "@/modules/menus/selection";
 import { getPricingConfig } from "@/modules/pricing/queries";
 import { listShareLinks } from "@/modules/shares/queries";
 import { calculate, type Calculation, type OwnerLine, ownerLines } from "./calculate";
-import { type QuotationDocument, type RevisionKind, type RevisionStatus, statusToday } from "./document";
+import { type QuotationDocument, type RevisionKind, type RevisionStatus, statusToday, waitsForAnswer } from "./document";
 import { QuotationRevision, type QuotationRevisionDoc } from "./model";
 import { quoteInput, type QuoteInput } from "./schema";
 
@@ -345,6 +345,8 @@ export interface QuotationForAnswer {
   history: { id: string; number: string; status: CustomerQuotation["status"]; sentAt: string; totalPaise: number }[];
   /** the customer can answer this one now */
   canAnswer: boolean;
+  /** they asked for a new one after this one ran out, and it has not come yet */
+  renewalAsked: boolean;
 }
 
 /** One sent revision for its print page or behind a private link; the caller has checked who may read it. */
@@ -379,6 +381,7 @@ export async function getMyQuotation(me: Me, bookingId: string, revisionId?: str
   const before = previous?.document ?? null;
   const now = quotation.document;
   const dishes = (d: QuotationDocument) => new Map(d.menu.flat().map((x) => [x.en, x]));
+  const booking = await scoped(Booking, me).findOne({ _id: row.bookingId }).select("status").lean();
   const [old, current] = [before ? dishes(before) : new Map<string, Text2>(), dishes(now)];
   return {
     quotation,
@@ -398,6 +401,7 @@ export async function getMyQuotation(me: Me, bookingId: string, revisionId?: str
       const c = toCustomerQuotation(r);
       return c ? [{ id: c.id, number: c.number, status: c.status, sentAt: c.sentAt, totalPaise: c.document.totals.totalPaise }] : [];
     }),
-    canAnswer: index === 0 && (quotation.status === "sent" || quotation.status === "expired"),
+    canAnswer: index === 0 && booking !== null && waitsForAnswer(row, booking.status),
+    renewalAsked: index === 0 && row.response?.action === "renew",
   };
 }

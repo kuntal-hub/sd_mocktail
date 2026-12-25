@@ -20,7 +20,7 @@ import {
 } from "@/modules/assignments/service";
 import { checkDate, dayWarnings, listBlockedDays } from "@/modules/bookings/availability";
 import { runDailyJob } from "@/modules/bookings/daily";
-import { Booking, StatusHistory } from "@/modules/bookings/model";
+import { Booking, BookingSnapshot, StatusHistory } from "@/modules/bookings/model";
 import { getCaseMoney } from "@/modules/bookings/money";
 import { getCase, getMyBooking } from "@/modules/bookings/queries";
 import { askToCancel, blockDays, correctStatus, openDay, openEnquiry } from "@/modules/bookings/service";
@@ -34,7 +34,9 @@ import { Payment } from "@/modules/payments/model";
 import { voidPayment } from "@/modules/payments/service";
 import { QuotationRevision } from "@/modules/quotations/model";
 import { startDraft } from "@/modules/quotations/service";
-import { createOwner } from "@/modules/users/service";
+import { ShareLink } from "@/modules/shares/model";
+import { createShareLink } from "@/modules/shares/service";
+import { createOwner, deleteCustomerAccount } from "@/modules/users/service";
 import { Vendor, VendorAvailability } from "@/modules/vendors/model";
 import { clearAccounts } from "../setup/auth";
 import {
@@ -216,6 +218,22 @@ describe("J-01, from a quick quote to the vendor's last step", () => {
     await startDraft(owner, { bookingId: booking, changeRequestId: "" });
     await sendQuotation(owner, booking, mandap);
     expect((await getCase(owner, booking))!.status).toBe("QUOTATION_SENT");
+  });
+});
+
+describe("removing a person's details (SEC-12)", () => {
+  it("takes the name and phone out of quotations and stops their links; the figures stay", async () => {
+    const id = await ownerCase(owner, me);
+    const quotation = await sendQuotation(owner, id, mandap);
+    await accept(me, quotation);
+    await createShareLink(owner, { kind: "quotation", resourceId: new Types.ObjectId(quotation), days: 30 });
+    expect((await QuotationRevision.findById(quotation).lean())!.document!.customer.name).not.toBe("Deleted customer");
+    await deleteCustomerAccount(owner, me.customerId);
+    const after = (await QuotationRevision.findById(quotation).lean())!;
+    expect(after.document!.customer).toEqual({ name: "Deleted customer", phone: "", email: "" });
+    expect(after.document!.totals.totalPaise).toBe(rs(20_000));
+    expect(JSON.stringify(await BookingSnapshot.findOne({ bookingId: id }).lean())).not.toContain('"customer"');
+    expect(await ShareLink.countDocuments({ resourceId: quotation })).toBe(0);
   });
 });
 

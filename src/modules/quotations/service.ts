@@ -18,14 +18,14 @@ import { type CaseActor, changeCase, loadCase, moveCase, type OwnerContext, reco
 import { getBookingRules } from "@/modules/business/queries";
 import { findPersonName } from "@/modules/customers/queries";
 import { sendQueuedEmails } from "@/modules/notifications/service";
-import { createShareLink } from "@/modules/shares/service";
+import { createShareLink, forgetShareLinks } from "@/modules/shares/service";
 import { issueNumber, recordAudit } from "@/modules/system/service";
 import { buildDocument, calculate } from "./calculate";
-import { type RevisionKind, statusToday } from "./document";
+import { AGREED, type RevisionKind, statusToday, waitsForAnswer } from "./document";
 import { Quotation, type QuotationDoc, QuotationRevision, type QuotationRevisionDoc } from "./model";
 import type { QuotationAnswer, QuoteInput } from "./schema";
 
-/** Before a price is accepted, and after it: then every change is a change order (IMP-07). */
+/** Before a price is accepted. */
 const QUOTING: ReadonlySet<BookingStatus> = new Set([
   "UNDER_REVIEW",
   "VENDOR_QUOTE_REQUESTED",
@@ -34,7 +34,6 @@ const QUOTING: ReadonlySet<BookingStatus> = new Set([
   "QUOTATION_SENT",
   "NEGOTIATION",
 ]);
-const AGREED: ReadonlySet<BookingStatus> = new Set(["AWAITING_ADVANCE", "CONFIRMED", "VENDOR_ASSIGNED", "PREPARATION", "IN_PROGRESS"]);
 const PREPARES: ReadonlySet<BookingStatus> = new Set(["UNDER_REVIEW", "VENDOR_QUOTE_REQUESTED", "VENDOR_QUOTE_RECEIVED", "NEGOTIATION"]);
 
 const byOwner = (owner: OwnerContext): CaseActor => ({ role: "owner", userId: owner.userId });
@@ -288,8 +287,7 @@ export async function answerQuotation(ctx: BusinessContext, who: Answerer, answe
       throw new AppError("ILLEGAL_TRANSITION", today === "expired" ? { messageKey: "workflow.errors.quotationExpired" } : {});
     }
     // Only the newest quotation can be answered, and only while the booking waits for it.
-    const waits = booking.currentRevisionId?.equals(revision._id) && (isChange ? AGREED.has(booking.status) : booking.status === "QUOTATION_SENT");
-    if (!waits) throw conflict();
+    if (!booking.currentRevisionId?.equals(revision._id) || !waitsForAnswer(revision, booking.status)) throw conflict();
 
     const status = { accept: "accepted", request_changes: "changes_requested", reject: "rejected", renew: "expired" } as const;
     const now = new Date();
@@ -359,6 +357,21 @@ export async function answerQuotation(ctx: BusinessContext, who: Answerer, answe
     }
   });
   await sendQueuedEmails(ctx, emails);
+}
+
+/**
+ * Part of deleting an account (SEC-12): prices and lines stay as business records, the person leaves
+ * them, and every private link to them stops. Call inside the transaction.
+ */
+export async function forgetQuotedCustomer(ctx: BusinessContext, customerId: Types.ObjectId): Promise<void> {
+  const mine = { businessId: ctx.businessId, customerId };
+  const ids = await QuotationRevision.distinct("_id", mine);
+  await QuotationRevision.updateMany(
+    { ...mine, document: { $ne: null } },
+    { $set: { "document.customer": { name: "Deleted customer", phone: "", email: "" } }, $inc: { version: 1 } },
+  );
+  await QuotationRevision.updateMany({ ...mine, response: { $ne: null } }, { $set: { "response.text": "" }, $inc: { version: 1 } });
+  await forgetShareLinks(ctx, "quotation", ids);
 }
 
 /** The booking was cancelled: nothing of it can be accepted any more. Call inside the transaction. */

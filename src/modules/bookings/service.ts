@@ -269,7 +269,9 @@ export async function recordAcceptedPrice(
     at: Date;
   },
 ): Promise<BookingDoc> {
-  const { document, at } = accepted;
+  const { at } = accepted;
+  // A snapshot can never be changed, so it holds no name or phone number that may have to go one day (SEC-12).
+  const { customer: _contact, ...document } = accepted.document;
   const { grossPaise, discountPaise, taxPaise, totalPaise } = document.totals;
   const seq = booking.snapshotSeq + 1;
   const [snapshot] = await BookingSnapshot.create([

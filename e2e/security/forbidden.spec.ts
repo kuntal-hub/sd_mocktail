@@ -18,6 +18,10 @@ const EXAMPLES: Record<string, string> = {
   "/services/[category]": "/services/catering",
   "/services/[category]/[service]": "/services/decoration/mandap",
   "/themes/[slug]": "/themes/royal",
+  // Someone else's record answers "not found"; tests/security/forbidden-bookings.test.ts reads real ones.
+  "/account/bookings/[id]": "/account/bookings/0123456789abcdef01234567",
+  "/account/bookings/[id]/quotation": "/account/bookings/0123456789abcdef01234567/quotation",
+  "/vendor/assignments/[id]": "/vendor/assignments/0123456789abcdef01234567",
 };
 const SKIPPED = ["/dev/components"]; // sample data only, and answers 404 in production
 
