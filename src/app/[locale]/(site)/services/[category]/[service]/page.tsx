@@ -14,6 +14,7 @@ import { Link } from "@/lib/i18n/navigation";
 import type { Locale } from "@/lib/i18n/routing";
 import { siteContext } from "@/modules/business/site";
 import { FromPrice } from "@/modules/catalog/components/from-price";
+import type { PublicServicePrice } from "@/modules/catalog/dto";
 import { getPublicService, listPublicCategories, listPublicServices } from "@/modules/catalog/queries";
 
 export const instant = false;
@@ -94,10 +95,7 @@ export default async function ServicePage({ params }: PageProps<"/[locale]/servi
             <Part title={t("site.services.options")}>
               <ul>
                 {service.additionalOptions.map((o) => (
-                  <li key={o.key} className="flex flex-wrap items-baseline justify-between gap-x-6 border-b border-line py-3">
-                    {o.name[locale]}
-                    <PriceDisplay price={o.price} size="sm" />
-                  </li>
+                  <PriceRow key={o.id} item={o} locale={locale} />
                 ))}
               </ul>
             </Part>
@@ -108,15 +106,7 @@ export default async function ServicePage({ params }: PageProps<"/[locale]/servi
           {service.prices.length > 0 ? (
             <ul className="mt-2">
               {service.prices.map((p) => (
-                <li key={p.id} className="flex flex-wrap items-baseline justify-between gap-x-6 border-b border-line py-3">
-                  <span>{p.name[locale]}</span>
-                  <span className="flex flex-wrap items-baseline gap-x-1.5">
-                    <PriceDisplay price={p.price} size="sm" />
-                    {p.price.status !== "ON_REQUEST" && p.unit !== "FIXED" ? (
-                      <span className="text-small text-charcoal-muted">{p.unitLabel[locale] || t(`catalog.unit.${p.unit}`)}</span>
-                    ) : null}
-                  </span>
-                </li>
+                <PriceRow key={p.id} item={p} locale={locale} />
               ))}
             </ul>
           ) : (
@@ -151,6 +141,22 @@ export default async function ServicePage({ params }: PageProps<"/[locale]/servi
         </Section>
       ) : null}
     </>
+  );
+}
+
+/** One price or extra: "From ₹X per hour", or Price on Request. */
+async function PriceRow({ item, locale }: { item: PublicServicePrice; locale: Locale }) {
+  const t = await getTranslations("catalog.unit");
+  return (
+    <li className="flex flex-wrap items-baseline justify-between gap-x-6 border-b border-line py-3">
+      <span>{item.name[locale]}</span>
+      <span className="flex flex-wrap items-baseline gap-x-1.5">
+        <PriceDisplay price={item.price} framing={item.startsAt ? "from" : "total"} size="sm" />
+        {item.price.status !== "ON_REQUEST" && item.unit !== "FIXED" ? (
+          <span className="text-small text-charcoal-muted">{item.unitLabel[locale] || t(item.unit)}</span>
+        ) : null}
+      </span>
+    </li>
   );
 }
 

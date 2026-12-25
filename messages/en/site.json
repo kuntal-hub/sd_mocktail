@@ -299,7 +299,8 @@
     "description": "Where we work, and how to ask about your place.",
     "lead": "Where we work.",
     "empty": "Tell us your place",
-    "emptyBody": "Send us the location of your event. We will tell you whether we can come, and what travel would cost."
+    "emptyBody": "Send us the location of your event. We will tell you whether we can come, and what travel would cost.",
+    "pins": "PIN codes: {pins}"
   },
   "faq": {
     "title": "Questions and answers",

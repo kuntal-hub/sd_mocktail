@@ -91,6 +91,30 @@ test("a new question appears on the website at once", async ({ page }, info) => 
   await expect(page.getByText("Saved. The website shows it now.")).toBeVisible();
 });
 
+test("an area the owner shows gets a page and a place in the menus", async ({ page }, info) => {
+  test.skip(info.project.name !== "en-1440", "one change to the shared site is enough");
+  await page.goto("/admin/pricing/zones/new");
+  await page.getByLabel("Name in English").first().fill("Howrah test area");
+  await page.getByLabel("PIN codes").fill("711101");
+  await page.getByLabel(/Show on the/).check();
+  await page.getByRole("button", { name: "Add area" }).click();
+  await expect(page.getByRole("link", { name: "Howrah test area" })).toBeVisible();
+
+  await page.goto("/en");
+  await page.getByRole("contentinfo").getByRole("link", { name: "Service areas" }).click();
+  await expect(page.getByRole("heading", { level: 2, name: "Howrah test area" })).toBeVisible();
+  await expect(page.getByText("PIN codes: 711101")).toBeVisible();
+  await shot(page, info, "site-areas-filled");
+
+  await page.goto("/admin/pricing?view=zones");
+  await page.getByRole("link", { name: "Howrah test area" }).click();
+  await page.getByRole("button", { name: "Archive" }).click();
+  await page.getByRole("alertdialog").getByRole("button", { name: "Archive" }).click();
+  await expect(page.getByRole("link", { name: "Howrah test area" })).toHaveCount(0);
+  await page.goto("/en/service-areas");
+  await expect(page.getByText("Howrah test area")).toHaveCount(0);
+});
+
 test("a testimonial needs permission and shows without a rating", async ({ page }, info) => {
   test.skip(info.project.name !== "en-1440", "one change to the shared site is enough");
   await page.goto("/admin/reviews/new");

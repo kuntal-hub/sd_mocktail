@@ -1,5 +1,6 @@
 import type { BusinessContext } from "@/lib/db/scoped";
 import { listPublicGallery } from "@/modules/gallery/queries";
+import { listPublicZones } from "@/modules/pricing/queries";
 import { listPublicReviews } from "@/modules/reviews/queries";
 import { listPublicThemes } from "@/modules/themes/queries";
 import { getPublicBlock } from "./queries";
@@ -9,10 +10,11 @@ export type { SiteNavKey } from "./site-paths";
 
 /** The pages worth a visit right now: a page without content is left out of every menu (PUB-12). */
 export async function getSiteNav(ctx: BusinessContext): Promise<SiteNavKey[]> {
-  const [gallery, themes, reviews, team, faq] = await Promise.all([
+  const [gallery, themes, reviews, zones, team, faq] = await Promise.all([
     listPublicGallery(ctx),
     listPublicThemes(ctx),
     listPublicReviews(ctx),
+    listPublicZones(ctx),
     getPublicBlock(ctx, "team"),
     getPublicBlock(ctx, "faq"),
   ]);
@@ -22,8 +24,8 @@ export async function getSiteNav(ctx: BusinessContext): Promise<SiteNavKey[]> {
     reviews: reviews.items.length === 0,
     team: team.items.length === 0,
     faq: faq.items.length === 0,
-    // Areas come from the transport zones the owner chooses to show (D-022); they arrive with Phase 4.
-    areas: true,
+    // The transport zones the owner chooses to show (D-022).
+    areas: zones.length === 0,
   };
   return (Object.keys(SITE_PATHS) as SiteNavKey[]).filter((key) => !empty[key]);
 }

@@ -11,6 +11,8 @@ import { Button } from "@/components/ui/button";
 import { Link } from "@/lib/i18n/navigation";
 import type { Locale } from "@/lib/i18n/routing";
 import { siteContext } from "@/modules/business/site";
+import { FromPrice } from "@/modules/catalog/components/from-price";
+import { listPublicCateringTypes } from "@/modules/catering/queries";
 import { forLightbox } from "@/modules/gallery/present";
 import { listPublicGallery } from "@/modules/gallery/queries";
 
@@ -24,17 +26,21 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/catering
 
 const PARTS = ["food", "serve", "setup", "clear"] as const;
 const TYPES = [
-  { key: "food", does: ["food"] },
-  { key: "serving", does: ["serve"] },
-  { key: "foodServing", does: ["food", "serve"] },
-  { key: "complete", does: ["food", "serve", "setup", "clear"] },
+  { type: "FOOD_ONLY", key: "food", does: ["food"] },
+  { type: "SERVING_ONLY", key: "serving", does: ["serve"] },
+  { type: "FOOD_SERVING", key: "foodServing", does: ["food", "serve"] },
+  { type: "COMPLETE", key: "complete", does: ["food", "serve", "setup", "clear"] },
 ] as const;
 
-/** The four catering types side by side (PUB-05, CAT-01). Sample menus and rates join in Phase 5. */
+/** The catering types the owner offers, side by side, with their lowest rate per plate (PUB-05, CAT-01). Sample menus join in Phase 5. */
 export default async function CateringPage({ params }: PageProps<"/[locale]/catering">) {
   const locale = (await params).locale as Locale;
   const ctx = await siteContext();
-  const [t, gallery] = await Promise.all([getTranslations("site"), listPublicGallery(ctx, { category: "catering" })]);
+  const [t, offered, gallery] = await Promise.all([getTranslations("site"), listPublicCateringTypes(ctx), listPublicGallery(ctx, { category: "catering" })]);
+  const types = TYPES.flatMap((type) => {
+    const offer = offered.find((o) => o.type === type.type);
+    return offer ? [{ ...type, fromPerPlate: offer.fromPerPlate }] : [];
+  });
   return (
     <>
       <PageTop title={t("catering.title")} lead={t("catering.lead")} />
@@ -47,11 +53,14 @@ export default async function CateringPage({ params }: PageProps<"/[locale]/cate
           </div>
         </div>
         <ul className="mt-8 border-t border-line lg:mt-12">
-          {TYPES.map((type) => (
+          {types.map((type) => (
             <li key={type.key} className="grid gap-x-10 gap-y-4 border-b border-line py-7 lg:grid-cols-[5fr_7fr] lg:py-9">
               <div>
                 <h3 className="font-display text-h3 text-forest">{t(`catering.types.${type.key}.name`)}</h3>
                 <p className="mt-2 max-w-md">{t(`catering.types.${type.key}.text`)}</p>
+                <p className="mt-3">
+                  <FromPrice service={{ fromPrice: type.fromPerPlate, fromPriceUnit: "PER_PLATE" }} size="md" />
+                </p>
               </div>
               <ul className="grid content-center gap-x-8 gap-y-2 sm:grid-cols-2">
                 {PARTS.map((part) => {
