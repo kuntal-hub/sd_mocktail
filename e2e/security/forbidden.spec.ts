@@ -12,6 +12,11 @@ import { expect, test } from "../helpers/fixtures";
  */
 const EXAMPLES: Record<string, string> = {
   "/[...rest]": "/no-such-page",
+  // Made-up ids: the pages answer "not found", and must not say more than that.
+  "/build/menu/[menuId]": "/build/menu/aaaaaaaaaaaaaaaaaaaaaaaa",
+  "/build/catering/[eventId]": "/build/catering/aaaaaaaaaaaaaaaaaaaaaaaa",
+  "/build/package/[slug]": "/build/package/catering-base-package",
+  "/build/package/draft/[eventId]": "/build/package/draft/aaaaaaaaaaaaaaaaaaaaaaaa",
 };
 const SKIPPED = ["/dev/components"]; // sample data only, and answers 404 in production
 
