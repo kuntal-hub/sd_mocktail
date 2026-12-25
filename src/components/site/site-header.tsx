@@ -29,7 +29,7 @@ export async function SiteHeader({ profile, nav, locale }: { profile: SiteProfil
       <div className="mx-auto flex h-16 max-w-content items-center gap-4 px-4 sm:px-6 lg:h-18 lg:px-10">
         <Link href="/" className="mr-auto flex min-h-11 min-w-0 items-center gap-3 rounded-crisp">
           <BrandMark logo={profile.logo} surface="dark" size={40} className="shrink-0" />
-          <span className="line-clamp-2 max-w-52 font-display text-small leading-tight sm:text-body sm:leading-tight">{profile.name[locale]}</span>
+          <span className="line-clamp-3 max-w-52 font-display text-caption leading-tight sm:line-clamp-2 sm:text-body sm:leading-tight">{profile.name[locale]}</span>
         </Link>
         <nav aria-label={t("label")} className="hidden xl:block">
           <ul className="flex items-center">

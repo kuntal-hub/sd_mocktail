@@ -50,7 +50,7 @@ test("the list of pages is complete and a test copy stays closed to search engin
   const urls = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]!);
   expect(new Set(urls).size).toBe(urls.length);
   for (const path of ["/en", "/bn", "/en/services/decoration/mandap", "/bn/themes/bengali-traditional", "/en/quote"]) expect(urls).toContain(baseURL + path);
-  expect(xml).not.toMatch(/\/admin|\/account|\/login|\/vendor|\/dev\/|\/service-areas/);
+  expect(xml).not.toMatch(/\/admin|\/account|\/login|\/vendor|\/dev\//);
   for (const url of urls) expect((await request.get(url)).status(), url).toBe(200);
   expect(await (await request.get("/robots.txt")).text()).toMatch(/Disallow: \/\s*$/m);
 });

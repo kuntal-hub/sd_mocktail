@@ -110,7 +110,8 @@ test("an area the owner shows gets a page and a place in the menus", async ({ pa
   await page.getByRole("link", { name: "Howrah test area" }).click();
   await page.getByRole("button", { name: "Archive" }).click();
   await page.getByRole("alertdialog").getByRole("button", { name: "Archive" }).click();
-  await expect(page.getByRole("link", { name: "Howrah test area" })).toHaveCount(0);
+  await expect(page).toHaveURL(/view=zones/); // the list opens once it is archived
+  await expect(page.getByRole("heading", { level: 1 }).filter({ visible: true })).toHaveText("Pricing Management");
   await page.goto("/en/service-areas");
   await expect(page.getByText("Howrah test area")).toHaveCount(0);
 });

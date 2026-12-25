@@ -1,7 +1,6 @@
 "use client";
 
 import * as React from "react";
-import { loadScrollTrigger } from "@/components/motion/scroll";
 import { useReducedMotion } from "@/components/motion/use-reduced-motion";
 
 /**
@@ -23,7 +22,8 @@ export function Journey({ children, className, rowClassName }: { children: React
       ([entry]) => {
         if (!entry?.isIntersecting) return;
         near.disconnect();
-        void Promise.all([loadScrollTrigger(), import("@/components/motion/gsap")]).then(([ScrollTrigger, { gsap }]) => {
+        const scroll = import("@/components/motion/scroll").then((m) => m.loadScrollTrigger());
+        void Promise.all([scroll, import("@/components/motion/gsap")]).then(([ScrollTrigger, { gsap }]) => {
           if (ended) return;
           const far = () => Math.max(0, row.scrollWidth - el.clientWidth);
           const media = gsap.matchMedia();
