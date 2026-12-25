@@ -1,13 +1,13 @@
 import { Types } from "mongoose";
 import { notFound } from "@/core/errors";
 import type { Bp, Paise } from "@/core/money";
-import type { RuleType } from "@/core/pricing";
 import { connectDb } from "@/lib/db/mongoose";
 import { type BusinessContext, scoped } from "@/lib/db/scoped";
-import { Business, Settings } from "@/modules/business/model";
+import { Settings } from "@/modules/business/model";
 import { Discount, ServiceZone } from "./model";
 import { EMPTY_RULE } from "./rule-fields";
 import { percentText, ruleForm, rupeesText } from "./rule-input";
+import { ruleText } from "./rule-text";
 import type { DiscountForm, TaxForm, ZoneForm } from "./schema";
 
 /* For the owner's screens only: these results may hold costs. Never return them to anyone else. */
@@ -68,8 +68,8 @@ export interface ZoneRow {
   id: string;
   name: string;
   places: number;
-  /** null = transport is Price on Request */
-  transport: { type: RuleType; sellingPaise: Paise | null; perNGuests: number | null; tiers: number } | null;
+  /** the transport price in words; null = Price on Request */
+  transport: string | null;
   showPublicly: boolean;
   active: boolean;
 }
@@ -81,12 +81,7 @@ export async function listZones(owner: BusinessContext): Promise<ZoneRow[]> {
     id: z._id.toHexString(),
     name: z.name.en,
     places: z.localities.length + z.pinCodes.length,
-    transport: z.transportRule && {
-      type: z.transportRule.type,
-      sellingPaise: z.transportRule.sellingPaise,
-      perNGuests: z.transportRule.perNGuests,
-      tiers: z.transportRule.tiers.length,
-    },
+    transport: z.transportRule && ruleText(z.transportRule),
     showPublicly: z.showPublicly,
     active: z.active,
   }));
@@ -122,10 +117,4 @@ export async function getTaxForm(owner: BusinessContext): Promise<TaxForm> {
     labelEn: row.tax?.label?.en ?? "",
     labelBn: row.tax?.label?.bn ?? "",
   };
-}
-
-export async function getPricingRevision(owner: BusinessContext): Promise<number> {
-  await connectDb();
-  const row = await Business.findById(owner.businessId, { pricingRevision: 1 }).lean();
-  return row?.pricingRevision ?? 0;
 }

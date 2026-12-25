@@ -17,11 +17,11 @@ export const metadata: Metadata = {
  */
 export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
   // Only what shared components and forms use in the browser.
-  const { ui, common, errors, validation, auth, account, notifications } = await getMessages({ locale: "en" });
+  const { ui, common, errors, validation, auth, account, notifications, pricing } = await getMessages({ locale: "en" });
   return (
     <html lang="en" dir="ltr" className={fontVariables}>
       <body className="surface-ivory">
-        <NextIntlClientProvider locale="en" messages={{ ui, common, errors, validation, auth, account, notifications }}>
+        <NextIntlClientProvider locale="en" messages={{ ui, common, errors, validation, auth, account, notifications, pricing }}>
           <AppProviders>{children}</AppProviders>
         </NextIntlClientProvider>
       </body>

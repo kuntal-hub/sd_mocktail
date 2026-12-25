@@ -8,6 +8,7 @@ import { publicMediaUrls } from "@/modules/media/queries";
 import { ServiceZone } from "@/modules/pricing/model";
 import { engineRule } from "@/modules/pricing/rule-fields";
 import { rupeesText, ruleForm } from "@/modules/pricing/rule-input";
+import { ruleText } from "@/modules/pricing/rule-text";
 import type { ServiceStatus } from "./constants";
 import { Service, ServiceCategory, ServicePricingRule, type ServicePricingRuleDoc } from "./model";
 import type { CategoryInput, ServiceForm, ServicePriceForm } from "./schema";
@@ -149,7 +150,8 @@ export interface ServiceRecord {
   categorySlug: string;
   status: ServiceStatus;
   images: { id: string; url: string }[];
-  prices: ServicePriceForm[];
+  /** `summary` says the price in one line: "₹800 for every 25 guests" */
+  prices: (ServicePriceForm & { summary: string; additionalPaise: number | null })[];
 }
 
 export async function getServiceRecord(owner: BusinessContext, id: string): Promise<ServiceRecord | null> {
@@ -170,7 +172,7 @@ export async function getServiceRecord(owner: BusinessContext, id: string): Prom
       const url = urls.get(i.toHexString());
       return url ? [{ id: i.toHexString(), url }] : [];
     }),
-    prices: rules.map(priceForm),
+    prices: rules.map((r) => ({ ...priceForm(r), summary: ruleText(r), additionalPaise: r.additionalChargesPaise })),
     form: {
       id,
       version: row.version,

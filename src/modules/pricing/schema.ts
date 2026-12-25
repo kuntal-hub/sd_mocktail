@@ -1,5 +1,4 @@
 import { z } from "zod";
-import { MAX_PRICE_PAISE } from "@/core/pricing";
 import { emptyableText, localDate, objectIdString, recordId, requiredText, version } from "@/core/validation";
 import { optionalRupees, percentInput, ruleInput } from "./rule-input";
 
@@ -82,6 +81,3 @@ export const taxInput = z
   .transform(({ rate, ...v }) => ({ ...v, rateBp: rate.trim() === "" ? 0 : percentInput.parse(rate) }));
 export type TaxInput = z.output<typeof taxInput>;
 export type TaxForm = z.input<typeof taxInput>;
-
-/** A price after a percentage change must still be one the owner could have typed. */
-export const isEnterable = (paise: number) => paise >= 0 && paise <= MAX_PRICE_PAISE;

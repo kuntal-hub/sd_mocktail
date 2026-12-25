@@ -18,4 +18,4 @@ Original single-weight line drawings (DESIGN-SYSTEM §4.3, AST-10). They stand i
 | Event types: wedding, reception, birthday, engagement, annaprashan, corporate | 6 | Done (`event-types.ts`) | 1C |
 | Service categories (SRV-01): catering, decoration, lighting, photography & videography, makeup & styling, mocktail & beverage, DJ & sound, tent & furniture, flower decoration, hospitality & staff, transport, custom | 12 | Planned | 3 (task 3.1b) |
 | Themes | 6 | Planned | 3 (task 3.1b) |
-| Dish categories (FOOD-01) | 17 | Planned | 4 (task 4.5b) |
+| Dish categories (FOOD-02) | 17 | Done (`dishes.ts`) | 4 |

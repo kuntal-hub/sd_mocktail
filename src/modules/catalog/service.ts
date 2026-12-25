@@ -9,12 +9,10 @@ import { type MoveInput, orderWrites } from "@/modules/pricing/order";
 import { archived, l10n, type OwnerContext, pick, recordPricingChange } from "@/modules/pricing/service";
 import { freeSlug } from "@/modules/pricing/slug";
 import { recordAudit } from "@/modules/system/service";
-import type { ServiceStatus } from "./constants";
+import { MAX_SERVICE_IMAGES, type ServiceStatus } from "./constants";
 import { EventType, Service, ServiceCategory, ServicePricingRule } from "./model";
 import type { CategoryInput, ServiceInput, ServicePriceInput } from "./schema";
 import { SEED_ADD_ONS, SEED_CATEGORIES, SEED_EVENT_TYPES } from "./seed-data";
-
-export const MAX_SERVICE_IMAGES = 12;
 
 const logContent = (
   owner: OwnerContext,

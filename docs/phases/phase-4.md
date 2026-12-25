@@ -1,7 +1,7 @@
 # Phase 4: Catalogue and pricing engine
 
 Status: in progress in branch wave1/phase-4 (parallel wave 1). Notes: `docs/wave/p4.md`.
-**Next step:** owner screens. Backend of 4.4 to 4.10 is done and tested (modules catalog, pricing, catering, food, menus); build the shared price-rule fields in src/components/admin/pricing first, then the pages under src/app/admin/(panel).
+**Next step:** component tests for the rate grid and slab editor, integration tests for the translation report and setup steps, then e2e/flows/owner-pricing.spec.ts with screenshots of every new owner screen.
 Prerequisites: Phase 3 DONE.
 Read (requirements.md): §2, §4.3, §8.1–8.3, §9, §19.1, §22.
 Also read: `docs/ARCHITECTURE.md` §6.1, §7; `docs/DATA-MODEL.md` §4 (all catalogue collections), §2 (settings.tax), `businesses.pricingRevision`.
