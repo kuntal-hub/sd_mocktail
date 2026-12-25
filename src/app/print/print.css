@@ -1,0 +1,35 @@
+/* The paper of every card. 1080 card pixels are 210 mm: 793.7 / 1080. */
+@page {
+  size: A4;
+  margin: 0;
+}
+
+@media print {
+  html,
+  body {
+    background: none;
+  }
+
+  .print-tools {
+    display: none !important;
+  }
+
+  .print-sheet {
+    width: 210mm !important;
+    max-width: none !important;
+    /* a hair less than the page, so rounding never adds an empty second one */
+    height: 296.8mm;
+    margin: 0 !important;
+    overflow: hidden;
+    break-after: avoid;
+  }
+
+  .print-sheet .card-scale {
+    transform: scale(0.7349) !important;
+  }
+
+  .print-sheet * {
+    box-shadow: none !important;
+    border-radius: 0;
+  }
+}

@@ -18,6 +18,9 @@ const EXAMPLES: Record<string, string> = {
   "/build/catering/[eventId]": "/build/catering/aaaaaaaaaaaaaaaaaaaaaaaa",
   "/build/package/[slug]": "/build/package/catering-base-package",
   "/build/package/draft/[eventId]": "/build/package/draft/aaaaaaaaaaaaaaaaaaaaaaaa",
+  "/r/[token]": `/r/${"A".repeat(43)}`,
+  "/account/designs/menu-cards/[id]": "/account/designs/menu-cards/new",
+  "/account/designs/invitations/[id]": "/account/designs/invitations/new",
 };
 const SKIPPED = ["/dev/components"]; // sample data only, and answers 404 in production
 

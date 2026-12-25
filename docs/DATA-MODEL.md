@@ -369,6 +369,17 @@ Keyed blocks for owner-edited text.
 - `vendorId`, `mediaAssetId`, `caption` L10n, `categoryId`, `status: "pending" | "approved" | "rejected"`, `reviewedBy`, `reviewedAt`
 - Indexes: `{ vendorId, status }`; `{ businessId, status, createdAt }`
 
+### As built (2026-12-25, D-170 to D-183), with shareLinks, savedDesigns and mediaAssets; where it differs, this is right
+- `vendorRateCards`: vendorId, serviceKey, title, unit, ratePaise, notes, status (pending, approved, rejected, replaced,
+  withdrawn), reason, supersedesId, reviewedAt, reviewedBy.
+- `vendorAvailability`: vendorId, date, manualState (busy, blocked, available or none), assignmentIds. One row for a day.
+- `vendorPortfolioItems`: vendorId, mediaAssetId, serviceKey, caption {en, bn}, status, reason, reviewedAt, reviewedBy.
+- `vendors.serviceRequest`: { serviceKeys, requestedAt, status, reason }.
+- `shareLinks`: kind (menu, quotation, event, design), resourceId, tokenHash (unique), createdBy, expiresAt, revokedAt,
+  openCount, lastOpenedAt.
+- `savedDesigns`: customerId, kind (menu_card, invitation), templateKey, colorSet, language (bn, en, both), data, photoAssetId.
+- `mediaAssets.ownerKind`: also `customer`; purposes `vendor_portfolio` and `design_photo`.
+
 ---
 
 ## 8. Money (owner-facing; customers and vendors see only their own rows through DTOs)

@@ -1,4 +1,3 @@
-import "server-only";
 import { createHash, randomBytes } from "node:crypto";
 
 export const newShareToken = (): string => randomBytes(32).toString("base64url");

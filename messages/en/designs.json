@@ -1,0 +1,222 @@
+{
+  "title": "Cards and invitations",
+  "lead": "Make a menu card or an invitation in Bengali, English or both. Save the picture, print it or send a private link.",
+  "newMenu": "New menu card",
+  "newInvitation": "New invitation",
+  "list": "Your saved cards",
+  "emptyTitle": "No saved cards yet",
+  "emptyBody": "Start with one of our designs. You can change every word on it.",
+  "kind": {
+    "menu_card": "Menu card",
+    "invitation": "Invitation"
+  },
+  "untitled": "Card without a name",
+  "changed": "Changed {date}",
+  "open": "Open {name}",
+  "remove": "Remove",
+  "removeNamed": "Remove {name}",
+  "removeTitle": "Remove this card?",
+  "removeBody": "It leaves your list, and links you shared stop working.",
+  "menuTitle": "Menu card",
+  "invitationTitle": "Invitation",
+  "menuLead": "Type your dishes, choose a design, and take it with you as a picture or on paper.",
+  "invitationLead": "Choose the occasion, write your own words, and send it to family and friends.",
+  "back": "All cards",
+  "edit": "Edit",
+  "preview": "Preview",
+  "view": "Show",
+  "save": "Save card",
+  "saved": "Saved {date}",
+  "unsaved": "Changes are not saved yet",
+  "notSaved": "Not saved yet",
+  "previewLabel": "Preview of your card",
+  "examplesFor": "Still to fill in: {fields}. The preview shows examples there; they are never printed or shared.",
+  "tooMuch": "There is too much text for this design. Shorten it, choose one language, or try another design.",
+  "style": "Design",
+  "styleFor": "Designs for this occasion",
+  "styleOther": "Other designs",
+  "colors": "Colours",
+  "colorSet": "Colours {number}",
+  "language": "Language on the card",
+  "languages": {
+    "bn": "Bengali",
+    "en": "English",
+    "both": "Both"
+  },
+  "inBengali": "{label} (Bengali)",
+  "inEnglish": "{label} (English)",
+  "words": "Your words",
+  "occasion": "Occasion",
+  "occasions": {
+    "wedding": "Wedding",
+    "reception": "Reception",
+    "birthday": "Birthday",
+    "engagement": "Engagement",
+    "annaprashan": "Annaprashan",
+    "corporate": "Company event"
+  },
+  "fields": {
+    "title": "Heading",
+    "names": "Names",
+    "firstName": "First name",
+    "secondName": "Second name",
+    "childName": "Name",
+    "companyName": "Company",
+    "date": "Date",
+    "time": "Time",
+    "message": "Message",
+    "venue": "Place",
+    "address": "Address",
+    "hosts": "Invited by",
+    "photo": "Photo"
+  },
+  "clearDate": "Remove date",
+  "courses": "Courses",
+  "course": "Course {number}",
+  "courseTitle": "Name of the course",
+  "dishes": "Dishes",
+  "dishesHelp": "One dish on each line.",
+  "dishesBoth": "One dish on each line, in the same order in both languages.",
+  "addCourse": "Add a course",
+  "removeCourse": "Remove course {number}",
+  "moveUp": "Move course {number} up",
+  "tooManyDishes": "A course can hold 25 dishes. Put the others in a new course.",
+  "tooManyCourses": "A card can hold 10 courses.",
+  "dishTooLong": "One of the dishes is longer than 120 letters. Shorten it.",
+  "photoHelp": "Your photo takes the place of the drawing. Only people with your link can see it.",
+  "photoTypes": "JPG, PNG or WebP",
+  "photoUnreadable": "This photo could not be opened. Choose a JPG, PNG or WebP photo.",
+  "photoAlt": "Your photo",
+  "photoReady": "Photo added. Save the card to keep it.",
+  "removePhoto": "Remove photo",
+  "full": "You have 50 saved cards. Remove one you no longer need first.",
+  "use": "Use your card",
+  "picture": "Picture",
+  "pictureHelp": "For WhatsApp, or for a print shop.",
+  "savePicture": "Save as picture",
+  "pictureDone": "The picture is in your downloads.",
+  "pictureFailed": "This browser could not make the picture. Use “Print or save as PDF” instead.",
+  "print": "Print",
+  "printHelp": "Opens the card on a page of its own. To get a PDF, choose “Save as PDF” instead of a printer.",
+  "openPrint": "Open for printing",
+  "printNow": "Print or save as PDF",
+  "printGuide": "The card fills an A4 page. In the print window, choose no margins and switch on background graphics.",
+  "share": "Private link",
+  "shareHelp": "People who open it see the version you saved last. They cannot change anything.",
+  "saveFirst": "Save the card first. Then you can print it and share it.",
+  "shareMenu": "Here is our menu: {url}",
+  "shareInvitation": "You are invited. Please open our invitation: {url}",
+  "notFound": "This card is not available",
+  "notFoundBody": "It may have been removed, or the link may have ended. If it is your card, sign in and open it from “Cards”.",
+  "signIn": "Sign in",
+  "card": {
+    "menu": "Menu",
+    "and": "and",
+    "hosts": "Invited by",
+    "reply": "Please tell us if you are coming"
+  },
+  "sample": {
+    "names": "Your names",
+    "firstName": "First name",
+    "secondName": "Second name",
+    "childName": "Name",
+    "companyName": "Your company",
+    "venue": "Name of the place",
+    "address": "Street, area, town",
+    "hosts": "Your family",
+    "dish": "Name of a dish"
+  },
+  "starter": {
+    "courses": {
+      "one": "Welcome drinks",
+      "two": "Main course",
+      "three": "Sweets"
+    },
+    "wedding": {
+      "title": "Shubho Bibaho",
+      "message": "With the blessings of our elders, we invite you and your family to our wedding."
+    },
+    "reception": {
+      "title": "Wedding reception",
+      "message": "Join us for an evening of food, music and blessings."
+    },
+    "birthday": {
+      "title": "Birthday party",
+      "message": "Come and celebrate with us. Your company is the best present."
+    },
+    "engagement": {
+      "title": "Our engagement",
+      "message": "We are exchanging rings and would love to have you with us."
+    },
+    "annaprashan": {
+      "title": "Shubho Annaprashan",
+      "message": "Our little one tastes rice for the first time. Please come and give your blessings."
+    },
+    "corporate": {
+      "title": "An evening together",
+      "message": "We would be glad to welcome you. Dinner will be served."
+    }
+  },
+  "templates": {
+    "layers": {
+      "name": "Layers",
+      "about": "Each course a layer, like a poured drink"
+    },
+    "thala": {
+      "name": "Thala",
+      "about": "A brass plate with its small bowls"
+    },
+    "khata": {
+      "name": "Khata",
+      "about": "The bound book of Poila Boishakh"
+    },
+    "alpona": {
+      "name": "Alpona",
+      "about": "Floor painting around the page"
+    },
+    "garland": {
+      "name": "Garland",
+      "about": "Marigolds hanging at the door"
+    },
+    "jamdani": {
+      "name": "Jamdani",
+      "about": "The woven border of a sari"
+    },
+    "mandap": {
+      "name": "Mandap",
+      "about": "The flowered arch of the wedding"
+    },
+    "prajapati": {
+      "name": "Prajapati",
+      "about": "The butterfly of Bengali weddings"
+    },
+    "sandhya": {
+      "name": "Evening lights",
+      "about": "Lights over a quiet night sky"
+    },
+    "malabadal": {
+      "name": "Garland ring",
+      "about": "A wreath around the names"
+    },
+    "rings": {
+      "name": "Two rings",
+      "about": "A ring for each of you"
+    },
+    "ghuri": {
+      "name": "Kites",
+      "about": "Paper kites in the wind"
+    },
+    "balloons": {
+      "name": "Balloons",
+      "about": "The name on the biggest one"
+    },
+    "payesh": {
+      "name": "Payesh",
+      "about": "The first bowl of sweet rice"
+    },
+    "agenda": {
+      "name": "The day",
+      "about": "The date large, on a woven band"
+    }
+  }
+}

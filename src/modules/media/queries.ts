@@ -26,11 +26,15 @@ export async function fileLink(reader: FileReader, assetId: Types.ObjectId): Pro
   return asset.visibility === "public" ? storage.publicUrl(asset.key) : storage.signedUrl(asset.key, LINK_SECONDS);
 }
 
-/** Purposes whose pictures are shown through /api/photos instead of by their own address. */
-const PHOTO_PURPOSES: MediaPurpose[] = ["vendor_portfolio"];
-
-/** The owner and people who may see an approved photo have no `belongsTo`; anyone else sees only their own. */
-export type PhotoReader = BusinessContext & { belongsTo?: { kind: MediaAssetDoc["ownerKind"]; id: Types.ObjectId } };
+/**
+ * A picture shown through /api/photos instead of by its own address. The caller decides who may see it;
+ * naming the purpose here keeps documents and bills out of reach whoever asks. `belongsTo` is left out
+ * for the owner of the business and for approved photos, which are for everyone.
+ */
+export type PhotoReader = BusinessContext & {
+  purpose: Extract<MediaPurpose, "vendor_portfolio" | "design_photo">;
+  belongsTo?: { kind: MediaAssetDoc["ownerKind"]; id: Types.ObjectId };
+};
 
 export async function readPhoto(
   reader: PhotoReader,
@@ -40,7 +44,7 @@ export async function readPhoto(
   const asset = await scoped(MediaAsset, reader).findOne({
     _id: assetId,
     status: "ready",
-    purpose: { $in: PHOTO_PURPOSES },
+    purpose: reader.purpose,
     ...(reader.belongsTo ? { ownerKind: reader.belongsTo.kind, ownerId: reader.belongsTo.id } : {}),
   });
   if (!asset) return null;

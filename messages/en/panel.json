@@ -13,7 +13,8 @@
     "bookCatering": "Plan catering",
     "bookCateringBody": "Catering for your event on its own: the kind of service, the menu, the date and the place.",
     "checkProfile": "Check my details",
-    "checkProfileBody": "Your name, phone number and addresses, so we can reach you about your event."
+    "checkProfileBody": "Your name, phone number and addresses, so we can reach you about your event.",
+    "designs": "Cards"
   },
   "vendor": {
     "home": "Home",

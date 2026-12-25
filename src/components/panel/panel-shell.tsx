@@ -7,6 +7,7 @@ import {
   ImagesIcon,
   IndianRupeeIcon,
   type LucideIcon,
+  MailOpenIcon,
   MapPinIcon,
   UserRoundIcon,
   UtensilsIcon,
@@ -32,6 +33,7 @@ const ITEMS: Record<"account" | "vendor", PanelItem[]> = {
   account: [
     { href: "/account", key: "home", icon: HomeIcon },
     { href: "/account/menus", key: "menus", icon: UtensilsIcon },
+    { href: "/account/designs", key: "designs", icon: MailOpenIcon },
     { href: "/account/profile", key: "profile", icon: UserRoundIcon },
   ],
   vendor: [

@@ -83,6 +83,7 @@ export function VendorCalendar({ days, min, max }: { days: MarkedDay[]; min: Loc
       <div className="w-fit max-w-full rounded-panel border border-line bg-white max-sm:-mx-1">
         <Calendar
           mode="range"
+          showOutsideDays={false}
           selected={range}
           onSelect={(next) => {
             setRange(next);
