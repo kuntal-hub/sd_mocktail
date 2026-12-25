@@ -1,0 +1,39 @@
+{
+  "timeline": {
+    "received": "Enquiry received",
+    "preparing_quotation": "Preparing your quotation",
+    "quotation_ready": "Quotation ready",
+    "advance_due": "Waiting for the advance",
+    "confirmed": "Booking confirmed",
+    "preparation": "Getting everything ready",
+    "event_day": "Event day",
+    "completed": "Event completed",
+    "cancelled": "Booking cancelled",
+    "refund_pending": "Refund on its way",
+    "refunded": "Refund completed"
+  },
+  "assignment": {
+    "requested": "New request",
+    "accepted": "Accepted",
+    "rejected": "Rejected",
+    "quote_submitted": "Quotation sent",
+    "quote_approved": "Quotation approved",
+    "quote_declined": "Quotation declined",
+    "assigned": "Assigned to you",
+    "preparing": "Preparing",
+    "in_progress": "In progress",
+    "completed": "Completed",
+    "cancelled": "Cancelled"
+  },
+  "errors": {
+    "reasonNeeded": "Please write a reason first.",
+    "quotationExpired": "This quotation has expired. Ask for a renewed one.",
+    "advanceMissing": "The verified advance is less than what is needed. Verify a payment, or write why you are confirming without it.",
+    "vendorsMissing": "Some services still need a vendor who has taken the job.",
+    "nothingOwed": "No money is owed to the customer, so there is nothing to refund.",
+    "stillOwed": "Part of the refund has not been paid yet.",
+    "priceNotAccepted": "The customer has not accepted a price yet, so this booking cannot move that far.",
+    "bookingNotConfirmed": "The booking must be confirmed before a vendor can be assigned.",
+    "costMissing": "Agree the vendor's cost first."
+  }
+}

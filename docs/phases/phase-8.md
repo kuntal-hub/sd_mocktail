@@ -1,6 +1,7 @@
 # Phase 8: Payments, expenses and accounts
 
 Status: see `docs/PROGRESS.md`.
+Next step (wave 1, agent p8): task 8.1, `src/core/finance` test-first. Then 8.6, 8.8, 8.13. Notes in `docs/wave/p8.md`.
 Prerequisites: Phase 7 DONE.
 Read (requirements.md): §2 (IMP-05, 06, 08), §15.1 (dashboard), §15.4, §16, §20 (Finance), §22.
 Also read: `docs/ARCHITECTURE.md` §6.5; `docs/DATA-MODEL.md` §8 (all), §6 (bookings money fields, bookingSnapshots).
