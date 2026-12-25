@@ -87,6 +87,12 @@ export default async function PartnersPage() {
             cell: (p) => formatINR(p.totals.withdrawnPaise),
           },
           {
+            key: "settled",
+            header: <FigureLabel figure="settled" />,
+            numeric: true,
+            cell: (p) => formatINR(p.totals.settledPaise),
+          },
+          {
             key: "balance",
             header: <FigureLabel figure="partnerBalance" />,
             numeric: true,

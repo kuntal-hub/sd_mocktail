@@ -143,6 +143,7 @@ test("a partner: contribution, an expense paid personally, settlement and histor
   await page.getByRole("option", { name: "Cash" }).click();
   await settle.getByRole("button", { name: "Record this settlement" }).click();
   await expect(figure(page, "Balance")).toHaveText("₹0");
+  await expect(figure(page, "Settled")).toHaveText("₹2,000");
   await expect(seen(page, "Nothing is owed either way")).toBeVisible();
 
   await page.goto("/admin/partners");
@@ -160,7 +161,7 @@ test("profit shares must be exactly 100%", async ({ page }, info) => {
   // The widths run side by side on one database, and each day can have one agreement.
   const day = { "en-360": 10, "en-768": 11, "en-1440": 12 }[info.project.name]!;
   await page.getByLabel("In force from").click();
-  await page.getByRole("gridcell", { name: String(day), exact: true }).getByRole("button").click();
+  await page.getByRole("gridcell").filter({ hasText: new RegExp(`^${day}$`) }).getByRole("button").click();
   await page.getByLabel(a).fill("60");
   await page.getByLabel(b).fill("39.99");
   await expect(page.locator("#shares-total")).toContainText("99.99%");

@@ -50,6 +50,7 @@ export default async function PartnerPage({ params, searchParams }: PageProps<"/
           { figure: "contributed", amountPaise: totals.contributedPaise },
           { figure: "paidPersonally", amountPaise: totals.expensesPaidPaise },
           { figure: "withdrawn", amountPaise: totals.withdrawnPaise },
+          { figure: "settled", amountPaise: totals.settledPaise },
         ]}
       />
       <section aria-labelledby="history" className="mb-10">

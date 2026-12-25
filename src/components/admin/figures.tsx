@@ -27,12 +27,12 @@ export function Figures({ items, className }: { items: FigureItem[]; className?:
   return (
     <dl
       className={cn(
-        "grid overflow-hidden rounded-panel border border-line bg-white max-sm:divide-y max-sm:divide-line sm:auto-cols-fr sm:grid-flow-col sm:divide-x sm:divide-line",
+        "grid gap-px overflow-hidden rounded-panel border border-line bg-white sm:grid-cols-[repeat(auto-fit,minmax(11rem,1fr))]",
         className,
       )}
     >
       {items.map(({ figure, amountPaise, note }) => (
-        <div key={figure} className="flex flex-col gap-1 p-4 max-sm:py-3">
+        <div key={figure} className="flex flex-col gap-1 p-4 outline-1 outline-line max-sm:py-3">
           <dt className="text-small text-charcoal-muted">
             <FigureLabel figure={figure} />
           </dt>

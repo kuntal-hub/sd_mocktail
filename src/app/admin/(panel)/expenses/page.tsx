@@ -1,3 +1,4 @@
+import { ChevronDownIcon } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Figures } from "@/components/admin/figures";
@@ -147,8 +148,11 @@ export default async function ExpensesPage({ searchParams }: PageProps<"/admin/e
 /** Closed at first, so the list itself stays near the top on a phone. */
 function Totals({ title, rows }: { title: string; rows: { name: string; count: number; totalPaise: number }[] }) {
   return (
-    <details className="rounded-panel border border-line bg-white">
-      <summary className="flex min-h-11 cursor-pointer items-center px-4 font-medium text-forest">{title}</summary>
+    <details className="group rounded-panel border border-line bg-white">
+      <summary className="flex min-h-11 cursor-pointer items-center justify-between gap-4 px-4 font-medium text-forest">
+        {title}
+        <ChevronDownIcon className="size-5 shrink-0 text-charcoal-muted group-open:rotate-180" aria-hidden="true" />
+      </summary>
       <ul className="divide-y divide-line border-t border-line px-4">
         {rows.map((r) => (
           <li key={r.name} className="flex justify-between gap-4 py-2.5">

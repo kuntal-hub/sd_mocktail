@@ -40,6 +40,10 @@ export const DEFINITIONS = {
   },
   contributed: { label: "Contributed", text: "Money the partner put into the business. It is not revenue." },
   withdrawn: { label: "Withdrawn", text: "Money the partner took out. It is not an expense." },
+  settled: {
+    label: "Settled",
+    text: "What the business paid the partner to clear the balance. Below zero, the partner paid the business.",
+  },
   paidPersonally: {
     label: "Paid personally",
     text: "Business expenses this partner paid from their own pocket. Each is recorded once as an expense and credited to the partner.",

@@ -76,7 +76,9 @@ export function useActionForm<Schema extends z.ZodType<FieldValues, FieldValues>
 
   /** The translated error under a field, or undefined. */
   const errorFor = (name: Path<Input>): string | undefined => {
-    const message = form.getFieldState(name, form.formState).error?.message;
+    const error = form.getFieldState(name, form.formState).error;
+    // A rule about a whole list ("must total 100%") is put on the list's root by the resolver.
+    const message = error?.message ?? error?.root?.message;
     return message ? text({ messageKey: message }) : undefined;
   };
 
