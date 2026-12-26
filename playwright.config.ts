@@ -30,6 +30,10 @@ const everySize = widths.flatMap((w) =>
 export default defineConfig<{ appLocale: "en" | "bn" }>({
   testDir: "e2e",
   outputDir: "test-results",
+  // The browsers, the server and the database share one computer: a step may take longer than the usual 5 seconds, above
+  // all in the first minute. Speed itself is measured with Lighthouse, not here.
+  timeout: 60_000,
+  expect: { timeout: 10_000 },
   fullyParallel: true,
   forbidOnly: Boolean(process.env.CI),
   retries: process.env.CI ? 1 : 0,
