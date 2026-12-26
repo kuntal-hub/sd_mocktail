@@ -1,8 +1,10 @@
 import { getEnv } from "@/lib/env";
-import { type BusinessContext, scoped } from "@/lib/db/scoped";
 import { CATERING_TYPES } from "@/core/pricing";
+import { type BusinessContext, scoped } from "@/lib/db/scoped";
 import { ServicePricingRule } from "@/modules/catalog/model";
 import { CateringConfigVersion } from "@/modules/catering/model";
+import { countDraftPolicies } from "@/modules/content/queries";
+import { listPublicGallery } from "@/modules/gallery/queries";
 import { MenuItem } from "@/modules/food/model";
 import { Package } from "@/modules/packages/model";
 import { getBookingSettings, getBusinessProfile } from "./queries";
@@ -18,9 +20,11 @@ export interface SetupStep {
 }
 
 export async function getSetupSteps(ctx: BusinessContext): Promise<SetupStep[]> {
-  const [profile, settings, rates, servicePrice, dish, offered] = await Promise.all([
+  const [profile, settings, draftPolicies, gallery, rates, servicePrice, dish, offered] = await Promise.all([
     getBusinessProfile(ctx),
     getBookingSettings(ctx),
+    countDraftPolicies(ctx),
+    listPublicGallery(ctx),
     scoped(CateringConfigVersion, ctx).findOne().sort({ versionNo: -1 }),
     scoped(ServicePricingRule, ctx).findOne({
       active: true,
@@ -52,6 +56,20 @@ export async function getSetupSteps(ctx: BusinessContext): Promise<SetupStep[]> 
       description: "Starting values are filled in. Check them and save once.",
       href: "/admin/settings",
       done: settings.version > 0,
+    },
+    {
+      key: "policies",
+      title: "Policies",
+      description: "Terms, privacy and cancellation start as drafts, and the website says so. Read each one, change it and confirm it.",
+      href: "/admin/business-profile/content",
+      done: draftPolicies === 0,
+    },
+    {
+      key: "photos",
+      title: "Photos",
+      description: "Add photos of your own events and publish the best ones.",
+      href: "/admin/gallery",
+      done: gallery.some((item) => !item.sample),
     },
     {
       key: "rates",
@@ -96,5 +114,3 @@ export async function getSetupSteps(ctx: BusinessContext): Promise<SetupStep[]> 
   ];
 }
 
-/** Steps whose screens are not built yet; listed so the owner knows what is coming. */
-export const LATER_STEPS = ["Photos", "Policies"] as const;

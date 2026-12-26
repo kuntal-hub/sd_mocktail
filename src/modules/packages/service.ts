@@ -5,7 +5,7 @@ import type { BusinessContext } from "@/lib/db/scoped";
 import { withTransaction } from "@/lib/db/transaction";
 import { updateVersioned } from "@/lib/db/versioned";
 import { EventType, Service, ServicePricingRule } from "@/modules/catalog/model";
-import { finishUpload, type MediaOwner, removeAsset } from "@/modules/media/service";
+import { finishPhoto, type MediaOwner, removeAsset } from "@/modules/media/service";
 import { sectionsFromForm } from "@/modules/menus/form-sections";
 import { MenuTemplate } from "@/modules/menus/model";
 import { SEED_MENU } from "@/modules/menus/seed-data";
@@ -200,7 +200,7 @@ const mediaOwner = (owner: OwnerContext): MediaOwner => ({
 
 export async function addPackageImage(owner: OwnerContext, packageId: string, assetId: Types.ObjectId): Promise<void> {
   if (!(await Package.exists(own(owner, packageId)))) throw notFound();
-  const asset = await finishUpload(mediaOwner(owner), assetId, "package");
+  const asset = await finishPhoto(mediaOwner(owner), assetId, "package");
   const { matchedCount } = await Package.updateOne(
     { ...own(owner, packageId), [`imageAssetIds.${MAX_PACKAGE_IMAGES - 1}`]: { $exists: false } },
     { $push: { imageAssetIds: asset._id }, $inc: { version: 1 } },

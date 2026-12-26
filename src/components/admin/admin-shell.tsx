@@ -80,7 +80,7 @@ export function AdminShell({
 
 function Brand({ logo, compact = false }: { logo: BrandLogo; compact?: boolean }) {
   return (
-    <Link href="/admin" className={cn("flex min-h-11 items-center gap-3", !compact && "px-6 pt-5 pb-3")}>
+    <Link href="/admin" prefetch={false} className={cn("flex min-h-11 items-center gap-3", !compact && "px-6 pt-5 pb-3")}>
       <BrandMark logo={logo} surface="dark" size={compact ? 32 : 40} className="shrink-0" />
       <span className="font-display text-body">Owner panel</span>
     </Link>
@@ -117,6 +117,7 @@ function Groups({ onNavigate }: { onNavigate?: () => void }) {
                 <li key={label}>
                   <Link
                     href={href}
+                    prefetch={false}
                     onClick={onNavigate}
                     aria-current={current ? "page" : undefined}
                     className={cn(

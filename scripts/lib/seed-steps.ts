@@ -18,6 +18,10 @@ export const SEED_STEPS: SeedStep[] = [
     run: async (ctx) => (await import("../../src/modules/catalog/service")).seedCatalog(ctx),
   },
   {
+    label: "Theme collections",
+    run: async (ctx) => (await import("../../src/modules/themes/service")).ensureThemes(ctx),
+  },
+  {
     label: "Dish categories and the dishes of the sample menu",
     run: async (ctx) => (await import("../../src/modules/food/service")).seedFood(ctx),
   },

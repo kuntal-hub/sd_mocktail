@@ -1,4 +1,4 @@
-import { randomBytes } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 import type { Types } from "mongoose";
 import { AppError, notFound } from "@/core/errors";
 import { acceptsType, EXTENSIONS, MEDIA_PURPOSES } from "@/core/media";
@@ -7,6 +7,8 @@ import type { BusinessContext } from "@/lib/db/scoped";
 import { cleanText } from "@/lib/sanitize";
 import { getStorage, type UploadTicket } from "@/lib/storage";
 import { MediaAsset, type MediaAssetDoc } from "./model";
+import { makeCopies } from "./pictures";
+import { withoutPersonalDetails } from "./videos";
 import type { UploadStart } from "./schema";
 
 /** Who the file will belong to. Built from the session by the action, never from the browser. */
@@ -15,6 +17,9 @@ export interface MediaOwner extends BusinessContext {
   ownerKind: MediaAssetDoc["ownerKind"];
   ownerId: Types.ObjectId;
 }
+
+/** Photos for the website. Their originals may carry the place where they were taken, so only copies are shown. */
+export type PhotoPurpose = "photo" | "service" | "dish" | "package";
 
 const ABANDONED_AFTER_MS = 60 * 60 * 1000;
 
@@ -89,11 +94,112 @@ export async function finishUpload(
   return ready;
 }
 
+export const hashOf = (bytes: Uint8Array): string => createHash("sha256").update(bytes).digest("hex");
+
+/**
+ * Stores the website's copies of one photo (AVIF and WebP in several sizes) and their row. The copies
+ * carry no personal details: no GPS position, camera or date. The original itself is never stored here.
+ */
+export async function storePicture(
+  owner: Omit<MediaOwner, "userId"> & { userId: Types.ObjectId | null },
+  original: Uint8Array,
+  options: { name: string; isDemo?: boolean; purpose?: PhotoPurpose },
+): Promise<MediaAssetDoc> {
+  const made = await makeCopies(original).catch(() => {
+    throw new AppError("VALIDATION", { messageKey: "validation.fileType" });
+  });
+  await connectDb();
+  const storage = getStorage();
+  const base = `picture/${randomBytes(16).toString("hex")}`;
+  const variants = made.copies.map((c) => ({
+    key: `${base}/${c.width}.${c.contentType === "image/avif" ? "avif" : "webp"}`,
+    contentType: c.contentType,
+    width: c.width,
+    bytes: c.body.byteLength,
+  }));
+  await Promise.all(
+    made.copies.map((c, i) => storage.put(c.body, { key: variants[i]!.key, contentType: c.contentType, visibility: "public" })),
+  );
+  const main = variants.filter((v) => v.contentType === "image/webp").at(-1)!;
+  const [asset] = await MediaAsset.create([
+    {
+      businessId: owner.businessId,
+      createdBy: owner.userId,
+      isDemo: options.isDemo ?? false,
+      provider: storage.name,
+      key: main.key,
+      contentType: main.contentType,
+      bytes: variants.reduce((sum, v) => sum + v.bytes, 0),
+      name: cleanText(options.name, { maxLength: 200 }) || "photo",
+      visibility: "public",
+      ownerKind: owner.ownerKind,
+      ownerId: owner.ownerId,
+      purpose: options.purpose ?? "photo",
+      status: "ready",
+      width: made.width,
+      height: made.height,
+      blurDataUrl: made.blurDataUrl,
+      variants,
+      contentHash: hashOf(original),
+    },
+  ]);
+  if (!asset) throw new Error("picture was not created");
+  return asset.toObject();
+}
+
+/** Stores a video from the asset import without the place and device that phones write into it. */
+export async function storeVideo(
+  owner: Omit<MediaOwner, "userId"> & { userId: Types.ObjectId | null },
+  original: Uint8Array,
+  options: { name: string; contentType: "video/mp4" | "video/webm" },
+): Promise<MediaAssetDoc> {
+  const body = options.contentType === "video/mp4" ? withoutPersonalDetails(original) : original;
+  await connectDb();
+  const storage = getStorage();
+  const key = `video/${randomBytes(16).toString("hex")}.${EXTENSIONS[options.contentType]}`;
+  await storage.put(body, { key, contentType: options.contentType, visibility: "public" });
+  const [asset] = await MediaAsset.create([
+    {
+      businessId: owner.businessId,
+      createdBy: owner.userId,
+      provider: storage.name,
+      key,
+      contentType: options.contentType,
+      bytes: body.byteLength,
+      name: cleanText(options.name, { maxLength: 200 }) || "video",
+      visibility: "public",
+      ownerKind: owner.ownerKind,
+      ownerId: owner.ownerId,
+      purpose: "video",
+      status: "ready",
+      contentHash: hashOf(original),
+    },
+  ]);
+  if (!asset) throw new Error("video was not created");
+  return asset.toObject();
+}
+
+/**
+ * Step 2 for photos: checks the uploaded original, makes the website's copies, then deletes the original.
+ * The picture has an id of its own: save that one, not the id of the upload.
+ */
+export async function finishPhoto(owner: MediaOwner, assetId: Types.ObjectId, purpose: PhotoPurpose = "photo"): Promise<MediaAssetDoc> {
+  const upload = await finishUpload(owner, assetId, purpose);
+  try {
+    const original = await getStorage().read(upload.key, upload.visibility);
+    if (!original) throw new AppError("VALIDATION", { messageKey: "validation.fileMissing" });
+    return await storePicture(owner, original, { name: upload.name, purpose });
+  } finally {
+    await removeAsset(owner, assetId);
+  }
+}
+
 /** Deletes the file, then its row; a row that is left behind can be tried again, a lost file cannot. */
 export async function removeAsset(owner: MediaOwner, assetId: Types.ObjectId): Promise<void> {
   const asset = await MediaAsset.findOne({ ...ownedBy(owner), _id: assetId }).lean();
   if (!asset) return;
-  await getStorage().delete(asset.key, asset.visibility);
+  const keys = asset.variants.length > 0 ? asset.variants.map((v) => v.key) : [asset.key];
+  for (const key of keys) await getStorage().delete(key, asset.visibility);
   await MediaAsset.deleteOne({ _id: assetId });
 }
 

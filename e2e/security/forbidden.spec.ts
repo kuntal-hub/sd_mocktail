@@ -21,6 +21,9 @@ const EXAMPLES: Record<string, string> = {
   "/r/[token]": `/r/${"A".repeat(43)}`,
   "/account/designs/menu-cards/[id]": "/account/designs/menu-cards/new",
   "/account/designs/invitations/[id]": "/account/designs/invitations/new",
+  "/services/[category]": "/services/catering",
+  "/services/[category]/[service]": "/services/decoration/mandap",
+  "/themes/[slug]": "/themes/royal",
 };
 const SKIPPED = ["/dev/components"]; // sample data only, and answers 404 in production
 

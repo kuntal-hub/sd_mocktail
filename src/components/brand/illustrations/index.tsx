@@ -1,9 +1,13 @@
+import type { ServiceKey } from "@/core/service-types";
 import { cn } from "@/lib/utils";
 import type { DishCategoryKey } from "@/modules/food/constants";
 import { DISH_ILLUSTRATIONS } from "./dishes";
 import { EVENT_TYPE_ILLUSTRATIONS, type EventTypeKey, type Illustration } from "./event-types";
+import { SERVICE_ILLUSTRATIONS } from "./services";
+import { THEME_ILLUSTRATIONS, type ThemeIllustrationKey } from "./themes";
 
 export { EVENT_TYPE_KEYS, type EventTypeKey } from "./event-types";
+export { THEME_ILLUSTRATION_KEYS, type ThemeIllustrationKey } from "./themes";
 
 interface Props {
   /** Say what it shows when it stands in for a photo; without it the drawing is decorative. */
@@ -30,6 +34,8 @@ function LineArt({ art, label, className }: Props & { art: Illustration }) {
 }
 
 export const EventTypeIllustration = ({ kind, ...props }: Props & { kind: EventTypeKey }) => <LineArt art={EVENT_TYPE_ILLUSTRATIONS[kind]} {...props} />;
+export const ServiceIllustration = ({ kind, ...props }: Props & { kind: ServiceKey }) => <LineArt art={SERVICE_ILLUSTRATIONS[kind]} {...props} />;
+export const ThemeIllustration = ({ kind, ...props }: Props & { kind: ThemeIllustrationKey }) => <LineArt art={THEME_ILLUSTRATIONS[kind]} {...props} />;
 export const DishIllustration = ({ kind, ...props }: Props & { kind: DishCategoryKey }) => <LineArt art={DISH_ILLUSTRATIONS[kind]} {...props} />;
 
 /** Zero-length segments ("Mx yl0 0") are dots; draw them again thicker so they read as beads. */

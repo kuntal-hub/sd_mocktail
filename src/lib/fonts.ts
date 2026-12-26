@@ -6,17 +6,21 @@ import { Anek_Bangla, Tiro_Bangla } from "next/font/google";
  *   added when a public component uses it (D-083).
  * - Anek Bangla: interface and body, variable weight. Its `tnum` feature gives true tabular digits
  *   (checked with HarfBuzz, D-083), so prices need no companion font.
+ *
+ * `subsets` only says what every page fetches before anything else. The Bengali files (210 KB) are part
+ * of both families all the same: the browser fetches them as soon as a page shows Bengali letters, so
+ * an English page on a phone does not wait for them (3.13).
  */
 export const tiro = Tiro_Bangla({
   weight: "400",
   style: "normal",
-  subsets: ["bengali", "latin"],
+  subsets: ["latin"],
   display: "swap",
   variable: "--font-tiro",
 });
 
 export const anek = Anek_Bangla({
-  subsets: ["bengali", "latin"],
+  subsets: ["latin"],
   display: "swap",
   variable: "--font-anek",
 });

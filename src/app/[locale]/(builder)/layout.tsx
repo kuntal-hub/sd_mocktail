@@ -1,7 +1,9 @@
 import { UserRoundIcon } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
+import { AreaMessages } from "@/components/area-messages";
 import { MeniscusEdge } from "@/components/brand/alpona";
+import { AppProviders } from "@/components/providers";
 import { LanguageSwitch } from "@/components/ui/language-switch";
 import { getViewer } from "@/lib/auth/viewer";
 import { Link } from "@/lib/i18n/navigation";
@@ -37,7 +39,11 @@ export default async function BuilderLayout({ children }: { children: React.Reac
         <MeniscusEdge from="forest" to="ivory" className="h-6 sm:h-8" />
       </header>
       <main id="main" className="mx-auto w-full max-w-[90rem] flex-1 px-4 pt-2 pb-12 md:px-6">
-        <StoreProvider>{children}</StoreProvider>
+        <AreaMessages only={["builder", "packages", "pricing", "catalog"]}>
+          <AppProviders>
+            <StoreProvider>{children}</StoreProvider>
+          </AppProviders>
+        </AreaMessages>
       </main>
     </div>
   );

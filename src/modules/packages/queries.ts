@@ -8,7 +8,7 @@ import { type BusinessContext, scoped } from "@/lib/db/scoped";
 import type { PublicEventType, Text2 } from "@/modules/catalog/dto";
 import { text2 } from "@/modules/catalog/dto";
 import { listEventTypes, listPublicServices } from "@/modules/catalog/queries";
-import { publicMediaUrls } from "@/modules/media/queries";
+import { getPictures, type Picture } from "@/modules/media/queries";
 import { type DraftSection, priceDraft } from "@/modules/menus/draft";
 import { countPlaces } from "@/modules/menus/edit";
 import { getPublicPricingConfig } from "@/modules/pricing/queries";
@@ -27,7 +27,7 @@ export interface PublicPackage {
   category: PackageCategory;
   /** Empty = suits every occasion */
   eventTypes: PublicEventType[];
-  imageUrls: string[];
+  images: Picture[];
   featured: boolean;
   /** Nothing but catering in it */
   cateringOnly: boolean;
@@ -63,7 +63,7 @@ async function offeredPackages(businessId: string): Promise<Offered[]> {
     listPublicServices(ctx),
     getPublicPricingConfig(ctx),
   ]);
-  const urls = await publicMediaUrls(ctx, rows.flatMap((r) => r.imageAssetIds));
+  const pictures = await getPictures(ctx, rows.flatMap((r) => r.imageAssetIds));
   const today = toLocalDate();
   return Promise.all(
     rows.map(async (r): Promise<Offered> => {
@@ -78,7 +78,7 @@ async function offeredPackages(businessId: string): Promise<Offered[]> {
         description: text2(r.description),
         category: r.category,
         eventTypes: eventTypes.filter((e) => r.eventTypeIds.some((x) => x.toHexString() === e.id)),
-        imageUrls: r.imageAssetIds.flatMap((asset) => urls.get(asset.toHexString()) ?? []),
+        images: r.imageAssetIds.flatMap((asset) => pictures.get(asset.toHexString()) ?? []),
         featured: r.featured,
         cateringOnly: base.services.length === 0,
         cateringType: base.cateringType,

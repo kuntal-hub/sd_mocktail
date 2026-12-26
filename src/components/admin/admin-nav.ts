@@ -16,7 +16,7 @@ export const ADMIN_GROUPS: AdminGroup[] = [
   {
     label: "Sales",
     items: [
-      { label: "Enquiries" },
+      { label: "Enquiries", href: "/admin/enquiries" },
       { label: "Quotations" },
       { label: "Bookings" },
       { label: "Vendor Assignments" },
@@ -57,7 +57,12 @@ export const ADMIN_GROUPS: AdminGroup[] = [
   },
   {
     label: "Marketing",
-    items: [{ label: "Gallery" }, { label: "Reviews" }, { label: "Referrals" }, { label: "Notifications", href: "/admin/notifications" }],
+    items: [
+      { label: "Gallery", href: "/admin/gallery" },
+      { label: "Reviews", href: "/admin/reviews" },
+      { label: "Referrals" },
+      { label: "Notifications", href: "/admin/notifications" },
+    ],
   },
   {
     label: "System",

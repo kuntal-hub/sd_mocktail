@@ -24,7 +24,7 @@ import { clearAccounts, customerData, headersFor, outbox, registerCustomer, regi
 
 const state = vi.hoisted(() => ({ headers: new Headers(), storage: null as unknown }));
 vi.mock("next/headers", () => ({ headers: async () => state.headers, cookies: async () => ({ set: () => {}, toString: () => state.headers.get("cookie") ?? "" }) }));
-vi.mock("next/cache", () => ({ refresh: () => undefined }));
+vi.mock("next/cache", () => ({ refresh: () => undefined, updateTag: () => undefined }));
 vi.mock("@/lib/email", async () => (await import("../setup/outbox")).emailMock);
 vi.mock("@/lib/storage", async (original) => ({ ...(await original<object>()), getStorage: () => state.storage }));
 
