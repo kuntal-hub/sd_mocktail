@@ -24,6 +24,7 @@ const EXAMPLES: Record<string, string> = {
   "/services/[category]": "/services/catering",
   "/services/[category]/[service]": "/services/decoration/mandap",
   "/themes/[slug]": "/themes/royal",
+  "/packages/[slug]": "/packages/catering-base-package", // a draft: the page must not show it
 };
 const SKIPPED = ["/dev/components"]; // sample data only, and answers 404 in production
 

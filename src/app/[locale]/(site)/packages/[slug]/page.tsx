@@ -103,7 +103,8 @@ export default async function PackagePage({ params }: PageProps<"/[locale]/packa
             <Part title={t("menu")}>
               <MenuText
                 or={t("or")}
-                className="grid gap-x-12 gap-y-8 sm:grid-cols-2"
+                // One course alone fills the width; several stand beside each other.
+                className={pkg.menu.length === 1 ? "sm:[&_ul]:grid sm:[&_ul]:grid-cols-2 sm:[&_ul]:gap-x-12" : "grid gap-x-12 gap-y-8 sm:grid-cols-2"}
                 sections={pkg.menu.map((s) => ({ title: s.title[locale], places: s.places.map((place) => place.map((dish) => dish[locale])) }))}
               />
             </Part>

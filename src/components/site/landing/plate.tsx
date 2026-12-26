@@ -83,9 +83,12 @@ export function Plate({ dishes, config, typeName }: { dishes: PlateItem[]; confi
             <p aria-live="polite" className="font-display text-h4 text-forest">
               {onPlate.length === 0 ? t("empty") : t("count", { count: onPlate.length })}
             </p>
-            <label className="flex items-center gap-3 font-medium">
-              {t("guests")}
+            <div className="flex items-center gap-3">
+              <label htmlFor="plate-guests" className="font-medium">
+                {t("guests")}
+              </label>
               <select
+                id="plate-guests"
                 value={guests}
                 onChange={(e) => {
                   wake();
@@ -99,7 +102,7 @@ export function Plate({ dishes, config, typeName }: { dishes: PlateItem[]; confi
                   </option>
                 ))}
               </select>
-            </label>
+            </div>
           </div>
           {onPlate.length > 0 ? (
             <>
@@ -114,7 +117,9 @@ export function Plate({ dishes, config, typeName }: { dishes: PlateItem[]; confi
                       {result.perPlatePaise !== null ? <span>{t("perPlate", { amount: formatINR(result.perPlatePaise) })}</span> : null}
                     </p>
                   </>
-                ) : null}
+                ) : (
+                  <p className="text-charcoal-muted">{t("hint")}</p>
+                )}
               </div>
               <div className="mt-4 flex flex-wrap gap-3">
                 <Button asChild>

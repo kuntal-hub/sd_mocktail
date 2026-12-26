@@ -84,6 +84,7 @@
       "count": "{count, plural, one {# dish} other {# dishes}} on your plate",
       "clear": "Start again",
       "guests": "Guests",
+      "hint": "Tap a dish to see the price.",
       "size": "Menu of {range} dishes",
       "perPlate": "{amount} per plate",
       "builder": "Continue in Menu Builder",
