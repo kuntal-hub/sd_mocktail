@@ -25,14 +25,14 @@ export function cheaperPackages(
   today: LocalDate,
 ): CheaperPackage[] {
   const { guests, eventDate, result } = plan;
-  if (guests <= 0 || result.status !== "COMPLETE" || result.totalPaise === null || result.issues.length > 0) return [];
+  if (guests <= 0 || result.status !== "PRICED" || result.totalPaise === null || result.issues.length > 0) return [];
   const now = result.totalPaise;
   return others
     .flatMap(({ slug, name, copy }) => {
       const { minGuests: min, maxGuests: max, rules, base } = copy;
       if ((min !== null && guests < min) || (max !== null && guests > max) || (!rules.guests && guests !== base.guests)) return [];
       const price = priceDraft(config, { ...draftFromBase(base), guests, eventDate }, today, packageToPrice(copy));
-      if (price.status !== "COMPLETE" || price.totalPaise === null || price.issues.length > 0 || price.totalPaise >= now) return [];
+      if (price.status !== "PRICED" || price.totalPaise === null || price.issues.length > 0 || price.totalPaise >= now) return [];
       return [{ slug, name, savingPaise: now - price.totalPaise }];
     })
     .sort((a, b) => b.savingPaise - a.savingPaise)

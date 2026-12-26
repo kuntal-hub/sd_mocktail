@@ -19,7 +19,7 @@ import { listSavedMenus } from "@/modules/menus/queries";
 export const instant = false;
 
 export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations("account.saved");
+  const t = await getTranslations("account.savedItems");
   return { title: t("title") };
 }
 
@@ -27,7 +27,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function SavedPage() {
   const customer = await customerPage();
   const [t, current, plans, menus, designs, dictionary] = await Promise.all([
-    getTranslations("account.saved"),
+    getTranslations("account.savedItems"),
     getLocale(),
     listPlanDrafts(customer),
     listSavedMenus(customer),

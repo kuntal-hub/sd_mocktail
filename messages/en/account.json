@@ -43,7 +43,7 @@
     "emptyTitle": "No plans yet",
     "emptyBody": "Plan an event step by step. It is saved by itself, and you can go on another day."
   },
-  "saved": {
+  "savedItems": {
     "title": "Saved",
     "lead": "Everything you have kept, in one place.",
     "events": "Events and services",
