@@ -97,7 +97,7 @@ export default async function VendorHomePage() {
 
   return (
     <>
-      <PageHeader title={t("greeting", { name: vendor.name })} description={t("vendor.lead")} />
+      <PageHeader title={t("greeting", { name: vendor.name })} description={work.answered > 0 ? undefined : t("vendor.lead")} />
       {work.waiting > 0 ? (
         <p className="mb-8 rounded-panel bg-warning-bg px-4 py-2">
           <Link href="/vendor/assignments" className="inline-flex min-h-11 items-center font-medium text-warning underline underline-offset-4">
@@ -132,15 +132,17 @@ export default async function VendorHomePage() {
           ))}
         </ul>
       </section>
-      {work.coming.length > 0 || work.waiting > 0 ? null : <EmptyState
-        title={t("vendor.emptyTitle")}
-        description={t("vendor.emptyBody")}
-        action={
-          <Button asChild variant="secondary">
-            <Link href="/vendor/documents">{t("vendor.addDocuments")}</Link>
-          </Button>
-        }
-      />}
+      {work.coming.length > 0 || work.waiting > 0 || work.answered > 0 ? null : (
+        <EmptyState
+          title={t("vendor.emptyTitle")}
+          description={t("vendor.emptyBody")}
+          action={
+            <Button asChild variant="secondary">
+              <Link href="/vendor/documents">{t("vendor.addDocuments")}</Link>
+            </Button>
+          }
+        />
+      )}
     </>
   );
 }

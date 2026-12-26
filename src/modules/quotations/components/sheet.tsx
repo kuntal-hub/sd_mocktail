@@ -178,13 +178,13 @@ function Fact({ label, value }: { label: string; value: string }) {
 function Row({ line, label, t, mark }: { line: DocumentLine; label: string; t: Translate; mark?: { change: "added" | "changed"; beforePaise: number | null } }) {
   return (
     <tr className={cn("border-b border-line align-top", mark && "bg-warning-bg")}>
-      <th scope="row" className="py-2.5 pr-4 font-normal">
+      <th scope="row" className={cn("py-2.5 pr-4 font-normal", mark && "pl-2")}>
         <span className="wrap-anywhere">{label}</span> {mark ? <Badge variant="gold">{t(`mark.${mark.change}`)}</Badge> : null}
         {line.qty !== null && line.unitPaise !== null ? (
           <span className="block text-small text-charcoal-muted tabular-nums">{t("quantity", { count: line.qty, price: formatINR(line.unitPaise) })}</span>
         ) : null}
       </th>
-      <td className="py-2.5 text-right tabular-nums">
+      <td className={cn("py-2.5 text-right tabular-nums", mark && "pr-2")}>
         {formatINR(line.amountPaise)}
         {mark?.change === "changed" && mark.beforePaise !== null ? (
           <span className="block text-small text-charcoal-muted">{t("was", { price: formatINR(mark.beforePaise) })}</span>
