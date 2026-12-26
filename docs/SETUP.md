@@ -176,7 +176,12 @@ Alternatives checked on 2026-12-22. Prices change, so confirm them on the host's
 
 Whichever host you choose, set every production variable from section 6, and set `APP_ENV=production`.
 
-**Daily job.** The app needs `POST /api/cron/daily` called once a day with the header `Authorization: Bearer <CRON_SECRET>` (added in Phase 7). On Vercel this is a cron entry; on other hosts use the host's scheduler or a free external scheduler.
+**Daily job.** Once a day something must call `/api/cron/daily` with the header `Authorization: Bearer <CRON_SECRET>`. It marks quotations that ran out, sends event reminders, starts the events of the day, tries failed emails again and removes old private links. Calling it twice does no harm, and a missed day is caught up.
+- Vercel: `vercel.json` already asks for it at 02:30 UTC (08:00 in India). Set `CRON_SECRET` in the project; Vercel sends it by itself.
+- Your own server, in crontab: `0 8 * * * curl -fsS -X POST -H "Authorization: Bearer $CRON_SECRET" https://your-domain/api/cron/daily`
+- Any other host: its own scheduler, or a free service that calls an address once a day and can send a header.
+
+The answer lists what was done. If a part failed, the status is 500, so the scheduler can warn you.
 
 ### 7.3 Docker
 

@@ -18,7 +18,9 @@ import { objectIdString } from "@/core/validation";
 import { connectDb } from "@/lib/db/mongoose";
 import { personSearch } from "@/lib/db/person-search";
 import { type BusinessContext, scoped } from "@/lib/db/scoped";
+import { type Text2, text2 } from "@/modules/catalog/dto";
 import { mediaNames } from "@/modules/media/queries";
+import { ServiceZone } from "@/modules/pricing/model";
 import { Vendor, VendorAvailability, type VendorDoc, VendorPortfolioItem, VendorRateCard } from "./model";
 
 export interface VendorAccess {
@@ -49,6 +51,7 @@ export interface VendorProfile {
   phone: string;
   serviceKeys: ServiceKey[];
   areaNotes: string;
+  zoneIds: string[];
   version: number;
 }
 
@@ -67,8 +70,16 @@ function toProfile(row: VendorDoc): VendorProfile {
     phone: row.phone,
     serviceKeys: row.serviceKeys,
     areaNotes: row.areaNotes,
+    zoneIds: row.zoneIds.map((id) => id.toHexString()),
     version: row.version,
   };
+}
+
+/** The zones a vendor can tick, by name only: what a zone costs the customer is not theirs to see. */
+export async function listAreaZones(ctx: BusinessContext): Promise<{ id: string; name: Text2 }[]> {
+  await connectDb();
+  const rows = await scoped(ServiceZone, ctx).find({ active: true }).sort({ order: 1, _id: 1 });
+  return rows.map((z) => ({ id: z._id.toHexString(), name: text2(z.name) }));
 }
 
 export interface VendorDocument {

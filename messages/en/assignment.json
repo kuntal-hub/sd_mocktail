@@ -1,0 +1,100 @@
+{
+  "title": "Work",
+  "one": "Work for an event",
+  "lead": "Requests from us, your prices and the jobs that are yours.",
+  "empty": "No work right now",
+  "emptyBody": "When we need you for an event, the request shows up here and we send you a message.",
+  "past": "Earlier",
+  "back": "All work",
+  "noDate": "Date not fixed yet",
+  "yourTurn": "Waiting for you",
+  "askedAgain": "We asked for a new price: {text}",
+  "agreed": "Agreed: {amount}.",
+  "waitForBooking": "Please keep the day free. We tell you as soon as the customer’s booking is confirmed.",
+  "youSaid": "Your reason: {text}",
+  "cancelled": "Reason: {text}",
+  "menu": "Menu",
+  "menuLead": "As it was offered to the customer. We tell you if it changes.",
+  "or": "or",
+  "photosFull": "This work already has 20 photos.",
+  "facts": {
+    "title": "The event",
+    "services": "Your part",
+    "time": "Time",
+    "range": "{from} to {to}",
+    "place": "Place",
+    "guests": "Guests",
+    "customer": "Customer",
+    "phone": "Customer’s phone"
+  },
+  "request": {
+    "accept": "Accept",
+    "reject": "Reject",
+    "acceptTitle": "Can you do this work?",
+    "acceptBody": "Next you send us your price. The day is fixed only when we approve it and the booking is confirmed.",
+    "accepted": "Accepted. Now send your price.",
+    "rejectTitle": "Reject this request?",
+    "rejectBody": "We then ask someone else.",
+    "reason": "Why can you not do it?",
+    "rejected": "Your answer is sent."
+  },
+  "price": {
+    "title": "Your price",
+    "lead": "What you charge us for this event. The customer never sees it.",
+    "rows": "What is in it",
+    "what": "Work or item",
+    "amount": "Amount",
+    "add": "Add a line",
+    "remove": "Remove line {number}",
+    "total": "Total",
+    "notes": "Notes",
+    "notesHelp": "For example what is included, or what you need from us.",
+    "until": "The price holds until",
+    "send": "Send the price",
+    "sendNew": "Send the new price",
+    "change": "Change the price",
+    "validUntil": "Holds until {date}.",
+    "answer": "Our answer: {text}",
+    "statuses": {
+      "submitted": "waiting for our answer",
+      "approved": "approved",
+      "declined": "not approved",
+      "revision_requested": "new price asked for"
+    }
+  },
+  "next": {
+    "preparing": {
+      "button": "I have started to prepare",
+      "title": "Have you started?",
+      "body": "We and the customer see that the preparation has begun.",
+      "done": "Noted. Good luck with the preparation."
+    },
+    "in_progress": {
+      "button": "We have arrived",
+      "title": "Are you at the place?",
+      "body": "The customer is told that your team has arrived.",
+      "done": "Noted. The customer knows that you are there."
+    },
+    "completed": {
+      "button": "The work is finished",
+      "title": "Is everything finished?",
+      "body": "After this you can add no more photos or notes, so add them first.",
+      "done": "Thank you. We check it and close the job."
+    }
+  },
+  "report": {
+    "title": "How it is going",
+    "lead": "Short news from the place. We read your notes and see your photos; the customer sees only the step.",
+    "step": "What is done?",
+    "onlyNote": "Note",
+    "note": "Note for us",
+    "noteHelp": "The customer does not see this.",
+    "send": "Send",
+    "sent": "Sent.",
+    "photo": "Photo of the work",
+    "photoHelp": "Choosing a photo sends it at once, with your note.",
+    "photoAlt": "Photo of the work",
+    "types": "JPG, PNG or WebP",
+    "unreadable": "This photo cannot be opened. Save it as JPG and try again."
+  }
+}

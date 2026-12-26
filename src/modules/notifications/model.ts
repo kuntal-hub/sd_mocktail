@@ -55,6 +55,18 @@ notificationSchema.index({ createdAt: 1 }, { expireAfterSeconds: 365 * 24 * 60 *
 export type NotificationDoc = InferSchemaType<typeof notificationSchema> & AppendOnlyBaseFields;
 export const Notification = defineModel<NotificationDoc>("Notification", notificationSchema);
 
+/** reminderKeys (§17.4): one row for each reminder that was sent, so the daily job can run twice. */
+const reminderKeySchema = new Schema(
+  {
+    key: { type: String, required: true, maxlength: 200 },
+    sentAt: { type: Date, required: true },
+  },
+  { collection: "reminderKeys", strict: "throw", versionKey: false },
+);
+reminderKeySchema.index({ key: 1 }, { unique: true });
+reminderKeySchema.index({ sentAt: 1 }, { expireAfterSeconds: 400 * 24 * 60 * 60 });
+export const ReminderKey = defineModel("ReminderKey", reminderKeySchema);
+
 /** notificationTemplates: the owner's choices. An empty text means the standard wording is used. */
 const templateSchema = new Schema(
   {

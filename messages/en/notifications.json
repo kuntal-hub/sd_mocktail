@@ -75,6 +75,114 @@
     "photoRejected": {
       "title": "Your photo was not approved",
       "body": "A photo of {business} was not approved. Reason: {reason}"
+    },
+    "enquirySubmitted": {
+      "title": "We have your request {number}",
+      "body": "Thank you. We are preparing a quotation for your {event} and will tell you when it is ready."
+    },
+    "quotationReady": {
+      "title": "Your quotation for {event} is ready",
+      "body": "Quotation {number} is waiting for you. You can accept it, ask for changes or say no until {until}."
+    },
+    "quotationRevised": {
+      "title": "We have revised your quotation for {event}",
+      "body": "Quotation {number} shows what has changed. It is valid until {until}."
+    },
+    "advanceReceived": {
+      "title": "We have received {amount}",
+      "body": "Your payment of {amount} for booking {number} is checked and entered. Thank you."
+    },
+    "bookingConfirmed": {
+      "title": "Your booking is confirmed",
+      "body": "{event} on {date} is confirmed. Your booking number is {number}."
+    },
+    "teamReady": {
+      "title": "Everyone for your {event} is arranged",
+      "body": "All the people and services for booking {number} have said yes to your day."
+    },
+    "eventProgress": {
+      "title": "{event}: {update}",
+      "body": "Open your booking to follow the day."
+    },
+    "eventReminder": {
+      "title": "Your {event} is on {date}",
+      "body": "Everything we have noted is in booking {number}. Please tell us soon if something has changed."
+    },
+    "eventCompleted": {
+      "title": "Thank you for letting us be part of your {event}",
+      "body": "Booking {number} is completed. You can look back at it at any time."
+    },
+    "bookingCancelled": {
+      "title": "Booking {number} is cancelled",
+      "body": "Your {event} is cancelled. Cancellation charge: {charge}. If we owe you money, we will return it."
+    },
+    "cancellationDeclined": {
+      "title": "Booking {number} is not cancelled",
+      "body": "We could not accept your request to cancel. Our answer: {note}"
+    },
+    "changeDeclined": {
+      "title": "The change you asked for is not possible",
+      "body": "Booking {number} stays as it was. Our answer: {note}"
+    },
+    "newBooking": {
+      "title": "{name} accepted your quotation",
+      "body": "{event}, booking {number}, agreed at {amount}. The next step is the advance."
+    },
+    "changesRequested": {
+      "title": "{name} asks for changes in {number}",
+      "body": "They wrote: {note}"
+    },
+    "quotationRejected": {
+      "title": "{name} said no to {number}",
+      "body": "Reason: {reason}"
+    },
+    "renewalRequested": {
+      "title": "{name} wants {number} renewed",
+      "body": "The quotation has expired. Check the prices and send a new one."
+    },
+    "cancellationRequested": {
+      "title": "{name} wants to cancel {number}",
+      "body": "Reason: {reason}. Open the booking to decide."
+    },
+    "vendorAnswered": {
+      "title": "{business}: {answer}",
+      "body": "Their answer for booking {number} is in the booking."
+    },
+    "progressReported": {
+      "title": "{business}: {update}",
+      "body": "Reported for booking {number}."
+    },
+    "newAssignment": {
+      "title": "New request: {event} on {date}",
+      "body": "We would like you to do this: {services}. Accept or reject it, and send your price."
+    },
+    "priceRevisionAsked": {
+      "title": "Please send a new price: {event} on {date}",
+      "body": "We wrote: {note}"
+    },
+    "quoteApproved": {
+      "title": "Your price is approved: {event} on {date}",
+      "body": "We agreed on {amount}. We will tell you when the booking is confirmed."
+    },
+    "quoteDeclined": {
+      "title": "We chose another offer: {event} on {date}",
+      "body": "Thank you for your price. Reason: {reason}"
+    },
+    "jobConfirmed": {
+      "title": "The work is yours: {event} on {date}",
+      "body": "The booking is confirmed and the day is marked in your calendar."
+    },
+    "jobChanged": {
+      "title": "New date for your work: {event}",
+      "body": "The event is now on {date}. If you cannot do it on that day, please call us."
+    },
+    "assignmentCancelled": {
+      "title": "Cancelled: {event} on {date}",
+      "body": "You are free on this day again. Reason: {reason}"
+    },
+    "jobReminder": {
+      "title": "Reminder: {event} on {date}",
+      "body": "Place: {place}. Open the work to see the times and details."
     }
   }
 }

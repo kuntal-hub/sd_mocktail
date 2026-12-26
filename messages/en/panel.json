@@ -14,10 +14,12 @@
     "bookCateringBody": "Catering for your event on its own: the kind of service, the menu, the date and the place.",
     "checkProfile": "Check my details",
     "checkProfileBody": "Your name, phone number and addresses, so we can reach you about your event.",
-    "designs": "Cards"
+    "designs": "Cards",
+    "bookings": "Bookings"
   },
   "vendor": {
     "home": "Home",
+    "assignments": "Work",
     "documents": "Documents",
     "profile": "My account",
     "lead": "Work we give you will appear here.",

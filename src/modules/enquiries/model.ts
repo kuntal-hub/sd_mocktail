@@ -12,7 +12,7 @@ const named = () => ({ slug: { type: String, required: true }, name: { ...l10nFi
 const enquirySchema = new Schema(
   {
     enquiryNumber: { type: String, required: true, immutable: true },
-    source: { type: String, enum: ["wizard", "package", "catering", "single_service", "quick_quote"], required: true, immutable: true },
+    source: { type: String, enum: ["wizard", "package", "catering", "single_service", "quick_quote", "owner"], required: true, immutable: true },
     customerId: { type: Schema.Types.ObjectId, ref: "Customer", required: true, immutable: true },
     contact: {
       name: { type: String, required: true },
