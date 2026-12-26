@@ -169,8 +169,8 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 | MOT-11 | 3D after main paint, capability-gated, still image fallback (data-saver, reduced motion, no WebGL) | 5.6 | 3 | PLANNED | `components/three/HeroGate` | screenshots (3) |
 | MOT-12 | Pause 3D off-screen or when hidden; pixel ratio ≤1.75 | 5.6 | 3 | PLANNED | `components/three` | unit + manual |
 | MOT-13 | All content readable and buttons working without JS animation | 5.6 | 3 | PLANNED | progressive enhancement | `e2e/site/no-js.spec.ts` |
-| PERF-01 | Mobile Lighthouse landing: Perf 85+, A11y 95+, SEO 95+, BP 95+ | 5.7 | 3, 10 | IN PROGRESS | — | Lighthouse 2026-12-25: /en 86, /bn 80 (target 85); accessibility and best practices 100; SEO not measured on an open copy |
-| PERF-02 | LCP < 2.5 s, CLS < 0.1 on simulated 4G; LCP element text or image | 5.7 | 3 | IN PROGRESS | — | Lighthouse 2026-12-25: CLS 0; LCP 3.2 to 5.3 s, target missed on all five pages |
+| PERF-01 | Mobile Lighthouse landing: Perf 85+, A11y 95+, SEO 95+, BP 95+ | 5.7 | 3, 10 | IN PROGRESS | — | Lighthouse 2026-12-26, median of three: /en 92, /bn 86; accessibility and best practices 100; SEO 100 on an open copy; again before launch (10) |
+| PERF-02 | LCP < 2.5 s, CLS < 0.1 on simulated 4G; LCP element text or image | 5.7 | 3 | DONE | — | Lighthouse 2026-12-26 on a really slowed connection (D-245): 1.1 to 2.2 s on five pages, CLS at most 0.001 |
 | PERF-03 | Landing first-load JS < 200 KB compressed (excl. lazy 3D) | 5.7 | 3 | DONE | — | `scripts/check-bundles.mjs` |
 | PERF-04 | 3D bundle + model < 450 KB compressed | 5.7 | 3 | DONE | — | `scripts/check-bundles.mjs` |
 | PERF-05 | Three.js absent from customer, vendor and admin bundles | 5.7 | 3, 10 | DONE | — | `scripts/check-bundles.mjs` |
