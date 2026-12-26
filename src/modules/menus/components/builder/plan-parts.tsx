@@ -10,6 +10,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { DatePicker } from "@/components/ui/date-picker";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Field } from "@/components/ui/field";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { SearchInput } from "@/components/ui/search-input";
 import { Textarea } from "@/components/ui/textarea";
 import type { LocalDate } from "@/core/dates";
@@ -60,6 +61,43 @@ export function EventFields() {
         </Field>
       ) : null}
     </>
+  );
+}
+
+/** The look of the decoration (PKG-05): each theme by its name and its colours. It changes no price. */
+export function ThemePicker() {
+  const t = useTranslations("builder.theme");
+  const locale = useLocale() as "en" | "bn";
+  const { draft, edit, setup } = useBuilder();
+  const { themes } = setup.choices!;
+  if (themes.length === 0) return null;
+  const tile =
+    "flex min-h-14 cursor-pointer items-center gap-3 rounded-crisp border border-line-strong px-4 py-3 hover:border-forest has-data-[state=checked]:border-forest has-data-[state=checked]:bg-ivory-deep";
+  return (
+    <PlanCard id="plan-theme" title={t("title")} help={t("help")}>
+      <RadioGroup
+        aria-labelledby="plan-theme"
+        value={draft.themeId || "none"}
+        onValueChange={(id) => edit(() => ({ themeId: id === "none" ? "" : id }))}
+        className="sm:grid-cols-2"
+      >
+        {themes.map((theme) => (
+          <label key={theme.id} className={tile}>
+            <RadioGroupItem value={theme.id} />
+            <span className="min-w-0 flex-1 font-medium">{theme.name[locale]}</span>
+            <span className="flex h-6 w-20 shrink-0 overflow-hidden rounded-crisp border border-line" aria-hidden="true">
+              {theme.palette.map((hex) => (
+                <span key={hex} className="flex-1" style={{ backgroundColor: hex }} />
+              ))}
+            </span>
+          </label>
+        ))}
+        <label className={tile}>
+          <RadioGroupItem value="none" />
+          <span className="font-medium">{t("none")}</span>
+        </label>
+      </RadioGroup>
+    </PlanCard>
   );
 }
 

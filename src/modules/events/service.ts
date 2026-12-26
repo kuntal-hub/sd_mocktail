@@ -10,6 +10,7 @@ import { baseOf, copyOf, pricedParts } from "@/modules/packages/copy";
 import { Package } from "@/modules/packages/model";
 import { findPremium } from "@/modules/food/queries";
 import { ServiceZone } from "@/modules/pricing/model";
+import { Theme } from "@/modules/themes/model";
 import type { EventKind } from "./constants";
 import { EventPlan, type EventPlanDoc, type OwnPackage } from "./model";
 import { planFields, planOf } from "./plan";
@@ -22,16 +23,17 @@ const ownDraft = (customer: Customer, kind: EventKind | null, filter: object) =>
     scopeFilter<EventPlanDoc>(customer, { ...filter, customerId: customer.customerId, status: "draft", ...(kind ? { kind } : {}) }),
   ).lean<EventPlanDoc>();
 
-/** Everything named must be of this business. Services that can no longer be booked may stay; the price says so. */
+/** Everything named must be of this business. What can no longer be chosen may stay in a plan; for services the price says so. */
 async function checkPlan(ctx: BusinessContext, draft: PlanDraft): Promise<void> {
   await checkDishes(ctx, draft.sections);
   const services = draft.services.map((s) => s.serviceId);
-  const [known, eventType, zone] = await Promise.all([
+  const [known, eventType, zone, theme] = await Promise.all([
     scoped(Service, ctx, { includeArchived: true }).countDocuments({ _id: { $in: services } }),
     draft.eventTypeId ? scoped(EventType, ctx, { includeArchived: true }).findById(draft.eventTypeId) : true,
     draft.zoneId ? scoped(ServiceZone, ctx, { includeArchived: true }).findById(draft.zoneId) : true,
+    draft.themeId ? scoped(Theme, ctx, { includeArchived: true }).findById(draft.themeId) : true,
   ]);
-  if (known !== services.length || !eventType || !zone) throw new AppError("VALIDATION");
+  if (known !== services.length || !eventType || !zone || !theme) throw new AppError("VALIDATION");
 }
 
 /** Catering on its own (PKG-02, BKG): type, guests, menu and extras; no other service comes with it. */

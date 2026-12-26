@@ -311,11 +311,16 @@ for (const [appLocale, viewport] of [["en", { width: 1440, height: 900 }], ["bn"
       await total(page, "₹2,27,500");
       await services.getByRole("button", { name: stage }).click();
 
+      const theme = page.getByRole("radiogroup", { name: t.theme.title }).getByRole("radio").first();
+      await theme.check();
+      await shot(page, test.info(), "builder-package-theme");
+
       await page.getByRole("button", { name: t.save.save, exact: true }).filter({ visible: true }).click();
       await expect(b.status).toHaveText(t.save.saved);
       await expect(page).toHaveURL(/\/build\/package\/draft\/[a-f0-9]{24}$/);
       await page.reload();
       await expect(b.rows).toHaveCount(14);
+      await expect(theme).toBeChecked();
       await total(page, "₹2,17,500");
 
       // The package itself is as before (PKG-06).

@@ -46,6 +46,20 @@ async function cachedThemes(businessId: string): Promise<PublicTheme[]> {
   return (await scoped(Theme, ctx).find({ active: true }).sort({ order: 1 })).map(toPublic);
 }
 
+/** Themes to choose from in a plan. The one chosen earlier stays in the list when it is no longer shown (PKG-05). */
+export interface ThemeChoice {
+  id: string;
+  name: L10n;
+  palette: string[];
+}
+export async function listThemeChoices(ctx: BusinessContext, chosenId: string): Promise<ThemeChoice[]> {
+  const choice = ({ id, name, palette }: PublicTheme): ThemeChoice => ({ id, name, palette: palette.map((c) => c.hex) });
+  const choices = (await listPublicThemes(ctx)).map(choice);
+  if (!chosenId || choices.some((c) => c.id === chosenId)) return choices;
+  const row = await scoped(Theme, ctx, { includeArchived: true }).findById(chosenId);
+  return row ? [...choices, choice(toPublic(row))] : choices;
+}
+
 export interface ThemeRow {
   id: string;
   name: string;

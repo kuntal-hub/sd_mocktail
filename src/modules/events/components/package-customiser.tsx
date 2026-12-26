@@ -13,7 +13,7 @@ import { BuilderProvider, type BuilderSetup, type DraftLocks, useBuilder } from 
 import { BuilderBar, BuilderColumns, BuilderFacts, BuilderLoading, BuilderPage } from "@/modules/menus/components/builder/builder-frame";
 import { MenuEditor, UndoLine } from "@/modules/menus/components/builder/menu-editor";
 import { MenuPreview } from "@/modules/menus/components/builder/menu-preview";
-import { EventFields, ExtrasEditor, NotesField, ServicesEditor, useServiceName } from "@/modules/menus/components/builder/plan-parts";
+import { EventFields, ExtrasEditor, NotesField, ServicesEditor, ThemePicker, useServiceName } from "@/modules/menus/components/builder/plan-parts";
 import { PricePanel } from "@/modules/menus/components/builder/price-panel";
 import { Actions, Notice, Notices } from "@/modules/menus/components/builder/save-control";
 import { fitDraft, type PackageCopy, packageToPrice } from "@/modules/packages/base";
@@ -95,6 +95,7 @@ function Screen({ copy, packageName, suggested, news, back }: Omit<Props, "setup
             </div>
             <ServicesEditor required={copy.base.services.filter((s) => s.required).map((s) => s.serviceId)} suggested={suggested} />
             <ExtrasEditor />
+            {copy.rules.decorationTheme ? <ThemePicker /> : null}
             <NotesField />
           </>
         )}

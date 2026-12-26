@@ -15,6 +15,9 @@ import { Package } from "@/modules/packages/model";
 import { getPackageToCustomise, getPublicPackage, listPublicPackages } from "@/modules/packages/queries";
 import { type PackageForm, packageInput } from "@/modules/packages/schema";
 import { duplicatePackage, savePackage, seedPackages, setPackageStatus } from "@/modules/packages/service";
+import { Theme } from "@/modules/themes/model";
+import { listThemeChoices } from "@/modules/themes/queries";
+import { ensureThemes } from "@/modules/themes/service";
 import { draftMenu, formSections, newCustomer, offerPackage, plainDishes, saveInput, setTestRates } from "../setup/packages";
 import { fillCells, lastAudit, rule, serviceId, servicePrice, setupCatalogue, type TestOwner } from "../setup/pricing";
 
@@ -165,6 +168,31 @@ describe("what a package does not let you change is refused by the server (PKG-0
     expect(await code(savePackageDraft(me, open, saveInput(await own(open, { services: more }))))).toBe("ok");
     const fixed = await example({ nameEn: "Fixed", services, parts: { ...parts, services: false } });
     expect(await code(savePackageDraft(me, fixed, saveInput(await own(fixed, { services: more }))))).toBe("VALIDATION");
+  });
+});
+
+describe("the theme of the decoration (PKG-05)", () => {
+  it("is kept with the plan, changes no price, and must be one of ours", async () => {
+    await ensureThemes(owner);
+    const [first, second] = await listThemeChoices(owner, "");
+    const id = await example();
+    const saved = await savePackageDraft(me, id, saveInput(await own(id, { themeId: first!.id })));
+    expect(saved.price?.totalPaise).toBe(13_500_000);
+    expect((await getPackageDraft(me, saved.id))?.record.draft.themeId).toBe(first!.id);
+    expect(await code(savePackageDraft(me, id, saveInput(await own(id, { themeId: "a".repeat(24) }))))).toBe("VALIDATION");
+
+    // A theme the owner hides stays with the plans that have it, and is offered to nobody else.
+    await Theme.updateOne({ _id: first!.id }, { $set: { active: false } });
+    try {
+      const ids = async (chosen: string) => (await listThemeChoices(owner, chosen)).map((c) => c.id);
+      expect(await ids("")).not.toContain(first!.id);
+      expect(await ids(second!.id)).not.toContain(first!.id);
+      expect(await ids(first!.id)).toContain(first!.id);
+      const again = await own(id, { themeId: first!.id, guests: 310 });
+      expect(await code(savePackageDraft(me, id, saveInput(again, { id: saved.id, version: saved.version })))).toBe("ok");
+    } finally {
+      await Theme.updateOne({ _id: first!.id }, { $set: { active: true } });
+    }
   });
 });
 

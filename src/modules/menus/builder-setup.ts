@@ -5,6 +5,7 @@ import { listEventTypes, listPublicServices, listServiceReplacements } from "@/m
 import type { Text2 } from "@/modules/catalog/dto";
 import { listGoneDishes, listPublicDishes } from "@/modules/food/queries";
 import { getPublicPricingConfig, listPublicZones } from "@/modules/pricing/queries";
+import { listThemeChoices, type ThemeChoice } from "@/modules/themes/queries";
 import { type DraftRecord, emptyDraft } from "./draft";
 import { menuDishIds } from "./edit";
 import { usualType } from "./plate-price";
@@ -20,14 +21,17 @@ export interface PlanChoices {
   services: (Named & { category: Text2 })[];
   /** Services in the draft that can no longer be booked, for their names */
   goneServices: Named[];
+  /** Looks for the decoration, for packages that leave it open */
+  themes: ThemeChoice[];
 }
 
 export async function planChoices(ctx: BusinessContext, record: DraftRecord | null): Promise<PlanChoices> {
-  const [eventTypes, zones, services, gone] = await Promise.all([
+  const [eventTypes, zones, services, gone, themes] = await Promise.all([
     listEventTypes(ctx),
     listPublicZones(ctx),
     listPublicServices(ctx),
     listServiceReplacements(ctx, record?.draft.services.map((s) => s.serviceId) ?? []),
+    listThemeChoices(ctx, record?.draft.themeId ?? ""),
   ]);
   const named = ({ id, name }: Named): Named => ({ id, name });
   return {
@@ -35,6 +39,7 @@ export async function planChoices(ctx: BusinessContext, record: DraftRecord | nu
     zones: zones.map(named),
     services: services.map((s) => ({ id: s.id, name: s.name, category: s.category.name })),
     goneServices: gone.map(named),
+    themes,
   };
 }
 

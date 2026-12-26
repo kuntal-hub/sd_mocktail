@@ -51,6 +51,11 @@
     "standard": "Standard",
     "unavailable": "No longer available. Remove it to go on."
   },
+  "theme": {
+    "title": "Theme of the decoration",
+    "help": "A starting point for colours and flowers. It does not change the price here.",
+    "none": "Not decided yet"
+  },
   "notes": {
     "title": "Special requirements",
     "label": "Anything we should know?",
