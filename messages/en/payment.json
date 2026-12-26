@@ -83,6 +83,21 @@
     "tooMany": "Five payments are already waiting for our check. Please wait until we have looked at them.",
     "reference": "Enter the reference number from your UPI app. It has at least 6 digits or letters."
   },
+  "vendor": {
+    "title": "Payments",
+    "lead": "What we agreed for your work, and what you have received.",
+    "agreed": "Agreed",
+    "paid": "Received",
+    "due": "Still to come",
+    "back": "To give back",
+    "work": "Your work",
+    "empty": "No payments yet",
+    "emptyBody": "Once we approve your price for an event, you will see here what we owe you and what we have paid.",
+    "cancelled": "Cancelled",
+    "none": "Nothing paid yet.",
+    "returned": "Given back by you",
+    "open": "Open this work"
+  },
   "receipt": {
     "title": "Receipt",
     "print": "Print or save as PDF",

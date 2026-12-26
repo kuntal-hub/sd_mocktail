@@ -29,3 +29,10 @@ export const MAX_WAITING_PER_BOOKING = 5;
 
 export const PAYMENT_VIEWS = ["check", "all", "vendors"] as const;
 export type PaymentView = (typeof PAYMENT_VIEWS)[number];
+
+type State = { type: "payment" | "refund"; status: PaymentStatus };
+/** Sent in by a customer and not checked yet. */
+export const isWaiting = (p: State) => p.type === "payment" && p.status === "awaiting_verification";
+/** Rejected and void rows stay readable but count nowhere. */
+export const isOff = (p: Pick<State, "status">) => p.status === "void" || p.status === "rejected";
+export const paymentName = (p: { kind: PaymentKind | null; refundKind: RefundKind | null }) => (p.refundKind ? REFUND_KIND_LABELS[p.refundKind] : PAYMENT_KIND_LABELS[p.kind ?? "partial"]);

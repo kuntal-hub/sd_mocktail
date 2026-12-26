@@ -103,7 +103,7 @@ export function NextStep({ booking, advanceLeftPaise, missing }: { booking: Case
     case "COMPLETED":
       return <p>The event is over. Record payments that are still missing below.</p>;
     case "REFUND_PENDING":
-      return <p>Money is owed to the customer.</p>;
+      return <p>Money is owed to the customer. Send it back, then record the refund below; the booking is finished with it.</p>;
     case "CANCELLED":
       return <p>This booking is cancelled. Nothing is owed to the customer.</p>;
     case "REFUNDED":

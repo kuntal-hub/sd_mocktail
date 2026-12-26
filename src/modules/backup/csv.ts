@@ -4,10 +4,14 @@ import { formatBp } from "@/core/money";
 import { PAYMENT_METHOD_LABELS } from "@/core/payment-methods";
 import { type CsvColumn, csvRupees, toCsv } from "@/lib/csv";
 import type { BusinessContext } from "@/lib/db/scoped";
+import { allCommissions } from "@/modules/commissions/queries";
 import { allCustomers } from "@/modules/customers/queries";
 import { allExpenses } from "@/modules/expenses/queries";
 import { expenseCategoryParam } from "@/modules/expenses/schema";
 import { allLedgerEntries, listAgreements, listPartners } from "@/modules/partnership/queries";
+import { paymentName } from "@/modules/payments/constants";
+import { allPayments } from "@/modules/payments/queries";
+import { allVendorPayments } from "@/modules/vendorPayments/queries";
 import { allVendors } from "@/modules/vendors/queries";
 import { CSV_EXPORTS, type CsvExport } from "./exports";
 
@@ -22,6 +26,8 @@ type Address = Awaited<ReturnType<typeof allCustomers>>[number]["addresses"][num
 const oneLine = (a: Address) => [a.line1, a.line2, a.area, a.city, a.pin].filter(Boolean).join(", ");
 
 const once = (names: string[]) => [...new Set(names)].join(", ");
+
+const periodOf = (params: URLSearchParams) => choosePeriod(Object.fromEntries(params), toLocalDate()).period;
 
 /** One entry for every name in exports.ts. A new module adds its line in both files. */
 const BUILDERS: Record<CsvExport, (ctx: BusinessContext, params: URLSearchParams) => Promise<string>> = {
@@ -51,7 +57,7 @@ const BUILDERS: Record<CsvExport, (ctx: BusinessContext, params: URLSearchParams
   expenses: table(
     (ctx, params) =>
       allExpenses(ctx, {
-        ...choosePeriod(Object.fromEntries(params), toLocalDate()).period,
+        ...periodOf(params),
         category: expenseCategoryParam.parse(params.get("category")),
       }),
     [
@@ -71,6 +77,48 @@ const BUILDERS: Record<CsvExport, (ctx: BusinessContext, params: URLSearchParams
       { header: "Void reason", value: (r) => r.voidReason },
     ],
   ),
+  payments: table((ctx, params) => allPayments(ctx, periodOf(params)), [
+    { header: "Date", value: (r) => r.date },
+    { header: "Customer", value: (r) => r.customer },
+    { header: "Booking", value: (r) => r.bookingNumber },
+    { header: "Receipt", value: (r) => r.receiptNumber },
+    { header: "For", value: paymentName },
+    { header: "Payment", value: (r) => (r.type === "payment" ? csvRupees(r.amountPaise) : null) },
+    { header: "Refund", value: (r) => (r.type === "refund" ? csvRupees(r.amountPaise) : null) },
+    { header: "How", value: (r) => PAYMENT_METHOD_LABELS[r.method] },
+    { header: "Reference", value: (r) => r.reference },
+    { header: "Status", value: (r) => (r.type === "refund" && r.status === "awaiting_verification" ? "taken off the price" : r.status.replaceAll("_", " ")) },
+    { header: "Notes", value: (r) => r.notes },
+    { header: "Reason", value: (r) => r.voidReason ?? r.reason },
+  ]),
+  "vendor-payments": table((ctx, params) => allVendorPayments(ctx, periodOf(params)), [
+    { header: "Number", value: (r) => r.number },
+    { header: "Date", value: (r) => r.date },
+    { header: "Vendor", value: (r) => r.vendorName },
+    { header: "Booking", value: (r) => r.bookingNumber },
+    { header: "Paid", value: (r) => (r.type === "payment" ? csvRupees(r.amountPaise) : null) },
+    { header: "Given back", value: (r) => (r.type === "return" ? csvRupees(r.amountPaise) : null) },
+    { header: "How", value: (r) => PAYMENT_METHOD_LABELS[r.method] },
+    { header: "Reference", value: (r) => r.reference },
+    { header: "Notes", value: (r) => r.notes },
+    { header: "Void", value: (r) => r.status === "void" },
+    { header: "Void reason", value: (r) => r.voidReason },
+  ]),
+  commissions: table(allCommissions, [
+    { header: "Booking", value: (r) => r.bookingNumber },
+    { header: "Who", value: (r) => r.party },
+    { header: "You pay", value: (r) => (r.direction === "payable" ? csvRupees(r.amountPaise) : null) },
+    { header: "You receive", value: (r) => (r.direction === "receivable" ? csvRupees(r.amountPaise) : null) },
+    { header: "Rate", value: (r) => (r.rateBp === null ? null : formatBp(r.rateBp)) },
+    { header: "Of", value: (r) => (r.basePaise === null ? null : csvRupees(r.basePaise)) },
+    { header: "Due by", value: (r) => r.dueDate },
+    { header: "Status", value: (r) => r.status },
+    { header: "Date of payment", value: (r) => r.paidOn },
+    { header: "How", value: (r) => (r.method ? PAYMENT_METHOD_LABELS[r.method] : null) },
+    { header: "Reference", value: (r) => r.reference },
+    { header: "Notes", value: (r) => r.notes },
+    { header: "Void reason", value: (r) => r.voidReason },
+  ]),
   partners: table(listPartners, [
     { header: "Name", value: (r) => r.name },
     { header: "Partner since", value: (r) => r.joinedOn },

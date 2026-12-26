@@ -12,10 +12,13 @@ import type { BusinessContext } from "@/lib/db/scoped";
 import { CSV_EXPORTS } from "@/modules/backup/exports";
 import * as expenseActions from "@/modules/expenses/actions";
 import { Expense } from "@/modules/expenses/model";
+import * as commissionActions from "@/modules/commissions/actions";
 import { startUploadAction } from "@/modules/media/actions";
 import { MediaAsset } from "@/modules/media/model";
 import * as partnerActions from "@/modules/partnership/actions";
 import { Partner, PartnerLedgerEntry, PartnerShareAgreement } from "@/modules/partnership/model";
+import * as paymentActions from "@/modules/payments/actions";
+import * as vendorPaymentActions from "@/modules/vendorPayments/actions";
 import { AuditLog } from "@/modules/system/model";
 import { createOwner } from "@/modules/users/service";
 import { clearAccounts, headersFor, registerCustomer, registerVendor, setupBusiness, setVendorStatus } from "../setup/auth";
@@ -63,9 +66,27 @@ const INPUT: Record<string, unknown[]> = {
   addLedgerEntryAction: [newRequestKey(), { partnerId: id, type: "contribution", amount: 1, ...money }],
   settlePartnerAction: [{ partnerId: id, balancePaise: 1, ...money }],
   voidLedgerEntryAction: [{ id, reason: "x" }],
+  recordPaymentAction: [
+    newRequestKey(),
+    { bookingId: id, kind: "advance", amount: 1, paidOn: today, method: "cash", reference: "", notes: "", sameReferenceOk: false, overpaymentOk: false },
+  ],
+  verifyPaymentAction: [{ id, version: 0, sameReferenceOk: true, overpaymentOk: true }],
+  rejectPaymentAction: [{ id, version: 0, reason: "x" }],
+  recordRefundAction: [newRequestKey(), { bookingId: id, kind: "overpayment", paid: true, amount: 1, paidOn: today, method: "cash", reference: "", reason: "x" }],
+  voidPaymentAction: [{ id, reason: "x" }],
+  recordVendorPaymentAction: [
+    newRequestKey(),
+    { assignmentId: id, type: "payment", kind: "advance", amount: 1, paidOn: today, method: "cash", reference: "", notes: "", overAgreedOk: false },
+  ],
+  settleVendorAction: [{ assignmentId: id, version: 0, amount: 0 }],
+  voidVendorPaymentAction: [{ id, reason: "x" }],
+  addCommissionAction: [newRequestKey(), { basis: "fixed", bookingId: id, direction: "payable", vendorId: "", partyName: "x", dueDate: "", notes: "", amount: 1, rate: "", base: "" }],
+  markCommissionPaidAction: [{ id, version: 0, paidOn: today, method: "cash", reference: "" }],
+  voidCommissionAction: [{ id, reason: "x" }],
 };
 type Action = (...input: unknown[]) => Promise<{ ok: boolean; error?: { code: string } }>;
-const ACTIONS = Object.entries({ ...expenseActions, ...partnerActions }) as unknown as [string, Action][];
+const { submitPaymentAction, ...ownerPayments } = paymentActions;
+const ACTIONS = Object.entries({ ...expenseActions, ...partnerActions, ...ownerPayments, ...vendorPaymentActions, ...commissionActions }) as unknown as [string, Action][];
 
 let ctx: BusinessContext;
 beforeAll(async () => {
@@ -106,6 +127,11 @@ describe.each(Object.entries(PEOPLE))("%s", (who, signIn) => {
     }
     expect(await Expense.countDocuments()).toBe(0);
     expect(await Partner.countDocuments()).toBe(0);
+  });
+
+  it("can say \"I have paid\" only as a customer, and only for their own booking", async () => {
+    const input = { bookingId: id, amount: 1, paidOn: today, reference: "UTR123456", proofAssetId: "" };
+    expect(await submitPaymentAction(newRequestKey(), input)).toMatchObject({ ok: false, error: { code } });
   });
 
   it("gets no export and no backup", async () => {

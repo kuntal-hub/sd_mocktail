@@ -53,6 +53,7 @@ const ITEMS: Record<"account" | "vendor", PanelItem[]> = {
     { href: "/vendor", key: "home", icon: HomeIcon },
     { href: "/vendor/assignments", key: "assignments", icon: ClipboardListIcon },
     { href: "/vendor/calendar", key: "calendar", icon: CalendarDaysIcon },
+    { href: "/vendor/payments", key: "payments", icon: WalletIcon },
     { href: "/vendor/services", key: "services", icon: IndianRupeeIcon },
     { href: "/vendor/portfolio", key: "portfolio", icon: ImagesIcon },
     { href: "/vendor/areas", key: "areas", icon: MapPinIcon },

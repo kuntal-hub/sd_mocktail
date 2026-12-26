@@ -14,6 +14,8 @@ export const DEFINITIONS = {
     text: "Agreed price minus price reductions, minus what was received, plus what was refunded. For a cancelled booking the cancellation charge takes the place of the agreed price. Below zero means you owe the customer.",
   },
   vendorDue: { label: "Vendor due", text: "Agreed vendor cost minus what you have paid the vendor." },
+  commissionsPayable: { label: "Commissions to pay", text: "Commissions you have promised and not paid yet. They already count in the profit of their booking." },
+  commissionsReceivable: { label: "Commissions to receive", text: "Commissions others owe you and have not paid yet. They already count in the profit of their booking." },
   revenue: {
     label: "Revenue",
     text: "Agreed price without tax, minus price reductions. For a cancelled booking, only the cancellation charge you kept.",

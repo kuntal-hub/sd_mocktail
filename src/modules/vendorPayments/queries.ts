@@ -124,6 +124,51 @@ export async function listBookingVendorAccounts(owner: BusinessContext, booking:
   });
 }
 
+/** One vendor on one booking with money still open, either way. */
+export interface OpenVendorAccount {
+  assignmentId: string;
+  vendorId: string;
+  vendorName: string;
+  bookingId: string;
+  bookingNumber: string;
+  eventDate: string | null;
+  costPaise: number;
+  paidPaise: number;
+  duePaise: number;
+}
+
+/** Every vendor who still gets money, or has to give some back; the earliest event first. */
+export async function openVendorAccounts(owner: BusinessContext): Promise<OpenVendorAccount[]> {
+  await connectDb();
+  const work = (await scoped(VendorAssignment, owner).find({ agreedCostPaise: { $ne: null } }).sort({ eventDate: 1, _id: 1 })) as VendorAssignmentDoc[];
+  const [payments, bookings, vendors] = await Promise.all([
+    scoped(VendorPayment, owner).find({ status: "recorded" }),
+    scoped(Booking, owner).find({ _id: { $in: work.map((w) => w.bookingId) } }),
+    scoped(Vendor, owner, { includeArchived: true }).find({ _id: { $in: work.map((w) => w.vendorId) } }),
+  ]);
+  const paidFor = new Map<string, VendorPaymentDoc[]>();
+  for (const p of payments as VendorPaymentDoc[]) paidFor.set(p.assignmentId.toHexString(), [...(paidFor.get(p.assignmentId.toHexString()) ?? []), p]);
+  const bookingOf = new Map((bookings as BookingDoc[]).map((b) => [b._id.toHexString(), b]));
+  const names = new Map(vendors.map((v) => [v._id.toHexString(), v.businessName]));
+  return work.flatMap((w) => {
+    const booking = bookingOf.get(w.bookingId.toHexString());
+    if (!booking) return [];
+    const account = accountOf(w, paidFor.get(w._id.toHexString()) ?? [], isCancelled(booking.status));
+    if (account.duePaise === 0) return [];
+    return [
+      {
+        assignmentId: w._id.toHexString(),
+        vendorId: w.vendorId.toHexString(),
+        vendorName: names.get(w.vendorId.toHexString()) ?? "",
+        bookingId: booking._id.toHexString(),
+        bookingNumber: booking.bookingNumber ?? booking.enquiryNumber,
+        eventDate: w.eventDate ?? null,
+        ...account,
+      },
+    ];
+  });
+}
+
 export interface VendorPaymentListRow extends OwnerVendorPaymentRow {
   bookingId: string;
   bookingNumber: string;
