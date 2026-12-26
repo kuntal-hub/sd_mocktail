@@ -215,7 +215,7 @@
   /* The two words that lead to the Bengali site use the visitor's own Bengali font: they are not worth
      a font file on every English page. A device without one still gets ours (3.13). */
   html[lang="en"] a[hreflang="bn"] {
-    font-family: "Anek device 1", "Anek device 2", "Noto Sans Bengali", "Kohinoor Bangla", "Bangla Sangam MN", var(--font-anek), sans-serif;
+    font-family: "Noto Sans Bengali", "Kohinoor Bangla", "Bangla Sangam MN", "Nirmala UI", var(--font-anek), sans-serif;
   }
 
   body {

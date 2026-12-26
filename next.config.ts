@@ -58,7 +58,7 @@ const nextConfig: NextConfig = {
     // Two root layouts ([locale] and admin) need one 404 for unmatched URLs (D-077).
     globalNotFound: true,
     // Fewer, larger script files: each file costs a phone a request of its own (D-244).
-    turbopackChunking: { minChunkSize: 50_000, requestCost: 160_000 },
+    turbopackChunking: { minChunkSize: 60_000, requestCost: 400_000, firstPageLoadPriority: 0.8 },
   },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
