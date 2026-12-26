@@ -286,6 +286,12 @@ Keyed blocks for owner-edited text.
 - `status: "requested" | "approved" | "proposed" | "declined" | "completed" | "cancelled"`, `proposedSlot { date, time }`, `decisionNote`, `paymentId?`, `reminderKey?`
 - Indexes: `{ businessId, status, preferredDate }`; `{ businessId, customerId, createdAt }`
 
+### As built (2026-12-26, D-190 to D-207); where it differs from the lists above, this is right
+- `packages`: as DATA-MODEL §4, with `addOnIds`, without `costWarning` and without separate limits for customising. New media purpose `package`.
+- `savedMenus`: `draftKey`, `editorId`, `clientRev`, `lastPrice` (what the server calculated at the last save).
+- `events` (drafts only so far): `kind` (`package`, `catering`), the plan's fields, `package: { id, copy, keptRevision }`, the same draft fields.
+  Phase 6 adds the rest of the event.
+
 ---
 
 ## 6. Sales and workflow

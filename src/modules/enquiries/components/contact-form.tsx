@@ -3,14 +3,13 @@
 import { useLocale, useTranslations } from "next-intl";
 import { Controller } from "react-hook-form";
 import { FormMessage } from "@/components/forms/form-message";
-import { useActionForm } from "@/components/forms/use-action-form";
+import { useLateActionForm } from "@/components/forms/use-late-action-form";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { Input, Textarea } from "@/components/ui/input";
 import { PhoneInput } from "@/components/ui/phone-input";
 import type { Locale } from "@/lib/i18n/routing";
 import { submitContactMessageAction } from "../actions";
-import { contactForm } from "../schema";
 import { HiddenField, NO_CHECKS, useBotChecks } from "./bot-checks";
 import { DonePanel } from "./done-panel";
 import { PrivacyLine } from "./privacy-line";
@@ -18,8 +17,8 @@ import { PrivacyLine } from "./privacy-line";
 export function ContactForm() {
   const t = useTranslations("enquiry.contact");
   const locale = useLocale() as Locale;
-  const { form, submit, formError, errorFor, saved, busy } = useActionForm({
-    schema: contactForm,
+  const { form, submit, formError, errorFor, saved, busy } = useLateActionForm({
+    loadSchema: () => import("../schema").then((m) => m.contactForm),
     defaultValues: { name: "", phone: "", email: "", message: "", locale, ...NO_CHECKS },
     action: submitContactMessageAction,
     onSuccess: () => {

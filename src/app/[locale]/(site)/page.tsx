@@ -95,6 +95,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
                 width={960}
                 height={1200}
                 decoding="async"
+                fetchPriority="high"
                 className="size-full object-contain"
               />
             </picture>
