@@ -2,6 +2,7 @@ import { Types } from "mongoose";
 import { toLocalDate } from "@/core/dates";
 import { AppError, conflict, notFound } from "@/core/errors";
 import { bookingFigures, type BookingMoney, isCancelled, owedToCustomer, received } from "@/core/finance";
+import { reopenReward } from "@/modules/referrals/service";
 import { formatINR } from "@/core/money";
 import { type BusinessContext, scoped } from "@/lib/db/scoped";
 import { withTransaction } from "@/lib/db/transaction";
@@ -246,56 +247,63 @@ export async function recordRefund(owner: Owner, key: string, input: RefundInput
   await withTransaction(async () => {
     emails.length = 0;
     return runIdempotent(owner, { scope: "refund", key, userId: owner.userId }, async () => {
-      const booking = await loadCase(owner, input.bookingId);
-      const cancelled = isCancelled(booking.status);
-      if (!hasPrice(booking) || (input.kind === "cancellation") !== cancelled) throw new AppError("ILLEGAL_TRANSITION");
-      const before = bookingFigures(await loadBookingMoney(owner, booking));
-      const isReduction = input.kind === "price_reduction";
-      const paid = !isReduction || input.paid;
-      const heldPaise = before.receivedPaise - before.refundedPaise;
-      if (isReduction && input.amount > before.agreedPaise - before.priceReductionPaise) throw asked("amount", "money.errors.moreThanPrice");
-      if (paid && input.amount > heldPaise) throw asked("amount", "money.errors.moreThanReceived");
-      if (!isReduction && input.amount > owedToCustomer(before)) throw asked("amount", "money.errors.moreThanOwed");
-      const reason = cleanText(input.reason, { multiline: true, maxLength: 500 });
-      const [refund] = await Payment.create([
-        {
-          businessId: owner.businessId,
-          createdBy: owner.userId,
-          bookingId: booking._id,
-          customerId: booking.customerId,
-          type: "refund",
-          refundKind: input.kind,
-          amountPaise: input.amount,
-          date: input.paidOn,
-          method: input.method,
-          ...upiOrOther(input.method, paid ? cleanText(input.reference) || null : null),
-          // A reduction that is granted but not paid out lowers the price; no money has moved.
-          status: paid ? "verified" : "awaiting_verification",
-          reason,
-          submittedBy: "owner",
-          verifiedBy: paid ? owner.userId : null,
-          verifiedAt: paid ? new Date() : null,
-        },
-      ]);
-      if (!refund) throw new Error("refund was not created");
-      await audit(owner, "payment", paid ? "refund.paid" : "refund.granted", refund._id, {
-        booking: booking.bookingNumber,
-        kind: input.kind,
-        amountPaise: input.amount,
-        date: input.paidOn,
-        reason,
-      });
-      emails.push(...(await tellCustomer(owner, booking, paid ? "refundSent" : "priceReduced", { amount: formatINR(input.amount) }, "/payments")));
-      const owedPaise = owedToCustomer(bookingFigures(await loadBookingMoney(owner, booking)));
-      if (booking.status === "REFUND_PENDING" && owedPaise === 0) {
-        await moveCase(owner, booking, "REFUNDED", { actor: { role: "owner", userId: owner.userId }, facts: { owedToCustomerPaise: owedPaise } });
-      } else {
-        await changeCase(owner, booking, {});
-      }
-      return refund._id.toHexString();
+      const refund = await writeRefund(owner, input);
+      emails.push(...refund.emails);
+      return refund.id;
     });
   });
   await sendQueuedEmails(owner, emails);
+}
+
+/** Call inside a transaction and send the emails after it. A referral reward comes in here too (ADM-05). */
+export async function writeRefund(owner: Owner, input: RefundInput): Promise<{ id: string; emails: Types.ObjectId[] }> {
+  const booking = await loadCase(owner, input.bookingId);
+  const cancelled = isCancelled(booking.status);
+  if (!hasPrice(booking) || (input.kind === "cancellation") !== cancelled) throw new AppError("ILLEGAL_TRANSITION");
+  const before = bookingFigures(await loadBookingMoney(owner, booking));
+  const isReduction = input.kind === "price_reduction";
+  const paid = !isReduction || input.paid;
+  const heldPaise = before.receivedPaise - before.refundedPaise;
+  if (isReduction && input.amount > before.agreedPaise - before.priceReductionPaise) throw asked("amount", "money.errors.moreThanPrice");
+  if (paid && input.amount > heldPaise) throw asked("amount", "money.errors.moreThanReceived");
+  if (!isReduction && input.amount > owedToCustomer(before)) throw asked("amount", "money.errors.moreThanOwed");
+  const reason = cleanText(input.reason, { multiline: true, maxLength: 500 });
+  const [refund] = await Payment.create([
+    {
+      businessId: owner.businessId,
+      createdBy: owner.userId,
+      bookingId: booking._id,
+      customerId: booking.customerId,
+      type: "refund",
+      refundKind: input.kind,
+      amountPaise: input.amount,
+      date: input.paidOn,
+      method: input.method,
+      ...upiOrOther(input.method, paid ? cleanText(input.reference) || null : null),
+      // A reduction that is granted but not paid out lowers the price; no money has moved.
+      status: paid ? "verified" : "awaiting_verification",
+      reason,
+      submittedBy: "owner",
+      verifiedBy: paid ? owner.userId : null,
+      verifiedAt: paid ? new Date() : null,
+    },
+  ]);
+  if (!refund) throw new Error("refund was not created");
+  await audit(owner, "payment", paid ? "refund.paid" : "refund.granted", refund._id, {
+    booking: booking.bookingNumber,
+    kind: input.kind,
+    amountPaise: input.amount,
+    date: input.paidOn,
+    reason,
+  });
+  const emails = await tellCustomer(owner, booking, paid ? "refundSent" : "priceReduced", { amount: formatINR(input.amount) }, "/payments");
+  const owedPaise = owedToCustomer(bookingFigures(await loadBookingMoney(owner, booking)));
+  if (booking.status === "REFUND_PENDING" && owedPaise === 0) {
+    await moveCase(owner, booking, "REFUNDED", { actor: { role: "owner", userId: owner.userId }, facts: { owedToCustomerPaise: owedPaise } });
+  } else {
+    await changeCase(owner, booking, {});
+  }
+  return { id: refund._id.toHexString(), emails };
 }
 
 /** A payment or refund entered by mistake stays visible, with the reason, and no longer counts (PAY-08). */
@@ -311,6 +319,7 @@ export async function voidPayment(owner: Owner, input: { id: string; reason: str
       { $set: { status: "void", voidReason: reason, voidedAt: new Date(), voidedBy: owner.userId }, $inc: { version: 1 } },
     );
     if (result.matchedCount === 0) throw new AppError("VALIDATION", { messageKey: "money.errors.alreadyVoid" });
+    if (before.type === "refund") await reopenReward(owner, { refundId: before._id });
     await audit(owner, "void", before.type === "refund" ? "refund.voided" : "payment.voided", before._id, {
       number: before.receiptNumber,
       amountPaise: before.amountPaise,

@@ -12,6 +12,7 @@ import { customerMoney, customerSide } from "./queries";
 export interface CustomerAccount {
   bookingId: string;
   number: string;
+  customerId: string;
   customer: string;
   /** E.164; empty for a customer whose details were deleted */
   phone: string;
@@ -50,6 +51,7 @@ export async function openCustomerAccounts(ctx: BusinessContext, today: LocalDat
       {
         bookingId: id,
         number: b.bookingNumber ?? b.enquiryNumber,
+        customerId: b.customerId.toHexString(),
         customer: customer?.name ?? "",
         phone: customer?.phone ?? "",
         locale: b.locale,

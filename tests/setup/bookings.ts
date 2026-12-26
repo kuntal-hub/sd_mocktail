@@ -22,6 +22,7 @@ import { Quotation, QuotationRevision } from "@/modules/quotations/model";
 import { getQuotation } from "@/modules/quotations/queries";
 import type { QuoteInput } from "@/modules/quotations/schema";
 import { answerQuotation, saveDraft, sendDraft, startDraft } from "@/modules/quotations/service";
+import { Referral } from "@/modules/referrals/model";
 import { VendorPayment } from "@/modules/vendorPayments/model";
 import { Vendor, VendorAvailability } from "@/modules/vendors/model";
 import { registerCustomer, registerVendor, setVendorStatus } from "./auth";
@@ -33,7 +34,7 @@ export const EVENT_DAY = addDays(toLocalDate(), 60);
 const MODELS = [
   Booking, StatusHistory, Enquiry, Quotation, QuotationRevision, BookingSnapshot, ChangeRequest, CalendarBlock,
   VendorAssignment, TrackerUpdate, VendorAvailability, Payment, ReminderKey,
-  VendorPayment, Commission, Expense,
+  VendorPayment, Commission, Expense, Referral,
 ];
 export async function clearBookings(): Promise<void> {
   await Promise.all(MODELS.map((m) => m.init()));

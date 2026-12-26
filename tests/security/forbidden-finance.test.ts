@@ -18,6 +18,7 @@ import { MediaAsset } from "@/modules/media/model";
 import * as partnerActions from "@/modules/partnership/actions";
 import { Partner, PartnerLedgerEntry, PartnerShareAgreement } from "@/modules/partnership/model";
 import * as paymentActions from "@/modules/payments/actions";
+import * as referralActions from "@/modules/referrals/actions";
 import * as vendorPaymentActions from "@/modules/vendorPayments/actions";
 import { AuditLog } from "@/modules/system/model";
 import { createOwner } from "@/modules/users/service";
@@ -69,6 +70,9 @@ const INPUT: Record<string, unknown[]> = {
   prepareDistributionAction: [{ from: "2026-01-01", to: "2026-01-31", amount: 1 }],
   confirmDistributionAction: [{ id, exceedsConfirmed: true }],
   voidDistributionAction: [{ id, reason: "x" }],
+  saveReferralSettingsAction: [{ enabled: true, rewardKind: "payout", reward: 1, version: 0 }],
+  approveRewardAction: [{ id, version: 0, bookingId: "" }],
+  rejectRewardAction: [{ id, version: 0, reason: "x" }],
   recordPaymentAction: [
     newRequestKey(),
     { bookingId: id, kind: "advance", amount: 1, paidOn: today, method: "cash", reference: "", notes: "", sameReferenceOk: false, overpaymentOk: false },
@@ -89,7 +93,8 @@ const INPUT: Record<string, unknown[]> = {
 };
 type Action = (...input: unknown[]) => Promise<{ ok: boolean; error?: { code: string } }>;
 const { submitPaymentAction, ...ownerPayments } = paymentActions;
-const ACTIONS = Object.entries({ ...expenseActions, ...partnerActions, ...ownerPayments, ...vendorPaymentActions, ...commissionActions }) as unknown as [string, Action][];
+const { giveCodeAction, enterCodeAction, ...ownerReferrals } = referralActions;
+const ACTIONS = Object.entries({ ...expenseActions, ...partnerActions, ...ownerPayments, ...vendorPaymentActions, ...commissionActions, ...ownerReferrals }) as unknown as [string, Action][];
 
 let ctx: BusinessContext;
 beforeAll(async () => {
@@ -135,6 +140,8 @@ describe.each(Object.entries(PEOPLE))("%s", (who, signIn) => {
   it("can say \"I have paid\" only as a customer, and only for their own booking", async () => {
     const input = { bookingId: id, amount: 1, paidOn: today, reference: "UTR123456", proofAssetId: "" };
     expect(await submitPaymentAction(newRequestKey(), input)).toMatchObject({ ok: false, error: { code } });
+    expect(await giveCodeAction(), "referrals are off").toMatchObject({ ok: false, error: { code } });
+    expect(await enterCodeAction({ code: "ABCDEF" })).toMatchObject({ ok: false, error: { code } });
   });
 
   it("gets no export and no backup", async () => {
@@ -214,7 +221,7 @@ it("no public, customer or vendor file uses the money modules (SEC-03)", () => {
     .filter((f) => /@\/modules\/(expenses|partnership|reports|backup|commissions)\/|components\/admin\/owner-messages/.test(readFileSync(f, "utf8")))
     .map((f) => path.relative(src, f).replaceAll("\\", "/"));
   // bookings/money.ts adds up what a booking leaves for the owner. Only the files below may use it.
-  const allowed = /^(app\/admin\/|app\/api\/export\/|app\/print\/report\/|modules\/(expenses|partnership|reports|backup|commissions)\/|modules\/bookings\/money\.ts$)/;
+  const allowed = /^(app\/admin\/|app\/api\/export\/|app\/print\/report\/|modules\/(expenses|partnership|reports|backup|commissions)\/|modules\/bookings\/money\.ts$|modules\/referrals\/rewards\.ts$)/;
   expect(using.length).toBeGreaterThan(5);
   expect(using.filter((f) => !allowed.test(f))).toEqual([]);
 

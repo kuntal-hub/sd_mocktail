@@ -138,10 +138,10 @@ describe("logo (LOGO-07)", () => {
 describe("settings and setup guide (ADM-03, ADM-06)", () => {
   it("saves the booking settings and refuses an outdated form", async () => {
     const form = await getBookingSettings(ctx);
-    expect(form).toMatchObject({ quotationValidityDays: "7", defaultAdvancePercent: "30", minNoticeDays: "3", maxEventsPerDay: "" });
-    const input = bookingSettings.parse({ ...form, defaultAdvancePercent: "40", maxEventsPerDay: "2" });
+    expect(form).toMatchObject({ quotationValidityDays: "7", defaultAdvancePercent: "30", balanceDueDays: "0", minNoticeDays: "3", maxEventsPerDay: "" });
+    const input = bookingSettings.parse({ ...form, defaultAdvancePercent: "40", balanceDueDays: "5", maxEventsPerDay: "2" });
     await saveBookingSettings(owner, input);
-    expect(await Settings.findOne({ businessId: ctx.businessId }).lean()).toMatchObject({ defaultAdvancePercentBp: 4000, maxEventsPerDay: 2 });
+    expect(await Settings.findOne({ businessId: ctx.businessId }).lean()).toMatchObject({ defaultAdvancePercentBp: 4000, balanceDueDays: 5, maxEventsPerDay: 2 });
     await expect(saveBookingSettings(owner, input)).rejects.toMatchObject({ code: "CONFLICT" });
   });
 

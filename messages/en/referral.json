@@ -1,0 +1,37 @@
+{
+  "title": "Invite friends",
+  "lead": {
+    "discount": "Tell a friend about us. When their event with us is over, your next booking costs {amount} less.",
+    "payout": "Tell a friend about us. When their event with us is over, you get {amount}."
+  },
+  "share": "Your code",
+  "getCode": "Get my code",
+  "yourCode": "Give this code to your friends",
+  "whatsapp": "Share on WhatsApp",
+  "copy": "Copy message",
+  "copied": "Message copied.",
+  "copyYourself": "Your browser did not let us copy. Press and hold the code to copy it.",
+  "opened": "Opened in WhatsApp. Choose there who gets it.",
+  "message": "For your next event, have a look at {business}: {url} My code is {code}. Open an account and enter it under “Invite friends”.",
+  "friends": "Friends who used your code",
+  "since": "Code used on {date}",
+  "state": {
+    "waiting": "Waiting for their event",
+    "checking": "Their event is over. We are checking your reward.",
+    "approved": "Reward approved",
+    "rejected": "No reward for this one"
+  },
+  "invited": "Did a friend tell you about us?",
+  "invitedLead": "Enter their code before your first booking. They get the reward; your price stays the same.",
+  "friendCode": "Your friend’s code",
+  "send": "Save code",
+  "entered": "Thank you. We have noted who told you about us.",
+  "reason": "Reward for inviting a friend",
+  "errors": {
+    "code": "A code has six letters and numbers. Please check it.",
+    "unknown": "We do not know this code. Please check it with your friend.",
+    "own": "This is your own code. It works only for friends.",
+    "onlyNew": "A code can only be entered before the first booking.",
+    "twice": "You have already entered a code."
+  }
+}

@@ -18,6 +18,7 @@ import { saveServicePrice } from "@/modules/catalog/service";
 import { Commission } from "@/modules/commissions/model";
 import { commissionForm } from "@/modules/commissions/schema";
 import { addCommission, markCommissionPaid, voidCommission } from "@/modules/commissions/service";
+import { Customer } from "@/modules/customers/model";
 import { expenseForm } from "@/modules/expenses/schema";
 import { addExpense } from "@/modules/expenses/service";
 import { Notification } from "@/modules/notifications/model";
@@ -27,6 +28,11 @@ import { getMyMoney, getReceipt, listBookingPayments } from "@/modules/payments/
 import { paidForm, refundForm } from "@/modules/payments/schema";
 import { paymentReminderText } from "@/modules/payments/reminder";
 import { recordRefund, rejectPayment, submitPayment, verifyPayment, voidPayment } from "@/modules/payments/service";
+import { Referral } from "@/modules/referrals/model";
+import { countRewardsToDecide, getMyReferrals, getReferralRules, getReferralSettings, listReferrals } from "@/modules/referrals/queries";
+import { approveReward, rejectReward, saveReferralSettings } from "@/modules/referrals/rewards";
+import { referralSettings } from "@/modules/referrals/schema";
+import { enterCode, giveCode } from "@/modules/referrals/service";
 import type { Report, ReportKey } from "@/modules/reports/kinds";
 import { netProfitFor } from "@/modules/reports/queries";
 import { buildReport, cashFlowFor, centralFigures, monthlyFigures } from "@/modules/reports/reports";
@@ -461,5 +467,94 @@ describe("reminders to pay (§17.4)", () => {
     const guest = await paymentReminderText(owner, { bookingId: booking, customer: { name: "Test", phone: "", registered: false }, asks: "advance", amountPaise: rs(50_000), dueOn: null, today });
     expect(guest.href).toBeNull();
     expect(guest.message).not.toContain("http");
+  });
+});
+
+describe("referrals (ADM-05)", () => {
+  let friend: TestCustomer;
+  const rules = async (enabled: boolean, rewardKind: "discount" | "payout" = "payout") =>
+    saveReferralSettings(owner, referralSettings.parse({ enabled, rewardKind, reward: enabled ? rs(2_000) : null, version: (await getReferralSettings(owner)).version }));
+  /** `me` comes because of `friend`, and has an event that is over. */
+  async function broughtByFriend(kind: "discount" | "payout"): Promise<void> {
+    await rules(true, kind);
+    await enterCode(me, await giveCode(friend));
+    const booking = await agreed();
+    await withVendor(booking);
+    await pay(owner, booking, "190000");
+    await complete(booking);
+  }
+  const reward = async () => (await listReferrals(owner))[0]!;
+
+  beforeEach(async () => {
+    friend = await newCustomer(owner);
+    // The same phone would be the same person with a second account.
+    await Customer.collection.updateOne({ _id: friend.customerId }, { $set: { phone: "+919830099999", phoneDigits: "9830099999" } });
+    await rules(false);
+  });
+
+  it("are off until the owner names a reward", async () => {
+    expect(await getReferralRules(owner)).toBeNull();
+    await expect(giveCode(friend)).rejects.toMatchObject({ code: "NOT_FOUND" });
+    expect(referralSettings.safeParse({ enabled: true, rewardKind: "payout", reward: null, version: 0 }).success).toBe(false);
+  });
+
+  it("take a code once, from a new customer, and never their own", async () => {
+    await rules(true);
+    const code = await giveCode(friend);
+    expect(code).toMatch(/^[A-HJ-NP-Z2-9]{6}$/);
+    expect(await giveCode(friend), "it stays the same").toBe(code);
+    await expect(enterCode(friend, code)).rejects.toMatchObject({ fieldErrors: { code: "referral.errors.own" } });
+    const twin = await newCustomer(owner);
+    await expect(enterCode(me, await giveCode(twin)), "the same phone").rejects.toMatchObject({ fieldErrors: { code: "referral.errors.own" } });
+    await expect(enterCode(me, "ZZZZZZ")).rejects.toMatchObject({ fieldErrors: { code: "referral.errors.unknown" } });
+    await enterCode(me, code);
+    await expect(enterCode(me, code)).rejects.toMatchObject({ fieldErrors: { code: "referral.errors.twice" } });
+    expect(await getMyReferrals(friend)).toMatchObject({ code, friends: [{ state: "waiting", rewardPaise: rs(2_000) }] });
+    expect(JSON.stringify(await getMyReferrals(friend)), "a friend is never named").not.toContain("Test Customer");
+    expect(await countRewardsToDecide(owner)).toBe(0);
+    await expect(approveReward(owner, { ...(await reward()), bookingId: "" }), "the event is not over").rejects.toMatchObject({ code: "ILLEGAL_TRANSITION" });
+  });
+
+  it("paid out: count once as a commission, and wait again when it is made void", async () => {
+    await broughtByFriend("payout");
+    expect(await countRewardsToDecide(owner)).toBe(1);
+    const before = (await netProfitFor(owner, ALL)).netProfitPaise;
+    const row = await reward();
+    const results = await Promise.allSettled([approveReward(owner, { ...row, bookingId: "" }), approveReward(owner, { ...row, bookingId: "" })]);
+    expect(results.filter((r) => r.status === "fulfilled")).toHaveLength(1);
+    expect(await Commission.countDocuments({ status: "due", amountPaise: rs(2_000) })).toBe(1);
+    expect((await netProfitFor(owner, ALL)).netProfitPaise).toBe(before - rs(2_000));
+    expect(await Referral.findOne().lean()).toMatchObject({ status: "approved", refundId: null });
+    const paidBy = (await Commission.findOne().lean())!;
+    await voidCommission(owner, { id: paidBy._id.toHexString(), reason: "Mistake" });
+    expect(await reward()).toMatchObject({ state: "checking" });
+    expect((await netProfitFor(owner, ALL)).netProfitPaise).toBe(before);
+  });
+
+  it("as a discount: lower one open booking of the person who told, and nothing else", async () => {
+    await broughtByFriend("discount");
+    const row = await reward();
+    expect(row.bookings, "they have no booking yet").toEqual([]);
+    const stranger = (await caseOf((await Payment.findOne().lean())!.bookingId.toHexString()))._id.toHexString();
+    await expect(approveReward(owner, { ...row, bookingId: stranger })).rejects.toMatchObject({ fieldErrors: { bookingId: "money.errors.rewardBooking" } });
+    const mine = me;
+    me = friend;
+    const theirs = await agreed();
+    me = mine;
+    await pay(owner, theirs, "50000");
+    expect((await reward()).bookings.map((b) => b.id)).toEqual([theirs]);
+    await approveReward(owner, { ...(await reward()), bookingId: theirs });
+    expect(await figures(theirs)).toMatchObject({ priceReductionPaise: rs(2_000), outstandingPaise: rs(138_000) });
+    expect(await Commission.countDocuments()).toBe(0);
+    await voidPayment(owner, { id: (await lastPayment()).id, reason: "Mistake" });
+    expect(await reward()).toMatchObject({ state: "checking" });
+  });
+
+  it("can be refused with a reason that only the owner sees", async () => {
+    await broughtByFriend("payout");
+    await rejectReward(owner, { ...(await reward()), reason: "Same family" });
+    expect(await getMyReferrals(friend)).toMatchObject({ friends: [{ state: "rejected" }] });
+    expect(JSON.stringify(await getMyReferrals(friend))).not.toContain("Same family");
+    expect(await Commission.countDocuments()).toBe(0);
   });
 });

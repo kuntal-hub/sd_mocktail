@@ -5,6 +5,7 @@ import {
   CalendarDaysIcon,
   ClipboardListIcon,
   FileTextIcon,
+  GiftIcon,
   HomeIcon,
   ImagesIcon,
   IndianRupeeIcon,
@@ -47,6 +48,7 @@ const ITEMS: Record<"account" | "vendor", PanelItem[]> = {
     { href: "/account/gallery", key: "gallery", icon: ImagesIcon },
     { href: "/account/saved", key: "saved", icon: BookmarkIcon },
     { href: "/account/designs", key: "designs", icon: MailOpenIcon },
+    { href: "/account/referrals", key: "referrals", icon: GiftIcon },
     { href: "/account/profile", key: "profile", icon: UserRoundIcon },
   ],
   vendor: [
@@ -74,6 +76,7 @@ export function PanelShell({
   area,
   brand,
   locked = false,
+  hidden,
   actions,
   children,
 }: {
@@ -81,6 +84,8 @@ export function PanelShell({
   /** the business name in the reader's language, and the logo in use */
   brand: { name: string; logo: BrandLogo };
   locked?: boolean;
+  /** a section the owner has switched off, by its key */
+  hidden?: string;
   actions?: React.ReactNode;
   children: React.ReactNode;
 }) {
@@ -89,7 +94,7 @@ export function PanelShell({
   const locale = useLocale();
   const pathname = usePathname();
   const signOut = () => signOutAction(locale);
-  const items = locked ? [] : ITEMS[area];
+  const items = locked ? [] : ITEMS[area].filter((item) => item.key !== hidden);
   const isCurrent = (href: string) =>
     href === `/${area}` ? pathname === href : pathname === href || pathname.startsWith(`${href}/`);
   const inBar = items.length > BAR_SIZE ? items.slice(0, BAR_SIZE - 1) : items;

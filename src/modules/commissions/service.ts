@@ -8,6 +8,7 @@ import { cleanText } from "@/lib/sanitize";
 import type { BookingDoc } from "@/modules/bookings/model";
 import { loadBookingMoney } from "@/modules/bookings/money";
 import { loadCase } from "@/modules/bookings/service";
+import { reopenReward } from "@/modules/referrals/service";
 import { recordAudit, runIdempotent } from "@/modules/system/service";
 import { Vendor } from "@/modules/vendors/model";
 import { Commission } from "./model";
@@ -125,6 +126,7 @@ export async function voidCommission(owner: Owner, input: { id: string; reason: 
       const exists = await Commission.exists({ _id: id, businessId: owner.businessId });
       throw exists ? new AppError("VALIDATION", { messageKey: "money.errors.alreadyVoid" }) : notFound();
     }
+    if (before.referralId) await reopenReward(owner, { commissionId: id });
     await audit(owner, "void", "commission.voided", id, { amountPaise: before.amountPaise, reason });
   });
 }

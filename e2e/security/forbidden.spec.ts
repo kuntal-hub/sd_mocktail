@@ -33,6 +33,7 @@ const EXAMPLES: Record<string, string> = {
   "/packages/[slug]": "/packages/catering-base-package", // a draft: the page must not show it
   // Someone else's record answers "not found"; tests/security/forbidden-bookings.test.ts reads real ones.
   "/account/bookings/[id]": "/account/bookings/0123456789abcdef01234567",
+  "/account/bookings/[id]/payments": "/account/bookings/0123456789abcdef01234567/payments",
   "/account/bookings/[id]/quotation": "/account/bookings/0123456789abcdef01234567/quotation",
   "/vendor/assignments/[id]": "/vendor/assignments/0123456789abcdef01234567",
 };

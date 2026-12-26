@@ -88,6 +88,7 @@ export const ownerMessages = {
       settledTooHigh: "This is more than the agreed cost.",
       baseUnknown: "The amount for this percentage is not known yet. Enter a fixed amount instead.",
       moreThanPrice: "This is more than the price itself.",
+      rewardBooking: "Choose an open booking of this customer with enough left to pay.",
       moreThanReceived: "This is more than the money received from the customer.",
       moreThanOwed: "This is more than what you owe the customer.",
       moreThanProfit: "This is more than the profit that has not been shared out yet. Confirm that you want this.",

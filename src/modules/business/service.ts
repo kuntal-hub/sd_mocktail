@@ -132,6 +132,7 @@ export async function replaceLogo(owner: OwnerContext, assetId: Types.ObjectId):
 const readable = (s: {
   quotationValidityDays: number;
   defaultAdvancePercentBp: number;
+  balanceDueDays?: number | null;
   minNoticeDays: number;
   maxEventsPerDay?: number | null;
   quotationTerms?: { en?: string | null; bn?: string | null } | null;
@@ -140,6 +141,7 @@ const readable = (s: {
 }) => ({
   quotationValidityDays: s.quotationValidityDays,
   defaultAdvancePercentBp: s.defaultAdvancePercentBp,
+  balanceDueDays: s.balanceDueDays ?? 0,
   minNoticeDays: s.minNoticeDays,
   maxEventsPerDay: s.maxEventsPerDay ?? null,
   termsEn: s.quotationTerms?.en ?? "",
@@ -152,6 +154,7 @@ export async function saveBookingSettings(owner: OwnerContext, input: BookingSet
   const after = {
     quotationValidityDays: input.quotationValidityDays,
     defaultAdvancePercentBp: input.defaultAdvancePercent * 100,
+    balanceDueDays: input.balanceDueDays,
     minNoticeDays: input.minNoticeDays,
     maxEventsPerDay: input.maxEventsPerDay,
     quotationTerms: { en: cleanText(input.termsEn, { multiline: true, maxLength: 4000 }), bn: cleanText(input.termsBn, { multiline: true, maxLength: 4000 }) },
