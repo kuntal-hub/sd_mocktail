@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import * as React from "react";
 import { toast } from "sonner";
+import { ChoiceSelect } from "@/components/admin/fields";
 import { DecisionButton } from "@/components/admin/decision-button";
 import { useErrorText } from "@/components/forms/use-action-form";
 import { Button, type ButtonProps } from "@/components/ui/button";
@@ -45,12 +46,30 @@ export interface BookingChoice {
   detail: string;
 }
 
-/** Picks a booking that is being quoted: for a new quotation, or for a copy of `revisionId` (QT-01). */
-export function PickBooking({ bookings, revisionId, label, button }: { bookings: BookingChoice[]; revisionId?: string; label: string; button: string }) {
+/** Picks a booking that is being quoted: for a new quotation, one from a package, or a copy of `revisionId` (QT-01). */
+export function PickBooking({
+  bookings,
+  packages,
+  revisionId,
+  label,
+  button,
+}: {
+  bookings: BookingChoice[];
+  packages?: { id: string; name: string }[];
+  revisionId?: string;
+  label: string;
+  button: string;
+}) {
   const { open, busy } = useOpenDraft();
   const [id, setId] = React.useState<string | null>(null);
+  const [packageId, setPackageId] = React.useState("");
   return (
     <div className="flex flex-col gap-4">
+      {packages ? (
+        <Field label="Package">
+          <ChoiceSelect value={packageId} onValueChange={setPackageId} choices={packages.map((p) => ({ value: p.id, label: p.name }))} />
+        </Field>
+      ) : null}
       <Field label={label}>
         <Combobox
           value={id}
@@ -64,9 +83,9 @@ export function PickBooking({ bookings, revisionId, label, button }: { bookings:
         type="button"
         variant={revisionId ? "secondary" : "primary"}
         className="self-start"
-        disabled={!id}
+        disabled={!id || (packages !== undefined && !packageId)}
         loading={busy}
-        onClick={() => id && open(() => (revisionId ? copyToBookingAction({ revisionId, bookingId: id }) : startDraftAction({ bookingId: id, changeRequestId: "" })))}
+        onClick={() => id && open(() => (revisionId ? copyToBookingAction({ revisionId, bookingId: id }) : startDraftAction({ bookingId: id, changeRequestId: "", packageId })))}
       >
         {button}
       </Button>

@@ -21,6 +21,7 @@
   "amount": "Amount",
   "quantity": "{count} × {price}",
   "groups": {
+    "package": "Package",
     "food": "Food",
     "serving": "Serving",
     "catering": "Catering extras",

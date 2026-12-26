@@ -43,7 +43,7 @@ export default async function QuotationPage({ params }: PageProps<"/admin/quotat
               <p className="whitespace-pre-line wrap-anywhere">{quotation.asked}</p>
             </div>
           ) : null}
-          <Builder quotation={quotation} choices={await findQuoteChoices(owner)} first={quotation.preview} />
+          <Builder quotation={quotation} choices={await findQuoteChoices(owner, quotation.input.packageId)} first={quotation.preview} />
         </>
       ) : (
         <SentQuotation quotation={quotation} owner={owner} />

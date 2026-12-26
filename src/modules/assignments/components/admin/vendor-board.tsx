@@ -123,7 +123,7 @@ function VendorCard({ work, booking, today }: { work: OwnerWork; booking: CaseRe
         <Row label={work.agreedCostPaise !== null ? "Agreed cost" : "Their price"} strong>
           {cost === null ? "Not sent yet" : formatINR(cost)}
         </Row>
-        <Row label="Customer pays">{work.sellingPaise === null ? "No price yet" : formatINR(work.sellingPaise)}</Row>
+        <Row label="Customer pays">{work.sellingPaise !== null ? formatINR(work.sellingPaise) : work.inPackage ? "In the package price" : "No price yet"}</Row>
         <Row label="Left for you" strong>
           {left === null ? (
             "Not known"

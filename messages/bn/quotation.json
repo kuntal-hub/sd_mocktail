@@ -21,6 +21,7 @@
   "amount": "টাকা",
   "quantity": "{count} × {price}",
   "groups": {
+    "package": "প্যাকেজ",
     "food": "খাবার",
     "serving": "পরিবেশন",
     "catering": "ক্যাটারিংয়ের অতিরিক্ত",

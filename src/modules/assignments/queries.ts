@@ -109,6 +109,8 @@ export interface OwnerWork {
   agreedCostPaise: number | null;
   /** what the customer pays for the same services; null while they have no price */
   sellingPaise: number | null;
+  /** no price of its own, because it is inside the price of a package */
+  inPackage: boolean;
   allowCustomerPhone: boolean;
   clash: DayClash["reason"] | null;
   past: VendorRecordOfWork;
@@ -132,7 +134,7 @@ export async function listBookingWork(owner: BusinessContext, booking: { id: str
   const byId = new Map(vendors.map((v) => [v._id.toHexString(), v]));
   return rows.map((r, i) => {
     const vendor = byId.get(r.vendorId.toHexString());
-    const prices = r.serviceKeys.map((key) => selling[key]);
+    const prices = r.serviceKeys.map((key) => selling.paise[key]);
     return {
       id: r._id.toHexString(),
       version: r.version,
@@ -149,6 +151,7 @@ export async function listBookingWork(owner: BusinessContext, booking: { id: str
       quotes: toQuotes(r),
       agreedCostPaise: r.agreedCostPaise ?? null,
       sellingPaise: prices.every((p) => p !== undefined) ? prices.reduce((n: number, p) => n + p!, 0) : null,
+      inPackage: r.serviceKeys.some((key) => selling.inPackage.includes(key)),
       allowCustomerPhone: r.allowCustomerPhone,
       clash: clashes[i]?.[0]?.reason ?? null,
       past: past.get(r.vendorId.toHexString())!,

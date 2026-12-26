@@ -23,6 +23,7 @@ import { issueNumber, recordAudit } from "@/modules/system/service";
 import { buildDocument, calculate } from "./calculate";
 import { AGREED, type RevisionKind, statusToday, waitsForAnswer } from "./document";
 import { Quotation, type QuotationDoc, QuotationRevision, type QuotationRevisionDoc } from "./model";
+import { findQuotedPackage, packageSet } from "./packages";
 import type { QuotationAnswer, QuoteInput } from "./schema";
 
 /** Before a price is accepted. */
@@ -38,18 +39,18 @@ const PREPARES: ReadonlySet<BookingStatus> = new Set(["UNDER_REVIEW", "VENDOR_QU
 
 const byOwner = (owner: OwnerContext): CaseActor => ({ role: "owner", userId: owner.userId });
 
-/**
- * What a new quotation begins with: what is known from the enquiry. "From a package" (Phase 5) adds its
- * selection here, as another way to fill the same input; the builder needs no change for it.
- */
-async function startingInput(owner: BusinessContext, booking: BookingDoc): Promise<QuoteInput> {
-  const rules = await getBookingRules(owner);
+/** What a new quotation begins with: what is known from the enquiry, or what is in the package the owner chose. */
+async function startingInput(owner: BusinessContext, booking: BookingDoc, packageId: string): Promise<QuoteInput> {
+  const [rules, pkg] = await Promise.all([getBookingRules(owner), packageId ? findQuotedPackage(owner, packageId) : null]);
+  if (packageId && !pkg) throw notFound();
   return {
+    packageId,
     guests: booking.guestCount ?? 1,
     cateringType: "",
     menu: [],
     components: [],
     services: booking.services.flatMap((s) => (s.serviceId ? [{ serviceId: s.serviceId.toHexString(), ruleId: "" as const, qty: null }] : [])),
+    ...(pkg && packageSet(pkg.price)),
     zoneId: booking.zoneId?.toHexString() ?? "",
     overrides: [],
     lines: [],
@@ -74,7 +75,7 @@ async function newestSent(ctx: BusinessContext, quotationId: Types.ObjectId): Pr
 async function addDraft(
   owner: OwnerContext,
   booking: BookingDoc,
-  { input, changeRequest }: { input: QuoteInput | null; changeRequest: ChangeRequestDoc | null },
+  { input, changeRequest, packageId = "" }: { input: QuoteInput | null; changeRequest: ChangeRequestDoc | null; packageId?: string },
 ): Promise<Types.ObjectId> {
   let quotation = (await scoped(Quotation, owner).findOne({ bookingId: booking._id })) as QuotationDoc | null;
   if (!quotation) {
@@ -94,7 +95,7 @@ async function addDraft(
         ? "renewal"
         : "revision";
   const revisionNo = quotation.lastRevisionNo + 1;
-  const start = input ?? last?.input ?? (await startingInput(owner, booking));
+  const start = input ?? (packageId ? null : last?.input) ?? (await startingInput(owner, booking, packageId));
   // A new offer for a wish that is still open answers the same wish, so accepting it closes the wish too.
   const same = !changeRequest && last?.changeRequestId ? await scoped(ChangeRequest, owner).findOne({ _id: last.changeRequestId, status: { $in: ["open", "quoted"] } }) : null;
   await updateVersioned<QuotationDoc>(Quotation, owner, quotation._id, quotation.version, { $set: { lastRevisionNo: revisionNo } });
@@ -122,7 +123,7 @@ async function addDraft(
 }
 
 /** Starts the next revision, or returns the draft that is already there (also for a double tap). */
-export async function startDraft(owner: OwnerContext, input: { bookingId: string; changeRequestId: string }): Promise<string> {
+export async function startDraft(owner: OwnerContext, input: { bookingId: string; changeRequestId: string; packageId?: string }): Promise<string> {
   return withTransaction(async () => {
     let booking = await loadCase(owner, input.bookingId);
     const request = input.changeRequestId
@@ -131,6 +132,7 @@ export async function startDraft(owner: OwnerContext, input: { bookingId: string
     if (input.changeRequestId && !request) throw notFound();
     const draft = (await scoped(QuotationRevision, owner).findOne({ bookingId: booking._id, status: "draft" })) as QuotationRevisionDoc | null;
     if (draft) {
+      if (input.packageId && draft.input.packageId !== input.packageId) throw new AppError("ILLEGAL_TRANSITION", { messageKey: "quotationOwner.errors.draftExists" });
       // A draft that was started without a wish becomes the answer to it, so the wish is closed on sending.
       if (request && !draft.changeRequestId) {
         await updateVersioned<QuotationRevisionDoc>(QuotationRevision, owner, draft._id, draft.version, {
@@ -141,7 +143,7 @@ export async function startDraft(owner: OwnerContext, input: { bookingId: string
     }
     if (booking.status === "ENQUIRY_SUBMITTED") booking = await moveCase(owner, booking, "UNDER_REVIEW", { actor: byOwner(owner), set: { ownerUnread: false } });
     if (!QUOTING.has(booking.status) && !AGREED.has(booking.status)) throw new AppError("ILLEGAL_TRANSITION");
-    return (await addDraft(owner, booking, { input: null, changeRequest: request })).toHexString();
+    return (await addDraft(owner, booking, { input: null, changeRequest: request, packageId: input.packageId })).toHexString();
   });
 }
 

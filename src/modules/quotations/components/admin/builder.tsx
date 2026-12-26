@@ -125,7 +125,17 @@ export function Builder({ quotation, choices, first }: { quotation: QuotationRec
   };
 
   const error = (path: string) => problems.get(path);
+  const pkg = choices.packages.find((p) => p.id === draft.packageId);
+  const choosePackage = (id: string) => {
+    const next = choices.packages.find((p) => p.id === id);
+    // An own price for a part of the other package means nothing for this one.
+    const keep = (x: { lineId: string }) => !x.lineId.startsWith("package_");
+    set({ packageId: id, ...next?.set, overrides: draft.overrides.filter(keep), costs: draft.costs.filter(keep) });
+  };
+  const outside = pkg && ((pkg.minGuests !== null && draft.guests < pkg.minGuests) || (pkg.maxGuests !== null && draft.guests > pkg.maxGuests));
   const type = choices.cateringTypes.find((t) => t.type === draft.cateringType);
+  // Transport is normally a matter of the zone; in a package it can be one of the extras.
+  const extras = COMPONENT_KEYS.filter((k) => type?.optional.includes(k) || draft.components.some((c) => c.key === k));
   const dish = React.useMemo(() => new Map(choices.dishes.map((d) => [d.id, d])), [choices.dishes]);
   const service = (id: string) => choices.services.find((s) => s.id === id);
   // A draft with a mistake in it gets no new price; "send" then points at the mistake.
@@ -136,6 +146,25 @@ export function Builder({ quotation, choices, first }: { quotation: QuotationRec
     <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_minmax(0,28rem)] xl:items-start">
       <div className="flex min-w-0 flex-col gap-10">
         <Part title="Guests and catering">
+          {choices.packages.length > 0 ? (
+            <Field
+              label="Package"
+              help="Choosing one replaces the menu, the extras and the services below with what is in it. Whatever you change after that changes the price by the difference."
+            >
+              <ChoiceSelect
+                value={draft.packageId}
+                none="No package"
+                onValueChange={choosePackage}
+                choices={choices.packages.map((p) => ({ value: p.id, label: `${p.name}, ${p.pricePaise === null ? "no price yet" : formatINR(p.pricePaise)}` }))}
+              />
+            </Field>
+          ) : null}
+          {outside ? (
+            <p className="text-small text-warning">
+              On the website this package is {pkg.minGuests !== null ? `from ${pkg.minGuests} ` : ""}
+              {pkg.maxGuests !== null ? `up to ${pkg.maxGuests} ` : ""}guests. You may still offer it.
+            </p>
+          ) : null}
           <Field label="Guests" error={error("guests")}>
             <Input
               inputMode="numeric"
@@ -147,7 +176,7 @@ export function Builder({ quotation, choices, first }: { quotation: QuotationRec
           <Field label="Catering type" error={error("cateringType")}>
             <ChoiceSelect
               value={draft.cateringType}
-              none="No catering"
+              none={pkg ? undefined : "No catering"}
               onValueChange={(cateringType) =>
                 set({
                   cateringType,
@@ -198,11 +227,11 @@ export function Builder({ quotation, choices, first }: { quotation: QuotationRec
               ) : null}
             </div>
           ) : null}
-          {type && type.optional.length > 0 ? (
+          {type && extras.length > 0 ? (
             <fieldset>
               <legend className="mb-2 font-medium">Extras for the catering</legend>
               <div className="grid gap-3 sm:grid-cols-2">
-                {COMPONENT_KEYS.filter((k) => type.optional.includes(k)).map((key) => (
+                {extras.map((key) => (
                   <CheckField
                     key={key}
                     label={COMPONENT_NAMES[key]}

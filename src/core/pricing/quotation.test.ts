@@ -4,7 +4,7 @@ import { sum } from "../money";
 import { quotationCosts } from "./cost";
 import { advanceOf, compareQuotationLines, priceQuotation } from "./quotation";
 import { meal, rs, testConfig } from "./test-config";
-import type { PricingSelection } from "./types";
+import type { PackageForPricing, PricingSelection } from "./types";
 
 vi.mock("server-only", () => ({}));
 
@@ -61,6 +61,55 @@ describe("priceQuotation (QT-02, QT-05)", () => {
   it("can consist of the owner's lines only", () => {
     const q = priceQuotation(testConfig(), { guests: 50, today }, { lines: [{ id: "a", name: name("Consulting"), amountPaise: rs(900) }] });
     expect(q).toMatchObject({ ready: true, totals: { totalPaise: rs(900) } });
+  });
+});
+
+describe("from a package (§9.6)", () => {
+  const pkg: PackageForPricing = {
+    id: "pkg",
+    basePricePaise: rs(135_000),
+    base: { catering: meal("FOOD_SERVING", 10, 300), services: [{ serviceId: "photo", required: false }] },
+    perPlateOffsetPaise: 0,
+    discounts: [],
+  };
+  const pick = (over: Partial<PricingSelection> = {}): PricingSelection => ({ guests: 300, today, catering: pkg.base.catering, services: pkg.base.services, ...over });
+  const offer = { id: "o", name: name("Offer"), kind: "percent" as const, valueBp: 1000, valuePaise: null, capPaise: null, minOrderPaise: null, validFrom: null, validTo: null, eventTypeIds: [] };
+
+  it("starts at the base price and takes only the package's own offers", () => {
+    const config = testConfig();
+    config.discounts = [offer];
+    expect(priceQuotation(config, pick(), {}, pkg)).toMatchObject({ ready: true, totals: { totalPaise: rs(135_000), discountPaise: 0 } });
+    expect(priceQuotation(config, pick(), {}, { ...pkg, discounts: [offer] }).totals).toMatchObject({ grossPaise: rs(135_000), discountPaise: rs(13_500) });
+    const own = priceQuotation(config, pick(), { overrides: { package_base: rs(120_000) } }, pkg);
+    expect(own).toMatchObject({ overridden: ["package_base"], totals: { totalPaise: rs(120_000) } });
+  });
+
+  it("is not ready when the rate for the change is missing, instead of leaving the change out", () => {
+    const config = testConfig();
+    config.catering.types.FOOD_SERVING.cells = [];
+    const more = pick({ guests: 350, catering: meal("FOOD_SERVING", 10, 350) });
+    const q = priceQuotation(config, more, {}, pkg);
+    expect(q).toMatchObject({ ready: false, missing: ["package_guests"] });
+    expect(priceQuotation(config, more, { overrides: { package_guests: rs(20_000) } }, pkg)).toMatchObject({ ready: true, totals: { totalPaise: rs(155_000) } });
+  });
+
+  it("puts the cost of everything inside the package on the package's line, and counts nothing twice", () => {
+    const config = testConfig();
+    const costs = testConfig();
+    const picked = pick({ guests: 350, catering: meal("FOOD_SERVING", 10, 350), services: [...pkg.base.services, { serviceId: "mandap" }] });
+    const q = priceQuotation(config, picked, {}, pkg);
+    const result = quotationCosts(costs, picked, q.lines);
+    const all = sum(priceQuotation(costs, picked).lines.map((l) => l.amountPaise ?? 0));
+    expect(result).toMatchObject({ complete: true, knownPaise: all });
+    const of = (id: string) => result.lines.find((l) => l.id.startsWith(id))?.paise;
+    expect([of("package_guests"), of("service:mandap")]).toEqual([0, rs(25_000)]);
+    expect(of("package_base")).toBe(all - rs(25_000));
+    // One cost inside that is not known makes the whole package "not known", never cheaper.
+    costs.services.photo!.rules = costs.services.photo!.rules.map((r) => ({ ...r, sellingPaise: null }));
+    const missing = quotationCosts(costs, picked, q.lines);
+    expect(missing.lines.find((l) => l.id === "package_base")!.paise).toBeNull();
+    expect(missing.complete).toBe(false);
+    expect(quotationCosts(costs, picked, q.lines, { package_base: rs(90_000) })).toMatchObject({ complete: true, knownPaise: rs(115_000) });
   });
 });
 

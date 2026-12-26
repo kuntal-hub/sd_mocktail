@@ -14,6 +14,8 @@ const optionalId = z.union([z.literal(""), objectIdString]);
  * one; every other amount is worked out from these on the server, each time. Amounts are paise.
  */
 export const quoteInput = z.object({
+  /** the price starts from this package (§9.6); "" = everything at the ordinary rates */
+  packageId: optionalId.default(""),
   guests: z.number({ error: "validation.number" }).int("validation.wholeNumber").min(1, "validation.zero").max(MAX_COUNT, "validation.tooLarge"),
   cateringType: z.union([z.literal(""), z.enum(CATERING_TYPES)]),
   menu: z
@@ -48,10 +50,10 @@ export const quoteInput = z.object({
   termsEn: emptyableText(5000),
   termsBn: emptyableText(5000),
   message: emptyableText(1500),
-});
+}).refine((q) => !q.packageId || q.cateringType !== "", { path: ["cateringType"], message: "validation.required" });
 export type QuoteInput = z.output<typeof quoteInput>;
 
-export const draftStart = z.object({ bookingId: objectIdString, changeRequestId: optionalId });
+export const draftStart = z.object({ bookingId: objectIdString, changeRequestId: optionalId, packageId: optionalId.default("") });
 export const draftSave = z.object({ revisionId: objectIdString, version, input: quoteInput });
 export const draftPreview = z.object({ revisionId: objectIdString, input: quoteInput });
 export const draftSend = z.object({ revisionId: objectIdString, version, expectedTotalPaise: amount });
