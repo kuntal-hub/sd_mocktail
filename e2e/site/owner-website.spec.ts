@@ -139,6 +139,7 @@ test("a testimonial needs permission and shows without a rating", async ({ page 
   expect(await page.content()).not.toContain("PLANTED");
   await shot(page, info, "site-reviews-filled");
   await page.goto("/admin/reviews");
-  await page.getByRole("button", { name: "Hide", exact: true }).click();
-  await expect(page.getByRole("button", { name: "Show", exact: true })).toBeVisible();
+  const mine = page.getByRole("listitem").filter({ hasText: "The kosha was the talk of the evening." }); // customers' reviews stand here too
+  await mine.getByRole("button", { name: "Hide", exact: true }).click();
+  await expect(mine.getByRole("button", { name: "Show on the website", exact: true })).toBeVisible();
 });

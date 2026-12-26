@@ -13,7 +13,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("title"), description: t("description") };
 }
 
-/** "Build My Own Event" (BME-01). Takes `?event=`, `?theme=` and `?service=` with the names from the website's addresses. */
+/** "Build My Own Event" (BME-01). Takes `?event=`, `?theme=` and `?service=` with the names from the website's addresses, and `?concept=` with a look of the customer. */
 export default async function NewEventPage({ searchParams }: PageProps<"/[locale]/build/event">) {
   const { ctx, viewer, customer } = await getViewer();
   const query = await searchParams;
@@ -27,7 +27,7 @@ export default async function NewEventPage({ searchParams }: PageProps<"/[locale
   const fallback = { ...setup.fallback, catering: "none" as const };
   return (
     <EventWizard
-      setup={{ ...setup, choices, kind: "event", scope: "new", viewer, fallback, start: await startingEvent(ctx, fallback, choices, query), recordPath: "/build/event" }}
+      setup={{ ...setup, choices, kind: "event", scope: "new", viewer, fallback, start: await startingEvent(ctx, fallback, choices, query, customer), recordPath: "/build/event" }}
       templates={templates}
       saved={saved}
       contact={contact}

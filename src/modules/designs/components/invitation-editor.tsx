@@ -25,6 +25,8 @@ import {
 } from "@/core/designs";
 import { MEDIA_PURPOSES } from "@/core/media";
 import { MAX_PHOTO_PICK_BYTES } from "@/core/vendor-work";
+import { cardReplyAction } from "@/modules/guests/actions";
+import type { CardReplies } from "@/modules/guests/card";
 import { shrinkPhoto } from "@/modules/media/components/shrink-photo";
 import { uploadFile } from "@/modules/media/components/upload-file";
 import type { CardDictionary } from "./card-parts";
@@ -39,9 +41,12 @@ export function InvitationEditor({
   dictionary,
   samples,
   starters,
+  events,
   ...rest
 }: EditorProps & {
-  initial: { template: InvitationTemplate; colorSet: number; language: CardLanguage; content: InvitationContent; photoId: string | null };
+  initial: { template: InvitationTemplate; colorSet: number; language: CardLanguage; content: InvitationContent; photoId: string | null; reply: ReplyChoice | null };
+  /** the customer's own events, whose guests can answer from the card */
+  events: { id: string; name: string }[];
   dictionary: CardDictionary;
   samples: Samples;
   starters: Record<DesignEventType, { title: Words; message: Words }>;
@@ -54,6 +59,7 @@ export function InvitationEditor({
   const [photo, setPhoto] = React.useState<{ id: string; url: string } | null>(
     initial.photoId ? { id: initial.photoId, url: `/api/photos/${initial.photoId}` } : null,
   );
+  const [reply, setReply] = React.useState(initial.reply);
   const [exampleDay] = React.useState(() => addDays(toLocalDate(), 60));
   const set = (change: Partial<InvitationContent>) => setContent((now) => ({ ...now, ...change }));
 
@@ -67,6 +73,7 @@ export function InvitationEditor({
     colorSet: colors,
     dictionary,
     photoUrl,
+    reply: reply && reply.links[language === "en" ? "en" : "bn"],
   });
 
   const choose = (key: InvitationTemplate) => {
@@ -90,7 +97,7 @@ export function InvitationEditor({
     const starter = starters[eventType];
     const empty = { en: "", bn: "" };
     const blank = { ...content, ...starter, names: empty, secondNames: empty, venue: empty, address: empty, hosts: empty, date: "", time: "" };
-    return look(invitationWithSamples(blank, samples, exampleDay).content, key, key === template ? colorSet : 0, null);
+    return { ...look(invitationWithSamples(blank, samples, exampleDay).content, key, key === template ? colorSet : 0, null), reply: null };
   };
   const [first, second] = nameFields(eventType);
   const field = { language, max: DESIGN_LIMITS.short };
@@ -98,7 +105,7 @@ export function InvitationEditor({
   return (
     <Editor
       {...rest}
-      input={{ kind: "invitation", template, colorSet, language, content, photoId: photo?.id ?? "" } as { kind: "invitation" }}
+      input={{ kind: "invitation", template, colorSet, language, content, photoId: photo?.id ?? "", replyEventId: reply?.eventId ?? "" } as { kind: "invitation" }}
       look={look(content)}
       preview={look(sample.content)}
       missing={sample.missing.map((name) => t(`fields.${name as Exclude<typeof name, "dishes">}`))}
@@ -130,7 +137,39 @@ export function InvitationEditor({
       <EditorPart title={t("fields.photo")}>
         <PhotoField photo={photo} onChange={setPhoto} />
       </EditorPart>
+
+      {events.length > 0 ? (
+        <EditorPart title={t("reply.title")}>
+          <ReplyField events={events} value={reply} onChange={setReply} />
+        </EditorPart>
+      ) : null}
     </Editor>
+  );
+}
+
+export interface ReplyChoice {
+  eventId: string;
+  links: CardReplies;
+}
+
+/** Puts the reply link of an event on the card. The link is made when the event is chosen. */
+function ReplyField({ events, value, onChange }: { events: { id: string; name: string }[]; value: ReplyChoice | null; onChange: (value: ReplyChoice | null) => void }) {
+  const t = useTranslations("designs.reply");
+  const text = useErrorText();
+  const [error, setError] = React.useState<string>();
+  const [, start] = React.useTransition();
+  const choose = (eventId: string) =>
+    start(async () => {
+      setError(undefined);
+      if (!eventId) return onChange(null);
+      const result = await cardReplyAction(eventId).catch(() => null);
+      if (result?.ok) onChange({ eventId, links: result.data });
+      else setError(text(result ? result.error : { messageKey: "errors.offline" }));
+    });
+  return (
+    <Field label={t("event")} help={t("help")} error={error} className="max-w-sm">
+      <ChoiceSelect value={value?.eventId ?? ""} onValueChange={choose} options={[{ value: "", label: t("none") }, ...events.map((e) => ({ value: e.id, label: e.name }))]} />
+    </Field>
   );
 }
 

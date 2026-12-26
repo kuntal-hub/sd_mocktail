@@ -99,6 +99,19 @@ export function isCancelled(status: BookingStatus): boolean {
   return CANCELLED.has(status);
 }
 
+/** The fees that count; one whose payment was made void does not. */
+export function feesTotal(fees: readonly { amountPaise?: Paise | null; voidedAt?: Date | null }[]): Paise {
+  return sum(fees.map((f) => (f.voidedAt ? 0 : (f.amountPaise ?? 0))));
+}
+
+/**
+ * What of the received money counts towards the advance. A fee was paid for something else, such as a
+ * tasting that comes on top of the bill (D-037), so its money does not hold the date.
+ */
+export function towardsAdvance(receivedPaise: Paise, feesPaise: Paise): Paise {
+  return Math.max(0, sum([receivedPaise, -feesPaise]));
+}
+
 /** Booking fees, such as a tasting charge that is not deducted (D-037), are part of the price. */
 export function withFees(price: AcceptedPrice, fees: readonly { amountPaise: Paise }[]): AcceptedPrice {
   return { ...price, grossPaise: sum([price.grossPaise, ...fees.map((f) => f.amountPaise)]) };

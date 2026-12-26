@@ -7,6 +7,7 @@ export function MoneyFacts({ money }: { money: CaseMoney }) {
   const owed = money.outstandingPaise < 0;
   const rows = [
     { label: money.cancelled ? "Cancellation charge" : "Agreed price", value: money.agreedPaise },
+    ...(money.feesPaise > 0 ? [{ label: "of which food tasting", value: money.feesPaise }] : []),
     ...(money.priceReductionPaise > 0 && !money.cancelled ? [{ label: "Price reduction", value: -money.priceReductionPaise }] : []),
     { label: "Received", value: money.receivedPaise },
     ...(money.refundedPaise > 0 ? [{ label: "Paid back", value: money.refundedPaise }] : []),

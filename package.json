@@ -29,6 +29,7 @@
     "restore": "tsx scripts/restore.ts"
   },
   "dependencies": {
+    "@google/genai": "3.12.0",
     "@gsap/react": "2.1.2",
     "@hookform/resolvers": "7.0.27",
     "@react-three/drei": "10.7.9",
@@ -114,7 +115,8 @@
     ],
     "ignoredBuiltDependencies": [
       "@parcel/watcher",
-      "@swc/core"
+      "@swc/core",
+      "protobufjs"
     ]
   }
 }

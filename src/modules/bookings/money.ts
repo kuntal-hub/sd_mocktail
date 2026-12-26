@@ -1,6 +1,6 @@
 import type { Types } from "mongoose";
 import { toLocalDate } from "@/core/dates";
-import { bookingFigures, type BookingMoney, isCancelled, withFees } from "@/core/finance";
+import { bookingFigures, type BookingMoney, feesTotal, isCancelled, towardsAdvance, withFees } from "@/core/finance";
 import { connectDb } from "@/lib/db/mongoose";
 import { type BusinessContext, scoped } from "@/lib/db/scoped";
 import { VendorAssignment, type VendorAssignmentDoc } from "@/modules/assignments/model";
@@ -30,7 +30,7 @@ export async function loadBookingsMoney(ctx: BusinessContext, bookings: readonly
           status: b.status,
           // Without a day the booking counts where it was agreed; the owner is asked for the day before it is completed.
           eventDate: b.eventDate ?? toLocalDate(b.createdAt),
-          price: accepted ? withFees({ grossPaise: b.grossPricePaise ?? 0, discountPaise: b.discountPaise ?? 0, taxPaise: b.taxPaise ?? 0 }, b.fees.map((f) => ({ amountPaise: f.amountPaise! }))) : null,
+          price: accepted ? withFees({ grossPaise: b.grossPricePaise ?? 0, discountPaise: b.discountPaise ?? 0, taxPaise: b.taxPaise ?? 0 }, [{ amountPaise: feesTotal(b.fees) }]) : null,
           cancellationChargePaise: b.cancellation?.chargePaise ?? null,
           payments: payments.get(id) ?? [],
           vendors: (assignments as VendorAssignmentDoc[])
@@ -52,6 +52,8 @@ export async function loadBookingMoney(ctx: BusinessContext, booking: BookingDoc
 export interface CaseMoney {
   cancelled: boolean;
   agreedPaise: number;
+  /** part of the agreed price: tastings that come on top of the bill */
+  feesPaise: number;
   receivedPaise: number;
   /** negative: money is owed to the customer */
   outstandingPaise: number;
@@ -82,9 +84,10 @@ export async function getCaseMoney(owner: BusinessContext, id: string): Promise<
   return {
     cancelled,
     agreedPaise: f.agreedPaise,
+    feesPaise: cancelled ? 0 : feesTotal(booking.fees),
     receivedPaise: f.receivedPaise,
     outstandingPaise: f.customerOutstandingPaise,
-    advanceLeftPaise: cancelled ? 0 : Math.max(0, (booking.advanceRequiredPaise ?? 0) - f.receivedPaise),
+    advanceLeftPaise: cancelled ? 0 : Math.max(0, (booking.advanceRequiredPaise ?? 0) - towardsAdvance(f.receivedPaise, feesTotal(booking.fees))),
     vendorCostPaise: f.vendorCostPaise,
     vendorPaidPaise: f.vendorPaidPaise,
     commissionsPayablePaise: f.commissionsPayablePaise,

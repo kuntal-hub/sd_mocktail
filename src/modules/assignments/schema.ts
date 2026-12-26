@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { SERVICE_KEYS } from "@/core/service-types";
 import { amountInput } from "@/core/money-form";
-import { emptyableText, localDate, objectIdString, requiredText, version } from "@/core/validation";
+import { emptyableText, localDate, localTime, objectIdString, requiredText, version } from "@/core/validation";
 import { MAX_QUOTE_ROWS, MAX_VENDORS_ASKED, TRACKER_STEPS } from "./constants";
 
 export const vendorRequest = z.object({
@@ -49,3 +49,18 @@ export const progressForm = z.object({
   photoAssetId: z.union([z.literal(""), objectIdString]),
 });
 export type ProgressForm = z.output<typeof progressForm>;
+
+/** The owner's own report of the day (TRK-02), and a correction of any report (TRK-03). */
+export const dayForm = z.object({
+  bookingId: objectIdString,
+  step: z.enum(TRACKER_STEPS),
+  note: emptyableText(500),
+  photoAssetId: z.union([z.literal(""), objectIdString]),
+});
+export type DayForm = z.output<typeof dayForm>;
+const why = { id: objectIdString, reason: requiredText(300) };
+export const correctionForm = z.discriminatedUnion("how", [
+  z.object({ ...why, how: z.literal("undo") }),
+  z.object({ ...why, how: z.literal("time"), time: localTime }),
+]);
+export type CorrectionForm = z.output<typeof correctionForm>;

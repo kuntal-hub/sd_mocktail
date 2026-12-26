@@ -24,6 +24,11 @@
     "body": "Someone tried to register with this email address, but it already has an account. If it was you, sign in instead. If you forgot your password, choose “Forgot password” on the sign-in page. If it was not you, there is nothing to do.",
     "action": "Sign in"
   },
+  "familyInvite": {
+    "subject": "{inviter} invites you to plan together",
+    "heading": "{inviter} invites you to plan together",
+    "body": "{inviter} is planning “{event}” with us and would like you to join. Open the invitation and sign in with this email address, or create an account with it. The invitation works for {days} days. If you do not know {inviter}, you can ignore this email."
+  },
   "passwordChanged": {
     "subject": "Your password was changed",
     "heading": "Your password was changed",

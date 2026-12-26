@@ -36,7 +36,7 @@ beforeAll(async () => {
   const shown = await GalleryItem.collection.insertOne({ ...item, status: "published", isDemo: false, consent: true, consentNote: "PLANTED-consent", eventDate: "2026-02-14", bookingId: new Types.ObjectId() } as never);
   photo = shown.insertedId.toHexString();
   await GalleryItem.collection.insertOne({ ...item, status: "unpublished", isDemo: false, title: { en: "PLANTED-hidden", bn: "" } } as never);
-  const review = { businessId: ctx.businessId, source: "external", locale: "en", featured: false, archivedAt: null, version: 1, createdAt: new Date(), updatedAt: new Date() };
+  const review = { businessId: ctx.businessId, source: "external", locale: "en", featured: false, photoAssetIds: [], perService: [], archivedAt: null, version: 1, createdAt: new Date(), updatedAt: new Date() };
   await Review.collection.insertOne({ ...review, displayName: "A", text: "Good", status: "approved", external: { date: "2026-01-01", permissionNote: "PLANTED-permission" } } as never);
   await Review.collection.insertOne({ ...review, displayName: "B", text: "PLANTED-review", status: "hidden" } as never);
 });
@@ -60,13 +60,15 @@ describe("only the owner changes the website", () => {
     ["a visitor", async () => new Headers(), "UNAUTHENTICATED"],
     ["a customer", async () => headersFor((await registerCustomer(ctx)).email), "NOT_FOUND"],
     ["a vendor", async () => headersFor((await registerVendor(ctx)).email), "NOT_FOUND"],
-  ] as const)("%s is refused by every action", async (_who, signIn, refusal) => {
+  ] as const)("%s is refused by every action", async (who, signIn, refusal) => {
     request.headers = await signIn();
     const names = Object.keys(OWNER_ACTIONS);
     expect(names.length).toBeGreaterThan(14);
     const results: Record<string, string> = {};
     for (const name of names) results[name] = code(await OWNER_ACTIONS[name]!());
-    expect(results).toEqual(Object.fromEntries(names.map((name) => [name, refusal])));
+    // Writing a review is the customer's own action: they get as far as the check of the empty form.
+    const mine = who === "a customer" ? "VALIDATION" : refusal;
+    expect(results).toEqual(Object.fromEntries(names.map((name) => [name, name === "submitReviewAction" ? mine : refusal])));
     expect(await GalleryItem.findById(photo).lean()).toMatchObject({ status: "published", version: 1 });
   });
 });

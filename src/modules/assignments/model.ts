@@ -72,11 +72,16 @@ const trackerSchema = new Schema(
     at: { type: Date, required: true },
     correctsId: { type: Schema.Types.ObjectId, ref: "TrackerUpdate", default: null },
     correctionReason: { type: String, default: null },
+    /** a correction that says: this did not happen */
+    withdrawn: { type: Boolean, default: false },
   },
   { collection: "trackerUpdates" },
 );
 trackerSchema.plugin(basePlugin);
 trackerSchema.index({ bookingId: 1, at: 1 });
 trackerSchema.index({ assignmentId: 1, at: 1 });
+// One report is corrected once; after that its correction can be corrected.
+trackerSchema.index({ correctsId: 1 }, { unique: true, partialFilterExpression: { correctsId: { $type: "objectId" } } });
+trackerSchema.index({ photoAssetId: 1 }, { partialFilterExpression: { photoAssetId: { $type: "objectId" } } });
 export type TrackerUpdateDoc = InferSchemaType<typeof trackerSchema> & BaseFields;
 export const TrackerUpdate = defineModel<TrackerUpdateDoc>("TrackerUpdate", trackerSchema);

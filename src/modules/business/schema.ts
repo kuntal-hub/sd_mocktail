@@ -91,6 +91,13 @@ export const bookingSettings = z.object({
       });
     }),
   vendorPhoneShareDefault: z.boolean(),
+  /** what a food tasting usually costs; empty = decided each time, 0 = nothing */
+  tastingCharge: z.number({ error: "validation.money" }).int().min(0, "validation.money").nullable(),
+  /** it counts towards the final bill (D-037) */
+  tastingDeducted: z.boolean(),
+  /** questions to the outside service of the design studio (AI-07); 0 switches it off */
+  ideasPerCustomer: wholeNumber(0, 100),
+  ideasPerDay: wholeNumber(0, 10_000),
   version,
 });
 export type BookingSettingsInput = z.output<typeof bookingSettings>;

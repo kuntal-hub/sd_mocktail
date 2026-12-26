@@ -34,7 +34,6 @@ import type { OwnerWork, VendorCandidate, VendorRecordOfWork } from "../../queri
 import { vendorRequest } from "../../schema";
 import { QuoteForm } from "../quote-form";
 import { QuoteHistory } from "../quote-history";
-import { UpdateList } from "../update-list";
 import { WorkStatus } from "../work-status";
 
 const CLASH: Record<DayClash["reason"], string> = {
@@ -44,7 +43,9 @@ const CLASH: Record<DayClash["reason"], string> = {
 };
 
 const pastText = (p: VendorRecordOfWork): string =>
-  p.answered === 0 ? "No work with you yet" : `${p.completed} finished, said yes ${p.accepted} of ${p.answered} times`;
+  p.answered === 0
+    ? "No work with you yet"
+    : `${p.completed} finished, said yes ${p.accepted} of ${p.answered} times${p.rating ? `, rated ${p.rating.value} out of 5 (${p.rating.count})` : ""}`;
 
 /** Everything about vendors for one booking: who is asked, their prices side by side, and who has the job. */
 export function VendorBoard({ booking, work, candidates, today }: { booking: CaseRecord; work: OwnerWork[]; candidates: VendorCandidate[]; today: string }) {
@@ -139,7 +140,7 @@ function VendorCard({ work, booking, today }: { work: OwnerWork; booking: CaseRe
         </Row>
         <Row label="Past work">{pastText(work.past)}</Row>
       </dl>
-      {quote || work.updates.length > 0 ? (
+      {quote ? (
         <Dialog>
           <DialogTrigger asChild>
             <Button size="sm" variant="quiet" className="-ml-3 self-start" aria-label={`Details of ${vendorName}`}>
@@ -149,12 +150,9 @@ function VendorCard({ work, booking, today }: { work: OwnerWork; booking: CaseRe
           <DialogContent>
             <DialogHeader>
               <DialogTitle>{vendorName}</DialogTitle>
-              <DialogDescription>{work.quotes.length > 0 ? "Their prices, the newest first." : "What they reported."}</DialogDescription>
+              <DialogDescription>Their prices, the newest first.</DialogDescription>
             </DialogHeader>
-            <div className="flex flex-col gap-6">
-              {work.quotes.length > 0 ? <QuoteHistory quotes={work.quotes} /> : null}
-              {work.updates.length > 0 ? <UpdateList updates={work.updates} /> : null}
-            </div>
+            <QuoteHistory quotes={work.quotes} />
           </DialogContent>
         </Dialog>
       ) : null}
@@ -379,6 +377,7 @@ function AskVendors({ booking, candidates, work }: { booking: CaseRecord; candid
                     <p className="text-small text-charcoal-muted">
                       {[off ? "Already asked" : null, pastText(c.past), c.areas, c.hasLogin ? null : `No login, call ${localPhone(c.phone)}`].filter(Boolean).join(". ")}
                     </p>
+                    {c.wished ? <p className="text-small font-medium text-forest">The customer would like them</p> : null}
                     {c.rates.length > 0 ? (
                       <p className="text-small text-charcoal-muted tabular-nums">
                         {c.rates

@@ -4,6 +4,7 @@ import { getTranslations } from "next-intl/server";
 import { PanelSection } from "@/components/panel/section";
 import { PageHeader } from "@/components/ui/page-header";
 import { toLocalDate } from "@/core/dates";
+import { towardsAdvance } from "@/core/finance";
 import { formatINR } from "@/core/money";
 import { upiPayLink } from "@/core/upi";
 import { customerPage } from "@/lib/auth/page-guards";
@@ -33,7 +34,7 @@ export default async function MyPaymentsPage({ params }: PageProps<"/[locale]/ac
   const [t, account] = await Promise.all([getTranslations("payment"), getUpi(customer)]);
   const cancelled = booking.cancellation?.status === "approved";
   // First the advance that holds the date, afterwards everything that is left.
-  const advanceLeft = booking.step === "advance_due" ? Math.max(0, (booking.advanceRequiredPaise ?? 0) - money.receivedPaise) : 0;
+  const advanceLeft = booking.step === "advance_due" ? Math.max(0, (booking.advanceRequiredPaise ?? 0) - towardsAdvance(money.receivedPaise, money.feesPaise)) : 0;
   const toPay = Math.min(advanceLeft || money.duePaise, Math.max(0, money.duePaise));
   const payable = !cancelled && toPay > 0;
   const request = account && payable ? { ...account, amountPaise: toPay, note: booking.number } : null;

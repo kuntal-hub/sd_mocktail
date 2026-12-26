@@ -13,6 +13,16 @@ export function ReviewQuote({ review, locale, large = false }: { review: PublicR
       <blockquote lang={review.locale} className={cn("whitespace-pre-line text-forest", large ? "font-display text-h3" : "text-lead")}>
         <p>{review.text}</p>
       </blockquote>
+      {review.photos.length > 0 ? (
+        <ul className="mt-4 flex flex-wrap gap-3">
+          {review.photos.map((src, i) => (
+            <li key={src}>
+              {/* eslint-disable-next-line @next/next/no-img-element -- through /api/photos, so it disappears when the review is hidden */}
+              <img src={src} alt={t("photo", { number: i + 1, name: review.name })} loading="lazy" className="size-28 rounded-crisp bg-ivory-deep object-cover" />
+            </li>
+          ))}
+        </ul>
+      ) : null}
       <figcaption className="mt-3">
         <span className="font-medium">{review.name}</span>
         <span className="mt-0.5 block text-small text-charcoal-muted">

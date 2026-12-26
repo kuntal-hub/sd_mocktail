@@ -3,6 +3,7 @@ import Link from "next/link";
 import { PanelSection } from "@/components/panel/section";
 import { PageHeader } from "@/components/ui/page-header";
 import { toLocalDate } from "@/core/dates";
+import { hasAssistant } from "@/lib/ai";
 import { ownerPage } from "@/lib/auth/page-guards";
 import { listBlockedDays } from "@/modules/bookings/availability";
 import { BlockedDays } from "@/modules/bookings/components/admin/blocked-days";
@@ -18,6 +19,7 @@ const ELSEWHERE = [
   { href: "/admin/pricing?view=zones", label: "Areas and transport", text: "Where you work, and what transport costs" },
   { href: "/admin/pricing?view=discounts", label: "Discounts", text: "Offers that are given automatically" },
   { href: "/admin/pricing?view=tax", label: "Tax", text: "Whether tax is charged, and at which rate" },
+  { href: "/admin/settings/timeline", label: "Planning timeline", text: "The steps customers see on the way to their event" },
   { href: "/admin/settings/translations", label: "Missing Bengali", text: "Your texts that have no Bengali version yet" },
 ];
 
@@ -28,7 +30,7 @@ export default async function SettingsPage() {
     <>
       <PageHeader title="Settings" description="How bookings work, and where to find everything else you can set." />
       <PanelSection title="Bookings" description="What new quotations and bookings start from. What is already agreed never changes.">
-        <BookingSettingsForm settings={settings} />
+        <BookingSettingsForm settings={settings} assistant={hasAssistant()} />
       </PanelSection>
       <PanelSection title="Closed days" description="Days on which you take no more events. Customers read “Please check with us for this date” and can still ask.">
         <BlockedDays days={closed} today={toLocalDate()} />

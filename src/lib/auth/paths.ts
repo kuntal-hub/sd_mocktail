@@ -13,12 +13,14 @@ export function landingPath(role: Role, locale: Locale, next?: unknown): string 
   const inArea =
     role === "owner"
       ? next.startsWith("/admin/") && !/^\/admin\/(sign-in|two-factor)/.test(next)
-      : new RegExp(`^/(en|bn)/${area}(/|$)`).test(next) || (role === "customer" && BUILDER.test(next));
+      : new RegExp(`^/(en|bn)/${area}(/|$)`).test(next) || (role === "customer" && (BUILDER.test(next) || INVITE.test(next)));
   return inArea ? next : home;
 }
 
 /** The builders need no account, but saving does: people come back to theirs after signing in (D-049). */
 const BUILDER = /^\/(en|bn)\/build\/(menu|catering|package|event|service|submitted)(\/|$)/;
+/** An invitation to plan together: opened first, joined after signing in (§14.11). */
+const INVITE = /^\/(en|bn)\/invite\/[A-Za-z0-9_-]{43}$/;
 /** A saved plan does need one: it belongs to a customer. */
 const SAVED_PLAN = /^\/(en|bn)\/build\/(menu|catering|package\/draft|event|service\/draft|submitted)\/([a-f0-9]{24}|SD-[A-Z0-9-]+)$/;
 

@@ -63,6 +63,8 @@ async function main(): Promise<void> {
     EMAIL_PROVIDER: "console",
     STORAGE_PROVIDER: "local",
     AI_PROVIDER: "none",
+    // For looking at the idea screens: a stand-in for Google on this computer, never the real service.
+    ...(process.env.E2E_AI_URL ? { AI_PROVIDER: "gemini", GEMINI_API_KEY: "stand-in", GEMINI_MODEL: "stand-in", GOOGLE_GEMINI_BASE_URL: process.env.E2E_AI_URL } : {}),
     NEXT_TELEMETRY_DISABLED: "1",
   };
   Object.assign(process.env, env);

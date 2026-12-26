@@ -8,6 +8,7 @@ export const SITE_PATHS = {
   contact: "/contact",
   about: "/about",
   reviews: "/reviews",
+  compare: "/compare",
   team: "/team",
   areas: "/service-areas",
   faq: "/faq",

@@ -75,7 +75,7 @@ test("a customer makes, saves, prints and shares a menu card", async ({ page, go
   const enField = (label: string) => put(t.inEnglish, { label });
   await field(page, bnField(t.fields.names)).fill("লক্ষ্মী ও স্নিগ্ধা");
   await field(page, enField(t.fields.names)).fill("Lakshmi and Snigdha");
-  await field(page, bnField(t.fields.message)).fill("শ্রী শ্রী প্রজাপতয়ে নমঃ। বর্দ্ধমানের রন্ধনশিল্প, মন্ত্রমুগ্ধ করা স্বাদ।");
+  await field(page, bnField(t.fields.message)).fill("ক্ষ জ্ঞ ষ্ণ ন্দ্র র্ক স্ত্রী শ্রীশ্রী প্রজাপতয়ে নমঃ অন্নপ্রাশন");
   const dishes = [
     ["ডাবের জল\nআম পোড়ার শরবত", "Green coconut water\nRoasted mango sherbet"],
     ["বাসন্তী পোলাও\nছানার ডালনা\nভেটকি পাতুরি\nকষা মাংস", "Basanti pulao\nChhanar dalna\nBhetki paturi\nKosha mangsho"],
@@ -150,6 +150,9 @@ test("a customer makes, saves, prints and shares a menu card", async ({ page, go
   await visitor.goto(path);
   await expect(visitor.getByRole("heading", { name: s.gone.title })).toBeVisible();
   await shot(visitor, info, "share-gone");
+
+  await gotoLocale("/account/saved"); // CUS-11
+  await expect(page.locator('a[href*="/account/designs/menu-cards/"]').filter(SEEN)).toBeVisible();
   await visitor.context().close();
 });
 

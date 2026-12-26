@@ -140,6 +140,62 @@
       "title": "The change you asked for is not possible",
       "body": "Booking {number} stays as it was. Our answer: {note}"
     },
+    "familyJoined": {
+      "title": "{name} has joined “{event}”",
+      "body": "You are now planning together. You can change what they may do, or remove them, at any time."
+    },
+    "dishSuggested": {
+      "title": "{name} would like {dish}",
+      "body": "A suggestion for the menu of “{event}”. You can accept or decline it."
+    },
+    "taskAssigned": {
+      "title": "{name} asks you to do this: {task}",
+      "body": "It is on the list for “{event}”. Tick it when it is done."
+    },
+    "suggestionAccepted": {
+      "title": "{dish}: your suggestion was accepted",
+      "body": "Thank you for helping with “{event}”."
+    },
+    "suggestionDeclined": {
+      "title": "{dish}: not this time",
+      "body": "Your suggestion for “{event}” was not taken this time."
+    },
+    "reviewRequest": {
+      "title": "How was your {event}?",
+      "body": "Tell us in a few words what was good and what we can do better. Booking {number}."
+    },
+    "newReview": {
+      "title": "{name} wrote a review: {rating} out of 5",
+      "body": "For booking {number}. Nobody else reads it until you have looked at it."
+    },
+    "tastingApproved": {
+      "title": "Your food tasting is agreed: {date}, {time}",
+      "body": "We look forward to seeing you. We remind you the day before."
+    },
+    "tastingProposed": {
+      "title": "Please look at the time for your food tasting",
+      "body": "We suggest {date}, {time}. Open your tastings to agree or to ask for another time."
+    },
+    "tastingDeclined": {
+      "title": "We cannot do the food tasting on {date}",
+      "body": "The reason: {reason}"
+    },
+    "tastingReminder": {
+      "title": "Your food tasting is on {date}, {time}",
+      "body": "Please tell us if you cannot come."
+    },
+    "tastingRequested": {
+      "title": "{name} would like a food tasting",
+      "body": "They ask for {date}, {time}. Agree, propose another time, or decline."
+    },
+    "tastingAccepted": {
+      "title": "{name} agreed to the food tasting",
+      "body": "It is on {date}, {time}."
+    },
+    "tastingCancelled": {
+      "title": "{name} cancelled the food tasting",
+      "body": "It was planned for {date}, {time}."
+    },
     "newBooking": {
       "title": "{name} accepted your quotation",
       "body": "{event}, booking {number}, agreed at {amount}. The next step is the advance."
@@ -155,6 +211,10 @@
     "changesRequested": {
       "title": "{name} asks for changes in {number}",
       "body": "They wrote: {note}"
+    },
+    "guestCountChanged": {
+      "title": "{name} now expects {count} guests",
+      "body": "{number} has no accepted price yet. Use the new number in the quotation."
     },
     "quotationRejected": {
       "title": "{name} said no to {number}",

@@ -9,6 +9,7 @@ import { listEventTypes, listPublicCategories, listPublicServices } from "@/modu
 import { type QuoteChoices, QuoteForm } from "@/modules/enquiries/components/quote-form";
 import { PLATE_DISHES } from "@/modules/enquiries/plate";
 import { listPublicThemes } from "@/modules/themes/queries";
+import { listPublicVendors } from "@/modules/vendors/public";
 
 export const instant = false;
 
@@ -22,19 +23,21 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/quote">)
 export default async function QuotePage({ params }: PageProps<"/[locale]/quote">) {
   const locale = (await params).locale as Locale;
   const ctx = await siteContext();
-  const [t, profile, eventTypes, categories, services, themes] = await Promise.all([
+  const [t, profile, eventTypes, categories, services, themes, vendors] = await Promise.all([
     getTranslations("site"),
     getSiteProfile(ctx),
     listEventTypes(ctx),
     listPublicCategories(ctx),
     listPublicServices(ctx),
     listPublicThemes(ctx),
+    listPublicVendors(ctx),
   ]);
   const named = (x: { slug: string; name: Record<Locale, string> }) => ({ slug: x.slug, name: x.name[locale] });
   const choices: QuoteChoices = {
     eventTypes: eventTypes.map(named),
     categories: categories.map(named),
     themes: themes.map(named),
+    vendors: vendors.map((v) => ({ slug: v.id, name: v.name })),
     services: services.map((s) => ({ ...named(s), category: s.category.slug })),
     dishes: PLATE_DISHES.map((d) => ({ key: d.key, name: t(`home.plate.dishes.${d.key}`) })),
   };

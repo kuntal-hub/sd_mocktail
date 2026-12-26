@@ -10,15 +10,15 @@
 | 6 | Event builder and customer panel | DONE | 2026-12-26 | merge: event builder and customer panel (wave 4, p6) |
 | 7 | Quotations, bookings and vendor panel | DONE | 2026-12-26 | merge: quotations, bookings and vendor work (wave 3, p9) |
 | 8 | Payments, expenses and accounts | DONE | 2026-12-26 | phase-8: phase gate (acceptance) |
-| 9 | Customer attraction features | IN PROGRESS (menu cards and invitations) | | |
+| 9 | Customer attraction features | DONE | 2026-12-27 | phase-9: customer attraction features and phase gate (acceptance) |
 | 10 | Hardening, full testing and launch | NOT STARTED | | |
 
 Status values: `NOT STARTED`, `IN PROGRESS`, `DONE` (phase gate passed, §0.3), `BLOCKED`.
 
 ## Current phase
-None is running. Everything built so far is on `main`, one phase at a time; no work is waiting on another branch.
+**Phase 9 is done** (2026-12-27), on `main`. Nothing is in progress.
 
-Next step: **Phase 9** (`docs/phases/phase-9.md`), unless the user asks for the home page first. Do not start finished parts again.
+Next step: **Phase 10**. The new design of the home page (below) is not part of a phase and waits for the user's yes on a picture.
 
 ### Open work, in this order
 1. **New design of the home page (user, 2026-12-26: rejected).** They asked for a 3D website with 3D objects and got one glass. Wanted:
@@ -27,8 +27,7 @@ Next step: **Phase 9** (`docs/phases/phase-9.md`), unless the user asks for the 
    empty; small text and much empty space; the floating language button covers "See all services" and the gallery button; Packages
    and the event builder are missing from the top menu (PUB-18). The limits of requirements.md for 3D and speed still apply.
 2. **Phase 8** is done (2026-12-26). How it works and why: D-270 to D-283, `docs/DATA-MODEL.md` §8 "As built in Phase 8".
-3. **Phase 9.** Menu cards (9.3) and invitations (9.4) are built, see `docs/wave/p7.md`; the RSVP link of an invitation needs 9.5. Left: 9.1, 9.2,
-   9.5 to 9.13. `preferredVendorIds` on enquiries is ready for the comparison of vendors (9.8).
+3. **Phase 9** is done (2026-12-27). Guests, reply links and family (9.5, 9.9): D-284 to D-293. Timeline (9.6): D-294 to D-297. Reviews (9.11): D-298 to D-301. Tracker (9.10): D-302 to D-304. Comparison (9.8): D-305 to D-308. Food tasting (9.7): D-309 to D-311. Design studio (9.1, 9.2): D-312 to D-317.
 4. **Phase 10.** The table "Known gaps" below, then the full tests and the launch.
 
 How each part works and why: `docs/wave/*.md`, one file for each part of the parallel build.
@@ -75,6 +74,7 @@ Local site: `pnpm db:local` keeps one data folder per port, because a replica se
 | 3, loading speed | pass | pass | pass: 1,021 tests (661 unit and components, 360 integration) | pass; landing page 187.5 KB (limit 200) | 570 tests in one run: 395 passed, 175 skipped by design, 0 failing | 2026-12-26, on `wave3/speed` (08298ca) with Phase 5 in it. Speed targets met; the method for the largest paint was chosen by the user (D-245). |
 | 6 and 7 together | pass | pass | pass: 1,187 tests (734 unit and components, 453 integration) | pass; landing page 187.6 KB (limit 200) | 629 tests in one run (27.8 minutes): 443 passed, 186 skipped by design, 0 failing, with `prices` and `last` | 2026-12-26, on `wave4/phase-6` with Phase 7 joined in; `main` has the same files. New screens looked at in both languages at 360, 768 and 1440, but not every screen in each combination |
 | 8 | pass | pass | pass: 1,228 tests (747 unit and components, 481 integration; one outdated list in a security test corrected, that file then passed) | pass; landing page 187.6 KB (limit 200) | 647 tests: 441 passed, 186 skipped by design, 3 failed, 17 not run (41.3 minutes). The three were one test in three sizes that expected the expense download without its new Booking column; corrected, then the whole file in all three sizes 12 of 12, `prices` 16 of 16, `last` 1 of 1 on the same build | 2026-12-26. New screens looked at in both languages at 360, 768 and 1440, but not every screen in each combination |
+| 9 | pass | pass | pass: 1,374 tests (807 unit, components, design and texts; 567 integration and security), in three parts side by side | pass; landing page 187.6 KB (limit 200) | 689 tests in five parts one after another (40 minutes): 490 passed, 198 skipped by design, 1 failed. The failure was an outdated test (it did not expect a customer review with its own "Hide" button beside the testimonial, and looked for the old name of "Show on the website"); corrected, then its file and `bookings.spec.ts` 9 of 9 on a build of the final code. `design-idea.spec.ts` with a stand-in for Google: passed in all six sizes | 2026-12-27. The first full run was stopped by the computer for lack of memory; it had found the owner's vendor page crashing when a service was approved while it was open, fixed. After the full run one unused function was removed and tests were corrected, nothing else. New screens looked at in both languages, but not every screen in each combination |
 
 ## Known gaps
 | Item | Reason | Planned phase |
@@ -93,6 +93,7 @@ Local site: `pnpm db:local` keeps one data folder per port, because a replica se
 | The server may log "unstable value new Date()" on first opening /build/event or /r/[token] | From the database driver's connections; the page is complete | 10 |
 | security/forbidden.spec.ts takes about 3 minutes | It opens every page as every role; its limit is 6 minutes | 10 |
 | HEIC photos not tried | No sample file | 10 |
+| Ideas from AI not tried with the real Google service | There is no key yet. The request, the checks of the answer and all screens were tried with a stand-in on this computer (`E2E_AI_URL` in `scripts/e2e-server.ts`) | When the key is in `.env.local`, before launch (10) |
 | Docker image not built yet | Docker Desktop was not running during Phase 1; the Dockerfile is written | 10 (HOST-03) |
 
 ## Measurements

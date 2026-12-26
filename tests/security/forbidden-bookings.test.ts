@@ -9,6 +9,7 @@ import { workKey } from "@/modules/assignments/constants";
 import * as assignmentActions from "@/modules/assignments/actions";
 import { VendorAssignment } from "@/modules/assignments/model";
 import { getMyWork, getWorkFigures, listMyWork } from "@/modules/assignments/queries";
+import { getTracker } from "@/modules/assignments/tracker-queries";
 import { answerRequest, asVendor, decideQuote, reportProgress, submitQuote } from "@/modules/assignments/service";
 import * as bookingActions from "@/modules/bookings/actions";
 import { checkDate } from "@/modules/bookings/availability";
@@ -109,6 +110,8 @@ const OWNER_INPUT: Record<string, unknown[]> = {
   sharePhoneAction: [{ ...booking, allow: true }],
   approveCompletionAction: [booking],
   writeDownQuoteAction: [QUOTE],
+  reportDayAction: [{ bookingId: id, step: "vendor_arrived", note: "", photoAssetId: "" }],
+  correctUpdateAction: [{ id, how: "undo", reason: "x" }],
 };
 const CUSTOMER_INPUT: Record<string, unknown[]> = {
   askForChangeAction: [{ bookingId: id, kind: "other", guests: "", note: "x" }],
@@ -229,6 +232,7 @@ describe("what each person receives", () => {
       getMyQuotation(me, bookingId),
       getSentQuotation(me, new Types.ObjectId(quotation)),
       checkDate(me, addDays(today, 60)),
+      getTracker(me, bookingId),
     ]);
     expect(sent[1]).toMatchObject({ receivedPaise: 8_000_00, progress: [{ step: "decoration_completed" }] });
     expect(sent[3]?.quotation.document.totals.totalPaise).toBe(23_000_00);

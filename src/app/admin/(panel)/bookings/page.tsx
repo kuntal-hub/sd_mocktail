@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ListSearch, oneParam } from "@/components/admin/list-search";
-import { ViewTabs } from "@/components/admin/view-tabs";
 import { StatusPill } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/ui/page-header";
@@ -12,6 +11,7 @@ import { formatDate } from "@/core/dates";
 import { formatINR } from "@/core/money";
 import { ownerPage } from "@/lib/auth/page-guards";
 import { pageNumber } from "@/lib/page-number";
+import { BookingTabs, viewLabel } from "@/modules/bookings/components/admin/booking-tabs";
 import { CaseStatus } from "@/modules/bookings/components/admin/status-pill";
 import { CASE_VIEWS, type CaseView, listCases } from "@/modules/bookings/queries";
 
@@ -19,15 +19,15 @@ export const metadata: Metadata = { title: "Bookings" };
 export const instant = false;
 
 const PATH = "/admin/bookings";
-const VIEWS: Record<CaseView, { label: string; empty: string }> = {
-  upcoming: { label: "Upcoming", empty: "Confirmed bookings appear here, the next event first." },
-  week: { label: "Next 7 days", empty: "Confirmed events of today and the six days after it appear here." },
-  advance: { label: "Waiting for advance", empty: "Bookings whose price the customer accepted appear here until the advance is verified." },
-  open: { label: "Being quoted", empty: "Requests that have no accepted price yet appear here." },
-  completed: { label: "Completed", empty: "Events that are over appear here." },
-  closed: { label: "Cancelled", empty: "Bookings that did not happen appear here." },
-  booked: { label: "All with a price", empty: "Every request whose price the customer accepted appears here, finished and cancelled ones included." },
-  all: { label: "All", empty: "Every request from the website opens a booking here." },
+const EMPTY: Record<CaseView, string> = {
+  upcoming: "Confirmed bookings appear here, the next event first.",
+  week: "Confirmed events of today and the six days after it appear here.",
+  advance: "Bookings whose price the customer accepted appear here until the advance is verified.",
+  open: "Requests that have no accepted price yet appear here.",
+  completed: "Events that are over appear here.",
+  closed: "Bookings that did not happen appear here.",
+  booked: "Every request whose price the customer accepted appears here, finished and cancelled ones included.",
+  all: "Every request from the website opens a booking here.",
 };
 
 export default async function BookingsPage({ searchParams }: PageProps<"/admin/bookings">) {
@@ -51,16 +51,16 @@ export default async function BookingsPage({ searchParams }: PageProps<"/admin/b
         }
       />
       <ListSearch path={PATH} label="Booking number or customer" value={q} keep={{ view: oneParam(query.view) }} />
-      <ViewTabs label="Booking lists" current={view} tabs={CASE_VIEWS.map((v) => ({ key: v, label: VIEWS[v].label, href: href(v) }))} />
+      <BookingTabs current={view} q={q} />
       <ResponsiveTable
-        caption={`${VIEWS[view].label} bookings`}
+        caption={`${viewLabel(view)} bookings`}
         rows={items}
         rowKey={(r) => r.id}
         empty={
           q ? (
             <EmptyState title="Nothing found" description="Try the last digits of the number, or the first letters of a name." />
           ) : (
-            <EmptyState title="Nothing here yet" description={VIEWS[view].empty} />
+            <EmptyState title="Nothing here yet" description={EMPTY[view]} />
           )
         }
         columns={[

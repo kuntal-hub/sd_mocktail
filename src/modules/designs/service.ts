@@ -3,9 +3,10 @@ import { DESIGN_LIMITS, type InvitationContent, type MenuCardContent, type Words
 import { AppError, notFound } from "@/core/errors";
 import type { ShareDays } from "@/core/share";
 import { connectDb } from "@/lib/db/mongoose";
-import type { BusinessContext } from "@/lib/db/scoped";
+import { type BusinessContext, scoped } from "@/lib/db/scoped";
 import { withTransaction } from "@/lib/db/transaction";
 import { cleanText } from "@/lib/sanitize";
+import { EventPlan } from "@/modules/events/model";
 import { finishUpload, type MediaOwner, removeAsset } from "@/modules/media/service";
 import { createShareLink, forgetShareLinks } from "@/modules/shares/service";
 import { SavedDesign, type SavedDesignDoc } from "./model";
@@ -61,6 +62,8 @@ export async function saveDesign(self: Self, input: DesignForm): Promise<string>
     throw new AppError("QUOTA_EXCEEDED", { messageKey: "designs.full" });
   }
 
+  const replyEventId = input.kind === "invitation" ? input.replyEventId : "";
+  if (replyEventId && !(await scoped(EventPlan, self).exists({ _id: replyEventId, customerId: self.customerId, status: { $ne: "archived" } }))) throw notFound();
   const wanted = input.kind === "invitation" ? input.photoId : "";
   const old = current?.photoAssetId ?? null;
   const uploaded = wanted !== "" && wanted !== old?.toHexString() ? new Types.ObjectId(wanted) : null;
@@ -71,6 +74,7 @@ export async function saveDesign(self: Self, input: DesignForm): Promise<string>
     language: input.language,
     data: input.kind === "menu_card" ? cleanMenu(input.content) : cleanInvitation(input.content),
     photoAssetId: wanted === "" ? null : new Types.ObjectId(wanted),
+    eventId: replyEventId === "" ? null : new Types.ObjectId(replyEventId),
   };
   let saved: Types.ObjectId;
   try {
@@ -83,7 +87,7 @@ export async function saveDesign(self: Self, input: DesignForm): Promise<string>
   return saved.toHexString();
 }
 
-type Fields = Pick<SavedDesignDoc, "templateKey" | "colorSet" | "language" | "data" | "photoAssetId">;
+type Fields = Pick<SavedDesignDoc, "templateKey" | "colorSet" | "language" | "data" | "photoAssetId" | "eventId">;
 
 async function add(self: Self, kind: SavedDesignDoc["kind"], fields: Fields): Promise<Types.ObjectId> {
   const [row] = await SavedDesign.create([

@@ -5,6 +5,7 @@ import { connectDb } from "@/lib/db/mongoose";
 import { type BusinessContext, scoped } from "@/lib/db/scoped";
 import { findCaseStatuses } from "@/modules/bookings/queries";
 import type { Types } from "mongoose";
+import { Vendor } from "@/modules/vendors/model";
 import { ContactMessage, Enquiry } from "./model";
 import type { RequestedPlan } from "./requested-plan";
 
@@ -77,6 +78,18 @@ export interface EnquiryRecord extends EnquiryRow {
   theme: string | null;
   dishes: string[];
   message: string | null;
+  /** vendors the customer would like (CMP-04) */
+  wishes: { id: string; name: string }[];
+}
+
+/** The vendors named in a request, as the owner knows them. */
+export async function listWishes(ctx: BusinessContext, enquiryId: string): Promise<{ id: string; name: string }[]> {
+  if (!/^[a-f0-9]{24}$/i.test(enquiryId)) return [];
+  await connectDb();
+  const row = await scoped(Enquiry, ctx).findById(enquiryId);
+  if (!row || row.preferredVendorIds.length === 0) return [];
+  const vendors = await scoped(Vendor, ctx, { includeArchived: true }).find({ _id: { $in: row.preferredVendorIds } });
+  return vendors.map((v) => ({ id: v._id.toHexString(), name: v.businessName }));
 }
 
 export async function getEnquiry(ctx: BusinessContext, id: string): Promise<EnquiryRecord | null> {
@@ -105,6 +118,7 @@ export async function getEnquiry(ctx: BusinessContext, id: string): Promise<Enqu
     theme: r.request.theme?.name?.en ?? null,
     dishes: r.request.dishes.map((d) => d.en),
     message: r.request.message ?? null,
+    wishes: await listWishes(ctx, id),
   };
 }
 

@@ -1,6 +1,6 @@
 import { Types } from "mongoose";
 import { limits } from "@/config/limits";
-import { bookingFigures, type CustomerMoney, isCancelled } from "@/core/finance";
+import { bookingFigures, type CustomerMoney, feesTotal, isCancelled } from "@/core/finance";
 import type { PaymentMethod } from "@/core/payment-methods";
 import { localPhone } from "@/core/validation";
 import { connectDb } from "@/lib/db/mongoose";
@@ -31,7 +31,7 @@ export function customerSide(booking: BookingDoc, payments: CustomerMoney[]) {
     expensesPaise: 0,
     status: booking.status,
     eventDate: booking.eventDate ?? "",
-    price: agreed === null ? null : { grossPaise: agreed, discountPaise: 0, taxPaise: 0 },
+    price: agreed === null ? null : { grossPaise: agreed + feesTotal(booking.fees), discountPaise: 0, taxPaise: 0 },
     cancellationChargePaise: booking.cancellation?.chargePaise ?? null,
     payments,
   });
@@ -62,6 +62,12 @@ export async function customerMoney(ctx: BusinessContext, bookingIds: Types.Obje
     result.set(id, [...(result.get(id) ?? []), toMoney(r)]);
   }
   return result;
+}
+
+/** Verified payments for tastings of one booking. */
+export async function tastingPaid(ctx: BusinessContext, bookingId: Types.ObjectId): Promise<number> {
+  const rows = await scoped(Payment, ctx).find({ bookingId, type: "payment", kind: "tasting", status: "verified" });
+  return rows.reduce((n, r) => n + r.amountPaise!, 0);
 }
 
 /** Owner only. */
@@ -192,6 +198,8 @@ export interface MyPayment {
 export interface MyMoney {
   /** the agreed price less reductions, or the charge of a cancelled booking */
   toPayPaise: number;
+  /** part of that price: tastings that come on top of the bill */
+  feesPaise: number;
   reductionPaise: number;
   receivedPaise: number;
   refundedPaise: number;
@@ -207,12 +215,15 @@ export async function getMyMoney(customer: BusinessContext & { customerId: Types
   await connectDb();
   const id = new Types.ObjectId(bookingId);
   const booking = (await scoped(Booking, customer).findOne({ _id: id, customerId: customer.customerId })) as BookingDoc | null;
-  if (!booking || booking.agreedPricePaise === null || booking.agreedPricePaise === undefined) return null;
+  if (!booking) return null;
   const cancelled = isCancelled(booking.status);
-  if (cancelled && (booking.cancellation?.chargePaise ?? null) === null) return null;
+  const priced = (booking.agreedPricePaise ?? null) !== null;
+  if (cancelled ? (booking.cancellation?.chargePaise ?? null) === null : !priced) return null;
   const rows = (await scoped(Payment, customer).find({ bookingId: id, customerId: customer.customerId }).sort({ date: 1, _id: 1 })) as PaymentDoc[];
+  if (!priced && rows.length === 0) return null; // closed before any price or money
   return {
     ...customerSide(booking, rows.map(toMoney)),
+    feesPaise: cancelled ? 0 : feesTotal(booking.fees),
     waitingPaise: rows.filter((r) => r.type === "payment" && r.status === "awaiting_verification").reduce((n, r) => n + r.amountPaise!, 0),
     payments: rows
       .filter((r) => r.status !== "void")

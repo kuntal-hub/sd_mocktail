@@ -22,6 +22,7 @@ import { type Text2, text2 } from "@/modules/catalog/dto";
 import { mediaNames } from "@/modules/media/queries";
 import { ServiceZone } from "@/modules/pricing/model";
 import { Vendor, VendorAvailability, type VendorDoc, VendorPortfolioItem, VendorRateCard } from "./model";
+import type { PublicProfileValues } from "./schema";
 
 export interface VendorAccess {
   id: Types.ObjectId;
@@ -153,6 +154,8 @@ export interface VendorRecord extends VendorProfile {
   registered: boolean;
   createdAt: Date;
   documents: VendorDocument[];
+  /** what the website says about them */
+  website: PublicProfileValues & { featured: boolean };
 }
 
 export async function getVendorRecord(ctx: BusinessContext, id: string): Promise<VendorRecord | null> {
@@ -169,7 +172,41 @@ export async function getVendorRecord(ctx: BusinessContext, id: string): Promise
     registered: Boolean(row.userId),
     createdAt: row.createdAt,
     documents: await withNames(ctx, row.documents),
+    website: {
+      id: row._id.toHexString(),
+      published: row.publicProfile?.published ?? false,
+      featured: row.publicProfile?.featured ?? false,
+      name: row.publicProfile?.displayName ?? row.businessName,
+      summaryEn: row.publicProfile?.summary?.en ?? "",
+      summaryBn: row.publicProfile?.summary?.bn ?? "",
+      prices: SERVICE_KEYS.filter((k) => row.serviceKeys.includes(k)).map((serviceKey) => ({
+        serviceKey,
+        paise: row.publicProfile?.fromPrices.find((p) => p.serviceKey === serviceKey)?.paise ?? null,
+      })),
+      version: row.version,
+    },
   };
+}
+
+export interface WebsiteVendor {
+  id: string;
+  name: string;
+  serviceKeys: ServiceKey[];
+  featured: boolean;
+}
+
+/** The vendors visitors can see, the ones put forward first and in their order (CMP-05). Owner only. */
+export async function listWebsiteVendors(ctx: BusinessContext): Promise<WebsiteVendor[]> {
+  await connectDb();
+  const rows = await scoped(Vendor, ctx)
+    .find({ status: "approved", "publicProfile.published": true })
+    .sort({ "publicProfile.featured": -1, "publicProfile.featuredOrder": 1, businessNameLower: 1 });
+  return rows.map((r) => ({
+    id: r._id.toHexString(),
+    name: r.publicProfile?.displayName || r.businessName,
+    serviceKeys: r.serviceKeys,
+    featured: r.publicProfile?.featured ?? false,
+  }));
 }
 
 // ---------------------------------------------------------------------------------------------

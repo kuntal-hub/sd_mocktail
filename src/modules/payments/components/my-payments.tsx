@@ -12,6 +12,7 @@ export function MyMoneySummary({ money, cancelled }: { money: MyMoney; cancelled
   const owed = money.duePaise < 0;
   const rows = [
     { label: cancelled ? t("charge") : t("agreed"), paise: money.toPayPaise + money.reductionPaise },
+    ...(money.feesPaise > 0 ? [{ label: t("withTasting"), paise: money.feesPaise }] : []),
     ...(money.reductionPaise > 0 && !cancelled ? [{ label: t("reduction"), paise: -money.reductionPaise }] : []),
     { label: t("received"), paise: money.receivedPaise },
     ...(money.refundedPaise > 0 ? [{ label: t("refunded"), paise: money.refundedPaise }] : []),

@@ -6,6 +6,8 @@ import { PageHeader } from "@/components/ui/page-header";
 import { EmptyState } from "@/components/ui/states";
 import { customerPage } from "@/lib/auth/page-guards";
 import { Link } from "@/lib/i18n/navigation";
+import { ConceptList } from "@/modules/concepts/components/concept-list";
+import { listConcepts } from "@/modules/concepts/queries";
 import { DesignList } from "@/modules/designs/components/design-list";
 import { designEditorPath } from "@/modules/designs/paths";
 import { listDesigns } from "@/modules/designs/queries";
@@ -23,16 +25,17 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("title") };
 }
 
-/** Everything saved, in one place (CUS-11): events, packages, menus and cards. Only parts that hold something. */
+/** Everything saved, in one place (CUS-11): events, packages, menus, looks and cards. Only parts that hold something. */
 export default async function SavedPage() {
   const customer = await customerPage();
-  const [t, current, plans, menus, designs, dictionary] = await Promise.all([
+  const [t, current, plans, menus, designs, dictionary, looks] = await Promise.all([
     getTranslations("account.savedItems"),
     getLocale(),
     listPlanDrafts(customer),
     listSavedMenus(customer),
     listDesigns(customer, customer.customerId),
     cardDictionary(),
+    listConcepts(customer),
   ]);
   const locale = current === "bn" ? "bn" : "en";
   const events = plans.filter((p) => p.kind !== "package");
@@ -41,7 +44,7 @@ export default async function SavedPage() {
     <>
       <PageHeader title={t("title")} description={t("lead")} />
       <WaitingDrafts />
-      {plans.length + menus.length + designs.length === 0 ? (
+      {plans.length + menus.length + designs.length + looks.length === 0 ? (
         <EmptyState
           title={t("emptyTitle")}
           description={t("emptyBody")}
@@ -65,6 +68,11 @@ export default async function SavedPage() {
       {menus.length > 0 ? (
         <Part title={t("menus")}>
           <SavedMenus menus={menus} />
+        </Part>
+      ) : null}
+      {looks.length > 0 ? (
+        <Part title={t("looks")}>
+          <ConceptList items={looks} />
         </Part>
       ) : null}
       {designs.length > 0 ? (

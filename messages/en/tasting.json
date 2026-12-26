@@ -1,0 +1,71 @@
+{
+  "title": "Food tasting",
+  "description": "Try our food before your event.",
+  "lead": "Come and try the food before you decide. Choose a day, and we tell you whether it suits us.",
+  "back": "Bookings",
+  "open": "Ask for a food tasting",
+  "ownKitchen": "Our own kitchen",
+  "goneKitchen": "A caterer we work with",
+  "mine": "Your tastings",
+  "form": {
+    "title": "Ask for a tasting",
+    "kitchen": "Whose food would you like to try?",
+    "booking": "For which event?",
+    "noBooking": "I have not decided yet",
+    "date": "Day",
+    "time": "Time",
+    "people": "How many people come?",
+    "peopleHelp": "At most {count}.",
+    "dishes": "What would you like to try?",
+    "dishesHelp": "Choose up to {count} dishes, or leave it to us.",
+    "findDish": "Find a dish",
+    "removeDish": "Take off {name}",
+    "note": "Anything we should know?",
+    "noteHelp": "For example an allergy, or that you eat only vegetarian food.",
+    "send": "Send request",
+    "sent": "Your request is sent. We answer you here and by email."
+  },
+  "day": {
+    "free": "Nothing speaks against this day so far. We confirm it once we have looked.",
+    "ask": "We have to check this day first. You can still ask for it.",
+    "taken": "This caterer already has work on this day. Choose another day, or we suggest one.",
+    "past": "Choose a day from tomorrow on."
+  },
+  "charge": {
+    "unknown": "We tell you what the tasting costs before you agree to it.",
+    "free": "The tasting costs nothing.",
+    "amount": "The tasting costs {amount}.",
+    "deducted": "If you book with us, it is taken off your final bill.",
+    "extra": "It is not part of the price of your event."
+  },
+  "status": {
+    "requested": "Waiting for our answer",
+    "proposed": "Waiting for your answer",
+    "approved": "Agreed",
+    "declined": "Not possible",
+    "completed": "Done",
+    "cancelled": "Cancelled"
+  },
+  "slot": "{date}, {time}",
+  "people": "{count, plural, one {1 person} other {{count} people}}",
+  "suggest": "We suggest: {slot}",
+  "wished": "You asked for: {slot}",
+  "dishes": "To try: {names}",
+  "answer": "From us: {text}",
+  "paid": "The charge is paid.",
+  "receipt": "Receipt",
+  "accept": "Agree",
+  "accepted": "Agreed. We remind you the day before.",
+  "another": "Ask for another time",
+  "sendAnother": "Send",
+  "cancel": "Cancel the tasting",
+  "cancelBody": "We are told that you are not coming.",
+  "cancelled": "The tasting is cancelled.",
+  "cannotCancel": "You have paid for this tasting. Please call us if you cannot come.",
+  "errors": {
+    "date": "Choose a day from tomorrow on.",
+    "tooManyDishes": "Choose fewer dishes.",
+    "dishGone": "One of these dishes is not available any more. Take it off and choose another.",
+    "tooMany": "You already have three open tastings. Cancel one first, or wait for our answer."
+  }
+}

@@ -67,6 +67,19 @@ export interface DayRange {
   fromWork: boolean;
 }
 
+/** What a customer may know about a vendor's day (CMP-01): no reason, and no mark is no promise. */
+export type DayMark = "free" | "taken" | "unknown";
+export function dayMark(row: { manualState?: DayState | null; assignmentIds: readonly unknown[] }): DayMark {
+  if (row.assignmentIds.length > 0 || row.manualState === "busy" || row.manualState === "blocked") return "taken";
+  return row.manualState === "available" ? "free" : "unknown";
+}
+
+/** How many vendors stand side by side (§14.10). */
+export const COMPARE_WIDE = 3;
+export const COMPARE_NARROW = 2;
+/** How many vendors a customer can wish for with one event. */
+export const MAX_VENDOR_WISHES = 5;
+
 /** Neighbouring days with the same mark as one line, for lists and screen readers. */
 export function dayRanges(days: readonly MarkedDay[]): DayRange[] {
   const ranges: DayRange[] = [];

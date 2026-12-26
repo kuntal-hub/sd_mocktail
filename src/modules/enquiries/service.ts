@@ -22,6 +22,7 @@ import { findOrCreateGuest } from "@/modules/customers/service";
 import { notify, sendQueuedEmails } from "@/modules/notifications/service";
 import { hashIp, issueNumber, runIdempotent } from "@/modules/system/service";
 import { listPublicThemes } from "@/modules/themes/queries";
+import { listPublicVendors } from "@/modules/vendors/public";
 import { ContactMessage, Enquiry, type EnquiryDoc } from "./model";
 import type { ContactInput, OwnerEnquiryInput, QuickQuoteInput } from "./schema";
 
@@ -51,6 +52,8 @@ export interface NewEnquiry {
     zoneId?: Types.ObjectId | null;
   };
   services: CaseService[];
+  /** vendors the customer would like (CMP-04) */
+  preferredVendorIds?: Types.ObjectId[];
 }
 
 export interface CreatedEnquiry {
@@ -71,9 +74,9 @@ export interface CreatedEnquiry {
 export async function createEnquiry(ctx: BusinessContext, input: NewEnquiry): Promise<CreatedEnquiry> {
   const now = new Date();
   const { number } = await issueNumber(ctx, "ENQ", now);
-  const { source, sentBy, customerId, contact, locale, request, event, services } = input;
+  const { source, sentBy, customerId, contact, locale, request, event, services, preferredVendorIds = [] } = input;
   const [enquiry] = await Enquiry.create([
-    { businessId: ctx.businessId, createdBy: sentBy.userId, enquiryNumber: number, source, customerId, contact, locale, request, submittedAt: now },
+    { businessId: ctx.businessId, createdBy: sentBy.userId, enquiryNumber: number, source, customerId, contact, locale, request, preferredVendorIds, submittedAt: now },
   ]);
   if (!enquiry) throw new Error("enquiry was not created");
   const booking = await openBookingCase(
@@ -139,6 +142,7 @@ export async function submitQuickQuote(ctx: BusinessContext, input: QuickQuoteIn
           message: cleanText(input.message, { multiline: true, maxLength: 1500 }) || null,
         } as EnquiryRequest,
         event: { typeId: new Types.ObjectId(chosen.eventType.id), name: chosen.eventType.name },
+        preferredVendorIds: chosen.vendorIds,
         services: await readCaseServices(
           ctx,
           chosen.categories.map((c) => ({ categoryId: c.id, serviceId: "", fulfilment: "" })),
@@ -207,10 +211,11 @@ const named = ({ slug, name }: { slug: string; name: { en: string; bn: string } 
 
 /** Looks up everything the visitor chose. An unknown choice is refused, never guessed or dropped. */
 async function readChoices(ctx: BusinessContext, input: QuickQuoteInput) {
-  const [eventTypes, categories, themes, en, bn] = await Promise.all([
+  const [eventTypes, categories, themes, vendors, en, bn] = await Promise.all([
     listEventTypes(ctx),
     listPublicCategories(ctx),
     listPublicThemes(ctx),
+    input.vendors.length > 0 ? listPublicVendors(ctx) : [],
     getTranslator("en", "site"),
     getTranslator("bn", "site"),
   ]);
@@ -219,6 +224,7 @@ async function readChoices(ctx: BusinessContext, input: QuickQuoteInput) {
     if (!found) throw new AppError("VALIDATION", { fieldErrors: { [field]: "validation.chooseOne" } });
     return { id: found.id, slug: found.slug, name: found.name };
   };
+  if (input.vendors.some((id) => !vendors.some((v) => v.id === id))) throw new AppError("VALIDATION", { messageKey: "compare.errors.gone" });
   const service = input.service ? (await listPublicServices(ctx)).find((s) => s.slug === input.service) : undefined;
   const known = service && (await getPublicService(ctx, service.category.slug, service.slug));
   return {
@@ -226,6 +232,7 @@ async function readChoices(ctx: BusinessContext, input: QuickQuoteInput) {
     categories: [...new Set(input.services)].map((slug) => pick(categories, slug, "services")),
     theme: input.theme ? pick(themes, input.theme, "theme") : null,
     service: known ? { id: known.id, slug: known.slug, name: known.name } : null,
+    vendorIds: [...new Set(input.vendors)].map((id) => new Types.ObjectId(id)),
     dishes: [...new Set(input.dishes)].map((key) => ({ en: en(`home.plate.dishes.${key}`), bn: bn(`home.plate.dishes.${key}`) })),
   };
 }

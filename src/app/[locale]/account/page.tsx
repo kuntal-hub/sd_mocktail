@@ -128,6 +128,7 @@ function Start({ d }: { d: T }) {
               ["/build/catering", "catering"],
               ["/account/packages", "packages"],
               ["/build/menu", "menu"],
+              ["/account/design-studio", "studio"],
               ["/account/gallery", "gallery"],
             ] as const
           ).map(([href, key]) => (

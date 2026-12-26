@@ -16,6 +16,7 @@ import {
   type Words,
   wordsFor,
 } from "@/core/designs";
+import { qrPicture } from "@/lib/qr";
 import type { CardDictionary } from "./components/card-parts";
 import type { CardLook } from "./components/design-card";
 import type { Design } from "./queries";
@@ -96,7 +97,8 @@ export function lookOf(design: Design, dictionary: CardDictionary, token?: strin
   }
   const query = token ? `?t=${encodeURIComponent(token)}` : "";
   const photoUrl = design.photoId ? `/api/photos/${design.photoId}${query}` : null;
-  return { kind: design.kind, template: design.template, content: design.content, language, colorSet, dictionary, photoUrl };
+  const reply = design.replyUrl ? { url: design.replyUrl, qr: qrPicture(design.replyUrl) } : null;
+  return { kind: design.kind, template: design.template, content: design.content, language, colorSet, dictionary, photoUrl, reply };
 }
 
 /** What a design is called in a list: whose it is, else its heading. "" when both are empty. */

@@ -14,8 +14,10 @@ import { balanceDueOn, suggestedCharge } from "@/core/finance";
 import { formatBp, formatINR } from "@/core/money";
 import { localPhone } from "@/core/validation";
 import { ownerPage } from "@/lib/auth/page-guards";
+import { EventDay } from "@/modules/assignments/components/admin/event-day";
 import { VendorBoard } from "@/modules/assignments/components/admin/vendor-board";
 import { findCandidates, listBookingWork, servicesWithoutVendor } from "@/modules/assignments/queries";
+import { getEventDay } from "@/modules/assignments/tracker-queries";
 import { dayWarnings } from "@/modules/bookings/availability";
 import { CorrectionForm, NotesForm } from "@/modules/bookings/components/admin/case-extras";
 import { DetailsForm } from "@/modules/bookings/components/admin/details-form";
@@ -25,6 +27,7 @@ import { OpenMarker } from "@/modules/bookings/components/admin/open-marker";
 import { Cancellation, type ChargeHint, NextStep } from "@/modules/bookings/components/admin/stage-panel";
 import { CaseStatus } from "@/modules/bookings/components/admin/status-pill";
 import { getCaseMoney } from "@/modules/bookings/money";
+import { getTastingToKeep } from "@/modules/bookings/tasting-kept";
 import { findCaseChoices, getCase, listChanges } from "@/modules/bookings/queries";
 import { getBookingRules } from "@/modules/business/queries";
 import { listBookingCommissions } from "@/modules/commissions/queries";
@@ -45,11 +48,13 @@ import { listBookingVendorAccounts } from "@/modules/vendorPayments/queries";
 export const metadata: Metadata = { title: "Booking" };
 export const instant = false;
 
-const hintOf = (s: ReturnType<typeof suggestedCharge>): ChargeHint | null =>
-  s && {
-    paise: s.paise,
-    text: `Your rules say ${formatBp(s.percentBp)} when the event is ${s.days} ${s.days === 1 ? "day" : "days"} away: ${formatINR(s.paise)}. You decide.`,
-  };
+/** From the cancellation rules, and from a food tasting that was paid and is kept (D-037). */
+function hintOf(s: ReturnType<typeof suggestedCharge>, tastingPaise: number): ChargeHint | null {
+  if (!s && tastingPaise === 0) return null;
+  const rules = s ? `Your rules say ${formatBp(s.percentBp)} when the event is ${s.days} ${s.days === 1 ? "day" : "days"} away: ${formatINR(s.paise)}. ` : "";
+  const tasting = tastingPaise > 0 ? `They paid ${formatINR(tastingPaise)} for a food tasting. ` : "";
+  return { paise: (s?.paise ?? 0) + tastingPaise, text: `${rules}${tasting}You decide.` };
+}
 
 /** One booking, from the request to the end: the page the owner works from. */
 export default async function BookingPage({ params }: PageProps<"/admin/bookings/[id]">) {
@@ -57,7 +62,8 @@ export default async function BookingPage({ params }: PageProps<"/admin/bookings
   const [booking, choices] = await Promise.all([getCase(owner, (await params).id), findCaseChoices(owner)]);
   if (!booking) notFound();
   const over = ["COMPLETED", "CANCELLED", "REFUND_PENDING", "REFUNDED"].includes(booking.status);
-  const [warnings, revisions, changes, work, candidates, payments, money, rules, texts, accounts, commissions, expenses] = await Promise.all([
+  const [day, warnings, revisions, changes, work, candidates, payments, money, rules, texts, accounts, commissions, expenses, tastingPaise] = await Promise.all([
+    getEventDay(owner, booking.id),
     over ? [] : dayWarnings(owner, booking.eventDate, booking.id),
     listRevisions(owner, booking.id),
     listChanges(owner, booking.id),
@@ -70,10 +76,11 @@ export default async function BookingPage({ params }: PageProps<"/admin/bookings
     listBookingVendorAccounts(owner, booking),
     listBookingCommissions(owner, booking.id),
     listBookingExpenses(owner, booking.id),
+    getTastingToKeep(owner, booking.id),
   ]);
   const today = toLocalDate();
   const missing = servicesWithoutVendor(booking.services, work).map((s) => s.name);
-  const hint = hintOf(suggestedCharge(rules.cancellationTiers, { agreedPaise: booking.agreedPaise, eventDate: booking.eventDate, today }));
+  const hint = hintOf(suggestedCharge(rules.cancellationTiers, { agreedPaise: booking.agreedPaise, eventDate: booking.eventDate, today }), tastingPaise);
   const { customer } = booking;
   const advance = booking.status === "AWAITING_ADVANCE" && (money?.advanceLeftPaise ?? 0) > 0;
   const reminder =
@@ -160,6 +167,10 @@ export default async function BookingPage({ params }: PageProps<"/admin/bookings
             </div>
           </PanelSection>
         </div>
+      ) : payments.length > 0 ? (
+        <PanelSection title="Payments" description="Paid before a price was agreed.">
+          <PaymentList payments={payments} />
+        </PanelSection>
       ) : null}
       <section id="vendors" aria-labelledby="vendors-heading" className="scroll-mt-24 border-t border-line py-8">
         <h2 id="vendors-heading" className="font-display text-h4 text-forest">
@@ -170,6 +181,13 @@ export default async function BookingPage({ params }: PageProps<"/admin/bookings
           <VendorBoard booking={booking} work={work} candidates={candidates} today={today} />
         </MergedMessages>
       </section>
+      {day.canReport || day.updates.length > 0 ? (
+        <div id="day" className="scroll-mt-24">
+          <PanelSection title="The day of the event" description="What your vendors and you report. The customer follows the steps, their times and your photos; notes and the photos of vendors stay with you.">
+            <EventDay bookingId={booking.id} day={day} />
+          </PanelSection>
+        </div>
+      ) : null}
       {accounts.length > 0 ? (
         <div id="vendor-payments" className="scroll-mt-24">
           <PanelSection title="Vendor payments" description="Their cost counts in your profit already. Do not enter these payments as expenses.">

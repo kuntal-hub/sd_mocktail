@@ -4,22 +4,24 @@ import assignment_bn from "../../messages/bn/assignment.json";
 import booking_bn from "../../messages/bn/booking.json";
 import enquiry_bn from "../../messages/bn/enquiry.json";
 import quotation_bn from "../../messages/bn/quotation.json";
+import reviews_bn from "../../messages/bn/reviews.json";
 import workflow_bn from "../../messages/bn/workflow.json";
 import assignment_en from "../../messages/en/assignment.json";
 import booking_en from "../../messages/en/booking.json";
 import enquiry_en from "../../messages/en/enquiry.json";
 import share_en from "../../messages/en/share.json";
 import quotation_en from "../../messages/en/quotation.json";
+import reviews_en from "../../messages/en/reviews.json";
 import workflow_en from "../../messages/en/workflow.json";
 import { ownAddress, registerCustomer, registerVendor, signInOwner } from "../helpers/accounts";
 import { type AppLocale, expect, test } from "../helpers/fixtures";
 import { shot } from "../helpers/screens";
 
-/** J-01 in the browser: a request, a vendor's price, a quotation, the answer, the advance and the day itself. */
+/** J-01 in the browser: a request, a vendor's price, a quotation, the answer, the advance, the day itself and the review. */
 const texts = (locale: AppLocale) =>
   locale === "bn"
-    ? { assignment: assignment_bn, booking: booking_bn, enquiry: enquiry_bn, quotation: quotation_bn, workflow: workflow_bn }
-    : { assignment: assignment_en, booking: booking_en, enquiry: enquiry_en, quotation: quotation_en, workflow: workflow_en };
+    ? { assignment: assignment_bn, booking: booking_bn, enquiry: enquiry_bn, quotation: quotation_bn, reviews: reviews_bn, workflow: workflow_bn }
+    : { assignment: assignment_en, booking: booking_en, enquiry: enquiry_en, quotation: quotation_en, reviews: reviews_en, workflow: workflow_en };
 
 const pill = (page: Page, text: string) => page.locator("[data-slot=status-pill]").filter({ visible: true, hasText: text });
 /** A number may send only a few requests in an hour, so every test has its own. */
@@ -43,7 +45,7 @@ async function person(browser: Browser): Promise<Page> {
   return page;
 }
 
-test("from a request to the day of the event", async ({ page, appLocale, browser }, info) => {
+test("from a request to the day of the event and the review", async ({ page, appLocale, browser }, info) => {
   test.setTimeout(420_000);
   const t = texts(appLocale);
   const bn = appLocale === "bn";
@@ -199,6 +201,27 @@ test("from a request to the day of the event", async ({ page, appLocale, browser
   await expect(page.getByText(t.workflow.timeline.event_day).first()).toBeVisible();
   await expect(page.getByText(mark)).toHaveCount(0);
   await shot(page, info, "booking-running");
+
+  // Following the day: the page stays open and learns by itself what the owner adds and corrects.
+  const day = t.booking.day;
+  await link(page, day.open).click();
+  await expect(page).toHaveURL(/\/tracker$/);
+  const decorated = page.getByRole("listitem").filter({ hasText: t.booking.steps.decoration_completed });
+  await expect(decorated.getByText(/\d:\d\d/)).toBeVisible();
+  await expect(page.getByText(day.photos)).toHaveCount(0);
+  await owner.goto(caseUrl);
+  const reports = owner.locator("#day");
+  await reports.locator('input[type="file"]').setInputFiles({ name: "stage.png", mimeType: "image/png", buffer: await page.screenshot() });
+  await expect(reports.getByRole("img", { name: "Note, from You" })).toBeVisible({ timeout: 20_000 });
+  await reports.getByRole("button", { name: "Correct: Decoration is ready, Test Flowers" }).click();
+  await owner.getByRole("dialog").getByLabel("Reason").fill(`One side is missing ${mark}`);
+  await owner.getByRole("dialog").getByRole("button", { name: "Save correction" }).click();
+  await expect(reports.getByText(`Taken back: One side is missing ${mark}`)).toBeVisible();
+  await shot(owner, info, "admin-event-day");
+  await expect(page.getByRole("heading", { name: day.photos })).toBeVisible({ timeout: 25_000 });
+  await expect(decorated.getByText(/\d:\d\d/)).toHaveCount(0, { timeout: 25_000 });
+  await expect(page.getByText(mark)).toHaveCount(0);
+  await shot(page, info, "event-tracker");
   await page.goto(`${home}/account`);
   await shot(page, info, "account-home-bookings");
   await vendor.goto(`${home}/vendor`);
@@ -243,6 +266,45 @@ test("from a request to the day of the event", async ({ page, appLocale, browser
   await expect(vendor.getByText("₹7,500").first()).toBeVisible();
   await expect(vendor.getByText("₹18,000")).toHaveCount(0);
   await shot(vendor, info, "vendor-payments");
+
+  // The review: stars, words and a photo. Nobody else reads it before the owner has.
+  const r = t.reviews;
+  const stars = (label: string, n: number) => page.getByRole("group", { name: label }).locator("label").nth(n - 1).click();
+  await page.goto(bookingUrl);
+  await link(page, r.write).click();
+  await button(page, r.send).click();
+  await expect(page.getByRole("alert").filter({ hasText: /\S/ }).first()).toBeVisible();
+  await stars(r.overall, 4);
+  await page.getByRole("region", { name: r.perService }).locator("fieldset").first().locator("label").nth(4).click();
+  await page.getByLabel(r.text).fill(`${bn ? "সবাই খুব খুশি হয়েছেন।" : "Everyone was very happy."} ${mark}`);
+  await page.locator('input[type="file"]').setInputFiles({ name: "stage.png", mimeType: "image/png", buffer: await page.screenshot() });
+  await expect(page.getByRole("img", { name: r.photoNumber.replace("{number}", "1") })).toBeVisible();
+  await shot(page, info, "review-form");
+  await button(page, r.send).click();
+  await expect(page.getByText(r.status.pending)).toBeVisible();
+  const visitor = await person(browser);
+  await visitor.goto(`${home}/reviews`);
+  await expect(visitor.getByText(mark)).toHaveCount(0);
+  await owner.goto("/admin/reviews");
+  const review = owner.getByRole("listitem").filter({ hasText: mark }).filter({ has: owner.getByRole("heading") });
+  await shot(owner, info, "admin-reviews");
+  await review.getByRole("button", { name: "Show on the website" }).click();
+  await expect(review.getByText("Shown", { exact: true })).toBeVisible();
+  await review.getByRole("button", { name: "Reply to" }).click();
+  await owner.getByRole("dialog").getByLabel("Reply").fill("Thank you, Ananya.");
+  await owner.getByRole("dialog").getByRole("button", { name: "Save reply" }).click();
+  await expect(review.getByText("Thank you, Ananya.")).toBeVisible();
+  await page.reload();
+  await expect(page.getByText(r.status.approved)).toBeVisible();
+  await expect(page.getByText("Thank you, Ananya.")).toBeVisible();
+  await shot(page, info, "review-sent");
+  await visitor.goto(`${home}/reviews`);
+  await expect(visitor.getByText(mark).first()).toBeVisible();
+  await shot(visitor, info, "reviews-public");
+  await vendor.goto(`${home}/vendor/feedback`);
+  await expect(vendor.getByText(mark)).toBeVisible();
+  await expect(vendor.getByText("Ananya")).toHaveCount(0);
+  await shot(vendor, info, "vendor-feedback");
 });
 
 test("the printed quotation and its private link", async ({ page, appLocale, browser }, info) => {

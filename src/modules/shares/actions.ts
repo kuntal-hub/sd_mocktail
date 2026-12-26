@@ -10,6 +10,7 @@ import { getActor, requireUser } from "@/lib/auth/guards";
 import { requestInfo } from "@/lib/auth/request";
 import { enforceRateLimit } from "@/lib/rate-limit";
 import { getBusinessContext } from "@/modules/business/queries";
+import { recordReplyOpened } from "@/modules/guests/service";
 import { recordShareOpened, revokeShareLink } from "./service";
 
 /**
@@ -23,7 +24,7 @@ export async function recordOpenedAction(token: unknown): Promise<null> {
   try {
     await enforceRateLimit("shareOpened", "ip", requestInfo(request).ip ?? "unknown");
     const [ctx, viewer] = await Promise.all([getBusinessContext(), getActor()]);
-    await recordShareOpened(ctx, token, viewer?.userId ?? null);
+    await Promise.all([recordShareOpened(ctx, token, viewer?.userId ?? null), recordReplyOpened(ctx, token, viewer?.userId ?? null)]);
   } catch {
     // Too many visits from one address, or the database is away: the page itself still works.
   }

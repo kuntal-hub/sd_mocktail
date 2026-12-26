@@ -138,6 +138,8 @@ const readable = (s: {
   quotationTerms?: { en?: string | null; bn?: string | null } | null;
   cancellationPolicy?: { tiers: readonly { daysBefore: number; percentBp: number }[] } | null;
   vendorPhoneShareDefault: boolean;
+  ai?: { perCustomerPerDay?: number | null; globalPerDay?: number | null } | null;
+  tasting?: { defaultChargePaise?: number | null; deductFromFinalBill?: boolean | null } | null;
 }) => ({
   quotationValidityDays: s.quotationValidityDays,
   defaultAdvancePercentBp: s.defaultAdvancePercentBp,
@@ -148,6 +150,10 @@ const readable = (s: {
   termsBn: s.quotationTerms?.bn ?? "",
   cancellationRules: (s.cancellationPolicy?.tiers ?? []).map((t) => `${t.daysBefore} days: ${t.percentBp / 100}%`).join(", "),
   vendorPhoneShareDefault: s.vendorPhoneShareDefault,
+  tastingChargePaise: s.tasting?.defaultChargePaise ?? null, // null: decided each time
+  tastingDeducted: s.tasting?.deductFromFinalBill ?? false,
+  ideasPerCustomer: s.ai?.perCustomerPerDay ?? null,
+  ideasPerDay: s.ai?.globalPerDay ?? null,
 });
 
 export async function saveBookingSettings(owner: OwnerContext, input: BookingSettingsInput): Promise<void> {
@@ -162,6 +168,8 @@ export async function saveBookingSettings(owner: OwnerContext, input: BookingSet
       .map((t) => ({ daysBefore: t.daysBefore, percentBp: t.percent * 100 }))
       .sort((a, b) => b.daysBefore - a.daysBefore),
     vendorPhoneShareDefault: input.vendorPhoneShareDefault,
+    tasting: { defaultChargePaise: input.tastingCharge, deductFromFinalBill: input.tastingDeducted },
+    ai: { perCustomerPerDay: input.ideasPerCustomer, globalPerDay: input.ideasPerDay },
   };
   await withTransaction(async () => {
     const row = await Settings.findOneAndUpdate(

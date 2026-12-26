@@ -2,6 +2,7 @@ import { z } from "zod";
 import { isLocalDate, toLocalDate } from "@/core/dates";
 import { requestKey } from "@/core/money-form";
 import { emptyableText, objectIdString, optionalEmail, optionalPhoneIN, phoneIN, requiredText, wholeNumber } from "@/core/validation";
+import { MAX_VENDOR_WISHES } from "@/core/vendor-work";
 import { PLATE_KEYS } from "./plate";
 
 /** People need longer than this to read and fill a form; scripts do not (PUB-20). */
@@ -34,6 +35,8 @@ export const quickQuoteForm = z.object({
   service: slug.or(z.literal("")),
   theme: slug.or(z.literal("")),
   dishes: z.array(z.enum(PLATE_KEYS)).max(PLATE_KEYS.length),
+  /** vendors from the comparison (CMP-04) */
+  vendors: z.array(objectIdString).max(MAX_VENDOR_WISHES, "validation.tooLarge"),
   message: emptyableText(1500),
   name: requiredText(100),
   phone: phoneIN,

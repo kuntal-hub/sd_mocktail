@@ -32,13 +32,13 @@ async function mailsTo(email: string): Promise<string[]> {
   return (await res.json()) as string[];
 }
 
-/** The code in the n-th message to this address (1 = first). Waits for it to arrive. */
+/** The n-th code sent to this address (1 = first); messages without a code do not count. Waits for it to arrive. */
 export async function emailedCode(email: string, nth = 1): Promise<string> {
   let code: string | undefined;
   await expect
     .poll(
       async () => {
-        code = /^\d{6}$/m.exec((await mailsTo(email))[nth - 1] ?? "")?.[0];
+        code = (await mailsTo(email)).flatMap((mail) => /^\d{6}$/m.exec(mail)?.[0] ?? [])[nth - 1];
         return code;
       },
       { message: `code number ${nth} for ${email}`, timeout: 15_000 },

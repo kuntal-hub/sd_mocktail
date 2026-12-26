@@ -5,7 +5,7 @@ import { defineModel } from "@/lib/db/model";
 
 /**
  * savedDesigns (CUS-11, §14.3, §14.4). `data` holds the words of the card, checked by `designForm`
- * before it is stored; its shape depends on `kind`. `eventId` and the AI fields come with Phases 6 and 9.
+ * before it is stored; its shape depends on `kind`.
  */
 const savedDesignSchema = new Schema(
   {
@@ -17,6 +17,8 @@ const savedDesignSchema = new Schema(
     language: { type: String, enum: CARD_LANGUAGES, required: true },
     data: { type: Schema.Types.Mixed, required: true },
     photoAssetId: { type: Schema.Types.ObjectId, ref: "MediaAsset", default: null },
+    /** an invitation with the reply link of this event on it (§14.4, §14.6) */
+    eventId: { type: Schema.Types.ObjectId, ref: "EventPlan", default: null },
   },
   { collection: "savedDesigns" },
 );

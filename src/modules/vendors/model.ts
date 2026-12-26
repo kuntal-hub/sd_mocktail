@@ -38,6 +38,11 @@ const vendorSchema = new Schema(
       published: { type: Boolean, default: false },
       displayName: { type: String, default: null },
       summary: { ...l10nField() },
+      /** the owner's public "from" prices (IMP-09); never taken from a rate card */
+      fromPrices: {
+        type: [{ _id: false, serviceKey: { type: String, enum: SERVICE_KEYS, required: true }, paise: { ...paiseField({ required: true }), min: 1 } }],
+        default: [],
+      },
       featured: { type: Boolean, default: false },
       featuredOrder: { type: Number, default: 0 },
     },

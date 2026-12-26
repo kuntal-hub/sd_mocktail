@@ -30,7 +30,7 @@ export interface CardWords {
 }
 export type CardDictionary = Record<"en" | "bn", CardWords>;
 
-/** The guest's reply link with its code. Filled in once events have guest lists (Phase 6 and 9). */
+/** The guest's reply link with its code, for an event with a reply link (§14.6). */
 export interface CardReply {
   url: string;
   qr: QrPicture;

@@ -30,8 +30,9 @@ import { recordAudit } from "@/modules/system/service";
 import { Vendor, type VendorDoc } from "@/modules/vendors/model";
 import { markAssignmentDays, releaseAssignmentDays } from "@/modules/vendors/service";
 import { MAX_WORK_PHOTOS, REPORTABLE, stepsFor, TRACKER_STEP_LABELS, workKey } from "./constants";
-import { TrackerUpdate, VendorAssignment, type VendorAssignmentDoc } from "./model";
+import { TrackerUpdate, type TrackerUpdateDoc, VendorAssignment, type VendorAssignmentDoc } from "./model";
 import type { ProgressForm, QuoteDecision, QuoteForm, RequestAnswer, VendorRequestInput } from "./schema";
+import { standing } from "./tracker-queries";
 
 /** The signed-in vendor, from the session. */
 export type VendorSelf = BusinessContext & { userId: Types.ObjectId; vendorId: Types.ObjectId };
@@ -391,9 +392,9 @@ export async function moveOwnWork(self: VendorSelf, input: { id: string; version
   await sendQueuedEmails(self, emails);
 }
 
-async function tellProgress(ctx: BusinessContext, booking: BookingDoc, step: string): Promise<Types.ObjectId[]> {
+export async function tellProgress(ctx: BusinessContext, booking: BookingDoc, step: string): Promise<Types.ObjectId[]> {
   const [en, bn] = await Promise.all([getTranslator("en", "booking"), getTranslator("bn", "booking")]);
-  return tellCustomer(ctx, booking, "eventProgress", (locale) => ({ update: (locale === "bn" ? bn : en)(`steps.${step}`) }));
+  return tellCustomer(ctx, booking, "eventProgress", (locale) => ({ update: (locale === "bn" ? bn : en)(`steps.${step}`) }), "/tracker");
 }
 
 /** A step or a note while the work is running, with a photo if there is one. */
@@ -403,7 +404,7 @@ export async function reportProgress(self: VendorSelf, input: ProgressForm): Pro
   if (!REPORTABLE.has(seen.status) || !stepsFor(seen.serviceKeys).includes(input.step)) throw new AppError("ILLEGAL_TRANSITION");
   const note = cleanText(input.note, { multiline: true, maxLength: 500 });
   if (input.step === "progress_note" && !note && !input.photoAssetId) throw new AppError("VALIDATION", { fieldErrors: { note: "validation.required" } });
-  if (input.photoAssetId && (await TrackerUpdate.countDocuments({ assignmentId: seen._id, photoAssetId: { $ne: null } })) >= MAX_WORK_PHOTOS) {
+  if (input.photoAssetId && (await TrackerUpdate.countDocuments({ assignmentId: seen._id, photoAssetId: { $ne: null }, correctsId: null })) >= MAX_WORK_PHOTOS) {
     throw new AppError("QUOTA_EXCEEDED", { messageKey: "assignment.photosFull" });
   }
   const asset = input.photoAssetId ? await finishUpload(files, new Types.ObjectId(input.photoAssetId), "tracker_photo") : null;
@@ -413,7 +414,8 @@ export async function reportProgress(self: VendorSelf, input: ProgressForm): Pro
       const { work, booking, vendor } = await openWork(asVendor(self), input.id);
       if (!REPORTABLE.has(work.status) || OVER.has(booking.status)) throw new AppError("ILLEGAL_TRANSITION");
       let { step } = input;
-      const before = step === "progress_note" ? null : await TrackerUpdate.findOne({ assignmentId: work._id, step }).lean();
+      // A step the owner has taken back can be reported again.
+      const before = step === "progress_note" ? undefined : standing((await scoped(TrackerUpdate, self).find({ assignmentId: work._id })) as TrackerUpdateDoc[]).find((r) => r.step === step);
       if (before) {
         // The same step twice is one step; a new photo or other words are kept as a note.
         if (!asset && (!note || note === before.note)) return [];

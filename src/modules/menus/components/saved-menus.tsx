@@ -9,20 +9,13 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { PriceDisplay, type PriceView } from "@/components/ui/price/price-display";
+import { PriceDisplay } from "@/components/ui/price/price-display";
 import { formatDate } from "@/core/dates";
 import type { Result } from "@/core/result";
 import { Link } from "@/lib/i18n/navigation";
 import { deleteMenuAction, duplicateMenuAction, renameMenuAction } from "../actions";
-import type { SavedPrice } from "../draft";
+import { savedPriceView } from "../price-view";
 import type { SavedMenuRow } from "../queries";
-
-export const savedPriceView = (price: SavedPrice): PriceView =>
-  price.status === "ON_REQUEST" || price.totalPaise === null
-    ? { status: "ON_REQUEST" }
-    : price.status === "PARTIAL"
-      ? { status: "PARTIAL", total: price.totalPaise, onRequest: [] }
-      : { status: "PRICED", total: price.totalPaise };
 
 /** Says what the server did; a failure is told and thrown, so a dialog stays open with what was typed. */
 export function useListAction() {

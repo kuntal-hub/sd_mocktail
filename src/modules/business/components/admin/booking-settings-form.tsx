@@ -9,12 +9,13 @@ import { useVersionedSave } from "@/components/forms/use-versioned-save";
 import { Button, IconButton } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { MoneyInput } from "@/components/ui/money-input";
 import { Textarea } from "@/components/ui/textarea";
 import { saveBookingSettingsAction } from "../../actions";
 import type { BookingSettings } from "../../queries";
 import { bookingSettings } from "../../schema";
 
-export function BookingSettingsForm({ settings }: { settings: BookingSettings }) {
+export function BookingSettingsForm({ settings, assistant }: { settings: BookingSettings; assistant: boolean }) {
   const save = useVersionedSave(settings.version);
   const { form, submit, formError, errorFor, saved, busy } = useActionForm({
     schema: bookingSettings,
@@ -23,7 +24,7 @@ export function BookingSettingsForm({ settings }: { settings: BookingSettings })
   });
   const tiers = useFieldArray({ control: form.control, name: "cancellationTiers" });
   const number = (
-    name: "quotationValidityDays" | "defaultAdvancePercent" | "balanceDueDays" | "minNoticeDays" | "maxEventsPerDay",
+    name: "quotationValidityDays" | "defaultAdvancePercent" | "balanceDueDays" | "minNoticeDays" | "maxEventsPerDay" | "ideasPerCustomer" | "ideasPerDay",
     label: string,
     help: string,
     optional = false,
@@ -80,6 +81,40 @@ export function BookingSettingsForm({ settings }: { settings: BookingSettings })
           />
         )}
       />
+      <fieldset className="flex flex-col gap-4">
+        <legend className="mb-1 font-medium">Food tasting</legend>
+        <Controller
+          control={form.control}
+          name="tastingCharge"
+          render={({ field: { onChange, ...field } }) => (
+            <Field label="Usual charge" optional help="Customers read it before they ask. 0 means it costs nothing. If it is empty, you decide each time." error={errorFor("tastingCharge")}>
+              <MoneyInput {...field} onValueChange={onChange} />
+            </Field>
+          )}
+        />
+        <Controller
+          control={form.control}
+          name="tastingDeducted"
+          render={({ field }) => (
+            <CheckField
+              label="Take it off the final bill"
+              help="If this is off, a tasting comes on top of the price of the event. A change counts for new requests, not for those already sent."
+              value={field.value}
+              onValueChange={field.onChange}
+            />
+          )}
+        />
+      </fieldset>
+      <fieldset className="flex flex-col gap-4">
+        <legend className="mb-1 font-medium">Ideas from AI in the design studio</legend>
+        <p className="text-small text-charcoal-muted">
+          {assistant
+            ? "Customers can ask an outside AI service for an idea. When a limit is reached, they get the theme planner instead."
+            : "No AI service is set up, so customers get the theme planner. These limits count from the day one is set up."}
+        </p>
+        {number("ideasPerCustomer", "Ideas for one customer in a day", "0 switches the AI off. Customers then get the theme planner.")}
+        {number("ideasPerDay", "Ideas for all customers together in a day", "Keeps you inside the free amount of the service.")}
+      </fieldset>
       <FormEnd label="Save settings" busy={busy} saved={saved} invalid={Object.keys(form.formState.errors).length > 0} formError={formError} />
     </form>
   );

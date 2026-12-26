@@ -24,6 +24,7 @@ import {
   savePackageDraft,
   saveServicePlan,
   shareOwnPlan,
+  wishVendor,
 } from "./service";
 
 /* The signed-in customer's own plans. No customer id and no amount is ever taken from the browser. */
@@ -88,6 +89,16 @@ export async function sharePlanAction(id: unknown, days: unknown): Promise<Resul
     await enforceRateLimit("shareCreate", "user", customer.userId.toHexString());
     return { url: `${getEnv().appUrl}/${customer.locale}/r/${await shareOwnPlan(customer, plan, period)}` };
   });
+}
+const wishInput = z.object({ eventId: objectIdString, vendorId: objectIdString, on: z.boolean() });
+/** A vendor from the comparison goes to one of the customer's own events, or comes off it (CMP-04). */
+export async function wishVendorAction(input: unknown): Promise<Result<void>> {
+  const result = await customerWork((customer) => {
+    const { eventId, vendorId, on } = wishInput.parse(input);
+    return wishVendor(customer, eventId, vendorId, on);
+  });
+  if (result.ok) refresh();
+  return result;
 }
 export async function deletePlanDraftAction(id: unknown): Promise<Result<void>> {
   const result = await customerWork((customer) => deletePlanDraft(customer, objectIdString.parse(id)));

@@ -8,7 +8,9 @@ import { remindVendors } from "@/modules/assignments/service";
 import { remindOnce, retryFailedEmails } from "@/modules/notifications/service";
 import { openCustomerAccounts } from "@/modules/payments/due";
 import { expireQuotations } from "@/modules/quotations/service";
+import { hasReview } from "@/modules/reviews/queries";
 import { cleanShareLinks } from "@/modules/shares/service";
+import { remindTastings } from "@/modules/tastings/service";
 import { Booking, type BookingDoc } from "./model";
 import { tellCustomer, tellOwner } from "./notices";
 import { loadCase, moveCase } from "./service";
@@ -36,7 +38,7 @@ const REMINDERS = [
 /**
  * The daily job (§17.4, ARCHITECTURE §6.9). Safe to run twice: a reminder is sent once by its key,
  * and everything else has no effect the second time. No screen depends on it, because expired and
- * overdue states are also worked out when they are read. Phase 9 adds tastings and reviews.
+ * overdue states are also worked out when they are read.
  */
 export async function runDailyJob(ctx: BusinessContext, now = new Date()): Promise<DailyReport> {
   const today = toLocalDate(now);
@@ -53,7 +55,7 @@ export async function runDailyJob(ctx: BusinessContext, now = new Date()): Promi
   return {
     expired: await part("quotations", () => expireQuotations(ctx, today)),
     started: await part("events", () => startEvents(ctx, today)),
-    reminders: (await part("reminders", () => sendReminders(ctx, today))) + (await part("payments", () => remindPayments(ctx, today))),
+    reminders: (await part("reminders", () => sendReminders(ctx, today))) + (await part("payments", () => remindPayments(ctx, today))) + (await part("reviews", () => askForReviews(ctx, now))) + (await part("tastings", () => remindTastings(ctx, today))),
     emailsRetried: await part("emails", () => retryFailedEmails(ctx, now)),
     linksRemoved: await part("links", () => cleanShareLinks(ctx, now)),
     failed,
@@ -77,6 +79,18 @@ async function remindPayments(ctx: BusinessContext, today: LocalDate): Promise<n
       return overdue ? tellOwner(ctx, booking, "paymentOverdue", { name: customer, amount }) : tellCustomer(ctx, booking, "paymentDue", { amount }, "/payments");
     });
     if (done) sent += 1;
+  }
+  return sent;
+}
+
+/** The day after a booking is completed the customer is asked once how it was; after two weeks nobody is asked any more. */
+async function askForReviews(ctx: BusinessContext, now: Date): Promise<number> {
+  const daysAgo = (n: number) => new Date(now.getTime() - n * 86_400_000);
+  const rows = await scoped(Booking, ctx).find({ status: "COMPLETED", completedAt: { $gte: daysAgo(14), $lte: daysAgo(1) } });
+  let sent = 0;
+  for (const row of rows) {
+    if (await hasReview(ctx, row._id)) continue;
+    if (await remindOnce(ctx, `review:${row._id.toHexString()}`, async () => tellCustomer(ctx, await loadCase(ctx, row._id), "reviewRequest", {}, "/review"))) sent += 1;
   }
   return sent;
 }

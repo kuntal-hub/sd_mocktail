@@ -12,7 +12,7 @@ import { DatePicker } from "@/components/ui/date-picker";
 import { Field } from "@/components/ui/field";
 import { Input, Textarea } from "@/components/ui/input";
 import { PhoneInput } from "@/components/ui/phone-input";
-import { toLocalDate } from "@/core/dates";
+import { isLocalDate, toLocalDate } from "@/core/dates";
 import type { Locale } from "@/lib/i18n/routing";
 import { submitQuickQuoteAction } from "../actions";
 import type { PlateDish } from "../plate";
@@ -32,6 +32,8 @@ export interface QuoteChoices {
   /** `category` is ticked when a visitor comes from the service's page */
   services: (QuoteChoice & { category: string })[];
   dishes: { key: PlateDish; name: string }[];
+  /** from the comparison of vendors (CMP-04); `slug` is the vendor's id */
+  vendors: QuoteChoice[];
 }
 
 /**
@@ -53,6 +55,7 @@ export function QuoteForm({ choices, whatsapp }: { choices: QuoteChoices; whatsa
       service: "",
       theme: "",
       dishes: [],
+      vendors: [],
       message: "",
       name: "",
       phone: "",
@@ -77,6 +80,10 @@ export function QuoteForm({ choices, whatsapp }: { choices: QuoteChoices; whatsa
     const category = known(choices.categories, "category");
     const service = choices.services.find((s) => s.slug === query.get("service"));
     const dishes = choices.dishes.filter((d) => query.get("dishes")?.split(",").includes(d.key)).map((d) => d.key);
+    const vendor = known(choices.vendors, "vendor");
+    const date = query.get("date") ?? "";
+    if (vendor) form.setValue("vendors", [vendor]);
+    if (isLocalDate(date) && date >= toLocalDate(new Date())) form.setValue("date", date);
     if (event) form.setValue("eventType", event);
     if (theme) form.setValue("theme", theme);
     if (service) form.setValue("service", service.slug);
@@ -225,10 +232,11 @@ function DateField({ value, onChange, ...field }: { value: string; onChange: (va
 /** The service, theme and dishes the visitor came with, each with a button to take it off. */
 function Brought({ form, choices }: { form: UseFormReturn<QuickQuoteValues>; choices: QuoteChoices }) {
   const t = useTranslations("enquiry.quote");
-  const [service, theme, dishes] = useWatch({ control: form.control, name: ["service", "theme", "dishes"] });
+  const [service, theme, dishes, vendors] = useWatch({ control: form.control, name: ["service", "theme", "dishes", "vendors"] });
   const items = [
     ...choices.services.filter((s) => s.slug === service).map((s) => ({ key: "service", name: s.name, off: () => form.setValue("service", "") })),
     ...choices.themes.filter((x) => x.slug === theme).map((x) => ({ key: "theme", name: t("theme", { name: x.name }), off: () => form.setValue("theme", "") })),
+    ...choices.vendors.filter((v) => vendors.includes(v.slug)).map((v) => ({ key: v.slug, name: v.name, off: () => form.setValue("vendors", vendors.filter((id) => id !== v.slug)) })),
     ...choices.dishes
       .filter((d) => dishes.includes(d.key))
       .map((d) => ({ key: d.key, name: d.name, off: () => form.setValue("dishes", dishes.filter((k) => k !== d.key)) })),

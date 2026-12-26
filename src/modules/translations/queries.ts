@@ -67,6 +67,7 @@ export async function listTranslationGaps(owner: BusinessContext): Promise<Trans
       Address: b.address,
     })),
     group("Tax", settings ? [settings] : [], () => "Name on estimates", () => "/admin/pricing?view=tax", (s) => ({ Name: s.tax?.label })),
+    group("Planning timeline", settings ? [settings] : [], () => "Steps of the planning timeline", () => "/admin/settings/timeline", (s) => ({ Steps: s.defaultTimeline.map((step) => step.title) })),
     group("Service categories", categories, (c) => c.name!.en, (c) => `/admin/service-categories/${id(c)}`, (c) => ({
       Name: c.name,
       "Short text": c.summary,

@@ -16,7 +16,8 @@ import { personSearch } from "@/lib/db/person-search";
 import { type BusinessContext, scoped } from "@/lib/db/scoped";
 import { escapeRegExp } from "@/lib/sanitize";
 import type { TrackerStep } from "@/modules/assignments/constants";
-import { TrackerUpdate } from "@/modules/assignments/model";
+import { TrackerUpdate, type TrackerUpdateDoc } from "@/modules/assignments/model";
+import { isEventDay, standing } from "@/modules/assignments/tracker-queries";
 import { type Text2, text2 } from "@/modules/catalog/dto";
 import { EventType, Service, ServiceCategory } from "@/modules/catalog/model";
 import { Customer } from "@/modules/customers/model";
@@ -326,6 +327,8 @@ export interface MyBooking extends MyBookingRow {
   receivedPaise: number;
   /** what happened on the day, as steps only: a vendor's own words and photos are for the owner */
   progress: { step: TrackerStep; at: string }[];
+  /** today is the day, so the tracker is worth opening */
+  eventDay: boolean;
   canAskForChange: boolean;
   canAskToCancel: boolean;
 }
@@ -354,13 +357,14 @@ export async function getMyBooking(customer: BusinessContext & { customerId: Typ
   await connectDb();
   const b = (await scoped(Booking, customer).findOne({ _id: new Types.ObjectId(id), customerId: customer.customerId })) as BookingDoc | null;
   if (!b || b.status === "DRAFT") return null;
-  const [history, payments, updates] = await Promise.all([
+  const [history, payments, reports] = await Promise.all([
     StatusHistory.find({ bookingId: b._id, businessId: customer.businessId }).sort({ at: 1, _id: 1 }).lean(),
     scoped(Payment, customer).find({ bookingId: b._id, type: "payment", status: "verified" }),
     scoped(TrackerUpdate, customer)
       .find({ bookingId: b._id, step: { $nin: ["progress_note", "event_completed"] } })
       .sort({ at: 1, _id: 1 }),
   ]);
+  const updates = standing(reports as TrackerUpdateDoc[]);
   return {
     ...toMyRow(b),
     guests: b.guestCount ?? null,
@@ -377,6 +381,7 @@ export async function getMyBooking(customer: BusinessContext & { customerId: Typ
     receivedPaise: sum(payments.map((p) => p.amountPaise!)),
     // Two vendors who arrive are one step for the customer.
     progress: updates.filter((u, i) => updates.findIndex((x) => x.step === u.step) === i).map((u) => ({ step: u.step, at: u.at.toISOString() })),
+    eventDay: isEventDay(b),
     canAskForChange: CHANGEABLE.has(b.status) && b.cancellation?.status !== "requested",
     canAskToCancel: CANCEL_REQUESTS.has(b.status) && b.cancellation?.status !== "requested",
   };

@@ -30,7 +30,7 @@ vi.mock("next/headers", () => ({
   headers: async () => state.headers,
   cookies: async () => ({ set: () => {}, toString: () => state.headers.get("cookie") ?? "" }),
 }));
-vi.mock("next/cache", () => ({ refresh: () => {} }));
+vi.mock("next/cache", () => ({ refresh: () => {}, updateTag: () => {}, revalidateTag: () => {} }));
 vi.mock("@/lib/email", async () => (await import("../setup/outbox")).emailMock);
 vi.mock("@/lib/storage", async (original) => ({ ...(await original<object>()), getStorage: () => state.storage }));
 
@@ -64,6 +64,9 @@ const OWNER_INPUT: Record<string, unknown[]> = {
       areaNotes: "", ownerNotes: "", version: 0,
     },
   ],
+  savePublicProfileAction: [{ id, published: true, name: "X", summaryEn: "", summaryBn: "", prices: [], version: 0 }],
+  featureVendorAction: [{ id, featured: true }],
+  moveFeaturedAction: [{ id, direction: "up" }],
   decideVendorAction: [{ id, from: "pending", to: "approved", reason: "" }],
   decideRateAction: [{ id, to: "approved", reason: "" }],
   decideServicesAction: [{ vendorId: id, requestedAt: new Date().toISOString(), to: "approved", reason: "" }],

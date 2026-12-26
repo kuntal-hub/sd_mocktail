@@ -17,7 +17,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function MyBookingsPage() {
   const customer = await customerPage();
-  const [bookings, t, locale] = await Promise.all([listMyBookings(customer), getTranslations("booking"), getLocale()]);
+  const [bookings, t, tasting, locale] = await Promise.all([listMyBookings(customer), getTranslations("booking"), getTranslations("tasting"), getLocale()]);
   const ask = (
     <Button asChild variant={bookings.length > 0 ? "secondary" : "primary"}>
       <Link href="/quote">{t("ask")}</Link>
@@ -25,7 +25,18 @@ export default async function MyBookingsPage() {
   );
   return (
     <>
-      <PageHeader title={t("title")} description={t("lead")} actions={bookings.length > 0 ? ask : undefined} />
+      <PageHeader
+        title={t("title")}
+        description={t("lead")}
+        actions={
+          <>
+            {bookings.length > 0 ? ask : null}
+            <Button asChild variant="secondary">
+              <Link href="/account/tastings">{tasting("title")}</Link>
+            </Button>
+          </>
+        }
+      />
       {bookings.length > 0 ? (
         <BookingList items={bookings} locale={locale === "bn" ? "bn" : "en"} />
       ) : (

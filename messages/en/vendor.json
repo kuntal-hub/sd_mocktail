@@ -45,6 +45,7 @@
     "rejected": "{count} not approved",
     "jobsDone": "{count, plural, =0 {No finished jobs yet} one {# finished job} other {# finished jobs}}",
     "acceptance": "You accepted {percent}% of our requests",
+    "rating": "Customers rate your work {rating} out of 5",
     "answerNeeded": "{count, plural, one {# request is waiting for your answer} other {# requests are waiting for your answer}}",
     "coming": "Coming up"
   },

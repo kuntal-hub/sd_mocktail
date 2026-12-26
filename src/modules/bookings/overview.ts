@@ -1,6 +1,6 @@
 import type { Types } from "mongoose";
 import { type LocalDate, toLocalDate } from "@/core/dates";
-import { bookingFigures, isCancelled } from "@/core/finance";
+import { bookingFigures, feesTotal, isCancelled } from "@/core/finance";
 import { type Paise, sum } from "@/core/money";
 import { connectDb } from "@/lib/db/mongoose";
 import { type BusinessContext, scoped } from "@/lib/db/scoped";
@@ -46,7 +46,7 @@ async function moneyOf(customer: BusinessContext & { customerId: Types.ObjectId 
     bookingFigures({
       status: b.status,
       eventDate: (b.eventDate ?? "") as LocalDate,
-      price: { grossPaise: b.agreedPricePaise!, discountPaise: 0, taxPaise: 0 },
+      price: { grossPaise: sum([b.agreedPricePaise!, feesTotal(b.fees)]), discountPaise: 0, taxPaise: 0 },
       cancellationChargePaise: null,
       payments: payments.get(b._id.toHexString()) ?? [],
       vendors: [],

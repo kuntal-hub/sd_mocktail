@@ -18,7 +18,7 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 | PROC-02 | Context files exist and are kept current | 0.2 | 1 | DONE | `docs/*` (SETUP.md in 1B) | `pnpm check:coverage` |
 | PROC-03 | Phase gate before any phase is DONE | 0.3 | every | PLANNED | `docs/phases/phase-N.md` gate section | gate output recorded in PROGRESS.md |
 | HON-01 | No fake payment success; no "Delivered" for WhatsApp | 0.4 | 7, 8 | DONE | `modules/payments`, `lib/whatsapp.ts` | `tests/integration/bookings.test.ts`, `tests/integration/accounts.test.ts`, `e2e/flows/payments.spec.ts` |
-| HON-02 | No fake AI; manual planner, named as such, when AI is unavailable | 0.4 | 9 | PLANNED | `modules/ai`, `ManualThemePlanner` | `ai-fallback.test.ts` |
+| HON-02 | No fake AI; manual planner, named as such, when AI is unavailable | 0.4 | 9 | DONE | `src/modules/concepts`, `src/lib/ai` | `tests/integration/design-studio.test.ts`, `e2e/flows/design-studio.spec.ts` |
 | HON-03 | No fake/stock photos; no invented reviews, ratings, team, counts, awards | 0.4 | 3 | PLANNED | seed, `siteContent`, landing sections | `e2e/site/no-invented-content.spec.ts` |
 | HON-04 | Missing price = "Price on Request" | 0.4 | 4 | DONE | `core/pricing`, `PriceDisplay` | `core/pricing/engine.test.ts`, `core/pricing/properties.test.ts` |
 | HON-05 | No dead buttons; unavailable things hidden or labelled | 0.4 | every, 10 | PLANNED | all areas | `e2e/crawl/links.spec.ts` (10) |
@@ -36,7 +36,7 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 | ACC-05 | Admin login unlinked and excluded from search engines | 1.2 | 2 | IN PROGRESS | `/admin/sign-in`, `noindex` meta; `robots.ts` in Phase 3 (3.12) | `e2e/security/headers.spec.ts` |
 | PD-01 | Host: Vercel first, code host-neutral | 1.3 | 1, 10 | IN PROGRESS | `next.config.ts`, `Dockerfile` | docker build (10) |
 | PD-02 | Sign-in: email OTP + password; phone collected, unverified | 1.3 | 2 | DONE | `lib/auth/flows.ts` (D-092) | `sign-in.test.ts`, `registration.test.ts` |
-| PD-03 | AI only in Event Design Studio, text only, manual fallback | 1.3 | 9 | PLANNED | `modules/ai` | `ai.test.ts` |
+| PD-03 | AI only in Event Design Studio, text only, manual fallback | 1.3 | 9 | DONE | `src/lib/ai`, used only by `src/modules/concepts/assist.ts` | `tests/integration/design-studio.test.ts` |
 | PD-04 | Full EN/BN on site, customer, vendor; admin English only | 1.3 | 1, every | IN PROGRESS | `messages/`, `lib/i18n` | `tests/i18n/keys.test.ts` |
 | PD-05 | Brand palette from client document; generated logo | 1.3 | 1 | DONE | `globals.css`, `components/brand` | `contrast.test.ts` |
 | PD-06 | Real event photos from `/assets` | 1.3 | 1, 3 | IN PROGRESS | `assets/`, `scripts/import-assets.ts` | `import-assets.test.ts` |
@@ -54,9 +54,9 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 | IMP-06 | Commission with direction payable/receivable | 2 | 8 | DONE | `src/modules/commissions`, `src/core/finance/commissions.ts` | `src/core/finance/commissions.test.ts`, `tests/integration/accounts.test.ts` |
 | IMP-07 | Change orders: new revision, new snapshot, old untouched | 2 | 7 | DONE | `changeRequests`, `bookingSnapshots` | `tests/integration/quotations.test.ts`, `tests/integration/quotation-packages.test.ts`, `e2e/flows/bookings.spec.ts` |
 | IMP-08 | UPI QR + "I have paid" (ref + screenshot), awaiting verification | 2 | 8 | DONE | `src/modules/payments/components/{upi-panel,paid-form}.tsx` | `e2e/flows/payments.spec.ts` |
-| IMP-09 | Comparison shows owner-set public price, never vendor rate | 2 | 7, 9 | IN PROGRESS | vendor DTOs, `/compare` | `tests/integration/bookings.test.ts`, `e2e/flows/bookings.spec.ts`; the rest comes with Phase 9 |
-| IMP-10 | Polling instead of WebSockets | 2 | 2, 9 | IN PROGRESS | `/api/poll/notifications`, `components/bell.tsx` (tracker in Phase 9) | `access.test.ts` |
-| IMP-11 | Print-ready HTML + browser-rendered images for Bengali | 2 | 7, 9 | IN PROGRESS | `/print/*`, image export | `tests/integration/bookings.test.ts`, `e2e/flows/bookings.spec.ts`; the rest comes with Phase 9 |
+| IMP-09 | Comparison shows owner-set public price, never vendor rate | 2 | 7, 9 | DONE | vendor DTOs, `/compare` | `tests/integration/bookings.test.ts`, `tests/integration/compare-vendors.test.ts`, `e2e/flows/compare.spec.ts` |
+| IMP-10 | Polling instead of WebSockets | 2 | 2, 9 | DONE | `/api/poll/notifications`, `/api/poll/tracker` | `tests/security/access.test.ts`, `tests/integration/tracker.test.ts` |
+| IMP-11 | Print-ready HTML + browser-rendered images for Bengali | 2 | 7, 9 | DONE | `/print/*`, `src/modules/designs/components/picture.ts` | `tests/integration/bookings.test.ts`, `e2e/flows/bookings.spec.ts`, `e2e/flows/designs.spec.ts` |
 | IMP-12 | Blocked dates and max events/day; customer "Check availability", owner warning | 2 | 6, 7 | DONE | `calendarBlocks`, `settings`, availability service | `src/core/availability.test.ts`, `tests/integration/event-plans.test.ts` (closed day, day too near) |
 | IMP-13 | Optional authenticator 2FA for owner with recovery codes | 2 | 2 | DONE | `lib/auth/flows.ts`, `/admin/security` (D-100) | `owner-security.test.ts`, `e2e/last/owner-security.spec.ts` |
 | IMP-14 | Gallery "customer agreed to publish" flag required | 2 | 3 | PLANNED | `galleryItems.consent` | `gallery.test.ts` |
@@ -80,7 +80,7 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 | TECH-12 | Recharts for admin and dashboards | 3.1 | 8 | DONE | `src/components/admin/charts.tsx` (HTML and CSS instead of Recharts, D-277) | `src/core/chart.test.ts`, `e2e/flows/payments.spec.ts` |
 | TECH-13 | Cloudinary free plan behind a storage interface | 3.1 | 1, 2 | DONE | `lib/storage` (local and Cloudinary; not yet tried with a real account) | `storage.test.ts`, `cloudinary.test.ts` |
 | TECH-14 | Nodemailer SMTP default; Resend option | 3.1 | 1, 2 | DONE | `lib/email` (not yet tried with a real account) | `email.test.ts` |
-| TECH-15 | `@google/genai`, model name from env | 3.1 | 9 | PLANNED | `lib/ai` | `ai.test.ts` |
+| TECH-15 | `@google/genai`, model name from env | 3.1 | 9 | DONE | `src/lib/ai/gemini.ts`, `GEMINI_MODEL` | `src/lib/env.test.ts`; not tried with a real key |
 | TECH-16 | Vitest, mongodb-memory-server replica set, Playwright | 3.1 | 1 | DONE | `vitest.config.mts`, `tests/setup`, `playwright.config.ts`, `scripts/e2e-server.ts` | `transaction.test.ts` |
 | TECH-17 | pnpm | 3.1 | 1 | DONE | `packageManager` field | — |
 | TECH-18 | Install and commit GSAP, Three.js and frontend-design agent skills | 3.2 | 1 | DONE | `.claude/skills/*` | files present |
@@ -88,7 +88,7 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 | LIM-02 | One daily cron; everything else computed on read | 3.3 | 7 | DONE | `/api/cron/daily` | `tests/integration/bookings.test.ts`, `e2e/flows/bookings.spec.ts` |
 | LIM-03 | Browser uploads go directly to Cloudinary (signed) | 3.3 | 2 | DONE | signed by a server action, sent straight from the browser (D-096) | `uploads.test.ts`, `cloudinary.test.ts` |
 | LIM-04 | Email only for important events | 3.3 | 2 | DONE | `core/notifications.ts` (email defaults per type) | `notifications.test.ts` |
-| LIM-05 | Never send names, phones, emails, addresses to Gemini | 3.3 | 9 | PLANNED | `lib/ai/prompt.ts` | `ai-pii.test.ts` |
+| LIM-05 | Never send names, phones, emails, addresses to Gemini | 3.3 | 9 | DONE | `src/core/concepts.ts` (`withoutPersonalDetails`) | `src/core/concepts.test.ts`, `tests/integration/design-studio.test.ts` |
 | LIM-06 | Limits kept in configuration, not scattered | 3.3 | 1 | DONE | `src/config/limits.ts` | review |
 | HOST-01 | No Vercel-only products | 3.4 | 1, 10 | IN PROGRESS | dependencies | `check-production.ts` |
 | HOST-02 | Node.js runtime; no runtime writes to local disk | 3.4 | 1 | DONE | route configs, storage (D-062) | review |
@@ -152,7 +152,7 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 | LP-07 | Recent event gallery with expand-to-lightbox | 5.5 | 3 | DONE | `GalleryMosaic`, `Lightbox` | `e2e/site/pages.spec.ts`, `e2e/smoke/home.spec.ts` |
 | LP-08 | Why choose us: owner-editable statements, no numbers | 5.5 | 3 | DONE | `siteContent home.whyChooseUs` | `e2e/site/pages.spec.ts`, `e2e/smoke/home.spec.ts` |
 | LP-09 | Booking process line drawing through Plan, Customise, Quotation, Advance, Celebrate | 5.5 | 3 | DONE | `ProcessLine` | `e2e/site/pages.spec.ts`, `e2e/site/hero.spec.ts` |
-| LP-10 | Reviews and testimonials: approved only | 5.5 | 3, 9 | IN PROGRESS | landing section | `e2e/site/pages.spec.ts`, `e2e/site/owner-website.spec.ts`; customer reviews come with Phase 9 |
+| LP-10 | Reviews and testimonials: approved only | 5.5 | 3, 9 | DONE | landing section | `e2e/site/pages.spec.ts`, `e2e/site/owner-website.spec.ts`, `tests/integration/reviews.test.ts` |
 | LP-11 | Final call to action: quote, contact, WhatsApp | 5.5 | 3 | DONE | landing section | `e2e/site/pages.spec.ts`, `e2e/smoke/home.spec.ts` |
 | LP-12 | Footer: address, map link, service areas, social, policies | 5.5 | 3 | DONE | `SiteFooter` | `e2e/site/pages.spec.ts`, `e2e/smoke/home.spec.ts` |
 | LP-13 | Always visible: header with language switch and sign-in menu, WhatsApp button, "Get a Quote" | 5.5 | 3 | DONE | `SiteHeader`, `WhatsAppButton` | `e2e/site/pages.spec.ts`, `e2e/smoke/home.spec.ts` |
@@ -215,7 +215,7 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 | PUB-07 | Build Your Own Event without an account; sign-in only to save, share, submit; draft survives sign-up | 7 | 6 | DONE | `/[locale]/build/event` | `event.spec.ts` (guest plans, registers, sends) |
 | PUB-08 | Gallery: real photos/videos; filter by event type, decoration, catering, photography, theme, budget | 7 | 3 | DONE | `/[locale]/gallery` | `e2e/site/pages.spec.ts` |
 | PUB-09 | Themes & Inspiration: six collections | 7 | 3 | DONE | `/[locale]/themes` | `e2e/site/pages.spec.ts` |
-| PUB-10 | Reviews: approved reviews with service ratings | 7 | 3, 9 | IN PROGRESS | `/[locale]/reviews` | `e2e/site/pages.spec.ts`, `tests/integration/website.test.ts`; customer reviews come with Phase 9 |
+| PUB-10 | Reviews: approved reviews with service ratings | 7 | 3, 9 | DONE | `/[locale]/reviews` | `e2e/site/pages.spec.ts`, `tests/integration/website.test.ts`, `tests/integration/reviews.test.ts` |
 | PUB-11 | Contact: form, phone, email, address, map, hours, WhatsApp | 7 | 3 | DONE | `/[locale]/contact` | `e2e/site/forms.spec.ts`, `tests/integration/website.test.ts` |
 | PUB-12 | Our Team, Service Areas, FAQ; hidden from navigation when empty | 7 | 3 | DONE | `/[locale]/team` etc. | `e2e/site/pages.spec.ts`, `e2e/site/owner-website.spec.ts` |
 | PUB-13 | Terms, Privacy, Cancellation & Refund drafts marked "Draft: owner must review"; owner to-do; no invented legal facts | 7 | 3 | DONE | `/[locale]/terms` etc., setup guide | `e2e/site/pages.spec.ts` |
@@ -255,7 +255,7 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 | MB-05 | Live price panel and menu preview | 8.4 | 5 | DONE | `PriceBreakdown` | `e2e/prices/prices.spec.ts` |
 | MB-06 | Save, rename, duplicate, reopen, delete; offline-tolerant | 8.4 | 5 | DONE | `savedMenus` (D-049) | `tests/integration/saved-menus.test.ts`, `src/store/draft-sync.test.tsx`, `e2e/flows/builder.spec.ts` |
 | MB-07 | Share by private revocable view link, WhatsApp | 8.4 | 5 | DONE | `shareLinks`, `/[locale]/r/[token]` | `tests/integration/menu-shares.test.ts` |
-| MB-07.F | Share menu with family members | 8.4 | 9 | PLANNED | `familyCollaborators` | `family.test.ts` |
+| MB-07.F | Share menu with family members | 8.4 | 9 | DONE | `shareMenuWithFamily`, `/account/events/[id]/family` | `tests/integration/guests-family.test.ts`, `e2e/flows/guests-family.spec.ts` |
 | MB-08 | Undo last removal | 8.4 | 5 | DONE | Redux slice | `src/store/draft-sync.test.tsx`, `e2e/flows/builder.spec.ts` |
 | MB-09 | Distance to next slab ("1 more item keeps the same rate") | 8.4 | 5 | DONE | engine hints | `src/core/pricing/engine.test.ts`, `src/core/pricing/rules.test.ts` |
 
@@ -370,10 +370,10 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 | CUS-08 | Payments: advance, partial, due, history, receipts, UPI | 12 | 8 | DONE | `/account/bookings/[id]/payments` | `e2e/flows/payments.spec.ts` |
 | CUS-09 | Cancellation request with reason; policy and status | 12 | 7 | DONE | `/account/bookings/[id]/cancel` | `tests/integration/bookings.test.ts`, `e2e/flows/bookings.spec.ts` |
 | CUS-09.R | Refund status on cancelled bookings | 12 | 8 | DONE | `/account/bookings/[id]`, `/account/bookings/[id]/payments` | `e2e/flows/payments.spec.ts` |
-| CUS-10 | Reviews after completion: overall, per service, text, photos, event type | 12 | 9 | PLANNED | `/account/bookings/[id]/review` | e2e |
+| CUS-10 | Reviews after completion: overall, per service, text, photos, event type | 12 | 9 | DONE | `/account/bookings/[id]/review` | `tests/integration/reviews.test.ts`, `e2e/flows/bookings.spec.ts` |
 | CUS-11 | Saved items: events, packages, menus | 12 | 6 | DONE | `/account/saved` | `event.spec.ts` |
-| CUS-11.D | Saved items: designs and invitations | 12 | 9 | PLANNED | `/account/saved` | e2e |
-| CUS-12 | Family members (see §14.11) | 12 | 9 | PLANNED | `/account/events/[id]/family` | FAM rows |
+| CUS-11.D | Saved items: designs and invitations | 12 | 9 | DONE | `/account/saved` | `e2e/flows/designs.spec.ts`, `e2e/flows/design-studio.spec.ts` |
+| CUS-12 | Family members (see §14.11) | 12 | 9 | DONE | `/account/events/[id]/family` | `tests/integration/guests-family.test.ts`, `e2e/flows/guests-family.spec.ts` |
 | CUS-13 | WhatsApp contact on every booking with booking number prefilled | 12 | 6 | DONE | booking page | on each booking when the owner has entered a WhatsApp number; not opened in a browser test |
 | CUS-PRIV | Customers never see internal cost, vendor rate, margin, profit, commission or partner data (pages, source, network) | 12 | 2, every | IN PROGRESS | queries, D-101 | `forbidden-fields.test.ts`, `e2e/security/forbidden.spec.ts` |
 
@@ -391,8 +391,8 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 | VEN-08 | Booking details incl. customer first name; phone only after confirmation and owner permission | 13 | 7 | DONE | vendor DTO | `tests/integration/vendor-panel.test.ts`, `tests/integration/booking-journey.test.ts`, `e2e/flows/bookings.spec.ts` |
 | VEN-09 | Progress updates and completion photos | 13 | 7 | DONE | `trackerUpdates` | `tests/integration/vendor-panel.test.ts`, `tests/integration/booking-journey.test.ts`, `e2e/flows/bookings.spec.ts` |
 | VEN-10 | Payment status and history | 13 | 8 | DONE | `/vendor/payments` | `e2e/flows/bookings.spec.ts` |
-| VEN-10.F | Customer feedback on their service | 13 | 9 | PLANNED | `/vendor/feedback` | e2e |
-| VEN-10.P | Performance: jobs completed, acceptance rate, average rating | 13 | 7 | IN PROGRESS | `/vendor/feedback` | `tests/integration/vendor-panel.test.ts`, `tests/integration/booking-journey.test.ts`, `e2e/flows/bookings.spec.ts`; average rating comes with reviews (9) |
+| VEN-10.F | Customer feedback on their service | 13 | 9 | DONE | `/vendor/feedback` | `tests/integration/reviews.test.ts`, `e2e/flows/bookings.spec.ts` |
+| VEN-10.P | Performance: jobs completed, acceptance rate, average rating | 13 | 7 | DONE | `/vendor`, `/vendor/feedback` | `tests/integration/vendor-panel.test.ts`, `tests/integration/booking-journey.test.ts`, `e2e/flows/bookings.spec.ts`, `tests/integration/reviews.test.ts` |
 | VEN-11 | Notifications and account settings | 13 | 2 | DONE | `/[locale]/vendor/notifications`, `/[locale]/vendor/profile` | `notifications.test.ts`, `e2e/flows/owner-people.spec.ts` |
 | VEN-PRIV | Vendors never see other vendors, business profit, customer selling price or totals, or price controls | 13 | 2, 7 | DONE | queries, guards, D-101 | `tests/integration/vendor-panel.test.ts`, `tests/integration/booking-journey.test.ts`, `e2e/flows/bookings.spec.ts` |
 
@@ -400,60 +400,60 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 
 | ID | Feature | § | Phase | Status | Where | Test |
 |---|---|---|---|---|---|---|
-| AI-01 | Inputs: event type, theme, budget, colours, indoor/outdoor, optional reference image, free text | 14.1 | 9 | PLANNED | `/account/design-studio` | e2e |
-| AI-02 | Output: concept name and story, palette, decoration plan by area, menu mood, matching services; customer's language | 14.1 | 9 | PLANNED | `lib/ai`, Zod schema | `ai.test.ts` |
-| AI-03 | Images are real gallery photos and theme illustrations chosen by tags; no generated photos | 14.1 | 9 | PLANNED | `modules/ai/images.ts` | unit |
-| AI-04 | Suggested services must match catalogue (Zod); unknown discarded; prices only from engine | 14.1 | 9 | PLANNED | `modules/ai/validate.ts` | `ai-validation.test.ts` |
-| AI-05 | Labelled "AI-assisted idea"; edit, save, send to wizard | 14.1 | 9 | PLANNED | `DesignStudio` | e2e |
-| AI-06 | Manual Theme Planner when no key, error or limit reached; same save/use steps; no AI wording | 14.1 | 9 | PLANNED | `ManualThemePlanner` | `ai-fallback.test.ts`, e2e without key |
-| AI-07 | Owner-configurable limits per customer and per day; outside-AI notice before image upload; no personal details | 14.1 | 9 | PLANNED | `settings.ai`, `rateLimits` | `ai-limits.test.ts` |
+| AI-01 | Inputs: event type, theme, budget, colours, indoor/outdoor, optional reference image, free text | 14.1 | 9 | DONE | `/account/design-studio`, `idea-form.tsx` | `e2e/flows/design-idea.spec.ts` (with a stand-in for the service) |
+| AI-02 | Output: concept name and story, palette, decoration plan by area, menu mood, matching services; customer's language | 14.1 | 9 | DONE | `src/modules/concepts/reply.ts` | `src/modules/concepts/reply.test.ts` |
+| AI-03 | Images are real gallery photos and theme illustrations chosen by tags; no generated photos | 14.1 | 9 | DONE | `suitablePictures` in `src/core/concepts.ts` | `src/core/concepts.test.ts`, `e2e/flows/design-studio.spec.ts` |
+| AI-04 | Suggested services must match catalogue (Zod); unknown discarded; prices only from engine | 14.1 | 9 | DONE | `src/modules/concepts/reply.ts` | `src/modules/concepts/reply.test.ts`, `tests/integration/design-studio.test.ts` |
+| AI-05 | Labelled "AI-assisted idea"; edit, save, send to wizard | 14.1 | 9 | DONE | `look-editor.tsx`, `src/modules/events/start.ts` | `tests/integration/design-studio.test.ts`, `e2e/flows/design-studio.spec.ts`, `e2e/flows/design-idea.spec.ts` |
+| AI-06 | Manual Theme Planner when no key, error or limit reached; same save/use steps; no AI wording | 14.1 | 9 | DONE | `look-planner.tsx` | `tests/integration/design-studio.test.ts`, `e2e/flows/design-studio.spec.ts` (runs without a key) |
+| AI-07 | Owner-configurable limits per customer and per day; outside-AI notice before image upload; no personal details | 14.1 | 9 | DONE | `settings.ai`, `src/modules/concepts/assist.ts` | `tests/integration/design-studio.test.ts`, `e2e/flows/design-studio.spec.ts`, `e2e/flows/design-idea.spec.ts` |
 | OPT-01 | Budget Optimizer inputs: budget, guests, event type, must-have / nice-to-have | 14.2 | 6 | DONE | `OptimizerSuggestions` | `optimizer.test.ts`, `tiers.test.ts`, `prices.spec.ts`; "another package" is a link in the package customiser (D-258) |
 | OPT-02 | Options: change catering type, swap premium dishes, lower item slab, other package tier, drop optional services | 14.2 | 6 | DONE | `modules/events/optimizer.ts` | `optimizer.test.ts`, `tiers.test.ts`, `prices.spec.ts`; "another package" is a link in the package customiser (D-258) |
 | OPT-03 | Every suggestion priced by the engine with exact saving | 14.2 | 6 | DONE | optimizer | `optimizer.test.ts`, `tiers.test.ts`, `prices.spec.ts`; "another package" is a link in the package customiser (D-258) |
 | OPT-04 | Apply with one tap, with undo | 14.2 | 6 | DONE | wizard | `optimizer.test.ts`, `tiers.test.ts`, `prices.spec.ts`; "another package" is a link in the package customiser (D-258) |
 | OPT-05 | POR never presented as fitting; not called AI | 14.2 | 6 | DONE | optimizer, copy | `optimizer.test.ts`, `tiers.test.ts`, `prices.spec.ts`; "another package" is a link in the package customiser (D-258) |
-| MD-01 | Saved menu → menu card in Bengali, English or both | 14.3 | 9 | IN PROGRESS | `MenuCardEditor` | `src/modules/designs/components/cards.test.tsx`, `e2e/flows/designs.spec.ts`; filling from a saved menu comes with Phase 5 |
+| MD-01 | Saved menu → menu card in Bengali, English or both | 14.3 | 9 | DONE | `MenuCardEditor` | `src/modules/designs/components/cards.test.tsx`, `e2e/flows/designs.spec.ts` |
 | MD-02 | At least 6 original templates | 14.3 | 9 | DONE | `modules/designs/menu-templates` | `src/modules/designs/components/cards.test.tsx`, `e2e/flows/designs.spec.ts` |
 | MD-03 | Edit title, names, date, message, colours | 14.3 | 9 | DONE | editor | `src/modules/designs/components/cards.test.tsx`, `e2e/flows/designs.spec.ts` |
 | MD-04 | Preview, save, share link, image download, print/save as PDF | 14.3 | 9 | DONE | `/print/menu-card/[id]` | `src/modules/designs/components/cards.test.tsx`, `e2e/flows/designs.spec.ts` |
 | INV-01 | At least 8 original invitation templates in Bengali and English across event types | 14.4 | 9 | DONE | `modules/designs/invitation-templates` | `src/modules/designs/components/cards.test.tsx`, `e2e/flows/designs.spec.ts` |
 | INV-02 | Custom text, event details, optional photo | 14.4 | 9 | DONE | `InvitationEditor` | `src/modules/designs/components/cards.test.tsx`, `e2e/flows/designs.spec.ts` |
 | INV-03 | Preview, save, share, image and PDF export | 14.4 | 9 | DONE | `/print/invitation/[id]` | `src/modules/designs/components/cards.test.tsx`, `e2e/flows/designs.spec.ts` |
-| INV-04 | Carries RSVP link and QR code | 14.4 | 9 | IN PROGRESS | editor | `src/modules/designs/components/cards.test.tsx`, `e2e/flows/designs.spec.ts`; offered when events have RSVP |
-| GALF-01 | Real Event Gallery feature = PUB-08 + §18.1 | 14.5 | 3 | PLANNED | gallery | GAL rows |
-| RSVP-01 | Guest list: add, CSV import, paste from a list; groups | 14.6 | 9 | PLANNED | `GuestList` | `guests-import.test.ts` |
-| RSVP-02 | Invitation status, RSVP, attendance, confirmed guest count | 14.6 | 9 | PLANNED | `eventGuests` | e2e |
-| RSVP-03 | Private no-login link per guest/family: attending, number, food, message | 14.6 | 9 | PLANNED | `/[locale]/r/[token]` | e2e |
-| RSVP-04 | Attendance check-in on the day | 14.6 | 9 | PLANNED | guest list | e2e |
-| RSVP-05 | Catering quantity adjustment: draft update before confirmation, change request after; never changes price by itself | 14.6 | 9 | PLANNED | `changeRequests` | `rsvp-adjust.test.ts` |
-| RSVP-06 | Status "Link shared", "Opened" only when really opened | 14.6 | 9 | PLANNED | D-048 | `share-opened.test.ts` |
-| TL-01 | Tasks generated backwards from event date (booking, advance, catering, decoration, vendor confirmation, final payment, day prep) | 14.7 | 9 | PLANNED | `eventTasks` | `timeline.test.ts` |
-| TL-02 | Owner edits the default template | 14.7 | 9 | PLANNED | `settings.defaultTimeline` | e2e |
-| TL-03 | Customers add tasks, mark done, assign to family | 14.7 | 9 | PLANNED | `/account/events/[id]/timeline` | e2e |
-| TL-04 | Tasks linked to real events complete themselves | 14.7 | 9 | PLANNED | `autoRule` | `timeline.test.ts` |
-| THM-01 | Six themes with story, palette, décor ideas, services, real tagged photos | 14.8 | 3 | PLANNED | `themes`, `/[locale]/themes` | e2e |
-| THM-02 | Illustrations labelled as inspiration | 14.8 | 3 | PLANNED | theme pages | review |
+| INV-04 | Carries RSVP link and QR code | 14.4 | 9 | DONE | `InvitationEditor`, `modules/guests/card.ts` | `tests/integration/guests-family.test.ts`, `e2e/flows/guests-family.spec.ts`, `cards.test.tsx` |
+| GALF-01 | Real Event Gallery feature = PUB-08 + §18.1 | 14.5 | 3 | DONE | `/[locale]/gallery`, `/admin/gallery` | GAL rows, `e2e/site/pages.spec.ts` |
+| RSVP-01 | Guest list: add, CSV import, paste from a list; groups | 14.6 | 9 | DONE | `modules/guests`, `core/guests.ts` | `core/guests.test.ts`, `tests/integration/guests-family.test.ts`, `e2e/flows/guests-family.spec.ts` |
+| RSVP-02 | Invitation status, RSVP, attendance, confirmed guest count | 14.6 | 9 | DONE | `GuestScreen` | `tests/integration/guests-family.test.ts`, `e2e/flows/guests-family.spec.ts` |
+| RSVP-03 | Private no-login link per guest/family: attending, number, food, message | 14.6 | 9 | DONE | `/[locale]/r/[token]` | `tests/integration/guests-family.test.ts`, `e2e/flows/guests-family.spec.ts` |
+| RSVP-04 | Attendance check-in on the day | 14.6 | 9 | DONE | `GuestItem` | `tests/integration/guests-family.test.ts`, `e2e/flows/guests-family.spec.ts` |
+| RSVP-05 | Catering quantity adjustment: draft update before confirmation, change request after; never changes price by itself | 14.6 | 9 | DONE | `takeConfirmedCount` | `tests/integration/guests-family.test.ts`, `e2e/flows/guests-family.spec.ts` |
+| RSVP-06 | Status "Link shared", "Opened" only when really opened | 14.6 | 9 | DONE | `guestStatus`, `RecordOpened` (D-048) | `tests/integration/guests-family.test.ts`, `e2e/flows/guests-family.spec.ts` |
+| TL-01 | Tasks generated backwards from event date (booking, advance, catering, decoration, vendor confirmation, final payment, day prep) | 14.7 | 9 | DONE | `src/core/planning.ts`, `/account/events/[eventId]/timeline` | `src/core/planning.test.ts`, `tests/integration/timeline.test.ts` |
+| TL-02 | Owner edits the default template | 14.7 | 9 | DONE | `/admin/settings/timeline` | `tests/integration/timeline.test.ts` |
+| TL-03 | Customers add tasks, mark done, assign to family | 14.7 | 9 | DONE | `/account/events/[eventId]/timeline` | `tests/integration/timeline.test.ts`, `e2e/flows/guests-family.spec.ts` |
+| TL-04 | Tasks linked to real events complete themselves | 14.7 | 9 | DONE | `AUTO_RULES` in `src/core/planning.ts` | `src/core/planning.test.ts`, `tests/integration/timeline.test.ts` |
+| THM-01 | Six themes with story, palette, décor ideas, services, real tagged photos | 14.8 | 3 | DONE | `src/modules/themes`, `/[locale]/themes` | `e2e/site/pages.spec.ts`, `e2e/site/owner-website.spec.ts`; real photos appear when the owner tags them |
+| THM-02 | Illustrations labelled as inspiration | 14.8 | 3 | DONE | theme pages, design studio | `e2e/flows/design-studio.spec.ts` |
 | THM-03 | "Use this theme" sends it to the wizard | 14.8 | 3, 6 | DONE | button shown from Phase 6 | `event.spec.ts` |
-| TST-01 | Tasting request: vendor or kitchen, date, time, participants, menu, charge, availability | 14.9 | 9 | PLANNED | `/account/tastings` | e2e |
-| TST-02 | Owner approves, proposes another time or declines | 14.9 | 9 | PLANNED | `/admin/bookings` tastings tab | e2e |
-| TST-03 | Reminder before the date | 14.9 | 9 | PLANNED | daily job | `cron.test.ts` |
-| TST-04 | Charge recorded as a payment | 14.9 | 9 | PLANNED | `payments` (D-037) | unit |
-| TST-05 | Setting to deduct it from the final bill | 14.9 | 9 | PLANNED | `settings.tasting` | unit |
-| CMP-01 | Compare up to 3 (desktop) / 2 (mobile): portfolio, services, availability on date, area, price, genuine reviews | 14.10 | 9 | PLANNED | `/[locale]/compare` | e2e |
-| CMP-02 | Only approved, owner-published vendors | 14.10 | 9 | PLANNED | query filter | unit |
-| CMP-03 | Price = owner public "from" price or POR (IMP-09) | 14.10 | 9 | PLANNED | vendor public DTO | forbidden-field test |
-| CMP-04 | Preferred vendor passed on with the enquiry | 14.10 | 6, 9 | IN PROGRESS | `events.preferredVendorIds` | the field `preferredVendorIds` exists on enquiries; Phase 9 fills it |
-| CMP-05 | Featured Vendors first, labelled "Featured" | 14.10 | 9 | PLANNED | `/admin/vendors/featured` | e2e |
-| FAM-01 | Invite by email; person signs in or creates a customer account | 14.11 | 9 | PLANNED | `/[locale]/invite/[token]` | e2e |
-| FAM-02 | Permissions: view, comment, edit | 14.11 | 9 | PLANNED | `requireEventAccess` | `family.test.ts` |
-| FAM-03 | Only event owner submits, accepts, cancels, sees payments, unless budget shared | 14.11 | 9 | PLANNED | guards | `family.test.ts` |
-| FAM-04 | Shared plan, menu suggestions (accept/decline), comments, shared budget, activity history | 14.11 | 9 | PLANNED | `eventComments`, `eventActivityLogs` | e2e |
-| FAM-05 | Remove a member at any time | 14.11 | 9 | PLANNED | family page | e2e |
-| FAM-06 | View-only member cannot edit by calling the server directly | 14.11 | 9 | PLANNED | guards | `family.test.ts` |
-| TRK-01 | Steps: vendor arrived, decoration done, catering ready, photographer arrived, food service started, completed; only relevant steps | 14.12 | 9 | PLANNED | `LiveTracker` | unit |
-| TRK-02 | Only owner or assigned vendor updates; time and optional photo | 14.12 | 9 | PLANNED | guards | `tracker.test.ts` |
-| TRK-03 | Owner correction, logged | 14.12 | 9 | PLANNED | `correctsId` | `tracker.test.ts` |
-| TRK-04 | "Updated 2 minutes ago", 15 s polling; no live-streaming claim | 14.12 | 9 | PLANNED | `/api/poll/tracker/[id]` | e2e |
+| TST-01 | Tasting request: vendor or kitchen, date, time, participants, menu, charge, availability | 14.9 | 9 | DONE | `/account/tastings` | `tests/integration/tastings.test.ts`, `e2e/flows/tastings.spec.ts` |
+| TST-02 | Owner approves, proposes another time or declines | 14.9 | 9 | DONE | `/admin/bookings/tastings` | `src/core/tastings.test.ts`, `tests/integration/tastings.test.ts`, `e2e/flows/tastings.spec.ts` |
+| TST-03 | Reminder before the date | 14.9 | 9 | DONE | daily job, `remindTastings()` | `tests/integration/tastings.test.ts` |
+| TST-04 | Charge recorded as a payment | 14.9 | 9 | DONE | `payments` (D-037, D-310) | `tests/integration/tastings.test.ts`, `src/core/tastings.test.ts` |
+| TST-05 | Setting to deduct it from the final bill | 14.9 | 9 | DONE | `settings.tasting`, `/admin/settings` | `tests/integration/tastings.test.ts` |
+| CMP-01 | Compare up to 3 (desktop) / 2 (mobile): portfolio, services, availability on date, area, price, genuine reviews | 14.10 | 9 | DONE | `/[locale]/compare` | `tests/integration/compare-vendors.test.ts`, `e2e/flows/compare.spec.ts` |
+| CMP-02 | Only approved, owner-published vendors | 14.10 | 9 | DONE | `modules/vendors/public.ts` (D-305) | `tests/integration/compare-vendors.test.ts` |
+| CMP-03 | Price = owner public "from" price or POR (IMP-09) | 14.10 | 9 | DONE | vendor public DTO | `tests/integration/compare-vendors.test.ts` |
+| CMP-04 | Preferred vendor passed on with the enquiry | 14.10 | 6, 9 | DONE | `events.preferredVendorIds` (D-308) | `tests/integration/compare-vendors.test.ts`, `e2e/flows/compare.spec.ts` |
+| CMP-05 | Featured Vendors first, labelled "Featured" | 14.10 | 9 | DONE | `/admin/vendors/featured` | `tests/integration/compare-vendors.test.ts`, `e2e/flows/compare.spec.ts` |
+| FAM-01 | Invite by email; person signs in or creates a customer account | 14.11 | 9 | DONE | `/[locale]/invite/[token]` | `tests/integration/guests-family.test.ts`, `e2e/flows/guests-family.spec.ts` |
+| FAM-02 | Permissions: view, comment, edit | 14.11 | 9 | DONE | `openEvent()` | `tests/integration/guests-family.test.ts`, `e2e/flows/guests-family.spec.ts` |
+| FAM-03 | Only event owner submits, accepts, cancels, sees payments, unless budget shared | 14.11 | 9 | DONE | `openEvent()`, `getEventMoney` | `tests/integration/guests-family.test.ts`, `e2e/flows/guests-family.spec.ts` |
+| FAM-04 | Shared plan, menu suggestions (accept/decline), comments, shared budget, activity history | 14.11 | 9 | DONE | `eventComments`, `eventActivityLogs` | `tests/integration/guests-family.test.ts`, `e2e/flows/guests-family.spec.ts` |
+| FAM-05 | Remove a member at any time | 14.11 | 9 | DONE | family page | `tests/integration/guests-family.test.ts`, `e2e/flows/guests-family.spec.ts` |
+| FAM-06 | View-only member cannot edit by calling the server directly | 14.11 | 9 | DONE | `openEvent()` | `tests/integration/guests-family.test.ts`, `e2e/flows/guests-family.spec.ts` |
+| TRK-01 | Steps: vendor arrived, decoration done, catering ready, photographer arrived, food service started, completed; only relevant steps | 14.12 | 9 | DONE | `src/modules/assignments/tracker-queries.ts` | `tests/integration/tracker.test.ts`, `e2e/flows/bookings.spec.ts` |
+| TRK-02 | Only owner or assigned vendor updates; time and optional photo | 14.12 | 9 | DONE | `src/modules/assignments/tracker.ts` | `tests/integration/tracker.test.ts`, `tests/security/forbidden-bookings.test.ts` |
+| TRK-03 | Owner correction, logged | 14.12 | 9 | DONE | `trackerUpdates.correctsId` | `tests/integration/tracker.test.ts` |
+| TRK-04 | "Updated 2 minutes ago", 15 s polling; no live-streaming claim | 14.12 | 9 | DONE | `/api/poll/tracker/[bookingId]` | `tests/integration/tracker.test.ts`, `e2e/flows/bookings.spec.ts` |
 
 ## §15.1 Owner panel
 
@@ -475,15 +475,15 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 | ADM-NAV-13 | Catering Management | 15.1 | 4 | DONE | `/admin/catering` | `e2e/flows/owner-pricing.spec.ts` |
 | ADM-NAV-14 | Catering Pricing Manager | 15.1 | 4 | DONE | `/admin/catering/pricing` | `e2e/flows/owner-pricing.spec.ts` |
 | ADM-NAV-15 | Vendors | 15.1 | 2 | DONE | `/admin/vendors` | `e2e/flows/owner-people.spec.ts` |
-| ADM-NAV-16 | Featured Vendors | 15.1 | 9 | PLANNED | `/admin/vendors/featured` | e2e |
+| ADM-NAV-16 | Featured Vendors | 15.1 | 9 | DONE | `/admin/vendors/featured` | `e2e/flows/compare.spec.ts` |
 | ADM-NAV-17 | Commissions & Vendor Costs | 15.1 | 8 | DONE | `/admin/commissions` | `e2e/flows/bookings.spec.ts`, `e2e/flows/payments.spec.ts` |
 | ADM-NAV-18 | Payments | 15.1 | 7, 8 | DONE | `/admin/payments` | `e2e/flows/payments.spec.ts` |
 | ADM-NAV-19 | Expenses | 15.1 | 8 | DONE | `/admin/expenses` | `e2e/flows/owner-money.spec.ts` |
 | ADM-NAV-20 | Partnership Financial Reports | 15.1 | 8 | DONE | `/admin/partners` | `e2e/flows/owner-money.spec.ts` |
 | ADM-NAV-21 | Profit & Loss | 15.1 | 8 | DONE | `/admin/profit-loss` | `e2e/flows/payments.spec.ts` |
 | ADM-NAV-22 | Reports | 15.1 | 8 | DONE | `/admin/reports` | `e2e/flows/payments.spec.ts` |
-| ADM-NAV-23 | Gallery | 15.1 | 3 | PLANNED | `/admin/gallery` | e2e |
-| ADM-NAV-24 | Reviews | 15.1 | 3, 9 | PLANNED | `/admin/reviews` | e2e |
+| ADM-NAV-23 | Gallery | 15.1 | 3 | DONE | `/admin/gallery` | `e2e/site/owner-website.spec.ts` |
+| ADM-NAV-24 | Reviews | 15.1 | 3, 9 | DONE | `/admin/reviews` | `tests/integration/reviews.test.ts`, `e2e/flows/bookings.spec.ts` |
 | ADM-NAV-25 | Referrals | 15.1 | 8 | DONE | `/admin/referrals` | `e2e/flows/payments.spec.ts` |
 | ADM-NAV-26 | Notifications | 15.1 | 2 | DONE | `/admin/notifications` | `e2e/flows/accounts.spec.ts` |
 | ADM-NAV-27 | Settings | 15.1 | 2 | DONE | `/admin/settings` | `e2e/flows/owner-business.spec.ts` |
@@ -506,8 +506,8 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 | ADM-02.m | Payments | 15.1 | 8 | DONE | `/admin/payments` | `e2e/flows/payments.spec.ts` |
 | ADM-02.n | Expenses | 15.1 | 8 | DONE | `/admin/expenses` | `e2e/flows/owner-money.spec.ts` |
 | ADM-02.o | Reports | 15.1 | 8 | DONE | `/admin/reports` | `tests/integration/accounts.test.ts`, `e2e/flows/payments.spec.ts` |
-| ADM-02.p | Gallery | 15.1 | 3 | PLANNED | `/admin/gallery` | e2e |
-| ADM-02.q | Reviews | 15.1 | 9 | PLANNED | `/admin/reviews` | e2e |
+| ADM-02.p | Gallery | 15.1 | 3 | DONE | `/admin/gallery` | `e2e/site/owner-website.spec.ts` |
+| ADM-02.q | Reviews | 15.1 | 9 | DONE | `/admin/reviews` | `tests/integration/reviews.test.ts`, `e2e/flows/bookings.spec.ts` |
 | ADM-02.r | Notifications | 15.1 | 2 | DONE | `/admin/notifications` | `notifications.test.ts`, `e2e/flows/accounts.spec.ts` |
 | ADM-02.s | Business profile with logo, contact and address | 15.1 | 2 | DONE | `/admin/business-profile` | `business.test.ts`, `e2e/flows/owner-business.spec.ts` |
 | ADM-03 | Settings screen | 15.1 | 2 | IN PROGRESS | `/admin/settings` (booking settings; tax, zones, discounts and AI limits join with their features) | `business.test.ts`, `e2e/flows/owner-business.spec.ts` |
@@ -520,9 +520,9 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 | SET-07 | Setting: UPI ID | 15.1 | 8 | DONE | `/admin/business-profile` | `tests/integration/business.test.ts`, `e2e/flows/owner-business.spec.ts` |
 | SET-08 | Setting: discounts | 15.1 | 4 | DONE | `discounts` | `core/pricing/engine.test.ts`, `tests/integration/pricing-config.test.ts` |
 | SET-09 | Setting: service zones | 15.1 | 4 | DONE | `serviceZones` | `core/pricing/engine.test.ts`, `tests/integration/pricing-config.test.ts` |
-| SET-10 | Setting: AI limits | 15.1 | 9 | PLANNED | `settings.ai` | unit |
+| SET-10 | Setting: AI limits | 15.1 | 9 | DONE | `settings.ai`, `/admin/settings` | `tests/integration/design-studio.test.ts`, `e2e/flows/design-studio.spec.ts` |
 | SET-11 | Setting: notification templates | 15.1 | 2 | DONE | `/admin/notifications?view=wording` | `notifications.test.ts` |
-| SET-12 | Setting: default timeline | 15.1 | 9 | PLANNED | `settings.defaultTimeline` | unit |
+| SET-12 | Setting: default timeline | 15.1 | 9 | DONE | `/admin/settings/timeline`, `settings.defaultTimeline` | `tests/integration/timeline.test.ts` |
 | ADM-04 | Security: active sessions, two-step login, sign-in history, audit log, read-only role table | 15.1 | 2 | DONE | `/admin/security` (D-100) | `owner-security.test.ts`, `e2e/last/owner-security.spec.ts` |
 | ADM-05 | Referrals (off by default; codes; reward records approved by owner; discount or payout; counted once) | 15.1 | 8 | DONE | `/admin/referrals`, `/account/referrals`, `src/modules/referrals` | `tests/integration/accounts.test.ts`, `e2e/flows/payments.spec.ts` |
 | ADM-06 | Setup guide checklist: profile, rates, dishes, packages, photos, policies, UPI | 15.1 | 2, 8 | IN PROGRESS | `/admin/setup` (items light up as features land) | `tests/integration/owner-guides.test.ts` |
@@ -632,11 +632,11 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 | NTF-C05 | Customer: advance received | 17.1 | 7 | DONE | `notify()` | `tests/integration/bookings.test.ts`, `e2e/flows/bookings.spec.ts` |
 | NTF-C06 | Customer: due payment reminder | 17.1 | 8 | DONE | `remindPayments` in `src/modules/bookings/daily.ts` | `tests/integration/accounts.test.ts` |
 | NTF-C07 | Customer: vendor assigned | 17.1 | 7 | DONE | `notify()` | `tests/integration/bookings.test.ts`, `e2e/flows/bookings.spec.ts` |
-| NTF-C08 | Customer: event progress update | 17.1 | 7, 9 | IN PROGRESS | `notify()` | `tests/integration/bookings.test.ts`, `e2e/flows/bookings.spec.ts`; the rest comes with Phase 9 |
+| NTF-C08 | Customer: event progress update | 17.1 | 7, 9 | DONE | `notify()` (`eventProgress`) | `tests/integration/booking-journey.test.ts`, `tests/integration/tracker.test.ts` |
 | NTF-C09 | Customer: event reminder | 17.1 | 7 | DONE | daily job | `tests/integration/bookings.test.ts`, `e2e/flows/bookings.spec.ts` |
-| NTF-C10 | Customer: food tasting reminder | 17.1 | 9 | PLANNED | daily job | `cron.test.ts` |
+| NTF-C10 | Customer: food tasting reminder | 17.1 | 9 | DONE | daily job, `remindTastings()` | `tests/integration/tastings.test.ts` |
 | NTF-C11 | Customer: event completed | 17.1 | 7 | DONE | `notify()` | `tests/integration/bookings.test.ts`, `e2e/flows/bookings.spec.ts` |
-| NTF-C12 | Customer: review request | 17.1 | 9 | PLANNED | daily job | `cron.test.ts` |
+| NTF-C12 | Customer: review request | 17.1 | 9 | DONE | daily job | `tests/integration/reviews.test.ts` |
 | NTF-V01 | Vendor: new assignment | 17.1 | 7 | DONE | `notify()` | `tests/integration/bookings.test.ts`, `e2e/flows/bookings.spec.ts` |
 | NTF-V02 | Vendor: assignment accepted | 17.1 | 7 | DONE | `notify()` | `tests/integration/bookings.test.ts`, `e2e/flows/bookings.spec.ts` |
 | NTF-V03 | Vendor: assignment rejected | 17.1 | 7 | DONE | `notify()` | `tests/integration/bookings.test.ts`, `e2e/flows/bookings.spec.ts` |
@@ -650,7 +650,7 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 | NTF-O05 | Owner: payment received (to verify) | 17.1 | 8 | DONE | `src/modules/payments/service.ts` | `tests/integration/accounts.test.ts` |
 | NTF-O06 | Owner: pending payment | 17.1 | 8 | DONE | `remindPayments` in `src/modules/bookings/daily.ts` | `tests/integration/accounts.test.ts` |
 | NTF-O07 | Owner: booking cancellation | 17.1 | 7 | DONE | `notify()` | `tests/integration/bookings.test.ts`, `e2e/flows/bookings.spec.ts` |
-| NTF-O08 | Owner: new review | 17.1 | 9 | PLANNED | `notify()` | unit |
+| NTF-O08 | Owner: new review | 17.1 | 9 | DONE | `notify()` | `tests/integration/reviews.test.ts` |
 | NTF-O09 | Owner: new vendor registration | 17.1 | 2 | DONE | `users/service.ts` → `notify()` | `notifications.test.ts` |
 | CH-01 | In-app: stored, read/unread, links to the right page, recipient's language | 17.2 | 2 | DONE | `modules/notifications` (list, bell) | `notifications.test.ts`, `e2e/flows/accounts.spec.ts` |
 | CH-02 | Email: OTP, enquiry, quotation ready/revised, confirmed, payment verified, reminders, new assignment, owner alerts; bilingual branded templates | 17.2 | 2, 6, 7, 8 | IN PROGRESS | `modules/notifications` (account, vendor and owner messages; bookings and payments with their phases) | `tests/integration/bookings.test.ts`, `e2e/flows/bookings.spec.ts`; the rest comes with Phase 6 and 8 |
@@ -661,8 +661,8 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 | WA-03 | Quotation sharing via secure link | 17.3 | 7 | DONE | `shareLinks` | `tests/integration/quotations.test.ts`, `tests/integration/quotation-packages.test.ts`, `e2e/flows/bookings.spec.ts` |
 | WA-04 | Payment reminders | 17.3 | 8 | DONE | `/admin/bookings/[id]` | `tests/integration/accounts.test.ts`, `e2e/flows/payments.spec.ts` |
 | WA-05 | "Copy message" fallback; status "Opened in WhatsApp", never "Sent"/"Delivered" | 17.3 | 3, 7 | DONE | `WhatsAppButton` | `tests/integration/quotations.test.ts`, `tests/integration/quotation-packages.test.ts`, `e2e/flows/bookings.spec.ts` |
-| LIVE-01 | Poll 30 s notifications, 15 s tracker; stop when hidden; light endpoint returning only changes | 17.4 | 2, 9 | IN PROGRESS | `/api/poll/notifications`, `components/bell.tsx` (tracker in Phase 9) | `tests/security/access.test.ts` |
-| LIVE-02 | Daily job: reminders, expire quotations, request reviews; safe twice (unique keys); statuses computed on read | 17.4 | 7, 8, 9 | IN PROGRESS | `/api/cron/daily`, `reminderKeys` | `tests/integration/bookings.test.ts`, `e2e/flows/bookings.spec.ts`; the rest comes with Phase 8 and 9 |
+| LIVE-01 | Poll 30 s notifications, 15 s tracker; stop when hidden; light endpoint returning only changes | 17.4 | 2, 9 | DONE | `/api/poll/*`, `components/bell.tsx`, `live-tracker.tsx` | `tests/security/access.test.ts`, `tests/integration/tracker.test.ts` |
+| LIVE-02 | Daily job: reminders, expire quotations, request reviews; safe twice (unique keys); statuses computed on read | 17.4 | 7, 8, 9 | DONE | `/api/cron/daily`, `reminderKeys` | `tests/integration/booking-journey.test.ts`, `tests/integration/tastings.test.ts`, `tests/integration/reviews.test.ts` |
 
 ## §18 Gallery, reviews, documents
 
@@ -672,13 +672,13 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 | GAL-02 | Tags: event type, services, theme, budget range, guest range, date, featured, consent, linked booking | 18.1 | 3 | DONE | `galleryItems` | `e2e/site/owner-website.spec.ts`, `tests/integration/website.test.ts` |
 | GAL-03 | Admin bulk upload, bulk tagging, ordering, publish/unpublish; video upload (size limit) or YouTube link | 18.1 | 3 | DONE | `/admin/gallery` | `e2e/site/owner-website.spec.ts`, `tests/integration/website.test.ts` |
 | GAL-04 | Publishing needs consent flag + real-event confirmation | 18.1 | 3 | DONE | gallery service | `e2e/site/owner-website.spec.ts`, `tests/integration/website.test.ts` |
-| REV-01 | Only the customer of a completed booking, once per booking | 18.2 | 9 | PLANNED | `reviews` | `reviews.test.ts` |
-| REV-02 | Owner approves, hides, features, replies; cannot edit text or rating; hiding low ratings needs a recorded reason | 18.2 | 9 | PLANNED | `/admin/reviews` | `reviews.test.ts` |
+| REV-01 | Only the customer of a completed booking, once per booking | 18.2 | 9 | DONE | `src/modules/reviews/customer-service.ts` | `tests/integration/reviews.test.ts`, `e2e/flows/bookings.spec.ts` |
+| REV-02 | Owner approves, hides, features, replies; cannot edit text or rating; hiding low ratings needs a recorded reason | 18.2 | 9 | DONE | `/admin/reviews` | `tests/integration/reviews.test.ts`, `e2e/flows/bookings.spec.ts` |
 | REV-03 | External testimonial with name, date, permission; "Shared with us directly"; excluded from average | 18.2 | 3 | DONE | `/admin/reviews`, `reviews.source` | `e2e/site/owner-website.spec.ts`, `tests/integration/website.test.ts` |
 | REV-04 | Average shown only with ≥ 3 approved reviews | 18.2 | 3 | DONE | reviews query | `e2e/site/owner-website.spec.ts`, `tests/integration/website.test.ts` |
-| DOC-01 | Quotation, receipt, menu card, invitation as HTML print pages; "Download PDF" opens print dialog with guidance | 18.3 | 7, 8, 9 | IN PROGRESS | `/print/*` | `tests/integration/quotations.test.ts`, `tests/integration/quotation-packages.test.ts`, `e2e/flows/bookings.spec.ts`; the rest comes with Phase 8 and 9 |
-| DOC-02 | Image export in the browser after fonts load; card PDF from that image | 18.3 | 9 | PLANNED | export helper | e2e |
-| DOC-03 | No Bengali drawn by a PDF library; conjunct test string renders correctly | 18.3 | 7, 9 | IN PROGRESS | print pages | `tests/integration/quotations.test.ts`, `tests/integration/quotation-packages.test.ts`, `e2e/flows/bookings.spec.ts`; the rest comes with Phase 9 |
+| DOC-01 | Quotation, receipt, menu card, invitation as HTML print pages; "Download PDF" opens print dialog with guidance | 18.3 | 7, 8, 9 | DONE | `/print/{quotation,receipt,menu-card,invitation}` | `tests/integration/quotations.test.ts`, `e2e/flows/{bookings,payments,designs}.spec.ts` |
+| DOC-02 | Image export in the browser after fonts load; card PDF from that image | 18.3 | 9 | DONE | `src/modules/designs/components/picture.ts` | `e2e/flows/designs.spec.ts` (the test line of §18.3 is on the card) |
+| DOC-03 | No Bengali drawn by a PDF library; conjunct test string renders correctly | 18.3 | 7, 9 | DONE | print pages, card pictures | `e2e/flows/designs.spec.ts` puts the test line on a card; its picture was looked at on 2026-12-27 |
 | DOC-04 | Print pages check access like normal pages; shared tokens expire and can be revoked | 18.3 | 7 | DONE | guards, `shareLinks` | `tests/integration/quotations.test.ts`, `tests/integration/quotation-packages.test.ts`, `e2e/flows/bookings.spec.ts` |
 
 ## §19 Data, security, quality
@@ -693,18 +693,18 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 | ENT-06 | Menu Templates, Menu Categories, Menu Items | 19.1 | 4 | DONE | DATA-MODEL §4 | `tests/integration/catalog-admin.test.ts` |
 | ENT-07 | Catering types and slabs as versioned configuration | 19.1 | 4 | DONE | `cateringConfigVersions` | `core/pricing/slabs.test.ts`, `tests/integration/pricing-config.test.ts` |
 | ENT-08 | Menu and event selections embedded in event; copied into enquiry, quotation, booking | 19.1 | 5, 6, 7 | DONE | DATA-MODEL §5–6 | `tests/integration/event-plans.test.ts`, `tests/integration/quotation-packages.test.ts` |
-| ENT-09 | Events, Guests, Tasks, Activity Logs, Family Collaborators | 19.1 | 6, 9 | IN PROGRESS | DATA-MODEL §5 | events are done; guests, tasks and family members are Phase 9 |
+| ENT-09 | Events, Guests, Tasks, Activity Logs, Family Collaborators | 19.1 | 6, 9 | DONE | DATA-MODEL §5 | `tests/integration/{event-plans,guests-family,timeline}.test.ts` |
 | ENT-10 | Enquiries, Quotations, Quotation Revisions (own documents), Bookings | 19.1 | 3, 6, 7 | DONE | DATA-MODEL §6 | `tests/integration/event-plans.test.ts`, `tests/integration/quotations.test.ts` |
 | ENT-11 | Booking Services embedded in booking | 19.1 | 6 | DONE | `bookings.services` | `tests/integration/event-plans.test.ts`, `tests/integration/bookings.test.ts` |
 | ENT-12 | Payments, Vendor Assignments, Expenses, Commissions; vendor payments own collection | 19.1 | 7, 8 | IN PROGRESS | DATA-MODEL §7–8 | `tests/integration/bookings.test.ts`, `e2e/flows/bookings.spec.ts`; the rest comes with Phase 8 |
 | ENT-13 | Partner ledger with entry type + distributions | 19.1 | 8 | DONE | DATA-MODEL §8 | `tests/integration/money.test.ts` |
-| ENT-14 | Gallery Items, Reviews, Notifications, Referrals | 19.1 | 2, 3, 8, 9 | IN PROGRESS | DATA-MODEL §9–10; notifications built | model tests |
-| ENT-15 | Also: status history, audit logs, counters, idempotency, rate limits, share links, saved designs, tastings, discounts, zones, site content, contact messages, email log | 19.1 | 1–9 | PLANNED | DATA-MODEL | model tests |
+| ENT-14 | Gallery Items, Reviews, Notifications, Referrals | 19.1 | 2, 3, 8, 9 | DONE | DATA-MODEL §9–10 | `tests/integration/{website,reviews}.test.ts` and the tests of notifications and referrals |
+| ENT-15 | Also: status history, audit logs, counters, idempotency, rate limits, share links, saved designs, tastings, discounts, zones, site content, contact messages, email log | 19.1 | 1–9 | DONE | DATA-MODEL | integration tests of each module |
 | ENT-16 | Common fields; TTL indexes for expiring data; small audit logs (changed fields only) | 19.1 | 1 | DONE | `base-plugin`, `core/audit.ts` | `audit.test.ts` |
 | SEC-01 | Every page, action and route checks session, role and ownership on the server; not `proxy.ts` alone | 19.2 | 2, every | IN PROGRESS | `lib/auth/guards.ts`, `page-guards.ts` | `tests/security/access.test.ts` |
 | SEC-02 | Guessing another record's ID returns "Not found" | 19.2 | 2, every | IN PROGRESS | guards, `/api/files/[assetId]` | `access.test.ts`, `uploads.test.ts` |
 | SEC-03 | Forbidden-field tests over all customer, vendor, public responses and rendered pages | 19.2 | 2, every | IN PROGRESS | `tests/setup/forbidden.ts` (D-101) | `forbidden-fields.test.ts`, `e2e/security/forbidden.spec.ts` |
-| SEC-04 | MongoDB rate limits on sign-in, OTP, registration, contact, enquiry, RSVP, uploads, AI; OTP 10 min, 5 attempts, hashed | 19.2 | 2, 3, 6, 9 | IN PROGRESS | `lib/rate-limit.ts` (D-066): sign-in, codes, registration, uploads so far | `rate-limit.test.ts`, `sign-in.test.ts` |
+| SEC-04 | MongoDB rate limits on sign-in, OTP, registration, contact, enquiry, RSVP, uploads, AI; OTP 10 min, 5 attempts, hashed | 19.2 | 2, 3, 6, 9 | DONE | `src/lib/rate-limit.ts` (D-066) | `rate-limit.test.ts`, `sign-in.test.ts`, `tests/integration/design-studio.test.ts` |
 | SEC-05 | Sign-up and reset never reveal whether an email exists | 19.2 | 2 | DONE | D-068, `modules/users/service.ts` | `sign-in.test.ts`, `registration.test.ts` |
 | SEC-06 | Secure cookies, CSRF, security headers, CSP allowing Cloudinary and map | 19.2 | 2, 3 | DONE | `next.config.ts`, server actions (D-099) | `e2e/security/headers.spec.ts`, `rules.test.ts` |
 | SEC-07 | Upload type and size validated when signing; private files via expiring links | 19.2 | 2 | DONE | `modules/media`, `lib/storage`, `/api/files/[assetId]` (D-096) | `uploads.test.ts`, `media.test.ts` |

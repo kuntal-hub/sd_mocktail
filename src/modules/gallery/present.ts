@@ -5,7 +5,7 @@ import type { PublicGalleryItem } from "./queries";
 
 /** Gallery items in one language for the browser: nothing the visitor does not see is sent along. */
 export async function forLightbox(items: PublicGalleryItem[], locale: Locale): Promise<LightboxItem[]> {
-  const t = await getTranslations("site.gallery");
+  const t = await getTranslations({ locale, namespace: "site.gallery" });
   return items.map((i) => ({
     id: i.id,
     title: i.title[locale],

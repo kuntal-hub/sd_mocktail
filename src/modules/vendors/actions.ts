@@ -1,17 +1,21 @@
 "use server";
 
 import { Types } from "mongoose";
-import { refresh } from "next/cache";
 import { type Result, toResult } from "@/core/result";
 import { objectIdString } from "@/core/validation";
 import { type OwnerActor, requireOwner, requireVendor, type VendorActor } from "@/lib/auth/guards";
+import { changed } from "@/lib/site-cache";
+import { moveInput } from "@/modules/pricing/order";
 import { saveVendorByOwner, updateOwnVendorDetails } from "@/modules/users/service";
+import { featureVendor, moveFeatured, savePublicProfile } from "./public-profile";
 import {
   areasForm,
   daysForm,
   documentForm,
+  featureForm,
   photoDecision,
   photoForm,
+  publicProfile,
   rateDecision,
   rateForm,
   servicesDecision,
@@ -40,7 +44,7 @@ import {
 /** The vendor's own account and documents. Every action works on the signed-in, approved vendor only. */
 async function own<T>(work: (self: VendorActor) => Promise<T>): Promise<Result<T>> {
   const result = await toResult(async () => work(await requireVendor()));
-  if (result.ok) refresh();
+  if (result.ok) changed("vendors"); // areas and photos may stand on the website
   return result;
 }
 
@@ -119,7 +123,7 @@ export async function setAvailabilityAction(input: unknown): Promise<Result<{ da
 
 async function asOwner<T>(work: (owner: OwnerActor) => Promise<T>): Promise<Result<T>> {
   const result = await toResult(async () => work(await requireOwner()));
-  if (result.ok) refresh();
+  if (result.ok) changed("vendors");
   return result;
 }
 
@@ -132,6 +136,28 @@ export async function decideVendorAction(input: unknown): Promise<Result<null>> 
   return asOwner(async (owner) => {
     await decideVendor(owner, vendorDecision.parse(input));
     return null;
+  });
+}
+
+/** What visitors read about a vendor, and who is put forward (CMP-02, CMP-05). */
+export async function savePublicProfileAction(input: unknown): Promise<Result<null>> {
+  return asOwner(async (owner) => {
+    await savePublicProfile(owner, publicProfile.parse(input));
+    return null;
+  });
+}
+
+export async function featureVendorAction(input: unknown): Promise<Result<null>> {
+  return asOwner(async (owner) => {
+    await featureVendor(owner, featureForm.parse(input));
+    return null;
+  });
+}
+
+export async function moveFeaturedAction(input: unknown): Promise<Result<void>> {
+  return asOwner(async (owner) => {
+    const { id, direction } = moveInput.parse(input);
+    await moveFeatured(owner, id, direction);
   });
 }
 

@@ -13,8 +13,11 @@ import { AskToCancel } from "@/modules/bookings/components/ask-to-cancel";
 import { ChangeForm } from "@/modules/bookings/components/change-form";
 import { getMyBooking, listChanges } from "@/modules/bookings/queries";
 import { MyRequestParts } from "@/modules/enquiries/components/my-request";
+import { OpenEventButton } from "@/modules/family/components/open-event-button";
 import { getMyMoney } from "@/modules/payments/queries";
 import { getMyQuotation } from "@/modules/quotations/queries";
+import { getReviewPage } from "@/modules/reviews/queries";
+import { findTastingBookings } from "@/modules/tastings/queries";
 
 export const instant = false;
 
@@ -28,7 +31,9 @@ export default async function MyBookingPage({ params }: PageProps<"/[locale]/acc
   const { id } = await params;
   const booking = await getMyBooking(customer, id);
   if (!booking) notFound();
-  const [offer, changes, money, pay, t, steps, current] = await Promise.all([
+  const [review, r, offer, changes, money, pay, t, steps, current, tastings, tasting] = await Promise.all([
+    getReviewPage(customer, id),
+    getTranslations("reviews"),
     getMyQuotation(customer, id),
     listChanges(customer, id),
     getMyMoney(customer, id),
@@ -36,6 +41,8 @@ export default async function MyBookingPage({ params }: PageProps<"/[locale]/acc
     getTranslations("booking"),
     getTranslations("workflow.timeline"),
     getLocale(),
+    findTastingBookings(customer),
+    getTranslations("tasting"),
   ]);
   const locale = current === "bn" ? "bn" : "en";
   const say = (text: { en: string; bn: string }) => text[locale] || text.en;
@@ -57,6 +64,15 @@ export default async function MyBookingPage({ params }: PageProps<"/[locale]/acc
         {t("back")}
       </Link>
       <PageHeader title={say(booking.event)} description={t("number", { number: booking.number })} />
+
+      {review?.open || review?.review ? (
+        <div className="mb-10 flex flex-col items-start gap-3">
+          {review.review ? null : <p className="text-lead">{r("ask")}</p>}
+          <Button asChild variant={review.review ? "secondary" : "primary"}>
+            <Link href={`/account/bookings/${id}/review`}>{review.review ? r("read") : r("write")}</Link>
+          </Button>
+        </div>
+      ) : null}
 
       <PanelSection title={t("price")}>
         <div className="flex flex-col items-start gap-4">
@@ -109,8 +125,13 @@ export default async function MyBookingPage({ params }: PageProps<"/[locale]/acc
         />
       </PanelSection>
 
-      {booking.progress.length > 0 ? (
+      {booking.progress.length > 0 || booking.eventDay ? (
         <PanelSection title={t("progress")}>
+          {booking.eventDay ? (
+            <Button asChild className="mb-6">
+              <Link href={`/account/bookings/${id}/tracker`}>{t("day.open")}</Link>
+            </Button>
+          ) : null}
           <Timeline entries={booking.progress.map((p) => ({ id: p.step, title: t(`steps.${p.step as "vendor_arrived"}`), state: "done" as const, time: formatDateTime(new Date(p.at), locale) }))} />
         </PanelSection>
       ) : null}
@@ -124,6 +145,14 @@ export default async function MyBookingPage({ params }: PageProps<"/[locale]/acc
             </div>
           ))}
         </dl>
+        <div className="mt-6">
+          <OpenEventButton bookingId={id} />
+        </div>
+        {tastings.some((b) => b.id === id) ? (
+          <Link href={`/account/tastings?booking=${id}`} prefetch={false} className="mt-3 inline-flex min-h-11 items-center text-forest underline underline-offset-4">
+            {tasting("open")}
+          </Link>
+        ) : null}
       </PanelSection>
 
       <MyRequestParts customer={customer} bookingId={id} number={booking.number} locale={locale} />

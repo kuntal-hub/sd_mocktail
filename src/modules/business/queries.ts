@@ -1,6 +1,7 @@
 import type { BrandLogo } from "@/components/brand/logo/brand-mark";
 import type { LogoOption } from "@/components/brand/logo/marks";
 import { DEFAULT_LOGO_OPTION } from "@/config/brand";
+import { limits } from "@/config/limits";
 import { notFound } from "@/core/errors";
 import { localPhone } from "@/core/validation";
 import { connectDb } from "@/lib/db/mongoose";
@@ -158,6 +159,10 @@ export interface BookingSettings {
   termsBn: string;
   cancellationTiers: { daysBefore: string; percent: string }[];
   vendorPhoneShareDefault: boolean;
+  tastingCharge: number | null;
+  tastingDeducted: boolean;
+  ideasPerCustomer: string;
+  ideasPerDay: string;
   version: number;
 }
 
@@ -175,6 +180,21 @@ export async function getBookingSettings(ctx: BusinessContext): Promise<BookingS
     termsBn: row.quotationTerms?.bn ?? "",
     cancellationTiers: (row.cancellationPolicy?.tiers ?? []).map((t) => ({ daysBefore: String(t.daysBefore), percent: String(t.percentBp / 100) })),
     vendorPhoneShareDefault: row.vendorPhoneShareDefault,
+    tastingCharge: row.tasting?.defaultChargePaise ?? null,
+    tastingDeducted: row.tasting?.deductFromFinalBill ?? false,
+    ideasPerCustomer: String(row.ai?.perCustomerPerDay ?? limits.ai.perCustomerPerDay),
+    ideasPerDay: String(row.ai?.globalPerDay ?? limits.ai.globalPerDay),
     version: row.version,
   };
+}
+
+/** How many ideas the design studio may ask an outside service for (AI-07); the owner's numbers. */
+export interface AssistLimits {
+  perCustomer: number;
+  perDay: number;
+}
+export async function getAssistLimits(ctx: BusinessContext): Promise<AssistLimits> {
+  await connectDb();
+  const row = await Settings.findOne({ businessId: ctx.businessId }, { ai: 1 }).lean();
+  return { perCustomer: row?.ai?.perCustomerPerDay ?? limits.ai.perCustomerPerDay, perDay: row?.ai?.globalPerDay ?? limits.ai.globalPerDay };
 }

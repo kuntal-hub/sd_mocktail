@@ -1,19 +1,23 @@
 import { Types } from "mongoose";
 import { AppError, notFound } from "@/core/errors";
 import type { ShareDays } from "@/core/share";
+import { MAX_VENDOR_WISHES } from "@/core/vendor-work";
 import { type BusinessContext, scoped, scopeFilter } from "@/lib/db/scoped";
 import { withTransaction } from "@/lib/db/transaction";
+import { Booking, type BookingDoc } from "@/modules/bookings/model";
 import { EventType, Service, ServiceCategory } from "@/modules/catalog/model";
-import { type DraftSaved, type DraftSaveInput, NO_BUDGET, type PlanDraft } from "@/modules/menus/draft";
+import { type DraftSaved, type DraftSaveInput, emptyDraft, NO_BUDGET, type PlanDraft } from "@/modules/menus/draft";
 import { checkDishes, cleanDraft, priceOnServer } from "@/modules/menus/draft-server";
 import { changeOwnDraft, type Customer, storeOwnDraft } from "@/modules/menus/service";
 import { fitDraft, lockedPart, packageToPrice } from "@/modules/packages/base";
 import { baseOf, copyOf, pricedParts } from "@/modules/packages/copy";
 import { Package } from "@/modules/packages/model";
-import { findPremium } from "@/modules/food/queries";
+import { findPremium, listPublicDishes } from "@/modules/food/queries";
+import { addDish, menuDishIds } from "@/modules/menus/edit";
 import { ServiceZone } from "@/modules/pricing/model";
 import { createShareLink, forgetShareLinks } from "@/modules/shares/service";
 import { Theme } from "@/modules/themes/model";
+import { listPublicVendors } from "@/modules/vendors/public";
 import type { EventKind } from "./constants";
 import { EventPlan, type EventPlanDoc, type OwnPackage } from "./model";
 import { planFields, planOf } from "./plan";
@@ -149,6 +153,104 @@ export async function refreshPackageDraft(customer: Customer, id: string): Promi
 export async function keepPackageDraft(customer: Customer, id: string): Promise<void> {
   const { template } = await updatedPackage(customer, id);
   await changeOwnDraft(EventPlan, customer, id, { "package.keptRevision": template.revision }, DRAFT);
+}
+
+/** The number of guests from the guest list (§14.6): only a draft takes it over, with a new estimate. */
+export async function setDraftGuests(customer: Customer, id: string, guests: number): Promise<void> {
+  await changeDraft(customer, id, (draft) => ({ ...draft, guests }));
+}
+
+
+/** What a family member who may edit has changed (§14.11): the event itself, never services or budget. */
+export async function setDraftDetails(
+  host: Customer,
+  id: string,
+  input: Pick<PlanDraft, "name" | "eventDate" | "startTime" | "endTime" | "venue" | "place" | "guests" | "notes">,
+): Promise<void> {
+  const { name, eventDate, startTime, endTime, venue, place, guests, notes } = input;
+  await changeDraft(host, id, (draft) => cleanDraft({ ...draft, name, eventDate, startTime, endTime, venue, place, guests, notes }));
+}
+
+/** Puts one more dish on the menu of a draft. False when it has no menu, or the dish is on it. */
+export async function addDraftDish(host: Customer, id: string, dishId: string): Promise<boolean> {
+  const { categories, dishes } = await listPublicDishes(host);
+  const places = { categories, categoryOf: (dish: string) => dishes.find((d) => d.id === dish)?.categoryId };
+  let added = false;
+  await changeDraft(host, id, (draft, isPackage) => {
+    // A package has rules about its dishes, so the host changes it in the builder.
+    if (isPackage || draft.catering === "none" || draft.sections.length === 0 || menuDishIds(draft.sections).includes(dishId)) return null;
+    added = true;
+    return { ...draft, sections: addDish(draft.sections, dishId, places) };
+  });
+  return added;
+}
+
+/** A change from outside the builder, with a new estimate. Null leaves the draft as it is. */
+async function changeDraft(host: Customer, id: string, change: (draft: PlanDraft, isPackage: boolean) => PlanDraft | null): Promise<void> {
+  const plan = await ownDraft(host, null, { _id: id });
+  if (!plan) throw notFound();
+  const after = change(planOf(plan), plan.package !== null);
+  if (!after) return;
+  const pkg = plan.package ? packageToPrice(await copyOf(host, plan.package.packageId.toHexString(), plan.package.copy)) : null;
+  const { lastPrice } = await priceOnServer(host, after, null, pkg);
+  await changeOwnDraft(EventPlan, host, id, { ...planFields(after), lastPrice }, DRAFT);
+}
+
+/**
+ * The plan behind a booking, for its guest list, plan and family. A booking that began with a phone
+ * call or a short form has none, so an empty one is made the first time it is needed.
+ */
+export async function planForBooking(customer: Customer, bookingId: string): Promise<string> {
+  const booking = (await scoped(Booking, customer).findOne({ _id: bookingId, customerId: customer.customerId })) as BookingDoc | null;
+  if (!booking || booking.status === "DRAFT") throw notFound();
+  const find = async () => (await scoped(EventPlan, customer).findOne({ bookingId: booking._id, customerId: customer.customerId }))?._id.toHexString();
+  const before = await find();
+  if (before) return before;
+  const draft = emptyDraft({
+    eventTypeId: booking.eventTypeId?.toHexString() ?? "",
+    eventDate: booking.eventDate ?? "",
+    startTime: booking.startTime ?? "",
+    endTime: booking.endTime ?? "",
+    place: booking.place,
+    guests: booking.guestCount ?? 0,
+    catering: "none",
+  });
+  try {
+    await EventPlan.create([
+      {
+        ...planFields(draft),
+        kind: "wizard",
+        status: "submitted",
+        draftKey: `booking:${bookingId}`,
+        customerId: customer.customerId,
+        businessId: customer.businessId,
+        createdBy: customer.userId,
+        submittedAt: booking.createdAt,
+        enquiryNumber: booking.enquiryNumber,
+        bookingId: booking._id,
+      },
+    ]);
+  } catch (error) {
+    if ((error as { code?: unknown }).code !== 11000) throw error; // two taps at once
+  }
+  const id = await find();
+  if (!id) throw notFound();
+  return id;
+}
+
+/** A vendor the customer would like for this event (CMP-04), or no longer. Goes along when the plan is sent. */
+export async function wishVendor(customer: Customer, id: string, vendorId: string, on: boolean): Promise<void> {
+  const plan = await ownDraft(customer, null, { _id: id });
+  if (!plan) throw notFound();
+  const vendor = new Types.ObjectId(vendorId);
+  if (on && !(await listPublicVendors(customer)).some((v) => v.id === vendorId)) throw new AppError("UNAVAILABLE", { messageKey: "compare.errors.gone" });
+  // The version stays: a builder that is open in another tab is not disturbed. The size is part of the filter, so two taps at once cannot pass it.
+  const room = on ? { $or: [{ preferredVendorIds: vendor }, { [`preferredVendorIds.${MAX_VENDOR_WISHES - 1}`]: { $exists: false } }] } : {};
+  const saved = await EventPlan.updateOne(
+    { _id: plan._id, businessId: customer.businessId, status: "draft", ...room },
+    on ? { $addToSet: { preferredVendorIds: vendor } } : { $pull: { preferredVendorIds: vendor } },
+  );
+  if (saved.matchedCount === 0) throw new AppError("VALIDATION", { messageKey: "compare.errors.tooMany" });
 }
 
 /** Out of the customer's list; kept in the archive (§19.3). Only drafts: a sent plan has to be cancelled. */

@@ -14,6 +14,7 @@
       "catering": { "title": "Plan catering", "body": "The kind of service, the menu, the date and the place." },
       "packages": { "title": "Look at packages", "body": "Ready combinations that you can change." },
       "menu": { "title": "Put a menu together", "body": "Choose dishes for your guests and see the price as you go." },
+      "studio": { "title": "Plan the look", "body": "Theme, colours and decoration, part by part." },
       "gallery": { "title": "Look at pictures", "body": "Decoration, food and themes." }
     },
     "bookings": "Bookings",
@@ -49,6 +50,7 @@
     "events": "Events and services",
     "packages": "Packages you have changed",
     "menus": "Menus",
+    "looks": "Looks from the design studio",
     "designs": "Cards",
     "emptyTitle": "Nothing saved yet",
     "emptyBody": "Plans, menus and cards you save show here.",

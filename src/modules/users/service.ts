@@ -20,6 +20,7 @@ import {
   setDeletionRequest,
   updateCustomerDetails,
 } from "@/modules/customers/service";
+import { forgetConcepts } from "@/modules/concepts/service";
 import { forgetDesigns } from "@/modules/designs/service";
 import { removeFilesOf } from "@/modules/media/service";
 import { forgetEnquirer } from "@/modules/enquiries/service";
@@ -444,7 +445,11 @@ export async function deleteCustomerAccount(
   // Loaded only here: it reaches cost files marked "server-only", which the owner:create and
   // owner:reset scripts cannot load, and they import this file.
   const { forgetQuotedCustomer } = await import("@/modules/quotations/service");
+  const { forgetEventPeople } = await import("@/modules/family/service");
+  const { forgetReviews } = await import("@/modules/reviews/customer-service");
+  const { forgetTastings } = await import("@/modules/tastings/service");
   await withTransaction(async () => {
+    let login: { userId: Types.ObjectId; email: string } | null = null;
     await forgetEnquirer(owner, customerId);
     await forgetQuotedCustomer(owner, customerId);
     const userId = await anonymizeCustomer(owner, customerId);
@@ -454,10 +459,15 @@ export async function deleteCustomerAccount(
       await Session.deleteMany({ userId });
       await Account.deleteMany({ userId });
       await forgetPerson(owner, userId, user.email);
+      login = { userId, email: user.email };
     }
     await forgetDesigns(owner, customerId);
+    await forgetConcepts(owner, customerId);
+    await forgetTastings(owner, customerId);
     await forgetMenus(owner, customerId);
+    await forgetEventPeople(owner, customerId, login);
     await forgetPlanDrafts(owner, customerId);
+    await forgetReviews(owner, customerId);
     await recordAudit(owner, {
       actorUserId: owner.userId,
       actorRole: "owner",

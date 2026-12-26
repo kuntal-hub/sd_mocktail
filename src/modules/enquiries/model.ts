@@ -129,7 +129,7 @@ const enquirySchema = new Schema(
       /** Only for a request from a builder */
       plan: { type: planSchema, default: null },
     },
-    /** For comparing prices of several vendors (VMP-05); nothing fills it yet. */
+    /** The vendors the customer would like (CMP-04); the owner decides who is asked. */
     preferredVendorIds: { type: [{ type: Schema.Types.ObjectId, ref: "Vendor" }], default: [] },
     submittedAt: { type: Date, required: true, immutable: true },
   },

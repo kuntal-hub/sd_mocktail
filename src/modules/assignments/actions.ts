@@ -6,6 +6,8 @@ import { requireOwner, requireVendor } from "@/lib/auth/guards";
 import {
   assignmentCancel,
   completionApproval,
+  correctionForm,
+  dayForm,
   phoneShare,
   progressForm,
   quoteDecision,
@@ -27,6 +29,7 @@ import {
   sharePhone,
   submitQuote,
 } from "./service";
+import { correctUpdate, reportDay } from "./tracker";
 
 async function run(work: () => Promise<void>): Promise<Result<void>> {
   const result = await toResult(work);
@@ -54,6 +57,14 @@ export async function sharePhoneAction(input: unknown): Promise<Result<void>> {
 
 export async function approveCompletionAction(input: unknown): Promise<Result<void>> {
   return run(async () => approveCompletion(await requireOwner(), completionApproval.parse(input)));
+}
+
+export async function reportDayAction(input: unknown): Promise<Result<void>> {
+  return run(async () => reportDay(await requireOwner(), dayForm.parse(input)));
+}
+
+export async function correctUpdateAction(input: unknown): Promise<Result<void>> {
+  return run(async () => correctUpdate(await requireOwner(), correctionForm.parse(input)));
 }
 
 /** For a vendor without a login: the owner writes down what they said by phone. */

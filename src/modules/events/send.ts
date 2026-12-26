@@ -117,7 +117,7 @@ async function toEnquiry(
   draft: PlanDraft,
   config: PricingConfig,
   result: PriceResult,
-): Promise<Pick<NewEnquiry, "source" | "request" | "event" | "services">> {
+): Promise<Pick<NewEnquiry, "source" | "request" | "event" | "services" | "preferredVendorIds">> {
   const [eventTypes, categories, services, theme, template] = await Promise.all([
     listEventTypes(ctx),
     listPublicCategories(ctx),
@@ -182,6 +182,7 @@ async function toEnquiry(
   };
   return {
     source: plan.kind,
+    preferredVendorIds: plan.preferredVendorIds,
     request: {
       eventType: named(eventType),
       eventDate: draft.eventDate || null,

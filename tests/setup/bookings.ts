@@ -67,7 +67,7 @@ export async function quickQuote(me: TestCustomer, over: object = {}): Promise<s
     me,
     quickQuoteForm.parse({
       eventType: eventTypes[0]!.slug, date: EVENT_DAY, place: "Salt Lake, Kolkata", guests: "80", services: [decoration(categories).slug],
-      service: "", theme: "", dishes: [], message: "", name: "Test Customer", phone: "9830012345", email: "", locale: "en",
+      service: "", theme: "", vendors: [], dishes: [], message: "", name: "Test Customer", phone: "9830012345", email: "", locale: "en",
       website: "", elapsedMs: 9000, key: randomUUID(), ...over,
     }),
     me,

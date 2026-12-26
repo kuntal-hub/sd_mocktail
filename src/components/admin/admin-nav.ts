@@ -43,7 +43,7 @@ export const ADMIN_GROUPS: AdminGroup[] = [
   },
   {
     label: "Vendors",
-    items: [{ label: "Vendors", href: "/admin/vendors" }, { label: "Featured Vendors" }, { label: "Commissions & Vendor Costs", href: "/admin/commissions" }],
+    items: [{ label: "Vendors", href: "/admin/vendors" }, { label: "Featured Vendors", href: "/admin/vendors/featured" }, { label: "Commissions & Vendor Costs", href: "/admin/commissions" }],
   },
   {
     label: "Money",

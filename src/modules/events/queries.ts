@@ -90,6 +90,21 @@ export async function findMyRequest(customer: CustomerContext, enquiryNumber: st
   return row?.bookingId ? { number: enquiryNumber, bookingId: row.bookingId.toHexString() } : null;
 }
 
+export interface EventToChooseFor {
+  id: string;
+  name: string;
+  eventDate: string | null;
+  vendorIds: string[];
+}
+
+/** The customer's own event a vendor is being chosen for (CMP-04); null when it was sent or is not theirs. */
+export async function findEventToChooseFor(customer: CustomerContext, id: string): Promise<EventToChooseFor | null> {
+  if (!/^[a-f0-9]{24}$/i.test(id)) return null;
+  await connectDb();
+  const row = await scoped(EventPlan, customer).findOne({ ...own(customer), _id: id });
+  return row && { id: row._id.toHexString(), name: row.title, eventDate: row.details.eventDate, vendorIds: row.preferredVendorIds.map((v) => v.toHexString()) };
+}
+
 /** The booking a plan has become, for the address of a draft that was sent. */
 export async function findSentPlan(customer: CustomerContext, id: string): Promise<string | null> {
   if (!/^[a-f0-9]{24}$/i.test(id)) return null;

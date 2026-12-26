@@ -13,6 +13,7 @@ import type { Locale } from "@/lib/i18n/routing";
 import { enforceRateLimit } from "@/lib/rate-limit";
 import { cleanText } from "@/lib/sanitize";
 import { type BookingDoc, ChangeRequest, type ChangeRequestDoc } from "@/modules/bookings/model";
+import { tastingToKeep } from "@/modules/bookings/tasting-kept";
 import { caseNumber, tellCustomer, tellOwner } from "@/modules/bookings/notices";
 import { type CaseActor, changeCase, loadCase, moveCase, type OwnerContext, recordAcceptedPrice } from "@/modules/bookings/service";
 import { getBookingRules } from "@/modules/business/queries";
@@ -373,7 +374,7 @@ export async function answerQuotation(ctx: BusinessContext, who: Answerer, answe
             actor,
             reason: told ? note : text,
             set: {
-              cancellation: { status: "approved", requestedAt: now, requestedBy: "customer", reason: text, chargePaise: 0, decidedAt: now, decidedBy: null, note: null },
+              cancellation: { status: "approved", requestedAt: now, requestedBy: "customer", reason: text, chargePaise: await tastingToKeep(ctx, booking), decidedAt: now, decidedBy: null, note: null },
             },
           });
         } else {

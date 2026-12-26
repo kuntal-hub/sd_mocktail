@@ -1,8 +1,7 @@
 import type { Role } from "./permissions";
 
 /**
- * Every notification the app sends (§17.1). A type is listed only once something really sends it;
- * later phases add tastings and reviews here.
+ * Every notification the app sends (§17.1). A type is listed only once something really sends it.
  * The wording lives in messages/<locale>/notifications.json and the owner may change it.
  */
 export type NotificationGroup = "updates" | "reminders";
@@ -50,10 +49,25 @@ export const NOTIFICATIONS = {
   bookingCancelled: { to: "customer", params: ["number", "event", "charge"], email: true, group: "updates" },
   cancellationDeclined: { to: "customer", params: ["number", "note"], email: true, group: "updates" },
   changeDeclined: { to: "customer", params: ["number", "note"], email: true, group: "updates" },
+  familyJoined: { to: "customer", params: ["name", "event"], email: true, group: "updates" },
+  dishSuggested: { to: "customer", params: ["name", "event", "dish"], email: false, group: "updates" },
+  suggestionAccepted: { to: "customer", params: ["event", "dish"], email: false, group: "updates" },
+  suggestionDeclined: { to: "customer", params: ["event", "dish"], email: false, group: "updates" },
+  taskAssigned: { to: "customer", params: ["name", "task", "event"], email: false, group: "updates" },
+  reviewRequest: { to: "customer", params: ["number", "event"], email: true, group: "reminders" },
+  newReview: { to: "owner", params: ["name", "number", "rating"], email: true, group: "updates" },
+  tastingApproved: { to: "customer", params: ["date", "time"], email: true, group: "updates" },
+  tastingProposed: { to: "customer", params: ["date", "time"], email: true, group: "updates" },
+  tastingDeclined: { to: "customer", params: ["date", "reason"], email: true, group: "updates" },
+  tastingReminder: { to: "customer", params: ["date", "time"], email: true, group: "reminders" },
+  tastingRequested: { to: "owner", params: ["name", "date", "time"], email: true, group: "updates" },
+  tastingAccepted: { to: "owner", params: ["name", "date", "time"], email: true, group: "updates" },
+  tastingCancelled: { to: "owner", params: ["name", "date", "time"], email: true, group: "updates" },
   newBooking: { to: "owner", params: ["number", "name", "event", "amount"], email: true, group: "updates" },
   paymentSubmitted: { to: "owner", params: ["number", "name", "amount"], email: true, group: "updates" },
   paymentOverdue: { to: "owner", params: ["number", "name", "event", "amount"], email: true, group: "reminders" },
   changesRequested: { to: "owner", params: ["number", "name", "note"], email: true, group: "updates" },
+  guestCountChanged: { to: "owner", params: ["number", "name", "count"], email: true, group: "updates" },
   quotationRejected: { to: "owner", params: ["number", "name", "reason"], email: true, group: "updates" },
   renewalRequested: { to: "owner", params: ["number", "name"], email: true, group: "updates" },
   cancellationRequested: { to: "owner", params: ["number", "name", "reason"], email: true, group: "updates" },

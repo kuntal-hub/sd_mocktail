@@ -1,0 +1,196 @@
+{
+  "title": "Guests",
+  "lead": "Send each family its own link. They answer without an account, and you see who comes.",
+  "emptyTitle": "Your guest list is empty",
+  "emptyBody": "Add names one by one, paste a list you already have, or choose a file.",
+  "totals": {
+    "label": "The numbers",
+    "rows": "On the list",
+    "invited": "People invited",
+    "confirmed": "Coming",
+    "declined": "Cannot come",
+    "waiting": "No answer yet",
+    "checkedIn": "Arrived",
+    "people": "{count, plural, one {# person} other {# people}}",
+    "names": "{count, plural, one {# name} other {# names}}",
+    "food": "Food for those who come: {veg} vegetarian, {nonveg} non-vegetarian, {any} no preference."
+  },
+  "count": {
+    "title": "Food is planned for {booked}, and {confirmed} say they come",
+    "titleNone": "{confirmed} say they come",
+    "waiting": "{count, plural, one {# name has} other {# names have}} not answered yet, so the number may still change.",
+    "same": "The confirmed number matches your plan.",
+    "update": "Update guest count to {count}",
+    "draft": "Your plan gets the new number and a new estimate.",
+    "asked": "We use the new number in your quotation.",
+    "agreed": "You ask us for this change. Your agreed price stays as it is until you accept a new quotation.",
+    "late": "The event has begun, so the number can no longer be changed here. Please call us.",
+    "hostOnly": "Only the person who made this event can send the new number.",
+    "confirmTitle": "Change the guest count to {count}?",
+    "done": {
+      "update_draft": "Your plan now has {count} guests.",
+      "tell_owner": "We have your new guest count.",
+      "ask_change": "Your request is with us. You will hear from us."
+    }
+  },
+  "add": "Add a guest",
+  "addTitle": "Add a guest or a family",
+  "edit": "Edit",
+  "editTitle": "Edit {name}",
+  "save": "Save",
+  "saved": "Saved.",
+  "form": {
+    "name": "Name",
+    "nameHelp": "One person or a whole family, for example: Mitra family",
+    "phone": "Phone",
+    "group": "Group",
+    "groupHelp": "For example: Neighbours, or Bride's side",
+    "invited": "How many are invited",
+    "invitedHelp": "Leave it empty if they may decide."
+  },
+  "paste": {
+    "open": "Paste a list",
+    "title": "Paste a list",
+    "help": "One guest or family on each line. After the name you can add a phone number, a group and how many are invited, with commas between them.",
+    "example": "Mitra family, 98300 12345, Neighbours, 4",
+    "label": "Your list",
+    "check": "Read the list"
+  },
+  "file": {
+    "open": "Choose a CSV file",
+    "help": "A table saved as CSV with a column called Name. Phone, Group and People are read too.",
+    "noName": "This file has no column called Name. Add it in the first line and try again.",
+    "unreadable": "This file could not be read at line {line}. Save it again as CSV and try once more.",
+    "tooBig": "This file is too big for a guest list.",
+    "save": "Save the list as a file",
+    "name": "guest-list",
+    "columns": {
+      "name": "Name",
+      "phone": "Phone",
+      "group": "Group",
+      "people": "People",
+      "answer": "Answer",
+      "coming": "Coming",
+      "food": "Food",
+      "message": "Message"
+    }
+  },
+  "found": {
+    "count": "{count, plural, =0 {No names found} one {# name found} other {# names found}}",
+    "problem": {
+      "name": "Line {line}: the name is missing.",
+      "phone": "Line {line}: this phone number is not right.",
+      "people": "Line {line}: the number of people is not right."
+    },
+    "more": "and {count} more lines",
+    "moreNames": "and {count} more",
+    "add": "{count, plural, one {Add # name} other {Add # names}}",
+    "added": "{added, plural, one {# name added.} other {# names added.}}",
+    "skipped": "{count, plural, one {# was on the list already.} other {# were on the list already.}}"
+  },
+  "filter": {
+    "showMore": "Show more",
+    "search": "Find a name or phone",
+    "group": "Group",
+    "allGroups": "All groups",
+    "noGroup": "No group",
+    "status": "Answer",
+    "all": "Everyone",
+    "coming": "Coming",
+    "declined": "Cannot come",
+    "waiting": "No answer yet",
+    "none": "Nobody matches."
+  },
+  "status": {
+    "not_shared": "Link not shared yet",
+    "link_shared": "Link shared",
+    "opened": "Opened",
+    "responded": "Answered"
+  },
+  "row": {
+    "coming": "{count, plural, one {# comes} other {# come}}",
+    "notComing": "Cannot come",
+    "byHost": "written down by you",
+    "fromInvitation": "answered from the invitation",
+    "arrived": "{count} arrived",
+    "invited": "{count} invited",
+    "more": "More for {name}"
+  },
+  "link": {
+    "send": "Send link",
+    "title": "A link for {name}",
+    "help": "Only this family should get it. They answer without an account, and can change their answer later.",
+    "field": "Their link",
+    "copy": "Copy link",
+    "copied": "Link copied. Now send it to {name}.",
+    "whatsapp": "WhatsApp",
+    "copyYourself": "Your browser did not let us copy. Select the link and copy it: {url}",
+    "message": "{name}, you are invited to {event}. Please tell us if you can come: {url}"
+  },
+  "reply": {
+    "write": "Write down an answer",
+    "title": "What did {name} say?",
+    "attending": "Are they coming?",
+    "yes": "Yes",
+    "no": "No",
+    "count": "How many people",
+    "food": "Food",
+    "foods": {
+      "any": "No preference",
+      "veg": "Vegetarian",
+      "nonveg": "Non-vegetarian"
+    },
+    "message": "Message",
+    "clear": "Remove the answer"
+  },
+  "checkIn": {
+    "label": "Arrived",
+    "of": "People from {name} who have arrived",
+    "all": "All here",
+    "undo": "Undo"
+  },
+  "remove": "Remove",
+  "removeTitle": "Remove {name}?",
+  "removeBody": "Their link stops working, and their answer no longer counts.",
+  "invitation": {
+    "title": "One link for the invitation",
+    "body": "Print it on your invitation card with its QR code. Whoever opens it gives a name and an answer, and comes onto this list.",
+    "make": "Make the link",
+    "copy": "Copy link",
+    "copied": "Link copied.",
+    "card": "Put it on an invitation card",
+    "stop": "Stop this link",
+    "stopTitle": "Stop this link?",
+    "stopBody": "Cards that are already printed with it no longer lead to your event. Answers you have stay.",
+    "stopped": "The link no longer works."
+  },
+  "page": {
+    "invited": "You are invited",
+    "dear": "Dear {name}",
+    "question": "Will you come?",
+    "yes": "Yes, gladly",
+    "no": "Sorry, I cannot",
+    "yourName": "Your name",
+    "count": "How many of you",
+    "food": "Food you prefer",
+    "message": "A message for the family",
+    "send": "Send answer",
+    "change": "Change my answer",
+    "thanksYes": "Thank you. The family knows that you are coming.",
+    "thanksNo": "Thank you for telling the family.",
+    "yourAnswer": "Your answer",
+    "comingWith": "{count, plural, one {# person comes} other {# people come}}",
+    "notComing": "You cannot come",
+    "ownLink": "Keep this page to change your answer later.",
+    "over": "This event is over. Thank you for being part of it.",
+    "cancelled": "This event does not take place. Please ask the family.",
+    "dateOpen": "The date will follow",
+    "event": "A celebration"
+  },
+  "errors": {
+    "tooMany": "A guest list can hold {max} names.",
+    "already": "This name with this phone number is on the list already.",
+    "closed": "Answers can no longer be sent here. Please call the family.",
+    "most": "This invitation is for up to {max} people. Please call the family if you are more."
+  }
+}

@@ -21,8 +21,8 @@ export const ownerMessages = {
       useCancel: "Use “Cancel this booking” instead, so that the charge is decided.",
       tooManyDays: "Choose at most 92 days at a time.",
       dateNeeded: "Fill in the event date first. The reports need it.",
-      noCharge: "No price was agreed, so there can be no charge. Enter 0.",
-      chargeTooHigh: "The charge cannot be more than the agreed price.",
+      noCharge: "No price was agreed and nothing was paid, so there can be no charge. Enter 0.",
+      chargeTooHigh: "The charge cannot be more than the agreed price and what was paid for a food tasting.",
     },
   },
   assignment: {
@@ -32,9 +32,17 @@ export const ownerMessages = {
       waitForNew: "You asked for a new price. Wait for it, or decline the old one.",
     },
   },
+  tasting: {
+    errors: {
+      paid: "The charge is already paid. Make that payment void first if it was wrong.",
+      otherAmount: "Record the agreed charge. To take another amount, change the charge first.",
+    },
+  },
   settings: {
     errors: {
       sameDays: "There is already a line with this number of days.",
+      noSteps: "Keep at least one step.",
+      sameRule: "Another step already completes itself this way.",
     },
   },
   workflow: {

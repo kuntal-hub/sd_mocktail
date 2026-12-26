@@ -63,7 +63,7 @@ export default defineConfig<{ appLocale: "en" | "bn" }>({
   webServer: {
     command: "pnpm exec tsx scripts/e2e-server.ts",
     url: `${baseURL}/en`,
-    timeout: 300_000,
+    timeout: 600_000, // the build of the app is part of it
     reuseExistingServer: !process.env.CI,
     stdout: "pipe",
     stderr: "pipe",

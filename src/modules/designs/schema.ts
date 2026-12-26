@@ -48,6 +48,8 @@ export const designForm = z.discriminatedUnion("kind", [
     content: invitationContent,
     /** the photo now on the card, one just uploaded, or "" for none */
     photoId: recordId,
+    /** the event whose reply link stands on the card, or "" for none */
+    replyEventId: recordId.default(""),
   }),
 ]);
 export type DesignForm = z.output<typeof designForm>;

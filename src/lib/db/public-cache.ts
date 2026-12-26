@@ -11,6 +11,7 @@ export type PublicTag =
   | "gallery"
   | "reviews"
   | "zones"
+  | "vendors"
   | "pricing";
 
 /**

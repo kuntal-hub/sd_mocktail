@@ -26,7 +26,9 @@ export type AccountEmailType =
   | "signInCode"
   | "resetCode"
   | "accountExists"
-  | "passwordChanged";
+  | "passwordChanged"
+  /** to somebody who may have no account yet (§14.11) */
+  | "familyInvite";
 
 export interface AccountEmail {
   type: AccountEmailType;
@@ -34,6 +36,9 @@ export interface AccountEmail {
   locale: Locale;
   name?: string;
   code?: string;
+  /** Words the text needs, and where its button leads. The address is never kept in the log. */
+  values?: Record<string, string>;
+  url?: string;
 }
 
 async function buildAccountEmail(ctx: BusinessContext, email: AccountEmail): Promise<{ subject: string; content: EmailContent }> {
@@ -43,8 +48,8 @@ async function buildAccountEmail(ctx: BusinessContext, email: AccountEmail): Pro
   const content: EmailContent = {
     lang: email.locale,
     brand: brandName(await getBrand(ctx), email.locale),
-    heading: t(`${email.type}.heading`),
-    paragraphs: [t(`${email.type}.body`, { minutes })],
+    heading: t(`${email.type}.heading`, email.values),
+    paragraphs: [t(`${email.type}.body`, { minutes, ...email.values })],
     footer: t(email.code ? "footerCode" : "footer"),
   };
   if (email.name) content.paragraphs.unshift(t("greeting", { name: email.name }));
@@ -52,7 +57,8 @@ async function buildAccountEmail(ctx: BusinessContext, email: AccountEmail): Pro
   if (email.type === "accountExists") {
     content.action = { label: t("accountExists.action"), url: `${appUrl}/${email.locale}/login` };
   }
-  return { subject: t(`${email.type}.subject`), content };
+  if (email.url) content.action = { label: t("open"), url: email.url };
+  return { subject: t(`${email.type}.subject`, email.values), content };
 }
 
 /** Sends one logged email. A failure is recorded, never thrown: it must not break the caller (D-065). */
@@ -100,7 +106,7 @@ export async function sendAccountEmail(ctx: BusinessContext, email: AccountEmail
   await runAfterResponse(async () => {
     const { subject, content } = await buildAccountEmail(ctx, email);
     const [row] = await EmailLog.create([
-      { businessId: ctx.businessId, to: email.to, type: email.type, locale: email.locale, subject },
+      { businessId: ctx.businessId, to: email.to, type: email.type, locale: email.locale, subject: subject.slice(0, 300) },
     ]);
     if (row) await deliver(row._id, email.to, subject, content);
   });

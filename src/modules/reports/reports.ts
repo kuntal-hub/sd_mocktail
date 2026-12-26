@@ -7,6 +7,7 @@ import {
   countsInPeriod,
   EXPENSE_CATEGORY_LABELS,
   type ExpenseMoney,
+  feesTotal,
   isCancelled,
   monthOf,
   monthsBetween,
@@ -146,7 +147,10 @@ async function byService(ctx: BusinessContext, a: Accounts): Promise<Body> {
       const lines = cancelled ? [] : (linesOf.get(booking.currentSnapshotId?.toHexString() ?? "") ?? []);
       return {
         revenuePaise: bookingFigures(m).revenuePaise,
-        lines: lines.filter((l) => !NO_SERVICE.has(l.group) && l.amountPaise > 0).map((l) => ({ key: SERVICE_OF[l.group] ?? l.label.en, amountPaise: l.amountPaise })),
+        lines: [
+          ...lines.filter((l) => !NO_SERVICE.has(l.group) && l.amountPaise > 0).map((l) => ({ key: SERVICE_OF[l.group] ?? l.label.en, amountPaise: l.amountPaise })),
+          ...(cancelled || feesTotal(booking.fees) === 0 ? [] : [{ key: "Food tasting", amountPaise: feesTotal(booking.fees) }]),
+        ],
         fallback: cancelled ? "Cancellation charges" : "Not divided",
       };
     }),

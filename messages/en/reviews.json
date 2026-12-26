@@ -1,0 +1,43 @@
+{
+  "title": "Tell us how it was",
+  "yours": "Your review",
+  "back": "Back to the booking",
+  "write": "Write a review",
+  "read": "Read your review",
+  "ask": "Your event is over. How was it?",
+  "outOf": "{rating} out of 5",
+  "overall": "The whole event",
+  "perService": "Each service",
+  "perServiceHelp": "Only if you like. It helps the people who did the work.",
+  "text": "Your words",
+  "textHelp": "Good and bad are both welcome. Leave out phone numbers and addresses.",
+  "name": "Name shown with your review",
+  "nameHelp": "You can write only your first name.",
+  "photos": "Photos",
+  "photosHelp": "Up to {max}. They are shown on our website with your review, so choose only photos that everyone in them agrees to.",
+  "photoTypes": "JPG, PNG or WebP",
+  "photoUnreadable": "This photo could not be opened. Choose a JPG, PNG or WebP photo.",
+  "photoNumber": "Photo {number}",
+  "removePhoto": "Remove photo",
+  "final": "We read your review before it goes on the website. We cannot change your words or your stars, and neither can you after sending.",
+  "send": "Send review",
+  "reply": "Our reply",
+  "status": {
+    "pending": "We are reading it",
+    "approved": "On our website",
+    "hidden": "Not shown on our website"
+  },
+  "notYetTitle": "Not yet",
+  "notYetBody": "You can write a review once your event is completed.",
+  "vendor": {
+    "title": "Customer feedback",
+    "lead": "What customers said about the services you did for our events.",
+    "from": "From {count, plural, one {one rating} other {# ratings}}",
+    "empty": "No feedback yet",
+    "emptyBody": "After an event customers can rate each service. Ratings of your work then appear here."
+  },
+  "errors": {
+    "already": "You have already reviewed this booking.",
+    "notYet": "You can write a review once your event is completed."
+  }
+}

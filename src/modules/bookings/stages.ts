@@ -1,6 +1,6 @@
 import type { Types } from "mongoose";
 import { AppError, conflict } from "@/core/errors";
-import { bookingFigures, owedToCustomer, received } from "@/core/finance";
+import { bookingFigures, feesTotal, owedToCustomer, received, towardsAdvance } from "@/core/finance";
 import { formatINR } from "@/core/money";
 import { canCancel } from "@/core/workflow";
 import type { BusinessContext } from "@/lib/db/scoped";
@@ -12,6 +12,7 @@ import { closeQuotations } from "@/modules/quotations/service";
 import { recordAudit } from "@/modules/system/service";
 import type { BookingDoc } from "./model";
 import { loadBookingMoney } from "./money";
+import { tastingToKeep } from "./tasting-kept";
 import { tellCustomer } from "./notices";
 import type { CaseDetailsInput } from "./schema";
 import { type CaseActor, changeCase, declineOpenChanges, loadCase, moveCase, type OwnerContext, writeCaseDetails } from "./service";
@@ -33,7 +34,7 @@ export async function confirmCase(
   const { payments } = await loadBookingMoney(ctx, booking);
   const confirmed = await moveCase(ctx, booking, "CONFIRMED", {
     actor,
-    facts: { advance: { requiredPaise: booking.advanceRequiredPaise ?? null, verifiedPaise: received(payments) } },
+    facts: { advance: { requiredPaise: booking.advanceRequiredPaise ?? null, verifiedPaise: towardsAdvance(received(payments), feesTotal(booking.fees)) } },
     reason,
   });
   const told = await tellCustomer(ctx, confirmed, "bookingConfirmed");
@@ -100,8 +101,10 @@ export async function cancelCase(
     const booking = await loadCase(owner, input.id);
     if (booking.version !== input.version) throw conflict();
     if (!canCancel(booking.status)) throw new AppError("ILLEGAL_TRANSITION");
-    if (input.chargePaise > (booking.agreedPricePaise ?? 0)) {
-      throw new AppError("VALIDATION", { fieldErrors: { charge: booking.agreedPricePaise == null ? "booking.errors.noCharge" : "booking.errors.chargeTooHigh" } });
+    // Without an agreed price only a tasting that was paid can be kept (D-037).
+    const mostPaise = (booking.agreedPricePaise ?? 0) + (await tastingToKeep(owner, booking));
+    if (input.chargePaise > mostPaise) {
+      throw new AppError("VALIDATION", { fieldErrors: { charge: mostPaise === 0 ? "booking.errors.noCharge" : "booking.errors.chargeTooHigh" } });
     }
     const asked = booking.cancellation?.status === "requested" ? booking.cancellation : null;
     const now = new Date();

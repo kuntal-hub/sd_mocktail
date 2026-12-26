@@ -78,6 +78,21 @@
   "progress": "From the event",
   "homeTitle": "Your bookings",
   "all": "All bookings",
+  "day": {
+    "title": "The day of your event",
+    "open": "Follow the day",
+    "back": "Back to the booking",
+    "nothing": "Nothing reported yet",
+    "justNow": "Updated just now",
+    "minutesAgo": "Updated {count, plural, one {one minute} other {# minutes}} ago",
+    "hoursAgo": "Updated {count, plural, one {one hour} other {# hours}} ago",
+    "updatedOn": "Last updated {when}",
+    "photos": "Photos from the place",
+    "photoAt": "Your event at {time}",
+    "how": "Our team reports each step when it is done. This page looks for news by itself while it is open.",
+    "beforeTitle": "Come back on the day",
+    "beforeBody": "On the day of your event you can follow here when the team has arrived and what is ready."
+  },
   "steps": {
     "vendor_arrived": "The team has arrived",
     "decoration_completed": "The decoration is ready",

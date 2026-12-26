@@ -70,6 +70,13 @@
     "hosts": "Invited by",
     "photo": "Photo"
   },
+  "reply": {
+    "title": "Answers from your guests",
+    "event": "Reply link of this event",
+    "help": "The card then carries a link and a QR code. Whoever opens it can say if they come, and stands on the guest list of the event.",
+    "none": "No link on the card",
+    "unnamed": "My event"
+  },
   "clearDate": "Remove date",
   "courses": "Courses",
   "course": "Course {number}",

@@ -67,6 +67,7 @@ export default async function VendorHomePage() {
       facts: [
         v("jobsDone", { count: work.completed }),
         rate === null ? null : v("acceptance", { percent: rate }),
+        work.rating ? v("rating", { rating: work.rating.value }) : null,
       ],
     },
     {

@@ -48,7 +48,7 @@ const quote = (over: object = {}) =>
       services: ["catering", "decoration"],
       service: "",
       theme: "",
-      dishes: [],
+      vendors: [], dishes: [],
       message: "",
       name: "Mita Roy",
       phone: "98300 11111",

@@ -1,6 +1,7 @@
 import { Types } from "mongoose";
 import { limits } from "@/config/limits";
 import type { CateringType } from "@/core/pricing";
+import { type Average, averageOf } from "@/core/reviews";
 import type { ServiceKey } from "@/core/service-types";
 import type { DayClash } from "@/core/vendor-work";
 import { localPhone, objectIdString } from "@/core/validation";
@@ -16,12 +17,15 @@ import { type BusinessContext, scoped } from "@/lib/db/scoped";
 import { Booking, type BookingDoc } from "@/modules/bookings/model";
 import { type Text2, text2 } from "@/modules/catalog/dto";
 import { Customer } from "@/modules/customers/model";
+import { listWishes } from "@/modules/enquiries/queries";
 import { sellingByService } from "@/modules/quotations/queries";
 import { QuotationRevision, type QuotationRevisionDoc } from "@/modules/quotations/model";
+import { ratingsOfVendors } from "@/modules/reviews/vendor-ratings";
 import { Vendor } from "@/modules/vendors/model";
 import { findDayClashes, listVendorRates, type VendorRate } from "@/modules/vendors/queries";
 import { REPORTABLE, type TrackerStep, workKey } from "./constants";
 import { TrackerUpdate, type TrackerUpdateDoc, VendorAssignment, type VendorAssignmentDoc } from "./model";
+import { standing } from "./tracker-queries";
 
 const photoUrl = (id: Types.ObjectId) => `/api/photos/${id.toHexString()}`;
 
@@ -73,13 +77,21 @@ export interface VendorRecordOfWork {
   /** requests they said yes or no to */
   answered: number;
   accepted: number;
+  /** what customers gave their services */
+  rating: Average | null;
 }
 
-/** How dependable a vendor is, from their own past work. Ratings join when reviews name a vendor (Phase 9). */
-export async function pastWork(ctx: BusinessContext, vendorIds: Types.ObjectId[]): Promise<Map<string, VendorRecordOfWork>> {
+/**
+ * How dependable a vendor is, from their own past work and what customers said about it. The owner sees
+ * every rating; a vendor only those of approved reviews (`approvedOnly`).
+ */
+export async function pastWork(ctx: BusinessContext, vendorIds: Types.ObjectId[], approvedOnly = false): Promise<Map<string, VendorRecordOfWork>> {
   await connectDb();
   const rows = (await scoped(VendorAssignment, ctx).find({ vendorId: { $in: vendorIds }, respondedAt: { $ne: null } })) as VendorAssignmentDoc[];
-  const result = new Map(vendorIds.map((id) => [id.toHexString(), { completed: 0, answered: 0, accepted: 0 }]));
+  const ratings = await ratingsOfVendors(ctx, vendorIds, approvedOnly);
+  const result = new Map<string, VendorRecordOfWork>(
+    vendorIds.map((id) => [id.toHexString(), { completed: 0, answered: 0, accepted: 0, rating: averageOf(ratings.get(id.toHexString())!.map((r) => r.rating)) }]),
+  );
   for (const row of rows) {
     const entry = result.get(row.vendorId.toHexString())!;
     entry.answered += 1;
@@ -116,7 +128,6 @@ export interface OwnerWork {
   past: VendorRecordOfWork;
   completedAt: string | null;
   completionApproved: boolean;
-  updates: WorkUpdate[];
 }
 
 export async function listBookingWork(owner: BusinessContext, booking: { id: string; eventDate: string | null }): Promise<OwnerWork[]> {
@@ -124,9 +135,8 @@ export async function listBookingWork(owner: BusinessContext, booking: { id: str
   const rows = (await scoped(VendorAssignment, owner).find({ bookingId: new Types.ObjectId(booking.id) }).sort({ requestedAt: 1, _id: 1 })) as VendorAssignmentDoc[];
   if (rows.length === 0) return [];
   const vendorIds = [...new Map(rows.map((r) => [r.vendorId.toHexString(), r.vendorId])).values()];
-  const [vendors, updates, selling, past, clashes] = await Promise.all([
+  const [vendors, selling, past, clashes] = await Promise.all([
     scoped(Vendor, owner, { includeArchived: true }).find({ _id: { $in: vendorIds } }),
-    scoped(TrackerUpdate, owner).find({ bookingId: new Types.ObjectId(booking.id) }).sort({ at: 1, _id: 1 }),
     sellingByService(owner, booking.id),
     pastWork(owner, vendorIds),
     Promise.all(rows.map((r) => (booking.eventDate && isOpenAssignment(r.status) ? findDayClashes(owner, r.vendorId, [booking.eventDate], r._id) : []))),
@@ -157,7 +167,6 @@ export async function listBookingWork(owner: BusinessContext, booking: { id: str
       past: past.get(r.vendorId.toHexString())!,
       completedAt: r.completedAt?.toISOString() ?? null,
       completionApproved: Boolean(r.completionApprovedAt),
-      updates: (updates as TrackerUpdateDoc[]).filter((u) => u.assignmentId?.equals(r._id)).map(toUpdate),
     };
   });
 }
@@ -181,19 +190,21 @@ export interface VendorCandidate {
   clash: DayClash["reason"] | null;
   past: VendorRecordOfWork;
   rates: Pick<VendorRate, "serviceKey" | "title" | "unit" | "ratePaise">[];
+  /** the customer named them in the request (CMP-04) */
+  wished: boolean;
 }
 
 /** Approved vendors who offer something this event needs. */
 export async function findCandidates(
   owner: BusinessContext,
-  booking: { eventDate: string | null; zoneId: string; services: readonly { key: string }[] },
+  booking: { enquiryId: string; eventDate: string | null; zoneId: string; services: readonly { key: string }[] },
 ): Promise<VendorCandidate[]> {
   await connectDb();
   const keys = [...new Set(booking.services.map((s) => workKey(s.key)))];
   const vendors = await scoped(Vendor, owner).find({ status: "approved", serviceKeys: { $in: keys } }).sort({ businessNameLower: 1 }).limit(limits.pagination.maxPageSize);
-  const past = await pastWork(owner, vendors.map((v) => v._id));
-  return Promise.all(
-    vendors.map(async (v) => {
+  const [past, wishes] = await Promise.all([pastWork(owner, vendors.map((v) => v._id)), listWishes(owner, booking.enquiryId)]);
+  const found = await Promise.all(
+    vendors.map(async (v): Promise<VendorCandidate> => {
       const [clashes, rates] = await Promise.all([
         booking.eventDate ? findDayClashes(owner, v._id, [booking.eventDate]) : [],
         listVendorRates(owner, v._id),
@@ -211,9 +222,12 @@ export async function findCandidates(
         rates: rates
           .filter((r) => r.status === "approved" && keys.includes(r.serviceKey))
           .map(({ serviceKey, title, unit, ratePaise }) => ({ serviceKey, title, unit, ratePaise })),
+        wished: wishes.some((w) => w.id === v._id.toHexString()),
       };
     }),
   );
+  // The customer's wishes first; otherwise by name, as they were read.
+  return [...found.filter((c) => c.wished), ...found.filter((c) => !c.wished)];
 }
 
 export const WORK_VIEWS = ["answers", "waiting", "coming", "done", "all"] as const;
@@ -383,12 +397,12 @@ export async function getMyWork(self: Self, id: string): Promise<MyWork | null> 
     canQuote: ["accepted", "quote_submitted", "quote_declined"].includes(r.status) && !["COMPLETED", "CANCELLED", "REFUND_PENDING", "REFUNDED"].includes(b.status),
     next: (live ? (next as MyWork["next"]) : null) ?? null,
     canReport: live && REPORTABLE.has(r.status),
-    updates: (updates as TrackerUpdateDoc[]).map(toUpdate),
+    updates: standing(updates as TrackerUpdateDoc[]).map(toUpdate),
   };
 }
 
 /** Real numbers for the vendor's home page (VEN-10). */
 export async function getWorkFigures(self: Self) {
-  const [{ open }, past] = await Promise.all([listMyWork(self), pastWork(self, [self.vendorId])]);
+  const [{ open }, past] = await Promise.all([listMyWork(self), pastWork(self, [self.vendorId], true)]);
   return { waiting: open.filter((w) => w.yourTurn).length, coming: open.filter((w) => isAcceptedAssignment(w.status)), ...past.get(self.vendorId.toHexString())! };
 }

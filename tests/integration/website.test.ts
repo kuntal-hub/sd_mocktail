@@ -32,7 +32,7 @@ import { Notification } from "@/modules/notifications/model";
 import { Review } from "@/modules/reviews/model";
 import { getTestimonialForm, listPublicReviews } from "@/modules/reviews/queries";
 import { testimonialForm } from "@/modules/reviews/schema";
-import { saveTestimonial, setReviewFeatured, setTestimonialShown } from "@/modules/reviews/service";
+import { saveTestimonial, setReviewFeatured, setReviewShown } from "@/modules/reviews/service";
 import { Theme } from "@/modules/themes/model";
 import { listPublicThemes } from "@/modules/themes/queries";
 import { ensureThemes } from "@/modules/themes/service";
@@ -68,7 +68,7 @@ const quote = (over: object = {}) => ({
   services: ["catering", "decoration"],
   service: "",
   theme: "royal",
-  dishes: ["kosha", "pulao"],
+  vendors: [], dishes: ["kosha", "pulao"],
   message: "Evening event",
   name: "Mita Roy",
   phone: "98300 11111",
@@ -245,13 +245,13 @@ describe("testimonials and reviews (REV-03, REV-04)", () => {
     expect(JSON.stringify(shown)).not.toContain("Phone call");
     expect(shown.average).toBeNull();
     const { version } = (await getTestimonialForm(ctx, id))!;
-    await setTestimonialShown(owner, { id, show: false, version });
+    await setReviewShown(owner, { id, show: false, version });
     expect((await listPublicReviews(ctx)).items).toEqual([]);
   });
 
   it("shows an average only from three approved customer reviews", async () => {
     const add = (overall: number) =>
-      Review.collection.insertOne({ businessId: ctx.businessId, source: "customer", status: "approved", displayName: "C", text: "ok", locale: "en", overall, featured: false, archivedAt: null, version: 1, createdAt: new Date(), updatedAt: new Date() } as never);
+      Review.collection.insertOne({ businessId: ctx.businessId, source: "customer", status: "approved", displayName: "C", text: "ok", locale: "en", overall, photoAssetIds: [], perService: [], featured: false, archivedAt: null, version: 1, createdAt: new Date(), updatedAt: new Date() } as never);
     await add(5);
     await add(4);
     expect((await listPublicReviews(ctx)).average).toBeNull();
@@ -259,11 +259,11 @@ describe("testimonials and reviews (REV-03, REV-04)", () => {
     expect((await listPublicReviews(ctx)).average).toEqual({ value: 4.3, count: 3 });
   });
 
-  it("does not let the owner rewrite or hide a customer's review here", async () => {
+  it("does not let the owner rewrite a customer's review, or hide one with few stars without a reason", async () => {
     const { insertedId } = await Review.collection.insertOne({ businessId: ctx.businessId, source: "customer", status: "approved", displayName: "C", text: "Late food", locale: "en", overall: 2, featured: false, archivedAt: null, version: 1, createdAt: new Date(), updatedAt: new Date() } as never);
     const id = insertedId.toHexString();
     await expect(saveTestimonial(owner, values({ id, version: 1 }))).rejects.toMatchObject({ code: "NOT_FOUND" });
-    await expect(setTestimonialShown(owner, { id, show: false, version: 1 })).rejects.toMatchObject({ code: "NOT_FOUND" });
+    await expect(setReviewShown(owner, { id, show: false, version: 1 })).rejects.toMatchObject({ code: "VALIDATION" });
     await setReviewFeatured(owner, { id, featured: true, version: 1 });
     expect(await Review.findById(id).lean()).toMatchObject({ text: "Late food", status: "approved", featured: true });
   });

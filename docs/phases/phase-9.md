@@ -9,27 +9,27 @@ Decisions to apply: D-037, D-048, D-021.
 ## Goal
 All 12 attraction features working end to end. Expect several sessions; resume from PROGRESS.md.
 
-## Tasks (outline; refine at the start of the session)
+## Tasks (refined 2026-12-27; order: 9.5, 9.9, 9.6, 9.11, 9.10, 9.7, 9.8, 9.2, 9.1, 9.12, 9.13)
 
-- [ ] 9.1 AI Event Design Studio: AI provider interface (none | gemini, model from env), no personal details, outside-AI notice before image upload, Zod-validated reply, unknown services discarded, prices from engine, real gallery images by tags, "AI-assisted idea", edit/save/send to wizard, per-customer and daily limits. Files: `src/lib/ai/*`, `src/modules/ai/*`, `src/app/[locale]/account/design-studio/*`
-- [ ] 9.2 Manual Theme Planner (no key, error, limit): owner-managed options, same save/use steps, no AI wording. Files: `src/modules/ai/manual.ts`, components
-- [ ] 9.3 Digital Menu Designer: ≥6 original templates, EN/BN/both, edit, preview, save, share, image export after fonts load, print/PDF. Files: `src/modules/designs/*`, `src/app/print/menu-card/*`
-- [ ] 9.4 Invitation Maker: ≥8 original templates across event types, EN/BN, photo, RSVP link + QR, share, image and PDF export. Files: `src/modules/designs/*`, `src/app/print/invitation/*`
-- [ ] 9.5 Guest management and RSVP: list, CSV import, paste, groups, private no-login links, statuses ("Link shared", "Opened" via beacon), check-in, confirmed count, catering quantity adjustment (draft update or change request). Files: `src/modules/events/guests/*`, `src/app/[locale]/r/[token]/*`
-- [ ] 9.6 Planning timeline: generated tasks, owner default template, customer tasks, assign to family, auto-complete rules. Files: `src/modules/events/tasks/*`
-- [ ] 9.7 Food tasting: request, owner approve/propose/decline, reminder, charge as payment, deduct setting (D-037). Files: `src/modules/tastings/*`
-- [ ] 9.8 Compare services and vendors + Featured Vendors admin: approved and published only, public "from" prices or POR, availability on the chosen date, genuine reviews, preferred vendor into the enquiry. Files: `src/app/[locale]/(site)/compare/*`, `src/app/admin/vendors/featured/*`
-- [ ] 9.9 Family collaboration: invites, permissions enforced on the server, suggestions, comments, shared budget, activity, removal; share menus with family (MB-07.F). Files: `src/modules/events/family/*`, `src/app/[locale]/invite/[token]/*`
-- [ ] 9.10 Event-day live tracker: relevant steps only, owner/assigned vendor updates with photo, corrections logged, 15 s polling, "Updated N minutes ago". Files: `src/modules/assignments/tracker.ts`, `src/app/api/poll/tracker/*`
-- [ ] 9.11 Reviews: submission after completion (once per booking), moderation (approve, hide with reason for low ratings, feature, reply; no editing), vendor feedback view; review request and tasting reminder in the daily job. Files: `src/modules/reviews/*`, `src/app/admin/reviews/*`
-- [ ] 9.12 Confirm Budget Optimizer, gallery and themes are complete; saved designs and invitations in Saved items.
-- [ ] 9.13 Tests: AI without key shows manual planner; AI replies with unknown services or prices rejected; Bengali conjuncts correct in exported images; view-only family member cannot edit via direct server call; journey J-01 through the review.
+- [x] 9.1 AI Event Design Studio: `src/lib/ai/{index,gemini}.ts` (none | gemini, model from env), `src/core/concepts.ts`, `src/modules/concepts/*` (`assist.ts` asks, `reply.ts` checks the answer), `/account/design-studio`; no personal details, notice before image upload, Zod-validated reply, unknown services discarded, prices from the engine, real gallery images by tags, "AI-assisted idea", edit/save/use in the event builder, `settings.ai` limits with an owner screen
+- [x] 9.2 Theme planner (no key, error, limit): options from the owner's themes (D-313), same save/use steps, no AI wording. Files: `src/modules/concepts/components/{studio,look-planner,look-editor}.tsx`
+- [x] 9.3 Digital Menu Designer (`docs/wave/p7.md`): 6+ original templates, EN/BN/both, edit, preview, save, share, image export after fonts load, print/PDF. Files: `src/modules/designs/*`, `src/app/print/menu-card/*`
+- [x] 9.4 Invitation Maker (`docs/wave/p7.md`): 8+ original templates, EN/BN, photo, share, image and PDF export; reply link and QR of an event on the card (`src/modules/guests/card.ts`). Files: `src/modules/designs/*`, `src/app/print/invitation/*`
+- [x] 9.5 Guests and RSVP: `src/core/guests.ts`, `src/modules/guests/*`, `/account/events/[eventId]/guests`, the guest's page in `/r/[token]`; list, CSV, paste, groups, private links, statuses, check-in, confirmed count (draft, request or change request)
+- [x] 9.6 Planning timeline: `src/core/planning.ts`, `src/modules/tasks/*`, `/account/events/[eventId]/timeline`, owner template under `/admin/settings`; generated tasks, own tasks, assign to family, auto-complete rules
+- [x] 9.7 Food tasting: `src/core/tastings.ts`, `src/modules/tastings/*`, `/account/tastings`, `/admin/bookings/tastings`; request, approve/propose/decline, reminder, charge as payment, deduct setting (D-037)
+- [x] 9.8 Compare services and vendors + Featured Vendors admin: approved and published only, public "from" prices or POR, availability on the chosen date, genuine reviews, preferred vendor into the enquiry. Files: `src/app/[locale]/(site)/compare/*`, `src/app/admin/(panel)/vendors/featured/*`, `src/modules/vendors/{public,public-profile,compare}.ts`
+- [x] 9.9 Family: `src/core/family.ts`, `src/modules/family/*`, `/account/events/[eventId]` (overview, family), `/invite/[token]`; invites, permissions on the server, suggestions, comments, shared budget, shared menus, history, removal
+- [x] 9.10 Event-day live tracker: relevant steps only, owner/assigned vendor updates with photo, corrections logged, 15 s polling, "Updated N minutes ago". Files: `src/modules/assignments/tracker.ts`, `src/app/api/poll/tracker/*`
+- [x] 9.11 Reviews: submission after completion (once per booking), moderation (approve, hide with reason for low ratings, feature, reply; no editing), vendor feedback view; review request in the daily job (the tasting reminder comes with 9.7). Files: `src/modules/reviews/*`, `src/app/admin/reviews/*`
+- [x] 9.12 Confirm Budget Optimizer, gallery and themes are complete; saved designs and invitations in Saved items.
+- [x] 9.13 Tests: AI without key shows manual planner; AI replies with unknown services or prices rejected; Bengali conjuncts correct in exported images; view-only family member cannot edit via direct server call; journey J-01 through the review.
 
 ## Acceptance (§23)
 
-- [ ] All 12 work end to end.
-- [ ] Removing the AI key shows the manual planner with no AI wording.
-- [ ] AI replies with unknown services or prices are rejected in tests.
-- [ ] Bengali conjuncts are correct in exported images.
-- [ ] A family member with view access cannot edit by calling the server directly.
-- [ ] Phase gate (§0.3).
+- [x] All 12 work end to end. (`e2e/flows/{design-studio,design-idea,designs,guests-family,tastings,compare,bookings,event}.spec.ts`, `e2e/site/*`; ideas from AI only with a stand-in for Google)
+- [x] (`tests/integration/design-studio.test.ts`, `e2e/flows/design-studio.spec.ts`) Removing the AI key shows the manual planner with no AI wording.
+- [x] (`src/modules/concepts/reply.test.ts`) AI replies with unknown services or prices are rejected in tests.
+- [x] Bengali conjuncts are correct in exported images. (`e2e/flows/designs.spec.ts`; the pictures were looked at)
+- [x] A family member with view access cannot edit by calling the server directly. (`tests/integration/guests-family.test.ts`)
+- [x] Phase gate (§0.3), see the log in `docs/PROGRESS.md`.

@@ -20,6 +20,8 @@ import { getSharedDesign } from "@/modules/designs/queries";
 import { cardDictionary, lookOf } from "@/modules/designs/texts";
 import { SharedEvent } from "@/modules/events/components/shared-event";
 import { getSharedEvent } from "@/modules/events/queries";
+import { GuestReplyPage } from "@/modules/guests/components/reply-page";
+import { getReplyPage } from "@/modules/guests/queries";
 import { SharedMenu } from "@/modules/menus/components/shared-menu";
 import { getSharedMenu } from "@/modules/menus/queries";
 import { QuotationSheet } from "@/modules/quotations/components/sheet";
@@ -81,8 +83,11 @@ async function open(ctx: BusinessContext, token: string): Promise<React.ReactNod
     () => true,
     () => false,
   );
-  const share = allowed ? await findShare(ctx, token) : null;
-  return (share && (await VIEWS[share.kind](ctx, share.resourceId, token))) ?? null;
+  if (!allowed) return null;
+  const share = await findShare(ctx, token);
+  if (share) return VIEWS[share.kind](ctx, share.resourceId, token);
+  const reply = await getReplyPage(ctx, token); // the private link of a guest (§14.6)
+  return reply && <GuestReplyPage key={token} token={token} page={reply} />;
 }
 
 export default async function SharedPage({ params }: PageProps<"/[locale]/r/[token]">) {
@@ -102,7 +107,7 @@ export default async function SharedPage({ params }: PageProps<"/[locale]/r/[tok
       </header>
       <main id="main" className="mx-auto w-full max-w-3xl flex-1 px-4 pt-2 pb-16">
         {view ? (
-          <AreaMessages only={["share", "designs"]}>
+          <AreaMessages only={["share", "designs", "guests.page", "guests.reply", "guests.errors"]}>
             <h1 className="sr-only">{t("viewTitle")}</h1>
             {view}
             <RecordOpened token={token} />

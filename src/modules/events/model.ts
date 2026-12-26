@@ -68,6 +68,17 @@ export interface EventPlanDoc extends OwnDraftFields {
   submittedAt: Date | null;
   enquiryNumber: string | null;
   bookingId: Types.ObjectId | null;
+  /** Family members may also see the budget, the price and what is paid (§14.11). */
+  sharedBudget: boolean;
+  /** Saved menus the host shows to the family (MB-07). */
+  sharedMenuIds: Types.ObjectId[];
+  /** The reply address that stands on an invitation; null while there is none. Changing 
+once ends the old one. */
+  replyLink: { nonce: string; tokenHash: string } | null;
+  /** Vendors the customer would like (§14.10); they go along with the enquiry. */
+  preferredVendorIds: Types.ObjectId[];
+  /** Set with every change to the guest list, so two changes at once wait for each other. */
+  guestsChangedAt: Date | null;
 }
 const eventPlanSchema = new Schema(
   {
@@ -113,10 +124,17 @@ const eventPlanSchema = new Schema(
     submittedAt: { type: Date, default: null },
     enquiryNumber: { type: String, default: null },
     bookingId: { type: Schema.Types.ObjectId, ref: "Booking", default: null },
+    sharedBudget: { type: Boolean, default: false },
+    sharedMenuIds: { type: [{ type: Schema.Types.ObjectId, ref: "SavedMenu" }], default: [] },
+    replyLink: { type: new Schema({ nonce: { type: String, required: true }, tokenHash: { type: String, required: true } }, { _id: false }), default: null },
+    preferredVendorIds: { type: [{ type: Schema.Types.ObjectId, ref: "Vendor" }], default: [] },
+    guestsChangedAt: { type: Date, default: null },
   },
   { collection: "events" },
 );
 eventPlanSchema.plugin(basePlugin);
 eventPlanSchema.index({ businessId: 1, customerId: 1, status: 1, updatedAt: -1 });
 eventPlanSchema.index({ businessId: 1, customerId: 1, draftKey: 1 }, { unique: true });
+eventPlanSchema.index({ "replyLink.tokenHash": 1 }, { unique: true, partialFilterExpression: { "replyLink.tokenHash": { $type: "string" } } });
+eventPlanSchema.index({ bookingId: 1 });
 export const EventPlan = defineModel<EventPlanDoc>("EventPlan", eventPlanSchema);

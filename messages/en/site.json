@@ -9,6 +9,7 @@
     "themes": "Themes",
     "about": "About us",
     "reviews": "Reviews",
+    "compare": "Compare vendors",
     "team": "Our team",
     "areas": "Service areas",
     "faq": "Questions and answers",
@@ -358,6 +359,7 @@
       "flowers": "Flowers"
     },
     "services": "Services that suit it",
+    "mix": "Mix ideas and colours in the design studio",
     "pictures": "Pictures in this theme",
     "others": "Other themes",
     "use": "Use this theme",
@@ -405,6 +407,7 @@
     "external": "Shared with us directly",
     "verified": "Customer with a completed booking",
     "stars": "{rating} out of 5",
+    "photo": "Photo {number} from {name}",
     "reply": "Our reply",
     "empty": "No reviews yet",
     "emptyBody": "Only customers with a completed booking can review us, so this page fills slowly and honestly."

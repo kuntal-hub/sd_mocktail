@@ -16,7 +16,7 @@ export default async function ReviewsPage() {
     <>
       <PageHeader
         title="Reviews"
-        description="Words people gave you directly. Reviews by customers after a completed booking will join this list."
+        description="Reviews customers wrote after a completed booking, and words people gave you directly. A customer review is on the website only after you show it."
         actions={
           <Button asChild>
             <Link href="/admin/reviews/new">Add testimonial</Link>
@@ -24,7 +24,7 @@ export default async function ReviewsPage() {
         }
       />
       {items.length === 0 ? (
-        <EmptyState title="No reviews yet" description="Add only what a real person told you and agreed to share. The website leaves the page out of its menus while this list is empty." />
+        <EmptyState title="No reviews yet" description="Customers can write one after their event. You can also add what a real person told you and agreed to share. The website leaves the page out of its menus while this list is empty." />
       ) : (
         <ReviewList items={items} />
       )}

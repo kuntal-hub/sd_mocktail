@@ -5,6 +5,7 @@ import { refresh } from "next/cache";
 import { type Result, toResult } from "@/core/result";
 import { objectIdString } from "@/core/validation";
 import { requireCustomer, requireOwner } from "@/lib/auth/guards";
+import { changed } from "@/lib/site-cache";
 import {
   deleteCustomerAccount,
   requestAccountDeletion,
@@ -92,6 +93,7 @@ export async function unblockCustomerAction(id: unknown): Promise<Result<null>> 
 export async function removePersonalDetailsAction(id: unknown): Promise<Result<null>> {
   return asOwner(async (owner) => {
     await deleteCustomerAccount(owner, idOf(id));
+    changed("reviews");
     return null;
   });
 }

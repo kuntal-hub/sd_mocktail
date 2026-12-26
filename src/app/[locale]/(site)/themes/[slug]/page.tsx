@@ -82,6 +82,9 @@ export default async function ThemePage({ params }: PageProps<"/[locale]/themes/
                 </div>
               ))}
             </dl>
+            <Link href={{ pathname: "/account/design-studio", query: { theme: slug } }} prefetch={false} className="mt-6 inline-flex min-h-11 items-center font-medium text-forest underline underline-offset-4">
+              {t("themes.mix")}
+            </Link>
           </Section>
         </div>
       ) : null}

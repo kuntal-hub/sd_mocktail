@@ -1,5 +1,6 @@
 import { Types } from "mongoose";
-import { notFound } from "@/core/errors";
+import { AppError, notFound } from "@/core/errors";
+import { hidingNeedsReason } from "@/core/reviews";
 import { type BusinessContext, scoped } from "@/lib/db/scoped";
 import { withTransaction } from "@/lib/db/transaction";
 import { updateVersioned } from "@/lib/db/versioned";
@@ -41,17 +42,37 @@ export async function saveTestimonial(owner: OwnerContext, input: TestimonialInp
   });
 }
 
-/** Shows or hides a testimonial. Hiding customer reviews needs a reason and comes with Phase 8 (REV-02). */
-export async function setTestimonialShown(owner: OwnerContext, input: { id: string; show: boolean; version: number }): Promise<void> {
+/** Shows or hides a testimonial or a customer's review. Hiding one with few stars needs a reason, which is kept (REV-02). */
+export async function setReviewShown(owner: OwnerContext, input: { id: string; show: boolean; reason?: string; version: number }): Promise<void> {
+  const reason = cleanText(input.reason ?? "", { multiline: true, maxLength: 500 });
   await withTransaction(async () => {
-    await mustBeExternal(owner, input.id);
-    await updateVersioned(Review, owner, input.id, input.version, { $set: { status: input.show ? "approved" : "hidden" } });
-    await audit(owner, input.show ? "testimonial.shown" : "testimonial.hidden", input.id, {});
+    const row = await scoped(Review, owner).findById(input.id);
+    if (!row) throw notFound();
+    if (!input.show && !reason && hidingNeedsReason(row.overall ?? null)) throw new AppError("VALIDATION", { fieldErrors: { reason: "validation.required" } });
+    await updateVersioned(Review, owner, input.id, input.version, {
+      $set: input.show ? { status: "approved", hiddenReason: null } : { status: "hidden", hiddenReason: reason || null, featured: false },
+    });
+    const kind = row.source === "external" ? "testimonial" : "review";
+    await audit(owner, `${kind}.${input.show ? "shown" : "hidden"}`, input.id, { ...(row.overall ? { rating: row.overall } : {}), ...(reason ? { reason } : {}) });
+  });
+}
+
+/** The public answer to a customer's review; an empty one takes it away. The review itself stays as it is. */
+export async function replyToReview(owner: OwnerContext, input: { id: string; text: string; version: number }): Promise<void> {
+  const text = cleanText(input.text, { multiline: true, maxLength: 1000 });
+  await withTransaction(async () => {
+    const row = await scoped(Review, owner).findById(input.id);
+    if (row?.source !== "customer") throw notFound();
+    await updateVersioned(Review, owner, input.id, input.version, { $set: { reply: text ? { text, at: new Date() } : { text: null, at: null } } });
+    await audit(owner, text ? "review.replied" : "review.reply_removed", input.id, text ? { text } : {});
   });
 }
 
 export async function setReviewFeatured(owner: OwnerContext, input: { id: string; featured: boolean; version: number }): Promise<void> {
   await withTransaction(async () => {
+    const row = await scoped(Review, owner).findById(input.id);
+    if (!row) throw notFound();
+    if (input.featured && row.status !== "approved") throw new AppError("ILLEGAL_TRANSITION");
     await updateVersioned(Review, owner, input.id, input.version, { $set: { featured: input.featured } });
     await audit(owner, "review.featured", input.id, { featured: input.featured });
   });

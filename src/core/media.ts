@@ -36,6 +36,13 @@ export const MEDIA_PURPOSES = {
     types: ["image/jpeg", "image/png", "image/webp"],
     maxBytes: 4 * MB,
   },
+  /** The owner's photo of the event for its customer (TRK-02), through /api/photos. */
+  event_photo: {
+    by: "owner",
+    visibility: "private",
+    types: ["image/jpeg", "image/png", "image/webp"],
+    maxBytes: 4 * MB,
+  },
   /** Seen by the customer and by people with their private link, through /api/photos. */
   design_photo: {
     by: "customer",
@@ -45,6 +52,13 @@ export const MEDIA_PURPOSES = {
   },
   /** A customer's screenshot of a UPI payment (PAY-03): for that customer and the owner, through /api/photos. */
   payment_proof: {
+    by: "customer",
+    visibility: "private",
+    types: ["image/jpeg", "image/png", "image/webp"],
+    maxBytes: 4 * MB,
+  },
+  /** With a customer's review (REV-01): private until the owner approves the review, through /api/photos. */
+  review_photo: {
     by: "customer",
     visibility: "private",
     types: ["image/jpeg", "image/png", "image/webp"],

@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { daysBetween } from "@/core/dates";
 import { DOCUMENT_KINDS } from "@/core/media";
+import { amountInput } from "@/core/money-form";
 import { isPaise } from "@/core/money";
 import { SERVICE_KEYS, VENDOR_STATUSES } from "@/core/service-types";
 import { DAY_STATES, MAX_DAYS_PER_CHANGE, PHOTO_STATUSES, RATE_UNITS } from "@/core/vendor-work";
@@ -94,6 +95,24 @@ export const vendorRecord = z.object({
   version,
 });
 export type VendorRecordInput = z.output<typeof vendorRecord>;
+
+/** What the website says about a vendor (CMP-02). A price that stays empty is "Price on Request". */
+export const publicProfile = z
+  .object({
+    id: objectIdString,
+    published: z.boolean(),
+    name: emptyableText(100),
+    summaryEn: emptyableText(500),
+    summaryBn: emptyableText(500),
+    prices: z.array(z.object({ serviceKey: z.enum(SERVICE_KEYS), paise: z.null().or(amountInput) })).max(SERVICE_KEYS.length),
+    version,
+  })
+  .refine((v) => !v.published || v.name !== "", { path: ["name"], message: "validation.required" });
+export type PublicProfileValues = z.input<typeof publicProfile>;
+export type PublicProfileInput = z.output<typeof publicProfile>;
+
+export const featureForm = z.object({ id: objectIdString, featured: z.boolean() });
+export type FeatureInput = z.output<typeof featureForm>;
 
 /** `from` is the status the owner was looking at, so a decision never lands on a changed record. */
 export const vendorDecision = z.object({

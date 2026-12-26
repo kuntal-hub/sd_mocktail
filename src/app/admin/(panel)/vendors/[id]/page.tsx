@@ -1,15 +1,17 @@
 import { Types } from "mongoose";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { BackLink } from "@/components/admin/back-link";
 import { PanelSection } from "@/components/panel/section";
 import { PageHeader } from "@/components/ui/page-header";
 import { addDays, formatDate, toLocalDate } from "@/core/dates";
-import { SERVICE_KEYS } from "@/core/service-types";
+import { SERVICE_KEYS, type ServiceKey } from "@/core/service-types";
 import { type DayState, dayRanges } from "@/core/vendor-work";
 import { ownerPage } from "@/lib/auth/page-guards";
 import { pastWork } from "@/modules/assignments/queries";
+import { PublicProfileForm } from "@/modules/vendors/components/admin/public-profile-form";
 import { VendorDecisions } from "@/modules/vendors/components/admin/vendor-decisions";
 import { VendorForm } from "@/modules/vendors/components/admin/vendor-form";
 import { VendorStatusPill } from "@/modules/vendors/components/admin/vendor-status";
@@ -67,10 +69,22 @@ export default async function VendorPage({ params }: PageProps<"/admin/vendors/[
         ) : (
           <p>
             {work.completed} {work.completed === 1 ? "job" : "jobs"} finished. Said yes to {work.accepted} of {work.answered} requests.
+            {work.rating ? ` Customers rated their services ${work.rating.value} out of 5, from ${work.rating.count} ${work.rating.count === 1 ? "rating" : "ratings"}.` : ""}
           </p>
         )}
         {served.length > 0 ? <p className="mt-2">Serves: {served.join(", ")}.</p> : null}
       </PanelSection>
+      {vendor.status === "approved" ? (
+        <PanelSection title="On the website" description="What visitors read when they compare vendors.">
+          {/* One price for each service: with another list of services the form begins anew, so no price moves to another row. */}
+          <PublicProfileForm key={vendor.website.prices.map((p) => p.serviceKey).join()} profile={vendor.website} services={serviceNames as Record<ServiceKey, string>} />
+          {vendor.website.published ? (
+            <Link href="/admin/vendors/featured" className="mt-4 inline-flex min-h-11 items-center font-medium text-forest underline underline-offset-4">
+              {vendor.website.featured ? "Featured. Change the order" : "Feature them"}
+            </Link>
+          ) : null}
+        </PanelSection>
+      ) : null}
       <PanelSection
         title="Services and rates"
         description="What they do, and what they charge you. Customers never see this, and it never changes your prices."

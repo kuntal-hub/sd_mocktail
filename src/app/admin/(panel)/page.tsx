@@ -17,6 +17,7 @@ import { customersStillPay, openCustomerAccounts } from "@/modules/payments/due"
 import { countWaitingPayments } from "@/modules/payments/queries";
 import { countExpiringQuotations } from "@/modules/quotations/queries";
 import { countRewardsToDecide } from "@/modules/referrals/queries";
+import { countNewTastings } from "@/modules/tastings/queries";
 import { RevenueChart, StageBars } from "@/modules/reports/components/admin/charts";
 import { centralFigures, monthlyFigures } from "@/modules/reports/reports";
 import { openVendorAccounts, vendorsStillGet } from "@/modules/vendorPayments/queries";
@@ -35,7 +36,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/admin"
   const chosen = choosePeriod({ period: (await searchParams).period }, today);
   const thisMonth = monthOf(today);
   const firstMonth = monthOf(addDays(thisMonth.from, -330)).from; // twelve months, this one included
-  const [cases, enquiries, quotes, steps, customers, vendors, pendingVendors, money, months, accounts, vendorAccounts, toCheck, expiring, rewards] = await Promise.all([
+  const [cases, enquiries, quotes, steps, customers, vendors, pendingVendors, money, months, accounts, vendorAccounts, toCheck, expiring, rewards, tastings] = await Promise.all([
     countCases(owner),
     countEnquiries(owner),
     countWaitingQuotes(owner),
@@ -50,6 +51,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/admin"
     countWaitingPayments(owner),
     countExpiringQuotations(owner),
     countRewardsToDecide(owner),
+    countNewTastings(owner),
   ]);
   const open = steps.filter((s) => !s.done);
   const attention = [
@@ -60,6 +62,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/admin"
     { label: "Events in the next 7 days", count: cases.week, href: "/admin/bookings?view=week", text: "Confirmed, today included." },
     { label: "Vendor prices to answer", count: quotes, href: "/admin/assignments?view=answers", text: "Vendors wait for your yes or no." },
     { label: "Vendors to approve", count: pendingVendors, href: "/admin/vendors?status=pending", text: "They registered and wait for your decision." },
+    { label: "Food tastings to answer", count: tastings, href: "/admin/bookings/tastings", text: "Customers would like to try the food and wait for your answer." },
     { label: "Rewards to decide", count: rewards, href: "/admin/referrals", text: "A friend they told about you has had their event." },
   ].filter((a) => a.count > 0);
   const query = new URLSearchParams(periodQuery(chosen)).toString();

@@ -1,7 +1,7 @@
 import { Types } from "mongoose";
 import { toLocalDate } from "@/core/dates";
 import { AppError, conflict, notFound } from "@/core/errors";
-import { bookingFigures, type BookingMoney, isCancelled, owedToCustomer, received } from "@/core/finance";
+import { bookingFigures, type BookingMoney, feesTotal, isCancelled, owedToCustomer, received, towardsAdvance } from "@/core/finance";
 import { reopenReward } from "@/modules/referrals/service";
 import { formatINR } from "@/core/money";
 import { type BusinessContext, scoped } from "@/lib/db/scoped";
@@ -16,6 +16,7 @@ import { Customer } from "@/modules/customers/model";
 import { finishUpload, type MediaOwner, removeAsset } from "@/modules/media/service";
 import { sendQueuedEmails } from "@/modules/notifications/service";
 import { issueNumber, recordAudit, runIdempotent } from "@/modules/system/service";
+import { undoTastingPayment } from "@/modules/tastings/charge";
 import { MAX_WAITING_PER_BOOKING, type PaymentKind } from "./constants";
 import { Payment, type PaymentDoc } from "./model";
 import { normalReference } from "./queries";
@@ -52,8 +53,8 @@ const upiOrOther = (method: string, reference: string | null) => ({
  * without this payment.
  */
 async function afterVerified(owner: Owner, booking: BookingDoc, before: BookingMoney, amountPaise: number): Promise<{ confirmed: boolean; emails: Types.ObjectId[] }> {
-  const emails = await tellCustomer(owner, booking, "advanceReceived", { amount: formatINR(amountPaise) }, "/payments");
-  const verified = received(before.payments) + amountPaise;
+  const emails = await tellCustomer(owner, booking, "advanceReceived", { amount: formatINR(amountPaise) }, hasPrice(booking) ? "/payments" : "");
+  const verified = towardsAdvance(received(before.payments) + amountPaise, feesTotal(booking.fees));
   if (booking.status === "AWAITING_ADVANCE" && booking.advanceRequiredPaise != null && verified >= booking.advanceRequiredPaise) {
     const done = await confirmCase(owner, booking, { role: "owner", userId: owner.userId });
     return { confirmed: true, emails: [...emails, ...done.emails] };
@@ -82,42 +83,52 @@ export async function recordPayment(owner: Owner, key: string, input: PaymentInp
     return runIdempotent(owner, { scope: "payment", key, userId: owner.userId }, async () => {
       const booking = await loadCase(owner, input.bookingId);
       if (!hasPrice(booking) || isCancelled(booking.status)) throw noAgreedPrice();
-      const money = await loadBookingMoney(owner, booking);
-      const due = bookingFigures(money).customerOutstandingPaise;
-      if (input.amount > due && !input.overpaymentOk) throw asked("overpaymentOk", "money.errors.overpayment");
-      const refs = upiOrOther(input.method, cleanText(input.reference) || null);
-      if (!input.sameReferenceOk && (await referenceUsed(owner, refs.upiRefNormalized))) throw asked("sameReferenceOk", "money.errors.sameReference");
-      const { number } = await issueNumber(owner, "RC");
-      const [payment] = await Payment.create([
-        {
-          businessId: owner.businessId,
-          createdBy: owner.userId,
-          bookingId: booking._id,
-          customerId: booking.customerId,
-          type: "payment",
-          kind: input.kind,
-          amountPaise: input.amount,
-          date: input.paidOn,
-          method: input.method,
-          ...refs,
-          status: "verified",
-          notes: cleanText(input.notes, { multiline: true }) || null,
-          submittedBy: "owner",
-          verifiedBy: owner.userId,
-          verifiedAt: new Date(),
-          receiptNumber: number,
-          overpaymentConfirmed: input.amount > due,
-        },
-      ]);
-      if (!payment) throw new Error("payment was not created");
-      await audit(owner, "payment", "payment.recorded", payment._id, { number, booking: booking.bookingNumber, amountPaise: input.amount, date: input.paidOn });
-      const after = await afterVerified(owner, booking, money, input.amount);
-      emails.push(...after.emails);
-      return after.confirmed ? "confirmed" : "recorded";
+      const done = await writePayment(owner, booking, input);
+      emails.push(...done.emails);
+      return done.confirmed ? "confirmed" : "recorded";
     });
   });
   await sendQueuedEmails(owner, emails);
   return { confirmed: resultRef === "confirmed" };
+}
+
+type ReceivedMoney = Omit<PaymentInput, "bookingId" | "kind"> & { kind: PaymentKind };
+
+/**
+ * Writes one verified payment with its receipt number. Call inside a transaction and send the emails
+ * after it. A tasting is paid here too, often before any price is agreed, so then nothing is "too much".
+ */
+export async function writePayment(owner: Owner, booking: BookingDoc, input: ReceivedMoney): Promise<{ id: Types.ObjectId; confirmed: boolean; emails: Types.ObjectId[] }> {
+  const money = await loadBookingMoney(owner, booking);
+  const tooMuch = hasPrice(booking) && input.amount > bookingFigures(money).customerOutstandingPaise;
+  if (tooMuch && !input.overpaymentOk) throw asked("overpaymentOk", "money.errors.overpayment");
+  const refs = upiOrOther(input.method, cleanText(input.reference) || null);
+  if (!input.sameReferenceOk && (await referenceUsed(owner, refs.upiRefNormalized))) throw asked("sameReferenceOk", "money.errors.sameReference");
+  const { number } = await issueNumber(owner, "RC");
+  const [payment] = await Payment.create([
+    {
+      businessId: owner.businessId,
+      createdBy: owner.userId,
+      bookingId: booking._id,
+      customerId: booking.customerId,
+      type: "payment",
+      kind: input.kind,
+      amountPaise: input.amount,
+      date: input.paidOn,
+      method: input.method,
+      ...refs,
+      status: "verified",
+      notes: cleanText(input.notes, { multiline: true }) || null,
+      submittedBy: "owner",
+      verifiedBy: owner.userId,
+      verifiedAt: new Date(),
+      receiptNumber: number,
+      overpaymentConfirmed: tooMuch,
+    },
+  ]);
+  if (!payment) throw new Error("payment was not created");
+  await audit(owner, "payment", "payment.recorded", payment._id, { number, booking: booking.bookingNumber, kind: input.kind, amountPaise: input.amount, date: input.paidOn });
+  return { id: payment._id, ...(await afterVerified(owner, booking, money, input.amount)) };
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -259,7 +270,8 @@ export async function recordRefund(owner: Owner, key: string, input: RefundInput
 export async function writeRefund(owner: Owner, input: RefundInput): Promise<{ id: string; emails: Types.ObjectId[] }> {
   const booking = await loadCase(owner, input.bookingId);
   const cancelled = isCancelled(booking.status);
-  if (!hasPrice(booking) || (input.kind === "cancellation") !== cancelled) throw new AppError("ILLEGAL_TRANSITION");
+  // A closed request without a price can still hold money of a tasting that goes back.
+  if ((!hasPrice(booking) && !cancelled) || (input.kind === "cancellation") !== cancelled) throw new AppError("ILLEGAL_TRANSITION");
   const before = bookingFigures(await loadBookingMoney(owner, booking));
   const isReduction = input.kind === "price_reduction";
   const paid = !isReduction || input.paid;
@@ -320,6 +332,7 @@ export async function voidPayment(owner: Owner, input: { id: string; reason: str
     );
     if (result.matchedCount === 0) throw new AppError("VALIDATION", { messageKey: "money.errors.alreadyVoid" });
     if (before.type === "refund") await reopenReward(owner, { refundId: before._id });
+    if (before.kind === "tasting") await undoTastingPayment(owner, before);
     await audit(owner, "void", before.type === "refund" ? "refund.voided" : "payment.voided", before._id, {
       number: before.receiptNumber,
       amountPaise: before.amountPaise,

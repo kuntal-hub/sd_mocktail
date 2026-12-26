@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import type * as React from "react";
+import * as React from "react";
 import { BackLink } from "@/components/admin/back-link";
 import { PanelSection } from "@/components/panel/section";
 import { Button } from "@/components/ui/button";
@@ -66,6 +66,18 @@ export default async function EnquiryPage({ params }: PageProps<"/admin/enquirie
           {enquiry.service ? <Row name="Asked about">{enquiry.service}</Row> : null}
           {enquiry.theme ? <Row name="Theme">{enquiry.theme}</Row> : null}
           {enquiry.dishes.length > 0 ? <Row name="Dishes">{enquiry.dishes.join(", ")}</Row> : null}
+          {enquiry.wishes.length > 0 ? (
+            <Row name="Would like">
+              {enquiry.wishes.map((v, i) => (
+                <React.Fragment key={v.id}>
+                  {i > 0 ? ", " : null}
+                  <Link href={`/admin/vendors/${v.id}`} className="text-forest underline underline-offset-4">
+                    {v.name}
+                  </Link>
+                </React.Fragment>
+              ))}
+            </Row>
+          ) : null}
           {enquiry.message ? <Row name="Message">{enquiry.message}</Row> : null}
         </dl>
       </PanelSection>

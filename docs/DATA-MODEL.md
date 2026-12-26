@@ -103,7 +103,7 @@ Keyed blocks for owner-edited text.
 ### `themes` (§14.8, manual planner §14.1)
 - `slug`, `name` L10n, `story` L10n, `palette [{ name L10n, hex }]`
 - `decorIdeas [{ area, text L10n }]`
-- `plannerOptions [{ area: "entrance"|"stage"|"seating"|"tables"|"lighting"|"flowers", options [{ key, label L10n }] }]`
+- (`plannerOptions` from the first plan was not built: the planner uses `palette` and `decorIdeas`, D-313)
 - `matchingServiceIds [Ref<services>]`, `galleryTag`, `illustrationAssetId` (labelled "Inspiration")
 - `order`, `active`
 - Seeded: bengali-traditional, royal, floral, minimal, modern, rustic
@@ -282,9 +282,29 @@ Keyed blocks for owner-edited text.
 - Indexes: `{ businessId, customerId, kind, updatedAt }`
 
 ### `tastingRequests` (§14.9)
-- `customerId`, `bookingId?`, `eventId?`, `kitchen: "in_house" | Ref<vendors>`, `preferredDate`, `preferredTime`, `participants`, `menuItemIds []`, `chargePaise` Paise
-- `status: "requested" | "approved" | "proposed" | "declined" | "completed" | "cancelled"`, `proposedSlot { date, time }`, `decisionNote`, `paymentId?`, `reminderKey?`
-- Indexes: `{ businessId, status, preferredDate }`; `{ businessId, customerId, createdAt }`
+- `customerId`, `bookingId?`, `vendorId?` (null = our own kitchen), `date`, `time` (what the customer asked for or agreed to), `participants`, `menuItemIds []`, `note`
+- `status: "requested" | "approved" | "proposed" | "declined" | "completed" | "cancelled"`, `proposed { date, time } | null`, `decisionNote`, `paymentId?`
+- `chargePaise` | null (nobody has said yet), `agreedChargePaise` | null (what the customer knows and agreed to), `deducted` (the setting on the day they asked)
+- Indexes: `{ businessId, status, date }`; `{ businessId, customerId, createdAt }`; `{ businessId, paymentId }` partial
+
+### `designConcepts` (§14.1, D-312)
+- `customerId`, `source: "planner" | "assisted"`, `eventTypeId?`, `themeId?`, `setting`, `name`, `story`, `palette [{ name, hex }]`, `areas [{ area, text }]`, `menuMood`, `serviceIds []`
+- Never a price, never the picture a customer sent along. Removed with the customer's personal details.
+
+### As built in Phase 9 (2026-12-27, D-284 to D-317); where it differs from the lists above, this is right
+- `trackerUpdates`: also `withdrawn` (a correction that says it did not happen); `correctsId` is unique. Photos of the owner have the media purpose `event_photo`.
+- `vendors.publicProfile.fromPrices [{ serviceKey, paise }]` (by kind of service, not by `serviceId`). `events.preferredVendorIds` at most 5, copied to `enquiries.preferredVendorIds`.
+- `events`: also `sharedMenuIds []`, `replyLink {nonce, tokenHash}` (the link on invitations), `guestsChangedAt` (makes changes to a
+  list wait for each other).
+- `eventGuests`: `name`, `nameLower`, `phone`, `group`, `invited` (null = they may decide), `linkNonce`, `tokenHash` (unique), `sharedAt`,
+  `openedAt`, `reply {attending, count, food any|veg|nonveg, message, at, by guest|host}`, `fromInvitation`, `checkedInCount`, `checkedInAt`.
+  No email and no stored status: `guestStatus()` works it out.
+- `familyCollaborators`: one row for each address and event; `status` invited, active or removed; `tokenHash`, `expiresAt`, `userId`, `name`.
+- `eventComments`: `kind` comment or menu_suggestion, `suggestionStatus`; `eventActivityLogs`: `kind` and `about`, the sentence is made when read.
+- `savedDesigns.eventId`: the event whose reply link stands on an invitation.
+- `eventTasks`: own tasks and marks on a step of the owner's list only; the steps themselves come from `settings.defaultTimeline` (empty =
+  `DEFAULT_TIMELINE` in `src/core/planning.ts`) and are never stored.
+- `reviews`: as §9; photos are media with the purpose `review_photo`, shown through `/api/photos` to everyone only while the review is approved.
 
 ### As built (2026-12-26, D-190 to D-207); where it differs from the lists above, this is right
 - `packages`: as DATA-MODEL §4, with `addOnIds`, without `costWarning` and without separate limits for customising. New media purpose `package`.
@@ -310,7 +330,7 @@ Keyed blocks for owner-edited text.
 - `services [{ key, serviceId, name L10n, categoryId, fulfilment, assignmentId?, state }]` (Booking Services, embedded)
 - `currentQuotationId?`, `currentRevisionId?`, `currentSnapshotId?`, `snapshotSeq`
 - `agreedPricePaise?`, `grossPricePaise?`, `discountPaise?`, `taxPaise?` (copied from the newest snapshot for queries)
-- `advanceRequiredPaise?`, `fees [{ key, label L10n, amountPaise }]` (D-037)
+- `advanceRequiredPaise?`, `fees [{ key, label L10n, amountPaise, voidedAt? }]` (D-037, D-310)
 - `cancellation { requestedAt, requestedBy, reason, status: "requested" | "approved" | "declined", chargePaise, decidedAt, decidedBy, note }`
 - `ownerNotes` [O], `completedAt`, `reviewId?`, `ownerUnread` bool
 - Indexes: `{ businessId, enquiryNumber }` unique; `{ businessId, bookingNumber }` unique partial; `{ businessId, status, eventDate }`; `{ businessId, customerId, createdAt }`; `{ businessId, eventDate }`

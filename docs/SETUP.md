@@ -113,7 +113,7 @@ All of these must pass before a phase is called done.
 | `STORAGE_PROVIDER` | production | `cloudinary` in production; `local` in development only. |
 | `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | with `cloudinary` | Cloudinary console → Settings → API Keys. Also turn on **"Allow delivery of PDF and ZIP files"** in Settings → Security, or vendor documents will not open. Steps in section 6.2. |
 | `AI_PROVIDER` | optional | `none` (default) or `gemini`. |
-| `GEMINI_API_KEY`, `GEMINI_MODEL` | with `gemini` | From Google AI Studio. The model name is a setting so it can change without code changes. |
+| `GEMINI_API_KEY`, `GEMINI_MODEL` | with `gemini` | From Google AI Studio. The model name is a setting so it can change without code changes. Try one idea in the design studio after setting it. How many ideas may be asked for is under Settings in the owner's panel. |
 | `CRON_SECRET` | production | 32+ random characters. The daily job sends it to `POST /api/cron/daily`. |
 | `DEFAULT_LOCALE` | optional | `en` (default) or `bn`: language for visitors whose browser gives no preference. |
 

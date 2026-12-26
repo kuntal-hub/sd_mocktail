@@ -63,6 +63,8 @@ const bookingSchema = new Schema(
           key: { type: String, required: true },
           label: { ...l10nField({ required: true }) },
           amountPaise: { ...paiseField({ required: true }), min: 0 },
+          /** the payment for it was made void, so it counts no longer; the line stays readable */
+          voidedAt: { type: Date, default: null },
         },
       ],
       default: [],
