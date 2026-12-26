@@ -6,7 +6,11 @@ import { Button } from "@/components/ui/button";
 import { PriceDisplay } from "@/components/ui/price/price-display";
 import { Link } from "@/lib/i18n/navigation";
 import { cn } from "@/lib/utils";
-import { PLATE_DISHES, type PlateDish } from "@/modules/enquiries/plate";
+import type { PricingConfig } from "@/core/pricing";
+import { formatINR } from "@/core/money";
+import type { PlateDish } from "@/modules/enquiries/plate";
+import type { pricePlate } from "@/modules/menus/plate-price";
+import { totalView } from "@/modules/pricing/view";
 
 /** Rounded: browsers and the server differ in the last digits, and React would report a mismatch. */
 const cos = (a: number) => Math.round(Math.cos(a) * 1000) / 1000;
@@ -15,26 +19,52 @@ const sin = (a: number) => Math.round(Math.sin(a) * 1000) / 1000;
 /** On the thali from the start, so it is clear what a tap does. The visitor can take everything off. */
 const FIRST: PlateDish[] = ["rice", "kosha", "chana", "rosogolla"];
 const GROUPS = ["start", "main", "sweet"] as const;
+const GUESTS = [50, 100, 200, 300, 500, 800] as const;
+
+export interface PlateItem {
+  key: PlateDish;
+  group: (typeof GROUPS)[number];
+  /** the dish in the catalogue */
+  id: string;
+  slug: string;
+  name: string;
+}
 
 /**
- * Build your plate (LP-04): tapping a dish sets it on the thali. It counts dishes and carries them into
- * the quote form; the price stays "Price on Request" until the dish rates exist (Phase 5).
+ * Build your plate (LP-04): tapping a dish sets it on the thali and the pricing engine says what that
+ * menu costs. The engine is fetched when a visitor first turns to the thali. The choice goes on to the
+ * Menu Builder, or into the quote form.
  */
-export function Plate() {
+export function Plate({ dishes, config, typeName }: { dishes: PlateItem[]; config: PricingConfig; typeName: string }) {
   const t = useTranslations("site.home.plate");
-  const [chosen, setChosen] = React.useState<PlateDish[]>(FIRST);
-  const toggle = (key: PlateDish) => setChosen((now) => (now.includes(key) ? now.filter((k) => k !== key) : [...now, key]));
+  const [chosen, setChosen] = React.useState<PlateDish[]>(() => FIRST.filter((key) => dishes.some((d) => d.key === key)));
+  const [guests, setGuests] = React.useState<number>(100);
+  const [engine, setEngine] = React.useState<{ pricePlate: typeof pricePlate } | null>(null);
+  const asked = React.useRef(false);
+  const wake = () => {
+    if (asked.current) return;
+    asked.current = true;
+    import("@/modules/menus/plate-price").then(setEngine, () => {
+      asked.current = false; // no connection: the next tap tries again
+    });
+  };
+  const toggle = (key: PlateDish) => {
+    wake();
+    setChosen((now) => (now.includes(key) ? now.filter((k) => k !== key) : [...now, key]));
+  };
+  const onPlate = chosen.flatMap((key) => dishes.find((d) => d.key === key) ?? []);
+  const result = engine && onPlate.length > 0 ? engine.pricePlate(config, onPlate.map((d) => d.id), guests) : null;
   return (
-    <div className="mt-8 grid items-center gap-8 lg:mt-12 lg:grid-cols-[5fr_7fr] lg:gap-16">
+    <div className="mt-8 grid items-center gap-8 lg:mt-12 lg:grid-cols-[5fr_7fr] lg:gap-16" onPointerEnter={wake} onFocus={wake}>
       <Thali chosen={chosen} />
       <div>
-        {GROUPS.map((group) => (
+        {GROUPS.filter((group) => dishes.some((d) => d.group === group)).map((group) => (
           <div key={group} role="group" aria-labelledby={`plate-${group}`} className="mb-6">
             <h3 id={`plate-${group}`} className="font-medium text-charcoal-muted">
               {t(`groups.${group}`)}
             </h3>
             <div className="mt-2 flex flex-wrap gap-2">
-              {PLATE_DISHES.filter((d) => d.group === group).map((d) => (
+              {dishes.filter((d) => d.group === group).map((d) => (
                 <button
                   key={d.key}
                   type="button"
@@ -42,22 +72,61 @@ export function Plate() {
                   onClick={() => toggle(d.key)}
                   className="inline-flex min-h-11 items-center rounded-pill border border-line-strong bg-white px-4 transition-colors duration-(--dur-fast) hover:border-forest aria-pressed:border-forest aria-pressed:bg-forest aria-pressed:text-ivory"
                 >
-                  {t(`dishes.${d.key}`)}
+                  {d.name}
                 </button>
               ))}
             </div>
           </div>
         ))}
-        <div className="flex min-h-24 flex-wrap items-center gap-x-6 gap-y-3 border-t border-line pt-5">
-          <p aria-live="polite" className="font-display text-h4 text-forest">
-            {chosen.length === 0 ? t("empty") : t("count", { count: chosen.length })}
-          </p>
-          {chosen.length > 0 ? (
+        <div className="border-t border-line pt-5">
+          <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+            <p aria-live="polite" className="font-display text-h4 text-forest">
+              {onPlate.length === 0 ? t("empty") : t("count", { count: onPlate.length })}
+            </p>
+            <div className="flex items-center gap-3">
+              <label htmlFor="plate-guests" className="font-medium">
+                {t("guests")}
+              </label>
+              <select
+                id="plate-guests"
+                value={guests}
+                onChange={(e) => {
+                  wake();
+                  setGuests(Number(e.target.value));
+                }}
+                className="h-11 rounded-crisp border border-line-strong bg-white px-3 font-normal tabular-nums"
+              >
+                {GUESTS.map((n) => (
+                  <option key={n} value={n}>
+                    {n}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+          {onPlate.length > 0 ? (
             <>
-              <PriceDisplay price={{ status: "ON_REQUEST" }} size="sm" />
-              <div className="flex w-full flex-wrap gap-3">
+              {/* Room is kept for the price, so nothing jumps when it arrives. */}
+              <div className="mt-3 min-h-18" data-testid="plate-price">
+                {result ? (
+                  <>
+                    <PriceDisplay price={totalView(result)} size="lg" animate announce />
+                    <p className="mt-1 flex flex-wrap gap-x-5 text-small text-charcoal-muted">
+                      <span>{typeName}</span>
+                      {result.size ? <span>{t("size", { range: result.size })}</span> : null}
+                      {result.perPlatePaise !== null ? <span>{t("perPlate", { amount: formatINR(result.perPlatePaise) })}</span> : null}
+                    </p>
+                  </>
+                ) : (
+                  <p className="text-charcoal-muted">{t("hint")}</p>
+                )}
+              </div>
+              <div className="mt-4 flex flex-wrap gap-3">
                 <Button asChild>
-                  <Link href={{ pathname: "/quote", query: { dishes: chosen.join(",") } }}>{t("quote")}</Link>
+                  <Link href={{ pathname: "/build/menu", query: { dishes: onPlate.map((d) => d.slug).join(","), guests } }}>{t("builder")}</Link>
+                </Button>
+                <Button asChild variant="secondary">
+                  <Link href={{ pathname: "/quote", query: { dishes: onPlate.map((d) => d.key).join(",") } }}>{t("quote")}</Link>
                 </Button>
                 <Button variant="quiet" onClick={() => setChosen([])}>
                   {t("clear")}

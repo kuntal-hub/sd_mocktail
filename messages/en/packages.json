@@ -1,0 +1,27 @@
+{
+  "errors": {
+    "gone": "This package is no longer offered."
+  },
+  "title": "Make this package yours",
+  "description": "Change the dishes, the guests and the services and see the difference in price.",
+  "name": "Name of your version",
+  "from": "Based on {name}",
+  "planTab": "My package ({count})",
+  "locked": {
+    "menu": "The dishes of this package are fixed.",
+    "guests": "This package is for {count} guests.",
+    "range": "For {min} to {max} guests",
+    "min": "For {min} guests or more",
+    "max": "For up to {max} guests",
+    "services": "The services of this package are fixed."
+  },
+  "updated": {
+    "title": "This package was updated",
+    "body": "We changed it after you made your version. You can keep yours as it is, or bring in what is new. Your own changes stay.",
+    "keep": "Keep mine",
+    "refresh": "Bring in what is new",
+    "refreshed": "Your version now has what is new in the package",
+    "kept": "Your version stays as it is",
+    "gone": "This package is no longer offered. Your version is still here, and you can ask us about it."
+  }
+}

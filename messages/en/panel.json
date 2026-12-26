@@ -4,11 +4,16 @@
   "greeting": "Namaskar, {name}",
   "account": {
     "home": "Home",
+    "menus": "Menus",
     "profile": "My account",
-    "lead": "Your event plans and bookings will live here.",
-    "emptyTitle": "No event plans yet",
-    "emptyBody": "Online planning is being prepared and will open here. Until then, check that we have the right details for you.",
+    "lead": "What would you like to do today?",
+    "planMenu": "Plan a menu",
+    "planMenuBody": "Choose dishes for your guests and see the price as you go.",
+    "myMenus": "My saved menus",
+    "bookCatering": "Plan catering",
+    "bookCateringBody": "Catering for your event on its own: the kind of service, the menu, the date and the place.",
     "checkProfile": "Check my details",
+    "checkProfileBody": "Your name, phone number and addresses, so we can reach you about your event.",
     "designs": "Cards"
   },
   "vendor": {

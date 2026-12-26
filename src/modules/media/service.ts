@@ -19,7 +19,7 @@ export interface MediaOwner extends BusinessContext {
 }
 
 /** Photos for the website. Their originals may carry the place where they were taken, so only copies are shown. */
-export type PhotoPurpose = "photo" | "service" | "dish";
+export type PhotoPurpose = "photo" | "service" | "dish" | "package";
 
 const ABANDONED_AFTER_MS = 60 * 60 * 1000;
 

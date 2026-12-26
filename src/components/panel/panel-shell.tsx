@@ -10,6 +10,7 @@ import {
   MailOpenIcon,
   MapPinIcon,
   UserRoundIcon,
+  UtensilsIcon,
 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import type * as React from "react";
@@ -31,6 +32,7 @@ interface PanelItem {
 const ITEMS: Record<"account" | "vendor", PanelItem[]> = {
   account: [
     { href: "/account", key: "home", icon: HomeIcon },
+    { href: "/account/menus", key: "menus", icon: UtensilsIcon },
     { href: "/account/designs", key: "designs", icon: MailOpenIcon },
     { href: "/account/profile", key: "profile", icon: UserRoundIcon },
   ],

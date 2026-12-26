@@ -1,11 +1,12 @@
-/** Public pages that can be in a menu, in menu order (PUB-18). Packages and the builders join when they exist. */
+/** Public pages that can be in a menu, in menu order (PUB-18). The desktop bar shows the first six that have content. */
 export const SITE_PATHS = {
   services: "/services",
   catering: "/catering",
+  packages: "/packages",
   gallery: "/gallery",
   themes: "/themes",
-  about: "/about",
   contact: "/contact",
+  about: "/about",
   reviews: "/reviews",
   team: "/team",
   areas: "/service-areas",

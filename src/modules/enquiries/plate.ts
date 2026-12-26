@@ -1,23 +1,23 @@
 /**
- * The dishes of "Build your plate" on the home page (LP-04). They come from the client's own sample
- * menu in requirements.md. Phase 5 replaces this list with the dish catalogue and its real rates.
- * Safe for the browser. Names are in messages: `site.home.plate.dishes.*`.
+ * The dishes of "Build your plate" on the home page (LP-04): the ones with a drawing on the thali.
+ * `slug` finds the dish in the owner's catalogue; one that is not offered there is left out (D-202).
+ * Safe for the browser. The quote form names them from messages: `site.home.plate.dishes.*`.
  */
 export const PLATE_DISHES = [
-  { key: "fuchka", group: "start" },
-  { key: "reshmi", group: "start" },
-  { key: "babycorn", group: "start" },
-  { key: "radhaballabhi", group: "main" },
-  { key: "pulao", group: "main" },
-  { key: "rice", group: "main" },
-  { key: "chana", group: "main" },
-  { key: "katla", group: "main" },
-  { key: "kosha", group: "main" },
-  { key: "paneer", group: "main" },
-  { key: "chutney", group: "sweet" },
-  { key: "papad", group: "sweet" },
-  { key: "rosogolla", group: "sweet" },
-  { key: "doi", group: "sweet" },
+  { key: "fuchka", slug: "fuchka", group: "start" },
+  { key: "reshmi", slug: "chicken-reshmi-kebab", group: "start" },
+  { key: "babycorn", slug: "chilli-baby-corn", group: "start" },
+  { key: "radhaballabhi", slug: "radhaballabhi", group: "main" },
+  { key: "pulao", slug: "basanti-pulao", group: "main" },
+  { key: "rice", slug: "white-rice", group: "main" },
+  { key: "chana", slug: "chana-masala", group: "main" },
+  { key: "katla", slug: "doi-katla", group: "main" },
+  { key: "kosha", slug: "mutton-kosha", group: "main" },
+  { key: "paneer", slug: "paneer", group: "main" },
+  { key: "chutney", slug: "khejur-chutney", group: "sweet" },
+  { key: "papad", slug: "papad", group: "sweet" },
+  { key: "rosogolla", slug: "nolen-gurer-rosogolla", group: "sweet" },
+  { key: "doi", slug: "mishti-doi", group: "sweet" },
 ] as const;
 export type PlateDish = (typeof PLATE_DISHES)[number]["key"];
 export const PLATE_KEYS = PLATE_DISHES.map((d) => d.key) as [PlateDish, ...PlateDish[]];

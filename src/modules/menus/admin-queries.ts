@@ -6,6 +6,7 @@ import { type BusinessContext, scoped } from "@/lib/db/scoped";
 import { getPricingConfig } from "@/modules/pricing/queries";
 import { countText } from "@/modules/pricing/rule-input";
 import type { MenuStatus } from "./constants";
+import { sectionsToForm } from "./form-sections";
 import { MenuTemplate } from "./model";
 import type { MenuTemplateForm } from "./schema";
 import { toSelectedSlots } from "./selection";
@@ -70,18 +71,7 @@ export async function getMenuTemplateRecord(owner: BusinessContext, id: string):
       suggestedCateringType: type ?? "",
       suggestedGuests: countText(guests),
       featured: row.featured,
-      sections: row.sections.map((s) => ({
-        key: s.key,
-        titleEn: s.title.en,
-        titleBn: s.title.bn ?? "",
-        slots: s.slots.map((slot) => ({
-          key: slot.key,
-          rule: slot.rule,
-          noteEn: slot.note.en ?? "",
-          noteBn: slot.note.bn ?? "",
-          options: slot.options.map((o) => ({ menuItemId: o.menuItemId.toHexString(), isDefault: o.isDefault })),
-        })),
-      })),
+      sections: sectionsToForm(row.sections),
     },
   };
 }

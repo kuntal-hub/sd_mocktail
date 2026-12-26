@@ -6,8 +6,8 @@
 | 2 | Accounts, roles and shells | DONE | 2026-12-25 | phase-2: phase gate (acceptance) |
 | 3 | Public website | IN PROGRESS (in main and tested; loading speed misses its target) | 2026-12-26 | merge: public website (wave 1, p3) |
 | 4 | Catalogue and pricing engine | DONE | 2026-12-26 | merge: public website (wave 1, p3) |
-| 5 | Menu builder and packages | IN PROGRESS | | |
-| 6 | Event builder and customer panel | NOT STARTED | | |
+| 5 | Menu builder and packages | DONE | 2026-12-26 | merge: menu builder and packages (wave 2, p5) |
+| 6 | Event builder and customer panel | IN PROGRESS | | |
 | 7 | Quotations, bookings and vendor panel | IN PROGRESS | | |
 | 8 | Payments, expenses and accounts | IN PROGRESS | | |
 | 9 | Customer attraction features | IN PROGRESS | | |
@@ -18,8 +18,9 @@ Status values: `NOT STARTED`, `IN PROGRESS`, `DONE` (phase gate passed, §0.3), 
 ## Current phase
 Parallel build (user, 2026-12-25: several phases at once, for a client demo). Wave 1 runs in three git worktrees:
 - Phase 3 is merged (2026-12-26). Left: loading speed (LCP under 2.5 s, Bengali pages at 85 or more), see Measurements.
-- `C:\dev\sdm\p4` (branch `wave2/phase-5`): Phase 5. Phase 4 and task 3.4 are merged.
-- `C:\dev\sdm\p8` (branch `wave3/phase-7`): Phase 7, quotations and bookings. The vendor panel without bookings, share links, menu cards and invitations are merged, and so are tasks 7.1, 8.1, 8.6, 8.8 and 8.13.
+- `C:\dev\sdm\p3` (branch `wave3/speed`): loading speed, the last open point of Phase 3.
+- Phase 5 is merged (2026-12-26). `C:\dev\sdm\p4` (branch `wave4/phase-6`, main with Phase 7 joined in): Phase 6.
+- `C:\dev\sdm\p8` (branch `wave3/phase-7`): Phase 7, quotations and bookings; paused until the speed is measured, merged before Phase 6. The vendor panel without bookings, share links, menu cards and invitations are merged, and so are tasks 7.1, 8.1, 8.6, 8.8 and 8.13.
 
 Next step: read `C:\dev\sdm\STATE.md` (who is running, merge order, later waves). Do not start these phases again on main.
 Blocked by: nothing.
@@ -61,6 +62,7 @@ Local site: `pnpm db:local` keeps one data folder per port, because a replica se
 | 1 | pass | pass | pass: 26 files, 203 tests (unit, components, integration) | pass: 18 pages | 57 passed, 21 skipped by design, 0 failed (6 projects) | 2026-12-23. First e2e run failed one touch-target check on hidden Radix form inputs; check corrected, 3/3 then full run green. Docker image not built (Known gaps). |
 | 2 | pass | pass | pass: 47 files, 376 tests | pass (built by `scripts/e2e-server.ts`) | 211 tests on one build: 137 passed, 74 skipped by design, 0 failing (7 projects) | 2026-12-25. Run as two servers side by side, 10 tests timed out because the computer was overloaded; both affected files were then rerun whole on the same build with the usual 4 workers: 66 passed. Do not split the browser run on this computer. |
 | 4, and 3 without the speed target | pass | pass | pass: 90 files, 930 tests (618 unit and components, 312 integration; one file ran out of its preparation time and passed when repeated) | pass | 511 tests: 343 passed, 164 skipped by design, 3 failed, 1 not run. The three files again in all sizes: 60 passed, 11 skipped; the corrected owner menu test 5 of 5; `last` 1 passed | 2026-12-26. Two failures were steps slower than 5 seconds that did work, the third a wrong new test. The run before (6e7fc45 with Phase 3) found the owner panel fetching every menu page after each save; fixed (D-127). |
+| 5 | pass | pass | pass: 101 files, 1,017 tests (657 unit and components, 360 integration) | pass; landing page 189.0 KB (limit 200) | On the branch 248 passed, 40 skipped by design, 0 failing. The other files on main (c476101): 252 tests, 138 passed, 110 skipped by design, 4 failed; the three files again, all sizes: 73 passed, 23 skipped, 0 failing | 2026-12-26. The four failures were steps over the time limit while the computer stood still for about 5 seconds; in the second run 2 of 313 saves took over 2 seconds, both right after the start. Limits are now 10 seconds a step and 60 a test. |
 
 ## Known gaps
 | Item | Reason | Planned phase |

@@ -45,6 +45,7 @@ export const MEDIA_PURPOSES = {
   /** Pictures from the owner's phone: private originals, cleaned like `photo` below. */
   service: { by: "owner", visibility: "private", types: ["image/jpeg", "image/png", "image/webp"], maxBytes: 5 * MB },
   dish: { by: "owner", visibility: "private", types: ["image/jpeg", "image/png", "image/webp"], maxBytes: 5 * MB },
+  package: { by: "owner", visibility: "private", types: ["image/jpeg", "image/png", "image/webp"], maxBytes: 5 * MB },
   logo: { by: "owner", visibility: "public", types: ["image/png", "image/webp", "image/jpeg"], maxBytes: 2 * MB },
   /** An original from the owner's phone or camera. Private, because it can carry the GPS position; the
    * website shows only the cleaned copies made from it, and then the original is deleted. */

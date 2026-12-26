@@ -12,12 +12,19 @@ import { expect, test } from "../helpers/fixtures";
  */
 const EXAMPLES: Record<string, string> = {
   "/[...rest]": "/no-such-page",
+  // Made-up ids: the pages answer "not found", and must not say more than that.
+  "/build/menu/[menuId]": "/build/menu/aaaaaaaaaaaaaaaaaaaaaaaa",
+  "/account/menus/[menuId]/share": "/account/menus/aaaaaaaaaaaaaaaaaaaaaaaa/share",
+  "/build/catering/[eventId]": "/build/catering/aaaaaaaaaaaaaaaaaaaaaaaa",
+  "/build/package/[slug]": "/build/package/catering-base-package",
+  "/build/package/draft/[eventId]": "/build/package/draft/aaaaaaaaaaaaaaaaaaaaaaaa",
   "/r/[token]": `/r/${"A".repeat(43)}`,
   "/account/designs/menu-cards/[id]": "/account/designs/menu-cards/new",
   "/account/designs/invitations/[id]": "/account/designs/invitations/new",
   "/services/[category]": "/services/catering",
   "/services/[category]/[service]": "/services/decoration/mandap",
   "/themes/[slug]": "/themes/royal",
+  "/packages/[slug]": "/packages/catering-base-package", // a draft: the page must not show it
 };
 const SKIPPED = ["/dev/components"]; // sample data only, and answers 404 in production
 

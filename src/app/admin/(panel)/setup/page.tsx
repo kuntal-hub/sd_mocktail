@@ -4,7 +4,7 @@ import { BackLink } from "@/components/admin/back-link";
 import { StatusPill } from "@/components/ui/badge";
 import { PageHeader } from "@/components/ui/page-header";
 import { ownerPage } from "@/lib/auth/page-guards";
-import { getSetupSteps, LATER_STEPS } from "@/modules/business/setup";
+import { getSetupSteps } from "@/modules/business/setup";
 
 export const metadata: Metadata = { title: "Setup guide" };
 export const instant = false;
@@ -36,10 +36,7 @@ export default async function SetupPage() {
           </li>
         ))}
       </ol>
-      <h2 className="mt-8 font-display text-h4 text-forest">Coming later</h2>
-      <p className="mt-1 max-w-measure text-charcoal-muted">
-        These join the list when their screens are built: {LATER_STEPS.join(", ").toLowerCase()}.
-      </p>
+
     </>
   );
 }

@@ -8,6 +8,7 @@ import { Celebrations } from "@/components/site/landing/celebrations";
 import { HeroGlass } from "@/components/site/landing/hero-glass";
 import { Plate } from "@/components/site/landing/plate";
 import { PictureGrid } from "@/components/site/lightbox";
+import { PackageRow } from "@/components/site/package-row";
 import { ReviewQuote } from "@/components/site/review-quote";
 import { Section, SectionTitle, WRAP } from "@/components/site/section";
 import { JsonLd, pageMetadata } from "@/components/site/seo";
@@ -20,8 +21,13 @@ import { getSiteProfile, siteContext } from "@/modules/business/site";
 import { localBusiness } from "@/modules/business/local-business";
 import { listEventTypes, listPublicCategories, listPublicServices } from "@/modules/catalog/queries";
 import { getPublicBlock } from "@/modules/content/queries";
+import { PLATE_DISHES } from "@/modules/enquiries/plate";
+import { listPublicDishes } from "@/modules/food/queries";
 import { forLightbox } from "@/modules/gallery/present";
 import { listPublicGallery } from "@/modules/gallery/queries";
+import { plateConfig, usualType } from "@/modules/menus/plate-price";
+import { listPublicPackages } from "@/modules/packages/queries";
+import { getPublicPricingConfig } from "@/modules/pricing/queries";
 import { listPublicReviews } from "@/modules/reviews/queries";
 
 export const instant = false;
@@ -39,8 +45,9 @@ const STEPS = ["plan", "customise", "quotation", "advance", "celebrate"] as cons
 export default async function HomePage({ params }: PageProps<"/[locale]">) {
   const locale = (await params).locale as Locale;
   const ctx = await siteContext();
-  const [t, profile, hero, why, categories, popular, eventTypes, gallery, reviews] = await Promise.all([
+  const [t, typeNames, profile, hero, why, categories, popular, eventTypes, gallery, reviews, catalogue, prices, packages] = await Promise.all([
     getTranslations("site"),
+    getTranslations("pricing.cateringTypes"),
     getSiteProfile(ctx),
     getPublicBlock(ctx, "hero"),
     getPublicBlock(ctx, "why"),
@@ -49,7 +56,15 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
     listEventTypes(ctx),
     listPublicGallery(ctx),
     listPublicReviews(ctx),
+    listPublicDishes(ctx),
+    getPublicPricingConfig(ctx),
+    listPublicPackages(ctx),
   ]);
+  const onPlate = PLATE_DISHES.flatMap(({ key, slug, group }) => {
+    const dish = catalogue.dishes.find((d) => d.slug === slug);
+    return dish ? [{ key, slug, group, id: dish.id, name: dish.name[locale] }] : [];
+  });
+  const featured = packages.filter((p) => p.featured).slice(0, 3);
   const art = (slug: string) => categories.find((c) => c.slug === slug)?.illustrationKey ?? null;
   const pictures = [...gallery].sort((a, b) => Number(b.featured) - Number(a.featured)).slice(0, 5);
   const quotes = reviews.items.slice(0, 3);
@@ -103,16 +118,36 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
         </Section>
       ) : null}
 
-      <div className="bg-ivory-deep">
-        <Section labelledBy="plate">
-          <SectionTitle id="plate" lead={t("home.plate.lead")}>
-            {t("home.plate.title")}
+      {onPlate.length > 0 ? (
+        <div className="bg-ivory-deep">
+          <Section labelledBy="plate">
+            <SectionTitle id="plate" lead={t("home.plate.lead")}>
+              {t("home.plate.title")}
+            </SectionTitle>
+            <AreaMessages only={["site.home.plate"]}>
+              <Plate dishes={onPlate} config={plateConfig(prices, onPlate.map((d) => d.id))} typeName={typeNames(usualType(prices))} />
+            </AreaMessages>
+          </Section>
+        </div>
+      ) : null}
+
+      {featured.length > 0 ? (
+        <Section labelledBy="packages">
+          <SectionTitle id="packages" lead={t("home.packages.lead")}>
+            {t("home.packages.title")}
           </SectionTitle>
-          <AreaMessages only={["site.home.plate"]}>
-            <Plate />
-          </AreaMessages>
+          <ul className="mt-6 divide-y divide-line border-b border-line lg:mt-8">
+            {featured.map((p) => (
+              <li key={p.id}>
+                <PackageRow pkg={p} locale={locale} level={3} />
+              </li>
+            ))}
+          </ul>
+          <Button asChild variant="secondary" className="mt-8">
+            <Link href="/packages">{t("packages.back")}</Link>
+          </Button>
         </Section>
-      </div>
+      ) : null}
 
       <Celebrations eventTypes={eventTypes} gallery={gallery} locale={locale} />
 

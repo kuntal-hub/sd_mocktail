@@ -23,6 +23,8 @@ import {
 import { forgetDesigns } from "@/modules/designs/service";
 import { removeFilesOf } from "@/modules/media/service";
 import { forgetEnquirer } from "@/modules/enquiries/service";
+import { forgetPlanDrafts } from "@/modules/events/service";
+import { forgetMenus } from "@/modules/menus/service";
 import { forgetPerson, notify, sendAccountEmail, sendQueuedEmails } from "@/modules/notifications/service";
 import { recordAudit } from "@/modules/system/service";
 import type { VendorDetails, VendorRecordInput } from "@/modules/vendors/schema";
@@ -450,6 +452,8 @@ export async function deleteCustomerAccount(
       await forgetPerson(owner, userId, user.email);
     }
     await forgetDesigns(owner, customerId);
+    await forgetMenus(owner, customerId);
+    await forgetPlanDrafts(owner, customerId);
     await recordAudit(owner, {
       actorUserId: owner.userId,
       actorRole: "owner",

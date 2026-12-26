@@ -2,6 +2,7 @@ import "server-only";
 import { Types } from "mongoose";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 import { NextIntlClientProvider } from "next-intl";
 import { getMessages, getTranslations } from "next-intl/server";
 import type { DesignKind } from "@/core/designs";
@@ -39,6 +40,7 @@ async function readable(id: Types.ObjectId, token: string | undefined): Promise<
 }
 
 export async function PrintDesign({ kind, id, token }: { kind: DesignKind; id: string; token: string | string[] | undefined }) {
+  await connection(); // never prepared ahead of a visit: links and sessions run out by the clock
   if (!/^[0-9a-f]{24}$/.test(id) || Array.isArray(token)) notFound();
   const design = await readable(new Types.ObjectId(id), token);
   if (design?.kind !== kind) notFound();

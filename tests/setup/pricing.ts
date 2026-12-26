@@ -8,6 +8,7 @@ import { CateringConfigVersion } from "@/modules/catering/model";
 import type { CateringRatesForm } from "@/modules/catering/schema";
 import { MenuCategory, MenuItem } from "@/modules/food/model";
 import { MenuTemplate } from "@/modules/menus/model";
+import { Package } from "@/modules/packages/model";
 import { Discount, ServiceZone } from "@/modules/pricing/model";
 import { EMPTY_RULE } from "@/modules/pricing/rule-fields";
 import { type RuleForm, ruleForm } from "@/modules/pricing/rule-input";
@@ -28,6 +29,7 @@ const MODELS = [
   MenuCategory,
   MenuItem,
   MenuTemplate,
+  Package,
   CateringConfigVersion,
   Discount,
   ServiceZone,

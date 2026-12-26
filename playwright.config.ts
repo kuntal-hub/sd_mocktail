@@ -17,7 +17,7 @@ const languages = ["en", "bn"] as const;
 const everySize = widths.flatMap((w) =>
   languages.map((lang) => ({
     name: `${lang}-${w.name}`,
-    testIgnore: "last/**",
+    testIgnore: ["last/**", "prices/**"],
     use: {
       ...devices["Desktop Chrome"],
       viewport: { width: w.width, height: w.height },
@@ -30,6 +30,10 @@ const everySize = widths.flatMap((w) =>
 export default defineConfig<{ appLocale: "en" | "bn" }>({
   testDir: "e2e",
   outputDir: "test-results",
+  // The browsers, the server and the database share one computer: a step may take longer than the usual 5 seconds, above
+  // all in the first minute. Speed itself is measured with Lighthouse, not here.
+  timeout: 60_000,
+  expect: { timeout: 10_000 },
   fullyParallel: true,
   forbidOnly: Boolean(process.env.CI),
   retries: process.env.CI ? 1 : 0,
@@ -42,10 +46,17 @@ export default defineConfig<{ appLocale: "en" | "bn" }>({
   projects: [
     ...everySize,
     {
+      // Sets rates and prices for the one shared business, so it waits for all sizes. Alone: --project=prices --no-deps
+      name: "prices",
+      testMatch: "prices/**/*.spec.ts",
+      dependencies: everySize.map((p) => p.name),
+      use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 }, isMobile: false, appLocale: "en" },
+    },
+    {
       // Changes how the one owner signs in, so it waits for all others. Alone: --project=last --no-deps
       name: "last",
       testMatch: "last/**/*.spec.ts",
-      dependencies: everySize.map((p) => p.name),
+      dependencies: [...everySize.map((p) => p.name), "prices"],
       use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 }, isMobile: false, appLocale: "en" },
     },
   ],
