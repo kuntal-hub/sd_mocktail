@@ -68,6 +68,7 @@ async function main(): Promise<void> {
   Object.assign(process.env, env);
 
   const { ensureBusiness } = await import("../src/modules/business/service");
+  const { Business, Settings } = await import("../src/modules/business/model");
   const { disconnectDb } = await import("../src/lib/db/mongoose");
   const { createOwner } = await import("../src/modules/users/service");
   const { businessId } = await ensureBusiness();
@@ -76,6 +77,9 @@ async function main(): Promise<void> {
   const skipBuild = process.env.E2E_SKIP_BUILD === "1";
   // Pages prepared by the last build name the documents of the last build.
   if (!skipBuild || !(await restoreSeed())) await addSamplePictures({ businessId });
+  // What the owner would type in: how customers pay, and rewards for bringing a friend (both start empty or off).
+  await Business.updateOne({ _id: businessId }, { $set: { upiId: "sdtest@okbank", upiName: "SD Test" } });
+  await Settings.updateOne({ businessId }, { $set: { referral: { enabled: true, rewardKind: "payout", rewardPaise: 50_000 } } });
   const seed = await readSeed();
   await disconnectDb();
 

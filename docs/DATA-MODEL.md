@@ -462,6 +462,14 @@ Keyed blocks for owner-edited text.
 
 ---
 
+### As built in Phase 8 (2026-12-26, D-270 to D-283); where it differs from the lists above, this is right
+- `payments`: also `submissionKey` (one form, one payment), `submittedBy`, `proofAssetId` (media purpose `payment_proof`, private), `refundKind`, `reason`, `voidReason, voidedAt, voidedBy`. A price reduction that moves no money has the type refund and stays `awaiting_verification`: it lowers the price and counts nowhere as money.
+- `vendorPayments`: `type: "payment" | "return"`, `kind`, amount, day, method, reference; void with a reason.
+- `commissions`: `direction`, `vendorId` or `partyName`, the terms (percentage and base) beside the fixed `amountPaise`, `dueDate`, `status: due | paid | void`, `referralId`.
+- `expenses`: `bookingId` is in use, with `doubleCountConfirmed` when the owner ticked the question of EXP-04.
+- `referrals`: `{ referrerCustomerId, code, refereeCustomerId, rewardKind, rewardPaise, status: pending | approved | rejected, commissionId?, refundId?, rejectReason, decidedBy, decidedAt }`; one per friend (unique `businessId + refereeCustomerId`). "Ready to decide" is not stored: the friend has a completed booking.
+- `settings`: `balanceDueDays` (0 = on the day), `referral { enabled, rewardKind, rewardPaise }`.
+
 ## 9. Marketing
 
 ### `galleryItems` (§18.1, IMP-14)

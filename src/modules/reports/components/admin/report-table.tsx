@@ -11,6 +11,14 @@ export function ReportTable({ report }: { report: Report }) {
   if (report.rows.length === 0) {
     return <EmptyState title="Nothing in these days" description="A booking counts in the month of its event, once it is completed. Choose other dates above." />;
   }
+  // Two columns fit on a phone as they are; one card for every line would only make the page long.
+  if (report.columns.length === 2 && !report.rows.some((r) => r.href)) {
+    return (
+      <div className="max-w-2xl rounded-panel border border-line bg-white px-4 py-2 sm:px-6">
+        <ReportPaper report={report} />
+      </div>
+    );
+  }
   return (
     <ResponsiveTable<ReportRow>
       caption={report.title}

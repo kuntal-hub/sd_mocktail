@@ -17,7 +17,7 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 | PROC-01 | "Phase N" alone is enough to start or resume a phase | 0.1 | 1 | DONE | `CLAUDE.md`, `.claude/skills/phase/SKILL.md` | manual: new session |
 | PROC-02 | Context files exist and are kept current | 0.2 | 1 | DONE | `docs/*` (SETUP.md in 1B) | `pnpm check:coverage` |
 | PROC-03 | Phase gate before any phase is DONE | 0.3 | every | PLANNED | `docs/phases/phase-N.md` gate section | gate output recorded in PROGRESS.md |
-| HON-01 | No fake payment success; no "Delivered" for WhatsApp | 0.4 | 7, 8 | IN PROGRESS | `modules/payments`, `lib/whatsapp.ts` | `tests/integration/bookings.test.ts`, `e2e/flows/bookings.spec.ts`; the rest comes with Phase 8 |
+| HON-01 | No fake payment success; no "Delivered" for WhatsApp | 0.4 | 7, 8 | DONE | `modules/payments`, `lib/whatsapp.ts` | `tests/integration/bookings.test.ts`, `tests/integration/accounts.test.ts`, `e2e/flows/payments.spec.ts` |
 | HON-02 | No fake AI; manual planner, named as such, when AI is unavailable | 0.4 | 9 | PLANNED | `modules/ai`, `ManualThemePlanner` | `ai-fallback.test.ts` |
 | HON-03 | No fake/stock photos; no invented reviews, ratings, team, counts, awards | 0.4 | 3 | PLANNED | seed, `siteContent`, landing sections | `e2e/site/no-invented-content.spec.ts` |
 | HON-04 | Missing price = "Price on Request" | 0.4 | 4 | DONE | `core/pricing`, `PriceDisplay` | `core/pricing/engine.test.ts`, `core/pricing/properties.test.ts` |
@@ -31,7 +31,7 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 | AREA-01 | One repo, one Next.js app, one deployment; four route areas | 1.1 | 1, 2 | DONE | `src/app/[locale]/*`, `src/app/admin` | build, `access.test.ts` |
 | ACC-01 | Only `owner` has admin access; owner created by CLI script only | 1.2 | 2 | DONE | `scripts/owner-create.ts`, `core/permissions.ts` | `sign-in.test.ts`, `access.test.ts` |
 | ACC-02 | Customers and vendors self-register; vendor sees only "awaiting approval" until approved | 1.2 | 2 | DONE | `/[locale]/register`, `/[locale]/vendor-register`, `/[locale]/vendor` | `registration.test.ts`, `e2e/flows/accounts.spec.ts` |
-| ACC-03 | Partners have no login | 1.2 | 2, 8 | IN PROGRESS | no partner role in `core/permissions.ts`; `partners` collection in Phase 8 | `permissions.test.ts` |
+| ACC-03 | Partners have no login | 1.2 | 2, 8 | DONE | no partner role in `core/permissions.ts`; `partners` collection in Phase 8 | `permissions.test.ts`, `tests/security/forbidden-finance.test.ts` |
 | ACC-04 | No other business can register; not a marketplace | 1.2 | 2 | DONE | two registration roles only (`modules/users/service.ts`) | `registration.test.ts`, `permissions.test.ts` |
 | ACC-05 | Admin login unlinked and excluded from search engines | 1.2 | 2 | IN PROGRESS | `/admin/sign-in`, `noindex` meta; `robots.ts` in Phase 3 (3.12) | `e2e/security/headers.spec.ts` |
 | PD-01 | Host: Vercel first, code host-neutral | 1.3 | 1, 10 | IN PROGRESS | `next.config.ts`, `Dockerfile` | docker build (10) |
@@ -50,10 +50,10 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 | IMP-02 | One rate table: catering type × item slab × guest slab | 2 | 4 | DONE | `cateringConfigVersions`, `core/pricing/catering.ts` | `core/pricing/engine.test.ts`, `tests/integration/pricing-config.test.ts` |
 | IMP-03 | Menus made of slots; a slot counts once | 2 | 4 | DONE | `core/pricing/items.ts`, `menuTemplates` | `core/pricing/engine.test.ts`, `tests/integration/pricing-config.test.ts` |
 | IMP-04 | `countsTowardSlab` switch per dish | 2 | 4 | DONE | `menuItems` | `core/pricing/engine.test.ts`, `tests/integration/pricing-config.test.ts` |
-| IMP-05 | Exact accounting definitions without double counting | 2 | 8 | PLANNED | `core/finance` | `finance.test.ts` |
-| IMP-06 | Commission with direction payable/receivable | 2 | 8 | PLANNED | `commissions` | `commissions.test.ts` |
+| IMP-05 | Exact accounting definitions without double counting | 2 | 8 | DONE | `src/core/finance` | `src/core/finance/*.test.ts`, `tests/integration/accounts.test.ts` |
+| IMP-06 | Commission with direction payable/receivable | 2 | 8 | DONE | `src/modules/commissions`, `src/core/finance/commissions.ts` | `src/core/finance/commissions.test.ts`, `tests/integration/accounts.test.ts` |
 | IMP-07 | Change orders: new revision, new snapshot, old untouched | 2 | 7 | DONE | `changeRequests`, `bookingSnapshots` | `tests/integration/quotations.test.ts`, `tests/integration/quotation-packages.test.ts`, `e2e/flows/bookings.spec.ts` |
-| IMP-08 | UPI QR + "I have paid" (ref + screenshot), awaiting verification | 2 | 8 | PLANNED | `UpiPayPanel`, `payments` | `payments.test.ts` |
+| IMP-08 | UPI QR + "I have paid" (ref + screenshot), awaiting verification | 2 | 8 | DONE | `src/modules/payments/components/{upi-panel,paid-form}.tsx` | `e2e/flows/payments.spec.ts` |
 | IMP-09 | Comparison shows owner-set public price, never vendor rate | 2 | 7, 9 | IN PROGRESS | vendor DTOs, `/compare` | `tests/integration/bookings.test.ts`, `e2e/flows/bookings.spec.ts`; the rest comes with Phase 9 |
 | IMP-10 | Polling instead of WebSockets | 2 | 2, 9 | IN PROGRESS | `/api/poll/notifications`, `components/bell.tsx` (tracker in Phase 9) | `access.test.ts` |
 | IMP-11 | Print-ready HTML + browser-rendered images for Bengali | 2 | 7, 9 | IN PROGRESS | `/print/*`, image export | `tests/integration/bookings.test.ts`, `e2e/flows/bookings.spec.ts`; the rest comes with Phase 9 |
@@ -77,7 +77,7 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 | TECH-09 | next-intl 4 | 3.1 | 1 | DONE | `lib/i18n`, `proxy.ts` | `tests/i18n/keys.test.ts` |
 | TECH-10 | GSAP 3 + @gsap/react; Lenis on public pages only | 3.1 | 1, 3 | IN PROGRESS | `components/motion` | `check-bundles.mjs` |
 | TECH-11 | Three.js + R3F + drei: landing (and at most one other public moment) | 3.1 | 3 | PLANNED | `components/three` (D-047) | `check-bundles.mjs` |
-| TECH-12 | Recharts for admin and dashboards | 3.1 | 8 | PLANNED | `/admin`, `/admin/reports` | e2e |
+| TECH-12 | Recharts for admin and dashboards | 3.1 | 8 | DONE | `src/components/admin/charts.tsx` (HTML and CSS instead of Recharts, D-277) | `src/core/chart.test.ts`, `e2e/flows/payments.spec.ts` |
 | TECH-13 | Cloudinary free plan behind a storage interface | 3.1 | 1, 2 | DONE | `lib/storage` (local and Cloudinary; not yet tried with a real account) | `storage.test.ts`, `cloudinary.test.ts` |
 | TECH-14 | Nodemailer SMTP default; Resend option | 3.1 | 1, 2 | DONE | `lib/email` (not yet tried with a real account) | `email.test.ts` |
 | TECH-15 | `@google/genai`, model name from env | 3.1 | 9 | PLANNED | `lib/ai` | `ai.test.ts` |
@@ -363,13 +363,13 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 | CUS-01 | Registration: name, email, phone, password; email OTP; phone validated, labelled unverified for owner | 12 | 2 | DONE | `/[locale]/register`, `/verify-email` | `registration.test.ts`, `e2e/flows/accounts.spec.ts` |
 | CUS-02 | Sign-in by password or email OTP; forgot password by OTP | 12 | 2 | DONE | `/[locale]/login`, `/forgot-password` | `sign-in.test.ts`, `e2e/flows/accounts.spec.ts` |
 | CUS-03 | Profile: details, saved addresses, language, notification choices, change password, sign out other devices, request deletion | 12 | 2 | DONE | `/[locale]/account/profile` | `customer-profile.test.ts`, `e2e/flows/accounts.spec.ts` |
-| CUS-04 | Dashboard: upcoming, totals, pending quotations, confirmed, payments, due, notifications, saved packages and menus; start screen for new customers | 12 | 6, 7, 8 | DONE | `/[locale]/account` | `tests/integration/customer-overview.test.ts`, `event.spec.ts`; reported payments come with Phase 8 |
+| CUS-04 | Dashboard: upcoming, totals, pending quotations, confirmed, payments, due, notifications, saved packages and menus; start screen for new customers | 12 | 6, 7, 8 | DONE | `/[locale]/account` | `tests/integration/customer-overview.test.ts`, `event.spec.ts` |
 | CUS-05 | Budget Planner: budget, split by service, planned vs estimated, optimizer | 12 | 6 | DONE | `/[locale]/account/budget` | `event.spec.ts`, `src/modules/events/division.test.ts` |
-| CUS-06 | My Bookings: history, upcoming, ID, status timeline, services, menu, documents | 12 | 6, 7 | IN PROGRESS | `/[locale]/account/bookings` | menu and services of the request are there; documents come with Phase 8 |
+| CUS-06 | My Bookings: history, upcoming, ID, status timeline, services, menu, documents | 12 | 6, 7 | IN PROGRESS | `/[locale]/account/bookings` | `e2e/flows/bookings.spec.ts`; receipts and quotations are the documents, `e2e/flows/payments.spec.ts` |
 | CUS-07 | Quotations: view, revisions with highlighted differences, request changes, accept or reject with reason | 12 | 7 | DONE | quotation view | `tests/integration/quotations.test.ts`, `tests/integration/quotation-packages.test.ts`, `e2e/flows/bookings.spec.ts` |
-| CUS-08 | Payments: advance, partial, due, history, receipts, UPI | 12 | 8 | PLANNED | `/account/bookings/[id]/payments` | e2e |
+| CUS-08 | Payments: advance, partial, due, history, receipts, UPI | 12 | 8 | DONE | `/account/bookings/[id]/payments` | `e2e/flows/payments.spec.ts` |
 | CUS-09 | Cancellation request with reason; policy and status | 12 | 7 | DONE | `/account/bookings/[id]/cancel` | `tests/integration/bookings.test.ts`, `e2e/flows/bookings.spec.ts` |
-| CUS-09.R | Refund status on cancelled bookings | 12 | 8 | PLANNED | same page | J-04 |
+| CUS-09.R | Refund status on cancelled bookings | 12 | 8 | DONE | `/account/bookings/[id]`, `/account/bookings/[id]/payments` | `e2e/flows/payments.spec.ts` |
 | CUS-10 | Reviews after completion: overall, per service, text, photos, event type | 12 | 9 | PLANNED | `/account/bookings/[id]/review` | e2e |
 | CUS-11 | Saved items: events, packages, menus | 12 | 6 | DONE | `/account/saved` | `event.spec.ts` |
 | CUS-11.D | Saved items: designs and invitations | 12 | 9 | PLANNED | `/account/saved` | e2e |
@@ -390,7 +390,7 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 | VEN-07 | Assignments: accept, reject with reason, quote (amount, breakdown, notes, validity), revise | 13 | 7 | DONE | `/vendor/assignments/[id]` | `tests/integration/vendor-panel.test.ts`, `tests/integration/booking-journey.test.ts`, `e2e/flows/bookings.spec.ts` |
 | VEN-08 | Booking details incl. customer first name; phone only after confirmation and owner permission | 13 | 7 | DONE | vendor DTO | `tests/integration/vendor-panel.test.ts`, `tests/integration/booking-journey.test.ts`, `e2e/flows/bookings.spec.ts` |
 | VEN-09 | Progress updates and completion photos | 13 | 7 | DONE | `trackerUpdates` | `tests/integration/vendor-panel.test.ts`, `tests/integration/booking-journey.test.ts`, `e2e/flows/bookings.spec.ts` |
-| VEN-10 | Payment status and history | 13 | 8 | PLANNED | `/vendor/payments` | e2e |
+| VEN-10 | Payment status and history | 13 | 8 | DONE | `/vendor/payments` | `e2e/flows/bookings.spec.ts` |
 | VEN-10.F | Customer feedback on their service | 13 | 9 | PLANNED | `/vendor/feedback` | e2e |
 | VEN-10.P | Performance: jobs completed, acceptance rate, average rating | 13 | 7 | IN PROGRESS | `/vendor/feedback` | `tests/integration/vendor-panel.test.ts`, `tests/integration/booking-journey.test.ts`, `e2e/flows/bookings.spec.ts`; average rating comes with reviews (9) |
 | VEN-11 | Notifications and account settings | 13 | 2 | DONE | `/[locale]/vendor/notifications`, `/[locale]/vendor/profile` | `notifications.test.ts`, `e2e/flows/owner-people.spec.ts` |
@@ -460,7 +460,7 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 | ID | Feature | § | Phase | Status | Where | Test |
 |---|---|---|---|---|---|---|
 | ADM-NAV-00 | 30 items grouped into 8 groups, usable on a phone | 15.1 | 2 | DONE | `components/admin/admin-shell.tsx`, `admin-nav.ts` | `e2e/flows/accounts.spec.ts` at 360 px |
-| ADM-NAV-01 | Dashboard | 15.1 | 2, 8 | IN PROGRESS | `/admin` (counts; the rest in Phase 8) | `e2e/flows/accounts.spec.ts` |
+| ADM-NAV-01 | Dashboard | 15.1 | 2, 8 | DONE | `/admin` | `tests/integration/accounts.test.ts`, `e2e/flows/payments.spec.ts` |
 | ADM-NAV-02 | Enquiries | 15.1 | 3, 6 | DONE | `/admin/enquiries` | `e2e/flows/bookings.spec.ts` |
 | ADM-NAV-03 | Quotations | 15.1 | 7 | DONE | `/admin/quotations` | `tests/integration/quotations.test.ts`, `tests/integration/quotation-packages.test.ts`, `e2e/flows/bookings.spec.ts` |
 | ADM-NAV-04 | Bookings | 15.1 | 7 | DONE | `/admin/bookings` | `tests/integration/bookings.test.ts`, `e2e/flows/bookings.spec.ts` |
@@ -476,21 +476,21 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 | ADM-NAV-14 | Catering Pricing Manager | 15.1 | 4 | DONE | `/admin/catering/pricing` | `e2e/flows/owner-pricing.spec.ts` |
 | ADM-NAV-15 | Vendors | 15.1 | 2 | DONE | `/admin/vendors` | `e2e/flows/owner-people.spec.ts` |
 | ADM-NAV-16 | Featured Vendors | 15.1 | 9 | PLANNED | `/admin/vendors/featured` | e2e |
-| ADM-NAV-17 | Commissions & Vendor Costs | 15.1 | 8 | PLANNED | `/admin/commissions` | e2e |
-| ADM-NAV-18 | Payments | 15.1 | 7, 8 | IN PROGRESS | `/admin/payments` | `tests/integration/bookings.test.ts`, `e2e/flows/bookings.spec.ts`; the rest comes with Phase 8 |
-| ADM-NAV-19 | Expenses | 15.1 | 8 | PLANNED | `/admin/expenses` | e2e |
-| ADM-NAV-20 | Partnership Financial Reports | 15.1 | 8 | PLANNED | `/admin/partners` | e2e |
-| ADM-NAV-21 | Profit & Loss | 15.1 | 8 | PLANNED | `/admin/profit-loss` | e2e |
-| ADM-NAV-22 | Reports | 15.1 | 8 | PLANNED | `/admin/reports` | e2e |
+| ADM-NAV-17 | Commissions & Vendor Costs | 15.1 | 8 | DONE | `/admin/commissions` | `e2e/flows/bookings.spec.ts`, `e2e/flows/payments.spec.ts` |
+| ADM-NAV-18 | Payments | 15.1 | 7, 8 | DONE | `/admin/payments` | `e2e/flows/payments.spec.ts` |
+| ADM-NAV-19 | Expenses | 15.1 | 8 | DONE | `/admin/expenses` | `e2e/flows/owner-money.spec.ts` |
+| ADM-NAV-20 | Partnership Financial Reports | 15.1 | 8 | DONE | `/admin/partners` | `e2e/flows/owner-money.spec.ts` |
+| ADM-NAV-21 | Profit & Loss | 15.1 | 8 | DONE | `/admin/profit-loss` | `e2e/flows/payments.spec.ts` |
+| ADM-NAV-22 | Reports | 15.1 | 8 | DONE | `/admin/reports` | `e2e/flows/payments.spec.ts` |
 | ADM-NAV-23 | Gallery | 15.1 | 3 | PLANNED | `/admin/gallery` | e2e |
 | ADM-NAV-24 | Reviews | 15.1 | 3, 9 | PLANNED | `/admin/reviews` | e2e |
-| ADM-NAV-25 | Referrals | 15.1 | 8 | PLANNED | `/admin/referrals` | e2e |
+| ADM-NAV-25 | Referrals | 15.1 | 8 | DONE | `/admin/referrals` | `e2e/flows/payments.spec.ts` |
 | ADM-NAV-26 | Notifications | 15.1 | 2 | DONE | `/admin/notifications` | `e2e/flows/accounts.spec.ts` |
 | ADM-NAV-27 | Settings | 15.1 | 2 | DONE | `/admin/settings` | `e2e/flows/owner-business.spec.ts` |
 | ADM-NAV-28 | Business Profile | 15.1 | 2, 3 | IN PROGRESS | `/admin/business-profile` | `e2e/flows/owner-business.spec.ts` |
 | ADM-NAV-29 | Security & Permissions | 15.1 | 2 | DONE | `/admin/security` | `e2e/flows/owner-business.spec.ts`, `e2e/last/owner-security.spec.ts` |
 | ADM-NAV-30 | Backup & Export | 15.1 | 8, 10 | PLANNED | `/admin/backup` | e2e + restore test |
-| ADM-01 | Dashboard metrics, monthly revenue chart, booking analytics, "Needs attention" list; every number opens its list and explains its definition | 15.1 | 8 | PLANNED | `/admin` | e2e |
+| ADM-01 | Dashboard metrics, monthly revenue chart, booking analytics, "Needs attention" list; every number opens its list and explains its definition | 15.1 | 8 | DONE | `/admin` | `tests/integration/accounts.test.ts`, `e2e/flows/payments.spec.ts` |
 | ADM-02.a | Customers: add, edit, view, block | 15.1 | 2 | DONE | `/admin/customers` | `people-admin.test.ts`, `e2e/flows/owner-people.spec.ts` |
 | ADM-02.b | Vendors: add, edit, approve, reject | 15.1 | 2 | DONE | `/admin/vendors` | `people-admin.test.ts`, `e2e/flows/owner-people.spec.ts` |
 | ADM-02.c | Services: add, edit, delete (archive), activate | 15.1 | 3, 4 | DONE | `/admin/services` | `e2e/flows/owner-pricing.spec.ts` |
@@ -503,9 +503,9 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 | ADM-02.j | Quotations | 15.1 | 7 | DONE | `/admin/quotations` | `tests/integration/quotations.test.ts`, `tests/integration/quotation-packages.test.ts`, `e2e/flows/bookings.spec.ts` |
 | ADM-02.k | Booking approval | 15.1 | 7 | DONE | `/admin/bookings/[id]` | `tests/integration/bookings.test.ts`, `e2e/flows/bookings.spec.ts` |
 | ADM-02.l | Vendor assignment | 15.1 | 7 | DONE | `/admin/assignments` | `tests/integration/vendor-panel.test.ts`, `tests/integration/booking-journey.test.ts`, `e2e/flows/bookings.spec.ts` |
-| ADM-02.m | Payments | 15.1 | 8 | PLANNED | `/admin/payments` | e2e |
-| ADM-02.n | Expenses | 15.1 | 8 | PLANNED | `/admin/expenses` | e2e |
-| ADM-02.o | Reports | 15.1 | 8 | PLANNED | `/admin/reports` | e2e |
+| ADM-02.m | Payments | 15.1 | 8 | DONE | `/admin/payments` | `e2e/flows/payments.spec.ts` |
+| ADM-02.n | Expenses | 15.1 | 8 | DONE | `/admin/expenses` | `e2e/flows/owner-money.spec.ts` |
+| ADM-02.o | Reports | 15.1 | 8 | DONE | `/admin/reports` | `tests/integration/accounts.test.ts`, `e2e/flows/payments.spec.ts` |
 | ADM-02.p | Gallery | 15.1 | 3 | PLANNED | `/admin/gallery` | e2e |
 | ADM-02.q | Reviews | 15.1 | 9 | PLANNED | `/admin/reviews` | e2e |
 | ADM-02.r | Notifications | 15.1 | 2 | DONE | `/admin/notifications` | `notifications.test.ts`, `e2e/flows/accounts.spec.ts` |
@@ -517,14 +517,14 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 | SET-04 | Setting: blocked dates | 15.1 | 6 | DONE | `calendarBlocks` | `src/core/availability.test.ts`, `tests/integration/event-plans.test.ts` |
 | SET-05 | Setting: maximum events per day | 15.1 | 7 | DONE | `settings` | `src/modules/business/schema.test.ts`, `src/core/availability.test.ts` |
 | SET-06 | Setting: tax | 15.1 | 4 | DONE | `settings.tax` | `core/pricing/engine.test.ts`, `tests/integration/pricing-config.test.ts` |
-| SET-07 | Setting: UPI ID | 15.1 | 8 | PLANNED | `businesses.upiId` | unit |
+| SET-07 | Setting: UPI ID | 15.1 | 8 | DONE | `/admin/business-profile` | `tests/integration/business.test.ts`, `e2e/flows/owner-business.spec.ts` |
 | SET-08 | Setting: discounts | 15.1 | 4 | DONE | `discounts` | `core/pricing/engine.test.ts`, `tests/integration/pricing-config.test.ts` |
 | SET-09 | Setting: service zones | 15.1 | 4 | DONE | `serviceZones` | `core/pricing/engine.test.ts`, `tests/integration/pricing-config.test.ts` |
 | SET-10 | Setting: AI limits | 15.1 | 9 | PLANNED | `settings.ai` | unit |
 | SET-11 | Setting: notification templates | 15.1 | 2 | DONE | `/admin/notifications?view=wording` | `notifications.test.ts` |
 | SET-12 | Setting: default timeline | 15.1 | 9 | PLANNED | `settings.defaultTimeline` | unit |
 | ADM-04 | Security: active sessions, two-step login, sign-in history, audit log, read-only role table | 15.1 | 2 | DONE | `/admin/security` (D-100) | `owner-security.test.ts`, `e2e/last/owner-security.spec.ts` |
-| ADM-05 | Referrals (off by default; codes; reward records approved by owner; discount or payout; counted once) | 15.1 | 8 | PLANNED | `/admin/referrals`, `referrals` | `referrals.test.ts` |
+| ADM-05 | Referrals (off by default; codes; reward records approved by owner; discount or payout; counted once) | 15.1 | 8 | DONE | `/admin/referrals`, `/account/referrals`, `src/modules/referrals` | `tests/integration/accounts.test.ts`, `e2e/flows/payments.spec.ts` |
 | ADM-06 | Setup guide checklist: profile, rates, dishes, packages, photos, policies, UPI | 15.1 | 2, 8 | IN PROGRESS | `/admin/setup` (items light up as features land) | `tests/integration/owner-guides.test.ts` |
 | ADM-07 | Global search by name, phone, booking or enquiry number | 15.1 | 7 | DONE | `/admin/search` (D-071) | `tests/integration/bookings.test.ts`, `e2e/flows/bookings.spec.ts` |
 | ADM-07.T | Bengali translation gaps report | 15.1 | 4 | DONE | `/admin/settings/translations` | `tests/integration/owner-guides.test.ts` |
@@ -549,7 +549,7 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 | WF-T13 | Preparation → In Progress | 15.2 | 7 | DONE | `core/workflow` | `src/core/workflow/booking.test.ts`, `tests/integration/booking-journey.test.ts`, `tests/integration/bookings.test.ts` |
 | WF-T14 | In Progress → Completed (owner, or owner approving vendor completion) | 15.2 | 7 | DONE | `core/workflow` | `src/core/workflow/booking.test.ts`, `tests/integration/booking-journey.test.ts`, `tests/integration/bookings.test.ts` |
 | WF-T15 | Any before Completed → Cancelled (owner, or owner approving customer request) | 15.2 | 7 | DONE | `core/workflow` | `src/core/workflow/booking.test.ts`, `tests/integration/booking-journey.test.ts`, `tests/integration/bookings.test.ts` |
-| WF-T16 | Cancelled → Refund Pending → Refunded (only when money is owed back) | 15.2 | 8 | IN PROGRESS | `core/workflow`, refunds | `src/core/workflow/booking.test.ts`; screens to come |
+| WF-T16 | Cancelled → Refund Pending → Refunded (only when money is owed back) | 15.2 | 8 | DONE | `core/workflow`, `src/modules/payments/service.ts` | `src/core/workflow/booking.test.ts`, `e2e/flows/payments.spec.ts` |
 | WF-01 | State machine in `core/workflow`; other moves rejected clearly; owner correction with reason | 15.2 | 7 | DONE | `core/workflow` | `src/core/workflow/booking.test.ts`, `tests/integration/booking-journey.test.ts`, `tests/integration/bookings.test.ts` |
 | WF-02 | History: old, new, person, time, note; simplified customer timeline | 15.2 | 7 | DONE | `statusHistory`, `Timeline` | `src/core/workflow/booking.test.ts`, `tests/integration/booking-journey.test.ts`, `tests/integration/bookings.test.ts` |
 | WF-03 | Customer rejects quotation → Negotiation or Cancelled "Quotation rejected" | 15.2 | 7 | DONE | quotation actions | `tests/integration/quotations.test.ts`, `tests/integration/quotation-packages.test.ts`, `e2e/flows/bookings.spec.ts` |
@@ -576,24 +576,24 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 | ID | Feature | § | Phase | Status | Where | Test |
 |---|---|---|---|---|---|---|
 | PAY-00 | Phase 7 minimal owner "record verified payment" form (no temporary fake) | 23 | 7 | DONE | `/admin/payments` | `tests/integration/bookings.test.ts`, `e2e/flows/bookings.spec.ts` |
-| PAY-01 | Kinds advance/partial/final/due; all listed fields; optional proof image | 15.4 | 8 | PLANNED | `payments` | unit |
-| PAY-02 | Status awaiting/verified/rejected/void; only verified counts anywhere | 15.4 | 8 | IN PROGRESS | `core/finance` | `tests/integration/bookings.test.ts`, `e2e/flows/bookings.spec.ts`; the rest comes with Phase 8 |
-| PAY-03 | UPI: owner's ID, `upi://pay` QR, "Open UPI app" on phones, reference + screenshot form, "confirmed after we verify it" | 15.4 | 8 | PLANNED | `UpiPayPanel` (D-072) | e2e |
-| PAY-04 | Owner enters cash/UPI, verifies or rejects, issues receipts; repeated UPI reference warning | 15.4 | 8 | IN PROGRESS | `/admin/payments` | `tests/integration/bookings.test.ts`, `e2e/flows/bookings.spec.ts`; the rest comes with Phase 8 |
-| PAY-05 | Receipts only for verified payments, running number, customer's language | 15.4 | 8 | PLANNED | `/print/receipt/[id]` | unit + e2e |
-| PAY-06 | Refunds: reason, method, reference; cancellation / price reduction / overpayment | 15.4 | 8 | PLANNED | `payments` type refund | `finance.test.ts` |
-| PAY-07 | Vendor payments: advance, partial, final, pending due, history; never an expense | 15.4 | 8 | PLANNED | `vendorPayments` | unit |
-| PAY-08 | Financial records never deleted; void with reason, stays visible | 15.4 | 8 | IN PROGRESS | services, no delete path | `tests/integration/bookings.test.ts`, `e2e/flows/bookings.spec.ts`; the rest comes with Phase 8 |
-| PAY-09 | Overpayment and paying a vendor more than agreed need confirmation | 15.4 | 8 | PLANNED | `ConfirmDialog` | unit + e2e |
+| PAY-01 | Kinds advance/partial/final/due; all listed fields; optional proof image | 15.4 | 8 | DONE | `src/modules/payments` | `tests/integration/accounts.test.ts`, `e2e/flows/payments.spec.ts` |
+| PAY-02 | Status awaiting/verified/rejected/void; only verified counts anywhere | 15.4 | 8 | DONE | `core/finance` | `tests/integration/bookings.test.ts`, `e2e/flows/payments.spec.ts` |
+| PAY-03 | UPI: owner's ID, `upi://pay` QR, "Open UPI app" on phones, reference + screenshot form, "confirmed after we verify it" | 15.4 | 8 | DONE | `src/modules/payments/components/upi-panel.tsx`, `src/core/upi.ts` | `e2e/flows/payments.spec.ts` |
+| PAY-04 | Owner enters cash/UPI, verifies or rejects, issues receipts; repeated UPI reference warning | 15.4 | 8 | DONE | `/admin/payments` | `e2e/flows/payments.spec.ts` |
+| PAY-05 | Receipts only for verified payments, running number, customer's language | 15.4 | 8 | DONE | `/print/receipt/[paymentId]` | `e2e/flows/payments.spec.ts` |
+| PAY-06 | Refunds: reason, method, reference; cancellation / price reduction / overpayment | 15.4 | 8 | DONE | `src/modules/payments` | `src/core/finance/*.test.ts`, `e2e/flows/payments.spec.ts` |
+| PAY-07 | Vendor payments: advance, partial, final, pending due, history; never an expense | 15.4 | 8 | DONE | `src/modules/vendorPayments` | `e2e/flows/bookings.spec.ts` |
+| PAY-08 | Financial records never deleted; void with reason, stays visible | 15.4 | 8 | DONE | services, no delete path | `tests/integration/bookings.test.ts`, `tests/integration/accounts.test.ts` |
+| PAY-09 | Overpayment and paying a vendor more than agreed need confirmation | 15.4 | 8 | DONE | payment and vendor payment forms | `tests/integration/accounts.test.ts` |
 
 ## §16 Expenses, accounting, partnership
 
 | ID | Feature | § | Phase | Status | Where | Test |
 |---|---|---|---|---|---|---|
 | EXP-01 | Expense categories (10) | 16.1 | 8 | DONE | `/admin/expenses` | `tests/integration/money.test.ts`, `e2e/flows/owner-money.spec.ts` |
-| EXP-02 | Expense fields incl. optional booking and bill photo | 16.1 | 8 | IN PROGRESS | `/admin/expenses` (booking link to come) | `tests/integration/money.test.ts`, `e2e/flows/owner-money.spec.ts` |
+| EXP-02 | Expense fields incl. optional booking and bill photo | 16.1 | 8 | DONE | `/admin/expenses` | `tests/integration/money.test.ts`, `e2e/flows/owner-money.spec.ts` |
 | EXP-03 | Date-wise and category-wise reports | 16.1 | 8 | DONE | `/admin/expenses` | `tests/integration/money.test.ts`, `e2e/flows/owner-money.spec.ts` |
-| EXP-04 | Warn about double counting against recorded vendor cost on same booking | 16.1 | 8 | PLANNED | expense service | unit |
+| EXP-04 | Warn about double counting against recorded vendor cost on same booking | 16.1 | 8 | DONE | `src/modules/expenses` | `tests/integration/accounts.test.ts` |
 | FDEF-01 | Gross price definition | 16.2 | 8 | DONE | `src/core/finance` | `src/core/finance/*.test.ts` |
 | FDEF-02 | Agreed price definition | 16.2 | 8 | DONE | `src/core/finance` | `src/core/finance/*.test.ts` |
 | FDEF-03 | Received = verified customer payments | 16.2 | 8 | DONE | `src/core/finance` | `src/core/finance/*.test.ts` |
@@ -602,22 +602,22 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 | FDEF-06 | Revenue (excl. tax, minus price-reduction refunds; cancellation charge for cancelled) | 16.2 | 8 | DONE | `src/core/finance` | `src/core/finance/*.test.ts` |
 | FDEF-07 | Gross margin | 16.2 | 8 | DONE | `src/core/finance` | `src/core/finance/*.test.ts` |
 | FDEF-08 | Net profit | 16.2 | 8 | DONE | `src/core/finance` | `src/core/finance/*.test.ts` |
-| FRULE-01 | Period: booking counted in its event-date month once completed; expenses on own date; labelled projection view | 16.2 | 8 | PLANNED | `core/finance/period.ts` | `finance.test.ts` |
-| FRULE-02 | Cross-check: net profit = revenue − vendor cost − commissions payable + receivable − expenses (incl. cancelled) | 16.2 | 8 | PLANNED | `core/finance` | property test |
-| FRULE-03 | Cash flow separate, by payment date | 16.2 | 8 | PLANNED | `core/finance/cashflow.ts` | `finance.test.ts` |
-| FRULE-04 | Cancellation and overpayment refunds do not reduce profit | 16.2 | 8 | PLANNED | `core/finance` | `finance.test.ts` |
-| FRULE-05 | Tax collected is not revenue | 16.2 | 8 | PLANNED | `core/finance` | tax test |
-| FRULE-06 | Each definition shown in a help tip | 16.2 | 8 | PLANNED | `HelpTip` on metrics | e2e |
+| FRULE-01 | Period: booking counted in its event-date month once completed; expenses on own date; labelled projection view | 16.2 | 8 | DONE | `src/core/finance/periods.ts` | `src/core/finance/*.test.ts`, `tests/integration/accounts.test.ts` |
+| FRULE-02 | Cross-check: net profit = revenue − vendor cost − commissions payable + receivable − expenses (incl. cancelled) | 16.2 | 8 | DONE | `src/core/finance` | `src/core/finance/*.test.ts`, `tests/integration/accounts.test.ts` |
+| FRULE-03 | Cash flow separate, by payment date | 16.2 | 8 | DONE | `src/core/finance`, `/admin/reports/cash-flow` | `src/core/finance/*.test.ts`, `tests/integration/accounts.test.ts` |
+| FRULE-04 | Cancellation and overpayment refunds do not reduce profit | 16.2 | 8 | DONE | `src/core/finance` | `src/core/finance/*.test.ts` |
+| FRULE-05 | Tax collected is not revenue | 16.2 | 8 | DONE | `src/core/finance` | `src/core/finance/*.test.ts` |
+| FRULE-06 | Each definition shown in a help tip | 16.2 | 8 | DONE | `src/components/admin/figures.tsx` | `e2e/flows/payments.spec.ts` |
 | FTEST-01 | Required test (₹2,00,000 gross … net profit ₹54,000, margin ₹67,000, due ₹0) | 16.2 | 8 | DONE | `src/core/finance` | `src/core/finance/*.test.ts` |
 | FTEST-02 | Tax test (revenue ₹1,00,000, margin ₹30,000) | 16.2 | 8 | DONE | `src/core/finance` | `src/core/finance/*.test.ts` |
 | FTEST-03 | Cancellation test (refund due ₹20,000, revenue ₹10,000) | 16.2 | 8 | DONE | `src/core/finance` | `src/core/finance/*.test.ts` |
-| FIN-01 | Central financial dashboard (8 figures) | 16.3 | 8 | PLANNED | `/admin` money section | e2e |
-| FIN-02 | Reports: date-wise, monthly, booking-wise, service-wise, cash flow, P&L; date filter, CSV, print | 16.3 | 8 | PLANNED | `/admin/reports`, `/admin/profit-loss` | `reports-agree.test.ts` |
-| FIN-03 | Commissions: payable/receivable, party, booking, fixed or % with base, due/paid; no default rate | 16.3 | 8 | IN PROGRESS | `/admin/commissions` | `src/core/finance/commissions.test.ts` (calculation only) |
+| FIN-01 | Central financial dashboard (8 figures) | 16.3 | 8 | DONE | `/admin` money section | `tests/integration/accounts.test.ts`, `e2e/flows/payments.spec.ts` |
+| FIN-02 | Reports: date-wise, monthly, booking-wise, service-wise, cash flow, P&L; date filter, CSV, print | 16.3 | 8 | DONE | `/admin/reports`, `/admin/profit-loss`, `/print/report/[report]` | `tests/integration/accounts.test.ts`, `e2e/flows/payments.spec.ts` |
+| FIN-03 | Commissions: payable/receivable, party, booking, fixed or % with base, due/paid; no default rate | 16.3 | 8 | DONE | `/admin/commissions` | `src/core/finance/commissions.test.ts`, `tests/integration/accounts.test.ts`, `e2e/flows/bookings.spec.ts` |
 | PTR-01 | Partners as records, no login | 16.4 | 8 | DONE | `/admin/partners` | `tests/integration/money.test.ts`, `e2e/flows/owner-money.spec.ts` |
-| PTR-02 | Contributions, withdrawals, partnership expenses, distribution, settlement, history | 16.4 | 8 | IN PROGRESS | `/admin/partners` (distribution has no button until bookings exist) | `tests/integration/money.test.ts`, `e2e/flows/owner-money.spec.ts` |
+| PTR-02 | Contributions, withdrawals, partnership expenses, distribution, settlement, history | 16.4 | 8 | DONE | `/admin/partners` | `tests/integration/money.test.ts`, `e2e/flows/owner-money.spec.ts` |
 | PTR-03 | Shares follow agreement; no default %; start dates; must total 100%; old distributions keep their shares | 16.4 | 8 | DONE | `/admin/partners` | `tests/integration/money.test.ts`, `e2e/flows/owner-money.spec.ts` |
-| PTR-04 | Distribution shows net profit, amount, shares; waits for confirmation; warns over undistributed profit | 16.4 | 8 | IN PROGRESS | `/admin/partners` (distribution has no button until bookings exist) | `tests/integration/money.test.ts`, `e2e/flows/owner-money.spec.ts` |
+| PTR-04 | Distribution shows net profit, amount, shares; waits for confirmation; warns over undistributed profit | 16.4 | 8 | DONE | `/admin/partners` | `tests/integration/money.test.ts` |
 | PTR-05 | Separate ledger: contributions not revenue, withdrawals/distributions not expenses, no vendor payments, no effect on net profit; partner-paid expense recorded once and credited | 16.4 | 8 | DONE | `/admin/partners` | `tests/integration/money.test.ts`, `e2e/flows/owner-money.spec.ts` |
 | PTR-06 | Test: net profit ₹54,000, shares 60/40, distribute ₹40,000 → ₹24,000 / ₹16,000; net profit unchanged | 16.4 | 8 | DONE | `src/core/finance/partners.ts` | `src/core/finance/partners.test.ts` |
 
@@ -630,7 +630,7 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 | NTF-C03 | Customer: quotation revised | 17.1 | 7 | DONE | `notify()` | `tests/integration/bookings.test.ts`, `e2e/flows/bookings.spec.ts` |
 | NTF-C04 | Customer: booking confirmed | 17.1 | 7 | DONE | `notify()` | `tests/integration/bookings.test.ts`, `e2e/flows/bookings.spec.ts` |
 | NTF-C05 | Customer: advance received | 17.1 | 7 | DONE | `notify()` | `tests/integration/bookings.test.ts`, `e2e/flows/bookings.spec.ts` |
-| NTF-C06 | Customer: due payment reminder | 17.1 | 8 | PLANNED | daily job | `cron.test.ts` |
+| NTF-C06 | Customer: due payment reminder | 17.1 | 8 | DONE | `remindPayments` in `src/modules/bookings/daily.ts` | `tests/integration/accounts.test.ts` |
 | NTF-C07 | Customer: vendor assigned | 17.1 | 7 | DONE | `notify()` | `tests/integration/bookings.test.ts`, `e2e/flows/bookings.spec.ts` |
 | NTF-C08 | Customer: event progress update | 17.1 | 7, 9 | IN PROGRESS | `notify()` | `tests/integration/bookings.test.ts`, `e2e/flows/bookings.spec.ts`; the rest comes with Phase 9 |
 | NTF-C09 | Customer: event reminder | 17.1 | 7 | DONE | daily job | `tests/integration/bookings.test.ts`, `e2e/flows/bookings.spec.ts` |
@@ -642,13 +642,13 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 | NTF-V03 | Vendor: assignment rejected | 17.1 | 7 | DONE | `notify()` | `tests/integration/bookings.test.ts`, `e2e/flows/bookings.spec.ts` |
 | NTF-V04 | Vendor: booking confirmed | 17.1 | 7 | DONE | `notify()` | `tests/integration/bookings.test.ts`, `e2e/flows/bookings.spec.ts` |
 | NTF-V05 | Vendor: event reminder | 17.1 | 7 | DONE | daily job | `tests/integration/bookings.test.ts`, `e2e/flows/bookings.spec.ts` |
-| NTF-V06 | Vendor: payment update | 17.1 | 8 | PLANNED | `notify()` | unit |
+| NTF-V06 | Vendor: payment update | 17.1 | 8 | DONE | `src/modules/vendorPayments/service.ts` | `tests/integration/accounts.test.ts` |
 | NTF-O01 | Owner: new customer | 17.1 | 2 | DONE | `users/service.ts` → `notify()` | `notifications.test.ts` |
 | NTF-O02 | Owner: new enquiry | 17.1 | 3, 6 | IN PROGRESS | `notify()` | written; to be checked for each kind of enquiry in Phase 10 |
 | NTF-O03 | Owner: new booking | 17.1 | 7 | DONE | `notify()` | `tests/integration/bookings.test.ts`, `e2e/flows/bookings.spec.ts` |
 | NTF-O04 | Owner: vendor response | 17.1 | 7 | DONE | `notify()` | `tests/integration/bookings.test.ts`, `e2e/flows/bookings.spec.ts` |
-| NTF-O05 | Owner: payment received (to verify) | 17.1 | 8 | PLANNED | `notify()` | unit |
-| NTF-O06 | Owner: pending payment | 17.1 | 8 | PLANNED | daily job | unit |
+| NTF-O05 | Owner: payment received (to verify) | 17.1 | 8 | DONE | `src/modules/payments/service.ts` | `tests/integration/accounts.test.ts` |
+| NTF-O06 | Owner: pending payment | 17.1 | 8 | DONE | `remindPayments` in `src/modules/bookings/daily.ts` | `tests/integration/accounts.test.ts` |
 | NTF-O07 | Owner: booking cancellation | 17.1 | 7 | DONE | `notify()` | `tests/integration/bookings.test.ts`, `e2e/flows/bookings.spec.ts` |
 | NTF-O08 | Owner: new review | 17.1 | 9 | PLANNED | `notify()` | unit |
 | NTF-O09 | Owner: new vendor registration | 17.1 | 2 | DONE | `users/service.ts` → `notify()` | `notifications.test.ts` |
@@ -659,7 +659,7 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 | WA-01 | WhatsApp click-to-chat | 17.3 | 3 | PLANNED | `lib/whatsapp.ts` | unit |
 | WA-02 | Share booking information | 17.3 | 7 | DONE | booking page | `tests/integration/quotations.test.ts`, `tests/integration/quotation-packages.test.ts`, `e2e/flows/bookings.spec.ts` |
 | WA-03 | Quotation sharing via secure link | 17.3 | 7 | DONE | `shareLinks` | `tests/integration/quotations.test.ts`, `tests/integration/quotation-packages.test.ts`, `e2e/flows/bookings.spec.ts` |
-| WA-04 | Payment reminders | 17.3 | 8 | PLANNED | `/admin/payments` | e2e |
+| WA-04 | Payment reminders | 17.3 | 8 | DONE | `/admin/bookings/[id]` | `tests/integration/accounts.test.ts`, `e2e/flows/payments.spec.ts` |
 | WA-05 | "Copy message" fallback; status "Opened in WhatsApp", never "Sent"/"Delivered" | 17.3 | 3, 7 | DONE | `WhatsAppButton` | `tests/integration/quotations.test.ts`, `tests/integration/quotation-packages.test.ts`, `e2e/flows/bookings.spec.ts` |
 | LIVE-01 | Poll 30 s notifications, 15 s tracker; stop when hidden; light endpoint returning only changes | 17.4 | 2, 9 | IN PROGRESS | `/api/poll/notifications`, `components/bell.tsx` (tracker in Phase 9) | `tests/security/access.test.ts` |
 | LIVE-02 | Daily job: reminders, expire quotations, request reviews; safe twice (unique keys); statuses computed on read | 17.4 | 7, 8, 9 | IN PROGRESS | `/api/cron/daily`, `reminderKeys` | `tests/integration/bookings.test.ts`, `e2e/flows/bookings.spec.ts`; the rest comes with Phase 8 and 9 |
@@ -697,7 +697,7 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 | ENT-10 | Enquiries, Quotations, Quotation Revisions (own documents), Bookings | 19.1 | 3, 6, 7 | DONE | DATA-MODEL §6 | `tests/integration/event-plans.test.ts`, `tests/integration/quotations.test.ts` |
 | ENT-11 | Booking Services embedded in booking | 19.1 | 6 | DONE | `bookings.services` | `tests/integration/event-plans.test.ts`, `tests/integration/bookings.test.ts` |
 | ENT-12 | Payments, Vendor Assignments, Expenses, Commissions; vendor payments own collection | 19.1 | 7, 8 | IN PROGRESS | DATA-MODEL §7–8 | `tests/integration/bookings.test.ts`, `e2e/flows/bookings.spec.ts`; the rest comes with Phase 8 |
-| ENT-13 | Partner ledger with entry type + distributions | 19.1 | 8 | PLANNED | DATA-MODEL §8 | model tests |
+| ENT-13 | Partner ledger with entry type + distributions | 19.1 | 8 | DONE | DATA-MODEL §8 | `tests/integration/money.test.ts` |
 | ENT-14 | Gallery Items, Reviews, Notifications, Referrals | 19.1 | 2, 3, 8, 9 | IN PROGRESS | DATA-MODEL §9–10; notifications built | model tests |
 | ENT-15 | Also: status history, audit logs, counters, idempotency, rate limits, share links, saved designs, tastings, discounts, zones, site content, contact messages, email log | 19.1 | 1–9 | PLANNED | DATA-MODEL | model tests |
 | ENT-16 | Common fields; TTL indexes for expiring data; small audit logs (changed fields only) | 19.1 | 1 | DONE | `base-plugin`, `core/audit.ts` | `audit.test.ts` |
@@ -744,13 +744,13 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 | TP-01 | Catering list (four types; 8/10/14/18 items; add/remove/replace; premium; guest change; counter, staff, utensils; change type; save, reopen, quotation) | 20 | 5, 7 | DONE | — | `tests/integration/bookings.test.ts`, `e2e/flows/bookings.spec.ts` |
 | TP-02 | Packages list (Catering Base Package; 10→14 items; new slab; guest change; serving options; add/remove service; save/reopen; template unchanged) | 20 | 5 | DONE | — | `e2e/prices/prices.spec.ts` |
 | TP-03 | Build My Own Event list (50/100/300/500/800 guests; multiple services; over budget; alternatives) | 20 | 6 | DONE | — | `prices.spec.ts`: 50, 100, 300, 500 and 800 guests, over budget, savings, undo |
-| TP-04 | Finance list (advance … profit distribution) | 20 | 8 | PLANNED | — | `tests/integration/finance-list.test.ts` |
+| TP-04 | Finance list (advance … profit distribution) | 20 | 8 | DONE | — | `src/core/finance/*.test.ts`, `tests/integration/money.test.ts`, `tests/integration/accounts.test.ts` |
 | TP-05 | Roles list (no internal cost for customer; vendor isolation; owner-only admin; pending/suspended vendors no access) | 20 | 2, 7 | DONE | guards; vendor assignments in Phase 7 | `tests/security/forbidden-bookings.test.ts` |
 | TP-06 | Errors list (all of §19.4) | 20 | 6, 10 | PLANNED | — | `e2e/lists/errors.spec.ts` |
 | J-01 | Journey 1: 800-guest wedding → vendor quotes → quotation → change → revision → accept → UPI advance → verify → assign → progress → complete → balance → review → correct profit | 20 | 7, 8, 9, 10 | IN PROGRESS | — | `tests/integration/booking-journey.test.ts`, `e2e/flows/bookings.spec.ts`; the rest comes with Phase 8 and 9 and 10 |
 | J-02 | Journey 2: Catering Base Package only, in Bengali, on a 360 px phone | 20 | 6 | DONE | — | `prices.spec.ts` at 360 px in Bengali, with a priced copy of the Catering Base Package |
-| J-03 | Journey 3: confirmed booking, guest change, change order, new snapshot, old intact | 20 | 8 | PLANNED | — | `e2e/journeys/j3.spec.ts` |
-| J-04 | Journey 4: cancellation with partial refund | 20 | 8 | PLANNED | — | `e2e/journeys/j4.spec.ts` |
+| J-03 | Journey 3: confirmed booking, guest change, change order, new snapshot, old intact | 20 | 8 | DONE | — | `e2e/flows/payments.spec.ts`, `tests/integration/quotations.test.ts` |
+| J-04 | Journey 4: cancellation with partial refund | 20 | 8 | DONE | — | `e2e/flows/payments.spec.ts` |
 | J-05 | Journey 5: owner changes a rate; existing quotation and booking unchanged; new estimate uses new rate | 20 | 7 | DONE | — | `tests/integration/booking-journey.test.ts`, `e2e/flows/bookings.spec.ts` |
 
 ## §21 Out of scope and §22 assumptions
@@ -763,6 +763,6 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 | ASM-02 | A-2 Premium dishes add a per-plate surcharge | 22 | 4 | PLANNED | DECISIONS A-2 | remind |
 | ASM-03 | A-3 Water, papad, paan masala count toward slab unless switched off | 22 | 4 | PLANNED | DECISIONS A-3 | remind |
 | ASM-04 | A-4 One automatic discount at a time | 22 | 4 | PLANNED | DECISIONS A-4 | remind |
-| ASM-05 | A-5 Revenue in event month after completion | 22 | 8 | PLANNED | DECISIONS A-5 | remind |
-| ASM-06 | A-6 Referral and commission rules per ADM-05 and FIN-03 | 22 | 8 | PLANNED | DECISIONS A-6 | remind |
+| ASM-05 | A-5 Revenue in event month after completion | 22 | 8 | DONE | DECISIONS A-5 | reminded at the end of Phase 8 |
+| ASM-06 | A-6 Referral and commission rules per ADM-05 and FIN-03 | 22 | 8 | DONE | DECISIONS A-6 | reminded at the end of Phase 8 |
 | ASM-07 | A-7 GST off until owner turns it on | 22 | 4 | PLANNED | DECISIONS A-7 | remind |

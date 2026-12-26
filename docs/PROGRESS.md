@@ -9,7 +9,7 @@
 | 5 | Menu builder and packages | DONE | 2026-12-26 | merge: menu builder and packages (wave 2, p5) |
 | 6 | Event builder and customer panel | DONE | 2026-12-26 | merge: event builder and customer panel (wave 4, p6) |
 | 7 | Quotations, bookings and vendor panel | DONE | 2026-12-26 | merge: quotations, bookings and vendor work (wave 3, p9) |
-| 8 | Payments, expenses and accounts | IN PROGRESS (4 of 16 tasks) | | |
+| 8 | Payments, expenses and accounts | IN PROGRESS (everything built; phase gate running) | | |
 | 9 | Customer attraction features | IN PROGRESS (menu cards and invitations) | | |
 | 10 | Hardening, full testing and launch | NOT STARTED | | |
 
@@ -85,7 +85,6 @@ Local site: `pnpm db:local` keeps one data folder per port, because a replica se
 | Real emails not tried yet | There is no Gmail app password yet; the sending code is tested without a mail server | When the values are in `.env.local`, before launch (10) |
 | Terminal questions of `owner:create` and `owner:reset` not tested | They need a person typing; the services behind them are tested | By hand at first setup (SETUP.md §5) |
 | No owner screen for event types; no photo upload for a service category | Left out of Phase 4; both show their seeded names and drawings | 10 |
-| Expenses: no booking field, no double-count warning (EXP-04); no button to distribute profit | They need bookings and vendor assignments | 8 |
 | Card pictures not tried on Safari or a real phone | Checked in Chromium only; Safari has its own code path (D-179) | 10 |
 | Days of neighbouring months in the shared date picker fail the contrast check | Found while building the vendor calendar, which hides them | 10 |
 | In Lighthouse's default method the main content appears after 3.2 to 4.7 s | That method counts every script as if it held up the page; without React none of the pages could get under 2.5 s (D-245). Measured on a slowed connection it is 1.1 to 2.2 s | Measure again before launch (10) |

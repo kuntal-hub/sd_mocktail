@@ -13,7 +13,7 @@
   "owed": "We will return this to you",
   "waiting": "{amount} is waiting for our check. It counts as soon as we have confirmed it.",
   "advanceDue": "Advance to hold your date",
-  "refundPending": "Your refund is on its way. You will see it here once it is sent.",
+  "refundPending": "We still have to send your refund. You will see it here once it is sent.",
   "refundDone": "Your refund has been sent.",
   "upi": {
     "title": "Pay by UPI",

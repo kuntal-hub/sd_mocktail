@@ -296,6 +296,25 @@ Last reviewed: 2026-12-22 (Phase 1A).
 | D-266 | A quotation for a request from a package starts from that package with the customer's own choices. A package the owner picks replaces them. It is priced with the package and rates of the day, so the total equals what the customer saw unless the owner has changed one of them since; "Their plan" shows the old estimate. | Accepted |
 | D-267 | After the first save the address keeps only `?step=`. The dishes or the theme from the website's link are in the saved plan by then. | Accepted |
 
+## Added in Phase 8: payments, expenses and accounts
+
+| ID | Decision | Status |
+|---|---|---|
+| D-270 | A vendor payment has the type `payment` or `return` (the vendor gives money back). More than is due needs the owner's tick. It is never an expense. After a cancellation the vendor cost is the settled amount, or what was paid while nothing is settled. | Accepted |
+| D-271 | A commission's amount is fixed on the day it is written down, with its percentage and base beside it. There is no default rate. A wrong one is made void and entered again. | Accepted |
+| D-272 | Refunds are of three kinds: after cancelling, overpayment, price reduction. A price reduction is either "They pay less" (no money moves) or "Money goes back". A refund can never be more than is owed, received or agreed. | Accepted |
+| D-273 | Customers report UPI payments only, with a reference of at least 6 letters or digits and an optional screenshot. The server decides the kind. The same reference twice on one booking is refused; on another booking the owner is warned. At most five may wait. A payment that was sent in is rejected with a reason, never made void. | Accepted |
+| D-274 | An expense of a booking asks for a tick when its category matches a vendor's service with an agreed cost, or its amount equals such a cost (EXP-04). The tick is stored. | Accepted |
+| D-275 | A cancelled request without a price and without money is not a booking for the accounts. | Accepted |
+| D-276 | Every report is one structure that the screen, the CSV and the print page all show, so they cannot differ. Service-wise revenue is divided in the ratio of the accepted lines (largest remainder); cancelled bookings stand under "Cancellation charges". The booking-wise report has a row for expenses of no booking. The projection is labelled, and cash flow has none. | Accepted |
+| D-277 | Charts are HTML and CSS made on the server, not Recharts (replaces that part of D-004): no extra JavaScript, readable without colour, and the table is beside them. | Accepted |
+| D-278 | The rest of the price is due `settings.balanceDueDays` before the event; 0, the start value, means on the day. The customer is reminded once, three days before. The owner is told once when it is late. An accepted price without an advance is not a debt yet. | Accepted |
+| D-279 | Vendor outstanding counts confirmed bookings only, vendor by vendor, so money one vendor has to give back does not hide what another one still gets. | Accepted |
+| D-280 | On the dashboard "Bookings" are requests with an accepted price and "Pending" are those waiting for the advance. Every number opens its list. | Accepted |
+| D-281 | Referrals are off until the owner names a reward. The reward is written down when a friend enters the code, so later settings do not change a promise. A code can be entered once, before the first agreed price, and not with the same phone number. | Accepted |
+| D-282 | A reward waits until the friend's event is completed and the owner decides. Approved, it becomes exactly one record: a commission on the friend's booking (payout) or a price reduction on an open booking of the person who told them (discount). Making that record void opens the reward again. | Accepted |
+| D-283 | The customer who told a friend sees the state, the date and the reward, never the friend's name or booking. | Accepted |
+
 ## Assumptions to confirm with the client (requirements §22)
 
 Remind the user at the end of Phases 4, 7 and 8. Build with these defaults until the client answers.

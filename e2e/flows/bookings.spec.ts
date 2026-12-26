@@ -222,6 +222,27 @@ test("from a request to the day of the event", async ({ page, appLocale, browser
   await owner.goto(caseUrl);
   await decide(owner, "The event is completed");
   await expect(pill(owner, "Completed").first()).toBeVisible();
+
+  // The accounts: a part paid to the vendor, and a commission. The vendor sees only their own money.
+  await owner.getByText("Record money to or from Test Flowers").click();
+  await owner.getByRole("textbox", { name: "Amount", exact: true }).filter({ visible: true }).fill("5000");
+  await owner.getByRole("combobox", { name: "How it was paid" }).filter({ visible: true }).click();
+  await owner.getByRole("option", { name: "Cash" }).click();
+  await button(owner, "Record vendor payment").click();
+  await expect(owner.getByText("₹7,500").filter({ visible: true }).first()).toBeVisible();
+  await owner.goto(caseUrl);
+  await owner.getByText("Add a commission", { exact: true }).click();
+  await owner.getByRole("textbox", { name: "Name", exact: true }).filter({ visible: true }).fill("Ravi, hall manager");
+  await owner.getByRole("textbox", { name: "Amount", exact: true }).filter({ visible: true }).fill("500");
+  await button(owner, "Save commission").click();
+  await expect(owner.getByText("Ravi, hall manager").filter({ visible: true }).first()).toBeVisible();
+  await shot(owner, info, "admin-booking-accounts");
+  await owner.goto("/admin/reports/bookings?period=all");
+  await expect(owner.getByText("₹5,000").filter({ visible: true }).first()).toBeVisible(); // 18,000 − 12,500 − 500
+  await vendor.goto(`${home}/vendor/payments`);
+  await expect(vendor.getByText("₹7,500").first()).toBeVisible();
+  await expect(vendor.getByText("₹18,000")).toHaveCount(0);
+  await shot(vendor, info, "vendor-payments");
 });
 
 test("the printed quotation and its private link", async ({ page, appLocale, browser }, info) => {

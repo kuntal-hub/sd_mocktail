@@ -50,12 +50,12 @@ export async function emailedCode(email: string, nth = 1): Promise<string> {
 /** Storing or checking a password is slow on purpose, and slower while many tests do it at once. */
 export const SLOW_ON_PURPOSE = { timeout: 20_000 };
 
-export async function registerCustomer(page: Page, locale: AppLocale, email = uniqueEmail("customer")) {
+export async function registerCustomer(page: Page, locale: AppLocale, email = uniqueEmail("customer"), phone = "9830012345") {
   const t = authText(locale);
   await page.goto(`/${locale}/register`);
   await page.getByLabel(t.fields.name).fill("Ananya Test");
   await page.getByLabel(t.fields.email).fill(email);
-  await page.getByLabel(t.fields.phone).fill("9830012345");
+  await page.getByLabel(t.fields.phone).fill(phone);
   await page.getByLabel(t.fields.password, { exact: true }).fill(PASSWORD);
   await page.getByRole("checkbox").check();
   await page.getByRole("button", { name: t.register.submit }).click();
