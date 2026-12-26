@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { emptyDraft, type PlanDraft } from "@/modules/menus/draft";
-import { type PlanCategory, type PlanService, servicesIn, toggleCategory, undecided, visibleSteps } from "./wizard";
+import { type PlanCategory, type PlanService, servicesIn, toggleCategory, undecided, visibleSteps, withoutService } from "./wizard";
 
 const categories: PlanCategory[] = [
   { id: "food", key: "catering" },
@@ -62,5 +62,13 @@ describe("undecided", () => {
     const wants = plan({ categoryIds: ["food"], catering: "open", services: [pick("counter")] });
     expect(undecided(wants, categories, services)).toEqual(["food"]);
     expect(undecided({ ...wants, cateringType: "SERVING_ONLY" }, categories, services)).toEqual([]);
+  });
+});
+
+describe("withoutService", () => {
+  it("takes the category along only when nothing of it is left, and never the food", () => {
+    const draft = plan({ categoryIds: ["food", "look", "custom"], services: [pick("counter"), pick("stage"), pick("gifts")], optionalIds: ["counter", "stage"] });
+    expect(withoutService(draft, "stage", categories, services)).toEqual({ services: [pick("counter"), pick("gifts")], optionalIds: ["counter"], categoryIds: ["food", "custom"] });
+    expect(withoutService(draft, "counter", categories, services).categoryIds).toEqual(["food", "look", "custom"]);
   });
 });

@@ -21,7 +21,7 @@ export type SaveStatus =
   | "gone";
 
 /** What the "undo" line offers to bring back. */
-export type UndoLabel = { kind: "removed"; dishId: string } | { kind: "replaced" } | { kind: "service"; serviceId: string };
+export type UndoLabel = { kind: "removed"; dishId: string } | { kind: "replaced" } | { kind: "service"; serviceId: string } | { kind: "saving" };
 
 /** Where the open draft came from, when the person should be told about it. */
 export type DraftOrigin =

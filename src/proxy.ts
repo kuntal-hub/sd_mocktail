@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import createMiddleware from "next-intl/middleware";
-import { hasSessionCookie, PATH_HEADER, signInPathFor } from "@/lib/auth/paths";
+import { hasSessionCookie, isSavingPlan, PATH_HEADER, signInPathFor } from "@/lib/auth/paths";
 import { isDevOnlyPath } from "@/lib/dev-only";
 import { currentAppEnv } from "@/lib/env";
 import { routing } from "@/lib/i18n/routing";
@@ -27,7 +27,7 @@ export default function proxy(request: NextRequest) {
   if (isDevOnlyPath(pathname) && currentAppEnv() === "production") {
     return NextResponse.rewrite(new URL(NOT_FOUND_PATH, request.url));
   }
-  const signIn = signInPathFor(pathname);
+  const signIn = isSavingPlan(pathname, request.method, request.headers) ? null : signInPathFor(pathname);
   if (signIn && !hasSessionCookie(request.cookies.getAll())) {
     return NextResponse.redirect(new URL(signIn, request.url));
   }

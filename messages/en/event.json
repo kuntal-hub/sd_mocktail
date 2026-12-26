@@ -106,6 +106,25 @@
     "needed": "I want this",
     "optional": "Could do without"
   },
+  "savings": {
+    "title": "Ways to spend less",
+    "help": "Each amount is worked out for your plan as it is now. Nothing changes until you choose it, and you can undo it.",
+    "nothing": "We found nothing that costs less and keeps what you want. Mark below what you could do without, or send your request and we look at it with you.",
+    "together": "These together",
+    "less": "{amount} less",
+    "thenWithin": "The estimate is then {amount} below your budget.",
+    "thenOver": "The estimate is then still {amount} over your budget.",
+    "thenOpen": "Some prices are still open, so we cannot say yet whether this fits your budget.",
+    "take": "Use this",
+    "takeAll": "Use all of these",
+    "changes": {
+      "variant": "{service}: {choice}",
+      "dish": "{to} instead of {from}",
+      "fewerDishes": "{count, plural, one {One dish fewer} other {# dishes fewer}}: {dishes}",
+      "service": "Do without {service}",
+      "cateringType": "{to} instead of {from}"
+    }
+  },
   "overview": {
     "change": "Change",
     "changeNamed": "Change: {name}",

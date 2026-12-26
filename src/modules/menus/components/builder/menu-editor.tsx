@@ -259,7 +259,7 @@ export function UndoLine({ className, serviceName }: { className?: string; servi
       ? t("removed", { dish: dishInfo(label.dishId).name[locale] })
       : label.kind === "service"
         ? t("removedService", { service: serviceName?.(label.serviceId) ?? "" })
-        : t("replacedMenu");
+        : t(label.kind === "saving" ? "savingTaken" : "replacedMenu");
   return (
     <div role="status" className={cn("sticky z-30", className)}>
       {label ? (

@@ -9,7 +9,9 @@ import { hasFood } from "@/modules/menus/draft";
 import { useBuilder } from "@/modules/menus/components/builder/builder-context";
 import { PlanCard, useServiceName } from "@/modules/menus/components/builder/plan-parts";
 import { partOf, type StepKey } from "../../wizard";
+import { linesOfFood, linesOfService } from "../../division";
 import { BudgetMeter } from "../budget-meter";
+import { Savings } from "../savings";
 import { GoneServices } from "../service-checklist";
 
 /** What the lines of one part cost together; null as soon as one of them has no price. */
@@ -23,12 +25,10 @@ export function PlanSummary({ go }: { go: (step: StepKey) => void }) {
   const { draft, edit, result, setup, config } = useBuilder();
   const nameOf = useServiceName();
   const { categories, services } = setup.choices!;
-  const ofService = (id: string) => result.lines.filter((l) => l.id.startsWith(`service:${id}`));
   const amount = (lines: PriceLine[]) => {
     const paise = together(lines);
     return <span className="shrink-0 tabular-nums">{paise === null ? price("lineOnRequest") : formatINR(paise)}</span>;
   };
-  const food = result.lines.filter((l) => !l.id.startsWith("service:") && !["transport", "discount", "tax", "rounding"].includes(l.kind));
   const stepOf = (serviceId: string): StepKey => {
     const category = categories.find((c) => c.id === services.find((s) => s.id === serviceId)?.categoryId);
     const part = category ? partOf(category) : "extras";
@@ -51,13 +51,14 @@ export function PlanSummary({ go }: { go: (step: StepKey) => void }) {
           <BudgetMeter />
         )}
       </PlanCard>
+      <Savings />
       <PlanCard id="chosen" title={t("chosenTitle")} help={draft.services.length > 0 ? t("chosenHelp") : undefined}>
         {!hasFood(draft) && draft.services.length === 0 ? <p>{t("nothing")}</p> : null}
         <ul className="divide-y divide-line border-y border-line empty:hidden">
           {hasFood(draft) ? (
             <li className="flex items-center justify-between gap-3 py-3">
               <span className="min-w-0 font-medium">{t("food")}</span>
-              {amount(food)}
+              {amount(linesOfFood(result.lines))}
             </li>
           ) : null}
           {draft.services.filter((s) => config.services[s.serviceId]).map(({ serviceId }) => {
@@ -68,7 +69,7 @@ export function PlanSummary({ go }: { go: (step: StepKey) => void }) {
                   <button type="button" onClick={() => go(stepOf(serviceId))} className="min-h-11 min-w-0 text-left font-medium text-forest underline underline-offset-4">
                     {name}
                   </button>
-                  <span className="pt-2.5">{amount(ofService(serviceId))}</span>
+                  <span className="pt-2.5">{amount(linesOfService(result.lines, serviceId))}</span>
                 </div>
                 <SegmentedControl
                   aria-label={t("need", { name })}

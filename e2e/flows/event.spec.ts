@@ -13,7 +13,7 @@ import { shot } from "../helpers/screens";
  */
 const eventText = (locale: AppLocale) => (locale === "bn" ? event_bn : event_en);
 type Step = keyof typeof event_en.steps.names;
-const nameIn = (list: { slug: string; en: string; bn: string }[], slug: string, locale: AppLocale) => list.find((x) => x.slug === slug)![locale];
+const nameIn = (list: readonly { slug: string; en: string; bn: string }[], slug: string, locale: AppLocale) => list.find((x) => x.slug === slug)![locale];
 
 function wizard(page: Page, locale: AppLocale) {
   const t = eventText(locale);
@@ -31,7 +31,7 @@ function wizard(page: Page, locale: AppLocale) {
       await at(step);
     },
     choose: async (label: string, option: string) => {
-      await page.getByRole("combobox", { name: label, exact: true }).click();
+      await page.getByRole("combobox", { name: new RegExp(`^${label}`) }).click();
       await page.getByRole("option", { name: option, exact: true }).click();
     },
     category: (slug: string) => page.getByRole("checkbox", { name: nameIn(SEED_CATEGORIES, slug, locale), exact: true }),

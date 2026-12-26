@@ -63,10 +63,15 @@
     "help": "For example allergies, a separate vegetarian counter, or the time the food should be ready."
   },
   "plans": {
-    "title": "Packages and catering you are planning",
-    "description": "Your own versions of packages, and catering plans.",
+    "title": "Plans you have not sent yet",
+    "description": "Events, single services, catering and your own versions of packages.",
     "fromPackage": "From {name}",
-    "catering": "Catering",
+    "kinds": {
+      "wizard": "Whole event",
+      "single_service": "One service",
+      "catering": "Catering",
+      "package": "Package"
+    },
     "deleted": "The plan was deleted"
   },
   "save": {
@@ -154,6 +159,7 @@
     "unavailable": "No longer available. Choose another dish or remove it.",
     "removed": "Removed {dish}",
     "replacedMenu": "Your earlier menu was replaced",
+    "savingTaken": "Your plan has been changed",
     "removedService": "Removed {service}",
     "undo": "Undo"
   },

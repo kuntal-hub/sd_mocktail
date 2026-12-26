@@ -62,6 +62,19 @@ export function toggleCategory(draft: PlanDraft, category: PlanCategory, service
   };
 }
 
+/** The plan without one service. Its category goes too when nothing else of it is left; food stays wanted without a counter. */
+export function withoutService(draft: PlanDraft, serviceId: string, categories: readonly PlanCategory[], services: readonly PlanService[]): Partial<PlanDraft> {
+  const categoryOf = (id: string) => services.find((s) => s.id === id)?.categoryId;
+  const left = draft.services.filter((s) => s.serviceId !== serviceId);
+  const category = categories.find((c) => c.id === categoryOf(serviceId));
+  const empty = category && category.key !== "catering" && !left.some((s) => categoryOf(s.serviceId) === category.id);
+  return {
+    services: left,
+    optionalIds: draft.optionalIds.filter((id) => id !== serviceId),
+    categoryIds: empty ? draft.categoryIds.filter((id) => id !== category.id) : draft.categoryIds,
+  };
+}
+
 /** What is wanted but not chosen yet: it is in the request, and not in the estimate. */
 export function undecided(draft: PlanDraft, categories: readonly PlanCategory[], services: readonly PlanService[]): string[] {
   const chosen = new Set(draft.services.map((s) => services.find((x) => x.id === s.serviceId)?.categoryId));
