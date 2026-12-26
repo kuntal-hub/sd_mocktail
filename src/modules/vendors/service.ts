@@ -154,7 +154,6 @@ async function auditDocument(self: VendorSelf, action: string, kind: DocumentKin
   });
 }
 
-/** The areas alone, for the vendor's own page about them. */
 /** Only zones that exist; one the owner has closed in the meantime is left out. */
 async function knownZones(ctx: BusinessContext, ids: string[]): Promise<Types.ObjectId[]> {
   if (ids.length === 0) return [];
@@ -162,6 +161,7 @@ async function knownZones(ctx: BusinessContext, ids: string[]): Promise<Types.Ob
   return zones.map((z) => z._id);
 }
 
+/** The areas alone, for the vendor's own page about them. */
 export async function updateVendorAreas(self: VendorSelf, input: AreasForm): Promise<void> {
   const result = await Vendor.updateOne(
     { _id: self.vendorId, businessId: self.businessId, version: input.version },

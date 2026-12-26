@@ -17,6 +17,7 @@ import { getMyBooking, listChanges, listMyBookings } from "@/modules/bookings/qu
 import { ServicePricingRule } from "@/modules/catalog/model";
 import { servicePriceInput } from "@/modules/catalog/schema";
 import { saveServicePrice } from "@/modules/catalog/service";
+import { recordEnquiryAction } from "@/modules/enquiries/actions";
 import { EmailLog, Notification } from "@/modules/notifications/model";
 import * as paymentActions from "@/modules/payments/actions";
 import { Payment } from "@/modules/payments/model";
@@ -117,8 +118,9 @@ const VENDOR_INPUT: Record<string, unknown[]> = {
   moveWorkAction: [{ ...booking, to: "preparing" }],
   reportProgressAction: [{ id, step: "progress_note", note: "x", photoAssetId: "" }],
 };
-/** The same name in two modules: writing down a customer's answer and a vendor's. */
+/** What the owner writes down for someone else: a request, a customer's answer and a vendor's. */
 const WRITE_DOWN: [Action, unknown][] = [
+  [recordEnquiryAction as Action, {}],
   [quotationActions.writeDownAnswerAction as Action, { revisionId: id, action: "accept" }],
   [assignmentActions.writeDownAnswerAction as Action, { ...booking, accept: true }],
 ];
