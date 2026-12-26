@@ -4,6 +4,7 @@ import { z } from "zod";
 z.config({ jitless: true });
 import { isLocalDate, isLocalTime } from "./dates";
 import { parseRupees } from "./money";
+import { normaliseIndianMobile } from "./phone";
 
 /**
  * Shared Zod building blocks. The same schema validates in the browser (React Hook Form) and on
@@ -11,12 +12,7 @@ import { parseRupees } from "./money";
  * Covers §19.4: empty form, invalid phone, invalid date, negative and zero quantity.
  */
 
-/** Indian mobile number → E.164 "+91XXXXXXXXXX". Accepts spaces, dashes, a leading 0, 91 or +91. */
-export function normaliseIndianMobile(input: string): string | null {
-  const digits = input.replace(/[\s\-().]/g, "");
-  const m = /^(?:\+?91|0)?([6-9]\d{9})$/.exec(digits);
-  return m ? `+91${m[1]}` : null;
-}
+export { normaliseIndianMobile };
 
 export const requiredText = (max = 200) =>
   z

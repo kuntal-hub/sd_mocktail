@@ -106,7 +106,7 @@ Status is never shown by colour alone: every status pill has a label and an icon
 | Interface and body | **Anek Bangla** (variable weight and width) | Bengali and Latin. Body, forms, tables, buttons |
 | Figures | Anek Bangla `tnum` if supported; otherwise a companion with tabular lining figures chosen in Phase 1C and recorded as a decision | Prices, totals, tables |
 
-Self-hosted through `next/font/google` with `subsets: ["bengali", "latin"]`. Preload only the weights used above the fold on the landing page (Tiro 400, Anek 400 and 600). `font-display: swap` with metric-matched fallbacks to avoid layout shift.
+Self-hosted through `next/font/local` with our own cuts of both fonts in `src/fonts` (D-240, D-247): basic Latin, the rest of Latin, and Bengali in files of their own; Anek in weights 400 to 500 and 600. Only basic Latin is preloaded. `font-display: swap`, with fallbacks of matched size, in Bengali as well (D-246), so nothing jumps.
 
 ### 3.2 Scale (rem; 1rem = 16px)
 

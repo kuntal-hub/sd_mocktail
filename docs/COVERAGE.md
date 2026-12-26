@@ -46,7 +46,7 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 
 | ID | Feature | § | Phase | Status | Where | Test |
 |---|---|---|---|---|---|---|
-| IMP-01 | Package pricing by difference from the engine | 2 | 4, 5 | PLANNED | `core/pricing/package.ts`, `PackageCustomiser` | cases 12–13 |
+| IMP-01 | Package pricing by difference from the engine | 2 | 4, 5 | DONE | `core/pricing/package.ts`, `PackageCustomiser` | `src/core/pricing/packages.test.ts`, `tests/integration/packages.test.ts`, `e2e/prices/prices.spec.ts` |
 | IMP-02 | One rate table: catering type × item slab × guest slab | 2 | 4 | DONE | `cateringConfigVersions`, `core/pricing/catering.ts` | `core/pricing/engine.test.ts`, `tests/integration/pricing-config.test.ts` |
 | IMP-03 | Menus made of slots; a slot counts once | 2 | 4 | DONE | `core/pricing/items.ts`, `menuTemplates` | `core/pricing/engine.test.ts`, `tests/integration/pricing-config.test.ts` |
 | IMP-04 | `countsTowardSlab` switch per dish | 2 | 4 | DONE | `menuItems` | `core/pricing/engine.test.ts`, `tests/integration/pricing-config.test.ts` |
@@ -72,7 +72,7 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 | TECH-04 | MongoDB Atlas Free + Mongoose 9 | 3.1 | 1 | DONE | `lib/db` | integration tests |
 | TECH-05 | `mongodb` driver 7.x, single copy in lockfile | 3.1 | 1 | DONE | `package.json` overrides (7.9.1, D-003) | `pnpm why mongodb` in gate |
 | TECH-06 | Better Auth 1.7.x + mongo adapter + emailOTP + twoFactor | 3.1 | 2 | DONE | `lib/auth/server.ts` | `sign-in.test.ts`, `owner-security.test.ts` |
-| TECH-07 | Redux Toolkit only for complex builders | 3.1 | 5 | PLANNED | `src/store/*` | review |
+| TECH-07 | Redux Toolkit only for complex builders | 3.1 | 5 | DONE | `src/store/*` | `src/store/draft-sync.test.tsx` |
 | TECH-08 | React Hook Form + Zod 4; same schema client and server | 3.1 | 1, 2 | DONE | `modules/*/schema.ts`, `useActionForm` | `schema.test.ts`, `use-action-form.test.tsx` |
 | TECH-09 | next-intl 4 | 3.1 | 1 | DONE | `lib/i18n`, `proxy.ts` | `tests/i18n/keys.test.ts` |
 | TECH-10 | GSAP 3 + @gsap/react; Lenis on public pages only | 3.1 | 1, 3 | IN PROGRESS | `components/motion` | `check-bundles.mjs` |
@@ -146,8 +146,8 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 | LP-01 | Hero "The Pour": 3D glass, two buttons, camera sinks and page surfaces on ivory | 5.5 | 3 | DONE | `(site)/page.tsx`, `components/three/hero` | `e2e/site/pages.spec.ts`, `e2e/site/hero.spec.ts` |
 | LP-02 | What we do: 12 categories as interactive index; swipe list on mobile | 5.5 | 3 | DONE | `CategoryIndex` | `e2e/site/pages.spec.ts`, `e2e/smoke/home.spec.ts` |
 | LP-03 | Popular services | 5.5 | 3, 4 | DONE | landing section (hidden if none) | `e2e/site/pages.spec.ts`; hidden until the owner marks popular services |
-| LP-04 | Build your plate: interactive thali; live count and slab via engine; POR; carries over to Menu Builder | 5.5 | 3, 5 | IN PROGRESS | `ThaliBuilder` | `e2e/site/pages.spec.ts`; dish count only, prices come with Phase 5 |
-| LP-05 | Featured packages | 5.5 | 5 | PLANNED | landing section (hidden if none) | e2e |
+| LP-04 | Build your plate: interactive thali; live count and slab via engine; POR; carries over to Menu Builder | 5.5 | 3, 5 | DONE | `ThaliBuilder` | `src/modules/menus/plate-price.test.ts`, `e2e/prices/prices.spec.ts` |
+| LP-05 | Featured packages | 5.5 | 5 | DONE | landing section (hidden if none) | `e2e/prices/prices.spec.ts`, `src/modules/packages/filter.test.ts` |
 | LP-06 | Celebrations: pinned horizontal journey (desktop), vertical list (mobile), real photos | 5.5 | 3 | DONE | `CelebrationJourney` | `e2e/site/pages.spec.ts`, `e2e/site/hero.spec.ts` |
 | LP-07 | Recent event gallery with expand-to-lightbox | 5.5 | 3 | DONE | `GalleryMosaic`, `Lightbox` | `e2e/site/pages.spec.ts`, `e2e/smoke/home.spec.ts` |
 | LP-08 | Why choose us: owner-editable statements, no numbers | 5.5 | 3 | DONE | `siteContent home.whyChooseUs` | `e2e/site/pages.spec.ts`, `e2e/smoke/home.spec.ts` |
@@ -169,20 +169,20 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 | MOT-11 | 3D after main paint, capability-gated, still image fallback (data-saver, reduced motion, no WebGL) | 5.6 | 3 | PLANNED | `components/three/HeroGate` | screenshots (3) |
 | MOT-12 | Pause 3D off-screen or when hidden; pixel ratio ≤1.75 | 5.6 | 3 | PLANNED | `components/three` | unit + manual |
 | MOT-13 | All content readable and buttons working without JS animation | 5.6 | 3 | PLANNED | progressive enhancement | `e2e/site/no-js.spec.ts` |
-| PERF-01 | Mobile Lighthouse landing: Perf 85+, A11y 95+, SEO 95+, BP 95+ | 5.7 | 3, 10 | IN PROGRESS | — | Lighthouse 2026-12-25: /en 86, /bn 80 (target 85); accessibility and best practices 100; SEO not measured on an open copy |
-| PERF-02 | LCP < 2.5 s, CLS < 0.1 on simulated 4G; LCP element text or image | 5.7 | 3 | IN PROGRESS | — | Lighthouse 2026-12-25: CLS 0; LCP 3.2 to 5.3 s, target missed on all five pages |
+| PERF-01 | Mobile Lighthouse landing: Perf 85+, A11y 95+, SEO 95+, BP 95+ | 5.7 | 3, 10 | IN PROGRESS | — | Lighthouse 2026-12-26, median of three: /en 92, /bn 86; accessibility and best practices 100; SEO 100 on an open copy; again before launch (10) |
+| PERF-02 | LCP < 2.5 s, CLS < 0.1 on simulated 4G; LCP element text or image | 5.7 | 3 | DONE | — | Lighthouse 2026-12-26 on a really slowed connection (D-245): 1.1 to 2.2 s on five pages, CLS at most 0.001 |
 | PERF-03 | Landing first-load JS < 200 KB compressed (excl. lazy 3D) | 5.7 | 3 | DONE | — | `scripts/check-bundles.mjs` |
 | PERF-04 | 3D bundle + model < 450 KB compressed | 5.7 | 3 | DONE | — | `scripts/check-bundles.mjs` |
 | PERF-05 | Three.js absent from customer, vendor and admin bundles | 5.7 | 3, 10 | DONE | — | `scripts/check-bundles.mjs` |
 | A11Y-01 | WCAG 2.2 AA keyboard access | 5.7 | 1, every | IN PROGRESS | components | axe + keyboard e2e |
 | A11Y-02 | Visible focus | 5.7 | 1 | DONE | tokens | axe |
 | A11Y-03 | Labels on all controls | 5.7 | 1 | DONE | form kit | axe |
-| A11Y-04 | Live-region announcements for price changes | 5.7 | 4, 5 | PLANNED | `PriceBreakdown` | e2e |
+| A11Y-04 | Live-region announcements for price changes | 5.7 | 4, 5 | DONE | `PriceBreakdown` | `e2e/prices/prices.spec.ts`, `e2e/flows/builder.spec.ts` |
 | A11Y-05 | Touch targets ≥ 44 px | 5.7 | 1 | DONE | tokens | e2e size check |
 | RESP-01 | Works at 320, 360, 375, 390, 430, 768, 1024, 1440 px | 5.8 | every | PLANNED | — | Playwright viewports |
 | RESP-02 | Panels: bottom nav ≤5 items + "More" sheet on mobile | 5.8 | 2 | IN PROGRESS | `components/panel/panel-shell.tsx` (bottom bar; the "More" sheet comes when a panel has more than five sections, Phase 6) | `e2e/flows/accounts.spec.ts` |
 | RESP-03 | Tables become cards on mobile | 5.8 | 1 | DONE | `ResponsiveTable` | e2e |
-| RESP-04 | Price summary: sticky bottom bar expanding to full breakdown | 5.8 | 1, 5 | IN PROGRESS | `PriceSummaryBar` | e2e |
+| RESP-04 | Price summary: sticky bottom bar expanding to full breakdown | 5.8 | 1, 5 | DONE | `PriceSummaryBar` | `e2e/prices/prices.spec.ts`, `e2e/flows/builder.spec.ts` |
 | RESP-05 | Long forms split into steps on mobile | 5.8 | 2, 6 | IN PROGRESS | `Stepper` is ready; Phase 2 forms are short, the event builder uses it in Phase 6 | `ui.test.tsx` |
 
 ## §6 Assets
@@ -209,9 +209,9 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 | PUB-01 | Home | 7 | 3 | DONE | `/[locale]` | `e2e/site/pages.spec.ts` |
 | PUB-02 | About Us: story, values, Our Team | 7 | 3 | DONE | `/[locale]/about` | `e2e/site/pages.spec.ts` |
 | PUB-03 | Services: 12 categories, filter and search | 7 | 3 | DONE | `/[locale]/services` | `e2e/site/pages.spec.ts` |
-| PUB-04 | Service detail: name, description, gallery, details, packages, pricing or POR, availability, locations, options, enquiry and booking buttons | 7 | 3, 4, 5 | IN PROGRESS | `/[locale]/services/[category]/[service]` | `e2e/site/pages.spec.ts`; links to packages come with Phase 5 |
-| PUB-05 | Catering: four types compared, sample menu, links to Menu Builder and Catering Base Package | 7 | 3, 5 | IN PROGRESS | `/[locale]/catering` | `e2e/site/pages.spec.ts`; links to packages come with Phase 5 |
-| PUB-06 | Packages: filters; detail with inclusions, exclusions, menu, add-ons, terms, "Customise" | 7 | 5 | PLANNED | `/[locale]/packages` | e2e |
+| PUB-04 | Service detail: name, description, gallery, details, packages, pricing or POR, availability, locations, options, enquiry and booking buttons | 7 | 3, 4, 5 | IN PROGRESS | `/[locale]/services/[category]/[service]` | `e2e/site/pages.spec.ts`; booking a single service comes with Phase 6 |
+| PUB-05 | Catering: four types compared, sample menu, links to Menu Builder and Catering Base Package | 7 | 3, 5 | DONE | `/[locale]/catering` | `e2e/site/pages.spec.ts` |
+| PUB-06 | Packages: filters; detail with inclusions, exclusions, menu, add-ons, terms, "Customise" | 7 | 5 | DONE | `/[locale]/packages` | `e2e/prices/prices.spec.ts`, `src/modules/packages/filter.test.ts` |
 | PUB-07 | Build Your Own Event without an account; sign-in only to save, share, submit; draft survives sign-up | 7 | 6 | PLANNED | `/[locale]/build/event` | `e2e/builder/guest-draft.spec.ts` |
 | PUB-08 | Gallery: real photos/videos; filter by event type, decoration, catering, photography, theme, budget | 7 | 3 | DONE | `/[locale]/gallery` | `e2e/site/pages.spec.ts` |
 | PUB-09 | Themes & Inspiration: six collections | 7 | 3 | DONE | `/[locale]/themes` | `e2e/site/pages.spec.ts` |
@@ -248,16 +248,16 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 | MENU-02 | Slot counts once; alternatives use highest surcharge | 8.3 | 4 | DONE | `core/pricing/items.ts` (D-030) | `core/pricing/engine.test.ts`, `tests/integration/pricing-config.test.ts` |
 | MENU-03 | Owner creates, edits, duplicates, archives, features templates | 8.3 | 4 | DONE | `/admin/menus` | `tests/integration/catalog-admin.test.ts`, `e2e/flows/owner-pricing.spec.ts` |
 | MENU-04 | Seed "Bengali Wedding Catering, 800 guests": 19 slots, Bengali names, no prices | 8.3 | 4 | DONE | seed | `tests/integration/catalog-admin.test.ts`, `e2e/flows/owner-pricing.spec.ts` |
-| MB-01 | Search in Bengali, English, Latin spellings; per-dish keywords | 8.4 | 5 | PLANNED | dish browser (D-070) | `dish-search.test.ts` |
-| MB-02 | Filters: category, veg/non-veg, premium, live counters | 8.4 | 5 | PLANNED | dish browser | e2e |
-| MB-03 | Add, remove, replace with suggested alternatives, reorder | 8.4 | 5 | PLANNED | `MenuBuilder` | e2e |
-| MB-04 | Start empty, from template, or from saved menu | 8.4 | 5 | PLANNED | `/build/menu` | e2e |
-| MB-05 | Live price panel and menu preview | 8.4 | 5 | PLANNED | `PriceBreakdown` | e2e |
-| MB-06 | Save, rename, duplicate, reopen, delete; offline-tolerant | 8.4 | 5 | PLANNED | `savedMenus` (D-049) | `e2e/builder/offline.spec.ts` |
-| MB-07 | Share by private revocable view link, WhatsApp | 8.4 | 5 | IN PROGRESS | `shareLinks`, `/[locale]/r/[token]` | `tests/integration/shares.test.ts`, `e2e/flows/designs.spec.ts`; the menu view comes with Phase 5 |
+| MB-01 | Search in Bengali, English, Latin spellings; per-dish keywords | 8.4 | 5 | DONE | dish browser (D-070) | `src/modules/food/search.test.ts`, `e2e/flows/builder.spec.ts` |
+| MB-02 | Filters: category, veg/non-veg, premium, live counters | 8.4 | 5 | DONE | dish browser | `src/modules/food/search.test.ts`, `e2e/flows/builder.spec.ts` |
+| MB-03 | Add, remove, replace with suggested alternatives, reorder | 8.4 | 5 | DONE | `MenuBuilder` | `src/modules/menus/edit.test.ts`, `e2e/flows/builder.spec.ts` |
+| MB-04 | Start empty, from template, or from saved menu | 8.4 | 5 | DONE | `/build/menu` | `tests/integration/saved-menus.test.ts`, `e2e/flows/builder.spec.ts` |
+| MB-05 | Live price panel and menu preview | 8.4 | 5 | DONE | `PriceBreakdown` | `e2e/prices/prices.spec.ts` |
+| MB-06 | Save, rename, duplicate, reopen, delete; offline-tolerant | 8.4 | 5 | DONE | `savedMenus` (D-049) | `tests/integration/saved-menus.test.ts`, `src/store/draft-sync.test.tsx`, `e2e/flows/builder.spec.ts` |
+| MB-07 | Share by private revocable view link, WhatsApp | 8.4 | 5 | DONE | `shareLinks`, `/[locale]/r/[token]` | `tests/integration/menu-shares.test.ts` |
 | MB-07.F | Share menu with family members | 8.4 | 9 | PLANNED | `familyCollaborators` | `family.test.ts` |
-| MB-08 | Undo last removal | 8.4 | 5 | PLANNED | Redux slice | unit |
-| MB-09 | Distance to next slab ("1 more item keeps the same rate") | 8.4 | 5 | PLANNED | engine hints | `hints.test.ts` |
+| MB-08 | Undo last removal | 8.4 | 5 | DONE | Redux slice | `src/store/draft-sync.test.tsx`, `e2e/flows/builder.spec.ts` |
+| MB-09 | Distance to next slab ("1 more item keeps the same rate") | 8.4 | 5 | DONE | engine hints | `src/core/pricing/engine.test.ts`, `src/core/pricing/rules.test.ts` |
 
 ## §9 Pricing engine
 
@@ -265,7 +265,7 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 |---|---|---|---|---|---|---|
 | PRC-00 | One engine for catering, Catering Base Package, packages, BME and quotations; no price arithmetic elsewhere | 9 | 4 | DONE | `src/core/pricing` | `core/pricing/engine.test.ts`, `core/pricing/properties.test.ts` |
 | PRC-01 | Pure functions: config + selection → breakdown | 9.1 | 4 | DONE | `core/pricing/index.ts` | `core/pricing/engine.test.ts`, `core/pricing/properties.test.ts` |
-| PRC-02 | Browser preview; server recalculates before saving and wins; "price was updated" notice | 9.1 | 4, 5 | IN PROGRESS | actions, builders | `core/pricing/engine.test.ts` (engine side) |
+| PRC-02 | Browser preview; server recalculates before saving and wins; "price was updated" notice | 9.1 | 4, 5 | DONE | actions, builders | `tests/integration/saved-menus.test.ts`, `tests/integration/packages.test.ts` |
 | PRC-03 | Browser config has selling prices only; costs from a separate server-only function | 9.1 | 4 | DONE | `getPublicPricingConfig`, `core/pricing/cost.ts` | `tests/security/forbidden-pricing.test.ts`, `tests/integration/pricing-config.test.ts`, `tests/integration/catalog-admin.test.ts` |
 | PRC-04 | Each result includes the configuration version | 9.1 | 4 | DONE | D-017 | `core/pricing/engine.test.ts`, `core/pricing/properties.test.ts` |
 | PRC-05 | Missing price never becomes zero or a guess | 9.1 | 4 | DONE | engine | `core/pricing/engine.test.ts`, `core/pricing/properties.test.ts` |
@@ -287,16 +287,16 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 | CALC-03 | Discounts: % or fixed, cap, min order, dates, event types; best single automatic; manual in quotation; total ≥ 0 | 9.4 | 4, 7 | IN PROGRESS | `discounts`, engine | `core/pricing/engine.test.ts`, `tests/integration/pricing-config.test.ts` |
 | CALC-04 | Tax off by default; GST rate and inclusive flag; own line | 9.4 | 4 | DONE | `settings.tax`, engine (D-034) | `core/pricing/engine.test.ts`, `tests/integration/pricing-config.test.ts` |
 | RES-01 | Status `PRICED` / `PARTIAL` / `ON_REQUEST` | 9.5 | 4 | DONE | engine | `core/pricing/engine.test.ts`, `core/pricing/properties.test.ts` |
-| RES-02 | PARTIAL shown as "₹1,14,000 + items on request" with items listed | 9.5 | 4, 5 | IN PROGRESS | `PriceDisplay` | unit + e2e |
-| RES-03 | Live panel fields (items, counts, slab, per plate, guests, subtotals, counters, other, discount, final) | 9.5 | 5 | PLANNED | `PriceBreakdown` | e2e |
-| RES-04 | Every total labelled "Estimate. Final price is confirmed in your quotation." | 9.5 | 5 | PLANNED | `PriceBreakdown` | e2e |
-| PKP-01 | Package base price for a stated base set | 9.6 | 4, 5 | IN PROGRESS | `core/pricing/package.ts` | `core/pricing/packages.test.ts`, `core/pricing/properties.test.ts` |
+| RES-02 | PARTIAL shown as "₹1,14,000 + items on request" with items listed | 9.5 | 4, 5 | DONE | `PriceDisplay` | `e2e/prices/prices.spec.ts`, `e2e/flows/builder.spec.ts` |
+| RES-03 | Live panel fields (items, counts, slab, per plate, guests, subtotals, counters, other, discount, final) | 9.5 | 5 | DONE | `PriceBreakdown` | `e2e/prices/prices.spec.ts`, `e2e/flows/builder.spec.ts` |
+| RES-04 | Every total labelled "Estimate. Final price is confirmed in your quotation." | 9.5 | 5 | DONE | `PriceBreakdown` | `e2e/prices/prices.spec.ts`, `e2e/flows/builder.spec.ts` |
+| PKP-01 | Package base price for a stated base set | 9.6 | 4, 5 | DONE | `core/pricing/package.ts` | `src/core/pricing/packages.test.ts`, `tests/integration/packages.test.ts`, `e2e/prices/prices.spec.ts` |
 | PKP-02 | Uncustomised package costs exactly its base price | 9.6 | 4 | DONE | engine | `core/pricing/packages.test.ts`, `core/pricing/properties.test.ts` |
 | PKP-03 | Step attribution order: menu, premium, type, guests, services; lines sum exactly | 9.6 | 4 | DONE | engine (D-032) | `core/pricing/packages.test.ts`, `core/pricing/properties.test.ts` |
 | PKP-04 | Special per-plate rate stored as offset and carried through | 9.6 | 4 | DONE | D-033 | `core/pricing/packages.test.ts`, `core/pricing/properties.test.ts` |
 | PKP-05 | Missing comparison rate → PARTIAL / ON_REQUEST | 9.6 | 4 | DONE | engine | `core/pricing/packages.test.ts`, `core/pricing/properties.test.ts` |
-| PKP-06 | Required services not removable; optional removals show saving | 9.6 | 4, 5 | IN PROGRESS | engine + customiser | `core/pricing/packages.test.ts`, `core/pricing/properties.test.ts` |
-| PKP-07 | Lines shown (base, menu diff, guests, added, removed, quantity, upgrade, discount, additional, final) | 9.6 | 5 | PLANNED | `PackageCustomiser` | e2e |
+| PKP-06 | Required services not removable; optional removals show saving | 9.6 | 4, 5 | DONE | engine + customiser | `src/core/pricing/packages.test.ts`, `tests/integration/packages.test.ts`, `e2e/prices/prices.spec.ts` |
+| PKP-07 | Lines shown (base, menu diff, guests, added, removed, quantity, upgrade, discount, additional, final) | 9.6 | 5 | DONE | `PackageCustomiser` | `src/core/pricing/packages.test.ts`, `tests/integration/packages.test.ts`, `e2e/prices/prices.spec.ts` |
 | CASE-01 | Food Only, 10 items, 300 guests = ₹1,14,000; serving ₹0 | 9.7 | 4 | DONE | — | `core/pricing/engine.test.ts` ("required cases") |
 | CASE-02 | 14 items = ₹1,44,000 | 9.7 | 4 | DONE | — | `core/pricing/engine.test.ts` ("required cases") |
 | CASE-03 | Food + Serving = ₹1,68,000; serving "Included" | 9.7 | 4 | DONE | — | `core/pricing/engine.test.ts` ("required cases") |
@@ -308,14 +308,14 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 | CASE-09 | Case 1 + Zone B transport: PARTIAL ₹1,14,000 + transport on request | 9.7 | 4 | DONE | — | `core/pricing/engine.test.ts` ("required cases") |
 | CASE-10 | 199 then 200 guests: ₹79,600 then ₹76,000 | 9.7 | 4 | DONE | — | `core/pricing/engine.test.ts` ("required cases") |
 | CASE-11 | 100 and 500 guests: ₹40,000 and ₹1,80,000 | 9.7 | 4 | DONE | — | `core/pricing/engine.test.ts` ("required cases") |
-| CASE-12 | Package base ₹1,35,000 → 14 items, 350 guests: +30,000 menu, +28,000 guests = ₹1,93,000 | 9.7 | 4, 5 | IN PROGRESS | engine + customiser | `core/pricing/packages.test.ts`, `core/pricing/properties.test.ts` |
-| CASE-13 | Case 12 + Complete: +30,000, +21,000 upgrade, +31,500 guests = ₹2,17,500 | 9.7 | 4, 5 | IN PROGRESS | engine + customiser | `core/pricing/packages.test.ts`, `core/pricing/properties.test.ts` |
-| HINT-01 | Hint when crossing a guest slab lowers the total ("One more guest moves you to a lower rate.") | 9.7 | 4, 5 | IN PROGRESS | engine hints | `core/pricing/engine.test.ts`, `core/pricing/properties.test.ts`, `core/pricing/rules.test.ts` |
+| CASE-12 | Package base ₹1,35,000 → 14 items, 350 guests: +30,000 menu, +28,000 guests = ₹1,93,000 | 9.7 | 4, 5 | DONE | engine + customiser | `src/core/pricing/packages.test.ts`, `tests/integration/packages.test.ts`, `e2e/prices/prices.spec.ts` |
+| CASE-13 | Case 12 + Complete: +30,000, +21,000 upgrade, +31,500 guests = ₹2,17,500 | 9.7 | 4, 5 | DONE | engine + customiser | `src/core/pricing/packages.test.ts`, `tests/integration/packages.test.ts`, `e2e/prices/prices.spec.ts` |
+| HINT-01 | Hint when crossing a guest slab lowers the total ("One more guest moves you to a lower rate.") | 9.7 | 4, 5 | DONE | engine hints | `src/core/pricing/engine.test.ts`, `src/core/pricing/rules.test.ts` |
 | PTEST-01 | Property: lines always sum to the total | 9.7 | 4 | DONE | — | `core/pricing/engine.test.ts`, `core/pricing/properties.test.ts`, `core/pricing/rules.test.ts` |
 | PTEST-02 | No food line can exist in Serving Only | 9.7 | 4 | DONE | — | `core/pricing/engine.test.ts`, `core/pricing/properties.test.ts`, `core/pricing/rules.test.ts` |
 | PTEST-03 | No automatic serving in Food Only | 9.7 | 4 | DONE | — | `core/pricing/engine.test.ts`, `core/pricing/properties.test.ts`, `core/pricing/rules.test.ts` |
-| PTEST-04 | Browser and server results match | 9.7 | 4, 5 | IN PROGRESS | — | `core/pricing/engine.test.ts`, `core/pricing/properties.test.ts`, `core/pricing/rules.test.ts` |
-| PTEST-05 | Original package template unchanged after customising | 9.7 | 4, 5 | IN PROGRESS | — | `core/pricing/engine.test.ts`, `core/pricing/properties.test.ts`, `core/pricing/rules.test.ts` |
+| PTEST-04 | Browser and server results match | 9.7 | 4, 5 | DONE | — | `tests/integration/saved-menus.test.ts`, `tests/integration/packages.test.ts` |
+| PTEST-05 | Original package template unchanged after customising | 9.7 | 4, 5 | DONE | — | `tests/integration/packages.test.ts`, `e2e/prices/prices.spec.ts` |
 | PTEST-06 | Slab boundaries | 9.7 | 4 | DONE | — | `core/pricing/engine.test.ts`, `core/pricing/properties.test.ts`, `core/pricing/rules.test.ts` |
 | PTEST-07 | Empty cells | 9.7 | 4 | DONE | — | `core/pricing/engine.test.ts`, `core/pricing/properties.test.ts`, `core/pricing/rules.test.ts` |
 | PTEST-08 | Negative, zero and very large quantities | 9.7 | 4 | DONE | — | `core/pricing/engine.test.ts`, `core/pricing/properties.test.ts`, `core/pricing/rules.test.ts` |
@@ -324,13 +324,13 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 
 | ID | Feature | § | Phase | Status | Where | Test |
 |---|---|---|---|---|---|---|
-| PKG-01 | Categories Basic/Classic/Premium/Luxury/Custom; six event types; owner adds event types | 10 | 3, 5 | PLANNED | `eventTypes` (seeded in 3), `packages` | `packages.test.ts` |
-| PKG-02 | Catering Base Package seeded unpriced and unpublished; catering only; bookable alone | 10 | 5 | PLANNED | seed, `/build/package/[slug]` | `seed.test.ts`, J-02 |
-| PKG-03 | Unlimited packages with all listed fields | 10 | 5 | PLANNED | `/admin/packages/[id]/builder` | e2e |
-| PKG-04 | Customisation rules: changeable parts, min/max guests, required services | 10 | 5 | PLANNED | `packages.customisation` | unit |
-| PKG-05 | Customer changes: dishes, premium, guests, type, counters, staff, utensils, buffet, decoration theme, other services, special requirements | 10 | 5 | PLANNED | `PackageCustomiser` | e2e |
-| PKG-06 | Customising creates own copy; template unchanged; "This package was updated" keep/refresh | 10 | 5 | PLANNED | `events.package` | `package-immutability.test.ts` |
-| PKG-07 | Owner warning when base price is below internal cost | 10 | 5 | PLANNED | package builder | unit |
+| PKG-01 | Categories Basic/Classic/Premium/Luxury/Custom; six event types; owner adds event types | 10 | 3, 5 | DONE | `eventTypes` (seeded in 3), `packages` | `e2e/flows/owner-packages.spec.ts`, `tests/integration/packages.test.ts` |
+| PKG-02 | Catering Base Package seeded unpriced and unpublished; catering only; bookable alone | 10 | 5 | IN PROGRESS | seed, `/build/package/[slug]` | `tests/integration/packages.test.ts`, `e2e/flows/builder.spec.ts`; sending it comes with Phase 6 |
+| PKG-03 | Unlimited packages with all listed fields | 10 | 5 | DONE | `/admin/packages/[id]/builder` | `e2e/flows/owner-packages.spec.ts`, `tests/integration/packages.test.ts` |
+| PKG-04 | Customisation rules: changeable parts, min/max guests, required services | 10 | 5 | DONE | `packages.customisation` | `tests/integration/packages.test.ts` |
+| PKG-05 | Customer changes: dishes, premium, guests, type, counters, staff, utensils, buffet, decoration theme, other services, special requirements | 10 | 5 | DONE | `PackageCustomiser` | `tests/integration/packages.test.ts`, `e2e/prices/prices.spec.ts` |
+| PKG-06 | Customising creates own copy; template unchanged; "This package was updated" keep/refresh | 10 | 5 | DONE | `events.package` | `tests/integration/packages.test.ts`, `e2e/prices/prices.spec.ts` |
+| PKG-07 | Owner warning when base price is below internal cost | 10 | 5 | DONE | package builder | `tests/integration/packages.test.ts` |
 
 ## §11 Build My Own Event
 
@@ -468,8 +468,8 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 | ADM-NAV-06 | Customers | 15.1 | 2 | DONE | `/admin/customers` | `e2e/flows/owner-people.spec.ts` |
 | ADM-NAV-07 | Services | 15.1 | 3, 4 | DONE | `/admin/services` | `e2e/flows/owner-pricing.spec.ts` |
 | ADM-NAV-08 | Service Categories | 15.1 | 3 | DONE | `/admin/service-categories` | `e2e/flows/owner-pricing.spec.ts` |
-| ADM-NAV-09 | Packages | 15.1 | 5 | PLANNED | `/admin/packages` | e2e |
-| ADM-NAV-10 | Package Builder | 15.1 | 5 | PLANNED | `/admin/packages/[id]/builder` | e2e |
+| ADM-NAV-09 | Packages | 15.1 | 5 | DONE | `/admin/packages` | `e2e/flows/owner-packages.spec.ts`, `tests/integration/packages.test.ts` |
+| ADM-NAV-10 | Package Builder | 15.1 | 5 | DONE | `/admin/packages/[id]/builder` | `e2e/flows/owner-packages.spec.ts`, `tests/integration/packages.test.ts` |
 | ADM-NAV-11 | Menu Builder | 15.1 | 4 | DONE | `/admin/menus` | `e2e/flows/owner-pricing.spec.ts` |
 | ADM-NAV-12 | Pricing Management | 15.1 | 4 | DONE | `/admin/pricing` (D-043) | `e2e/flows/owner-pricing.spec.ts` |
 | ADM-NAV-13 | Catering Management | 15.1 | 4 | DONE | `/admin/catering` | `e2e/flows/owner-pricing.spec.ts` |
@@ -495,7 +495,7 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 | ADM-02.b | Vendors: add, edit, approve, reject | 15.1 | 2 | DONE | `/admin/vendors` | `people-admin.test.ts`, `e2e/flows/owner-people.spec.ts` |
 | ADM-02.c | Services: add, edit, delete (archive), activate | 15.1 | 3, 4 | DONE | `/admin/services` | `e2e/flows/owner-pricing.spec.ts` |
 | ADM-02.d | Categories | 15.1 | 3 | DONE | `/admin/service-categories` | `e2e/flows/owner-pricing.spec.ts` |
-| ADM-02.e | Packages and customisation rules | 15.1 | 5 | PLANNED | `/admin/packages` | e2e |
+| ADM-02.e | Packages and customisation rules | 15.1 | 5 | DONE | `/admin/packages` | `e2e/flows/owner-packages.spec.ts`, `tests/integration/packages.test.ts` |
 | ADM-02.f | Menus | 15.1 | 4 | DONE | `/admin/menus` | `e2e/flows/owner-pricing.spec.ts` |
 | ADM-02.g | Food, catering and guest slab pricing | 15.1 | 4 | DONE | `/admin/catering/*` | `e2e/flows/owner-pricing.spec.ts` |
 | ADM-02.h | Vendor rates | 15.1 | 7 | PLANNED | `/admin/vendors/[id]` rate cards | e2e |
@@ -689,10 +689,10 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 | ENT-02 | Roles fixed in code with permission map | 19.1 | 1, 2 | DONE | `core/permissions.ts` | `permissions.test.ts` |
 | ENT-03 | Service Categories (subcategories via `parentId`), Services | 19.1 | 3 | DONE | DATA-MODEL §4 | `tests/integration/catalog-admin.test.ts`, `tests/integration/catalog-public.test.ts` |
 | ENT-04 | Service Pricing Rules, Vendor Rate Cards, Vendor Availability | 19.1 | 4, 7 | IN PROGRESS | DATA-MODEL §4, §7 | `tests/integration/catalog-public.test.ts`, `core/pricing/rules.test.ts`, `tests/integration/pricing-config.test.ts` |
-| ENT-05 | Packages with services and rules embedded | 19.1 | 5 | PLANNED | DATA-MODEL §4 | model tests |
+| ENT-05 | Packages with services and rules embedded | 19.1 | 5 | DONE | DATA-MODEL §4 | `tests/integration/packages.test.ts` |
 | ENT-06 | Menu Templates, Menu Categories, Menu Items | 19.1 | 4 | DONE | DATA-MODEL §4 | `tests/integration/catalog-admin.test.ts` |
 | ENT-07 | Catering types and slabs as versioned configuration | 19.1 | 4 | DONE | `cateringConfigVersions` | `core/pricing/slabs.test.ts`, `tests/integration/pricing-config.test.ts` |
-| ENT-08 | Menu and event selections embedded in event; copied into enquiry, quotation, booking | 19.1 | 5, 6, 7 | PLANNED | DATA-MODEL §5–6 | unit |
+| ENT-08 | Menu and event selections embedded in event; copied into enquiry, quotation, booking | 19.1 | 5, 6, 7 | IN PROGRESS | DATA-MODEL §5–6 | `tests/integration/packages.test.ts`; enquiry and quotation copies come with Phases 6 and 7 |
 | ENT-09 | Events, Guests, Tasks, Activity Logs, Family Collaborators | 19.1 | 6, 9 | PLANNED | DATA-MODEL §5 | model tests |
 | ENT-10 | Enquiries, Quotations, Quotation Revisions (own documents), Bookings | 19.1 | 3, 6, 7 | PLANNED | DATA-MODEL §6 | model tests |
 | ENT-11 | Booking Services embedded in booking | 19.1 | 6 | PLANNED | `bookings.services` | unit |
@@ -723,12 +723,12 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 | ERR-04 | Negative quantity | 19.4 | 4 | DONE | engine + schema | `core/pricing/engine.test.ts`, `core/pricing/properties.test.ts`, `core/pricing/rules.test.ts` |
 | ERR-05 | Zero quantity | 19.4 | 4 | DONE | engine + schema | `core/pricing/engine.test.ts`, `core/pricing/properties.test.ts`, `core/pricing/rules.test.ts` |
 | ERR-06 | Missing price | 19.4 | 4 | DONE | engine | `core/pricing/engine.test.ts`, `core/pricing/properties.test.ts`, `core/pricing/rules.test.ts` |
-| ERR-07 | Failed save | 19.4 | 5, 6 | PLANNED | builders | e2e |
+| ERR-07 | Failed save | 19.4 | 5, 6 | IN PROGRESS | builders | `src/store/draft-sync.test.tsx`, `e2e/flows/builder.spec.ts`; the event wizard comes with Phase 6 |
 | ERR-08 | Duplicate submit | 19.4 | 6 | PLANNED | idempotency | `idempotency.test.ts` |
 | ERR-09 | Deleted (archived) service | 19.4 | 4, 6 | IN PROGRESS | SRV-07 | `tests/integration/catalog-admin.test.ts`, `tests/integration/catalog-public.test.ts` |
 | ERR-10 | Unavailable vendor | 19.4 | 7 | PLANNED | assignments | unit |
 | ERR-11 | Unauthorised access | 19.4 | 2 | DONE | guards | `access.test.ts`, `e2e/flows/accounts.spec.ts` |
-| ERR-12 | Lost connection | 19.4 | 5, 6 | PLANNED | local drafts | `e2e/builder/offline.spec.ts` |
+| ERR-12 | Lost connection | 19.4 | 5, 6 | IN PROGRESS | local drafts | `src/store/draft-sync.test.tsx`, `e2e/flows/builder.spec.ts`; the event wizard comes with Phase 6 |
 | ERR-13 | Expired session during a long form (back to same step, data intact) | 19.4 | 6 | PLANNED | re-auth dialog | e2e |
 | ERR-14 | Two people editing | 19.4 | 1, 7 | IN PROGRESS | version checks | `concurrency.test.ts` |
 | ERR-15 | Messages friendly, in user's language, say what to do next; keep what the user typed | 19.4 | 1, every | IN PROGRESS | `messages/*/errors.json` | review + e2e |
@@ -741,8 +741,8 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 
 | ID | Feature | § | Phase | Status | Where | Test |
 |---|---|---|---|---|---|---|
-| TP-01 | Catering list (four types; 8/10/14/18 items; add/remove/replace; premium; guest change; counter, staff, utensils; change type; save, reopen, quotation) | 20 | 5, 7 | PLANNED | — | `e2e/lists/catering.spec.ts` |
-| TP-02 | Packages list (Catering Base Package; 10→14 items; new slab; guest change; serving options; add/remove service; save/reopen; template unchanged) | 20 | 5 | PLANNED | — | `e2e/lists/packages.spec.ts` |
+| TP-01 | Catering list (four types; 8/10/14/18 items; add/remove/replace; premium; guest change; counter, staff, utensils; change type; save, reopen, quotation) | 20 | 5, 7 | IN PROGRESS | — | `e2e/prices/prices.spec.ts`; the quotation comes with Phase 7 |
+| TP-02 | Packages list (Catering Base Package; 10→14 items; new slab; guest change; serving options; add/remove service; save/reopen; template unchanged) | 20 | 5 | DONE | — | `e2e/prices/prices.spec.ts` |
 | TP-03 | Build My Own Event list (50/100/300/500/800 guests; multiple services; over budget; alternatives) | 20 | 6 | PLANNED | — | `e2e/lists/bme.spec.ts` |
 | TP-04 | Finance list (advance … profit distribution) | 20 | 8 | PLANNED | — | `tests/integration/finance-list.test.ts` |
 | TP-05 | Roles list (no internal cost for customer; vendor isolation; owner-only admin; pending/suspended vendors no access) | 20 | 2, 7 | IN PROGRESS | guards; vendor assignments in Phase 7 | `access.test.ts`, `forbidden-fields.test.ts` |

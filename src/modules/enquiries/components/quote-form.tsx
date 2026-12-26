@@ -5,7 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import * as React from "react";
 import { Controller, type UseFormReturn, useWatch } from "react-hook-form";
 import { FormMessage } from "@/components/forms/form-message";
-import { useActionForm } from "@/components/forms/use-action-form";
+import { useLateActionForm } from "@/components/forms/use-late-action-form";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { DatePicker } from "@/components/ui/date-picker";
@@ -16,7 +16,7 @@ import { toLocalDate } from "@/core/dates";
 import type { Locale } from "@/lib/i18n/routing";
 import { submitQuickQuoteAction } from "../actions";
 import type { PlateDish } from "../plate";
-import { quickQuoteForm, type QuickQuoteValues } from "../schema";
+import type { QuickQuoteValues } from "../schema";
 import { HiddenField, NO_CHECKS, useBotChecks } from "./bot-checks";
 import { DonePanel } from "./done-panel";
 import { PrivacyLine } from "./privacy-line";
@@ -42,8 +42,8 @@ export function QuoteForm({ choices, whatsapp }: { choices: QuoteChoices; whatsa
   const t = useTranslations("enquiry.quote");
   const locale = useLocale() as Locale;
   const [done, setDone] = React.useState<{ number: string; phone: string } | null>(null);
-  const { form, submit, formError, errorFor, busy } = useActionForm({
-    schema: quickQuoteForm,
+  const { form, submit, formError, errorFor, busy } = useLateActionForm({
+    loadSchema: () => import("../schema").then((m) => m.quickQuoteForm),
     defaultValues: {
       eventType: "",
       date: "",

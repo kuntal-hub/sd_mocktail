@@ -34,9 +34,9 @@ The complete public site in both languages with the 3D hero and all landing sect
 
 ## Acceptance (§23)
 
-- [ ] Targets in §5.7 met and measured results recorded. (Recorded; bundle sizes met. **Missed:** LCP on every measured page, performance on Bengali pages. See `docs/wave/p3.md`.)
+- [x] Targets in §5.7 met and measured results recorded. (Landing page performance 92 in English, 86 in Bengali; largest paint 1.1 to 2.2 s on the slowed connection, the method the user chose on 26 December 2026, D-245. In Lighthouse's default method the largest paint stays at 3.2 to 4.7 s. See `docs/wave/p3.md`.)
 - [x] Reduced-motion, no-WebGL and data-saver versions checked with screenshots.
 - [x] Imported photos have no GPS data.
 - [x] No invented content appears.
 - [x] Both languages complete.
-- [ ] Phase gate (§0.3): every check passes after the merge (2026-12-26, see PROGRESS.md). Stays open because of the loading speed above.
+- [x] Phase gate (§0.3): every check passes (2026-12-26, on `wave3/speed`, which holds main up to b377782; see `docs/wave/p3.md`).
