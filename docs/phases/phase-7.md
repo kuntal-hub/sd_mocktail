@@ -35,4 +35,4 @@ The full booking state machine, quotations with revisions and printing, snapshot
 - [x] Changing rates does not alter an accepted quotation.
 - [x] Vendor responses pass the forbidden-field test.
 - [x] Bengali quotation prints correctly.
-- [ ] Phase gate (§0.3).
+- [x] Phase gate (§0.3), on the branch; numbers in docs/wave/p9.md. The coordinator repeats it after the merge.

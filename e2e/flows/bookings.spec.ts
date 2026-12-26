@@ -35,6 +35,8 @@ async function decide(page: Page, name: string, words?: string, answer = name) {
   await box.getByRole("button", { name: answer, exact: true }).click();
   await expect(box).toHaveCount(0);
 }
+/** Another spec of a full run leaves an offer behind that applies by itself; the totals here are without it. */
+const noOffer = (page: Page) => page.getByLabel("Leave out the automatic offer").check();
 async function person(browser: Browser): Promise<Page> {
   const page = await (await browser.newContext()).newPage();
   await ownAddress(page);
@@ -118,6 +120,7 @@ test("from a request to the day of the event", async ({ page, appLocale, browser
   await owner.goto(caseUrl);
   await button(owner, "Prepare a quotation").click();
   await expect(owner).toHaveURL(/\/admin\/quotations\/[0-9a-f]{24}$/);
+  await noOffer(owner);
   await button(owner, "Add a line").click();
   await owner.getByLabel("Name in English").first().fill("Flower decoration of stage and gate");
   await owner.getByLabel("Name in Bengali").first().fill("মঞ্চ ও গেটের ফুলের সজ্জা");
@@ -247,6 +250,7 @@ test("the printed quotation and its private link", async ({ page, appLocale, bro
 
   await button(page, "Prepare a quotation").click();
   await expect(page).toHaveURL(/\/admin\/quotations\/[0-9a-f]{24}$/);
+  await noOffer(page);
   await button(page, "Add a line").click();
   await page.getByLabel("Name in English").first().fill("Reception stage with welcome drinks");
   await page.getByLabel("Name in Bengali").first().fill("সংবর্ধনা মঞ্চ, শ্রেষ্ঠ মিষ্টান্ন ও স্বাগত পানীয়");
@@ -306,6 +310,7 @@ test("a change after the price is agreed, and a cancellation with a charge", asy
     await button(owner, start).first().click();
     await expect(owner).toHaveURL(/\/admin\/quotations\/[0-9a-f]{24}$/);
     if (start === "Prepare a quotation") {
+      await noOffer(owner);
       await button(owner, "Add a line").click();
       await owner.getByLabel("Name in English").first().fill("Entrance gate with lights");
       await owner.getByLabel("Name in Bengali").first().fill("আলোকসজ্জিত প্রবেশদ্বার");
