@@ -1,6 +1,5 @@
 import { connection } from "next/server";
 import { toLocalDate } from "@/core/dates";
-import { CATERING_TYPES, type PricingConfig } from "@/core/pricing";
 import type { BusinessContext } from "@/lib/db/scoped";
 import { listEventTypes, listPublicServices, listServiceReplacements } from "@/modules/catalog/queries";
 import type { Text2 } from "@/modules/catalog/dto";
@@ -8,10 +7,7 @@ import { listGoneDishes, listPublicDishes } from "@/modules/food/queries";
 import { getPublicPricingConfig, listPublicZones } from "@/modules/pricing/queries";
 import { type DraftRecord, emptyDraft } from "./draft";
 import { menuDishIds } from "./edit";
-
-/** Complete catering if it is offered, else the first type that is. Always shown and easy to change. */
-const usualType = (config: PricingConfig) =>
-  config.catering.types.COMPLETE.enabled ? "COMPLETE" : (CATERING_TYPES.find((type) => config.catering.types[type].enabled) ?? "COMPLETE");
+import { usualType } from "./plate-price";
 
 interface Named {
   id: string;

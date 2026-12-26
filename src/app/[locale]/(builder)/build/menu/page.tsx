@@ -15,7 +15,8 @@ export async function generateMetadata(): Promise<Metadata> {
 
 /**
  * A new menu (MB-04). `?template=<slug>` starts from one of the owner's menus, `?dishes=<slug,slug>`
- * with dishes chosen elsewhere on the website (LP-04). Nothing else is read from the address.
+ * with dishes chosen elsewhere on the website (LP-04), and `&guests=<number>` with them. Nothing else is
+ * read from the address.
  */
 export default async function NewMenuPage({ params, searchParams }: PageProps<"/[locale]/build/menu">) {
   const { ctx, viewer, customer } = await getViewer();

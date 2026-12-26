@@ -7,6 +7,8 @@ import packages_bn from "../../messages/bn/packages.json";
 import packages_en from "../../messages/en/packages.json";
 import pricing_bn from "../../messages/bn/pricing.json";
 import pricing_en from "../../messages/en/pricing.json";
+import site_bn from "../../messages/bn/site.json";
+import site_en from "../../messages/en/site.json";
 
 /**
  * TP-01 and TP-02 (§20) with amounts, and cases 12 and 13 (§9.7), all through the screens. The rates are
@@ -125,6 +127,7 @@ test("the owner makes the package of case 12 from the Catering Base Package", as
   }
   await expect(page.getByText("10 places on the menu, 10 items", { exact: false })).toBeVisible();
   await page.getByRole("textbox", { name: /^Base price/ }).fill("135000");
+  await page.getByRole("checkbox", { name: "Featured" }).check();
   await page.getByRole("button", { name: "Save changes" }).click();
   await saved(page);
   await expect(page.getByText("₹1,35,000").first()).toBeVisible();
@@ -215,6 +218,55 @@ for (const [appLocale, viewport] of [["en", { width: 1440, height: 900 }], ["bn"
       await total(page, "₹1,25,000");
       await page.goto(`/${appLocale}/account/menus`);
       await expect(page.getByText("₹1,25,000").first()).toBeVisible();
+    });
+
+    test("the package on the website: home, list, filters and its own page (PUB-06, LP-05)", async ({ page }) => {
+      test.setTimeout(120_000);
+      const site = appLocale === "bn" ? site_bn : site_en;
+      const t = site.packages;
+      const link = page.locator("main").getByRole("link", { name: PACKAGE });
+      await page.goto(`/${appLocale}`);
+      await expect(link).toBeVisible();
+      await page.goto(`/${appLocale}/catering`);
+      await expect(link).toBeVisible();
+      await page.locator("footer").getByRole("link", { name: site.nav.packages }).click();
+      await expect(page.getByRole("heading", { level: 1, name: t.title })).toBeVisible();
+      await expect(link).toBeVisible();
+      await expect(page.getByText("₹1,35,000").first()).toBeVisible();
+      await shot(page, test.info(), "site-packages-list");
+      await page.goto(`/${appLocale}/packages?guests=300&budget=1-3l&event=wedding`);
+      await expect(link).toBeVisible();
+      await page.goto(`/${appLocale}/packages?budget=over-10l`);
+      await expect(page.getByText(t.none)).toBeVisible();
+      await page.getByRole("link", { name: t.clear }).click();
+      await link.click();
+      await expect(page).toHaveURL(new RegExp(`/${appLocale}/packages/case-12-package$`));
+      await expect(page.getByRole("heading", { level: 1, name: PACKAGE })).toBeVisible();
+      await expect(page.getByText("₹1,35,000").first()).toBeVisible();
+      await expect(page.getByText(dishName("doi-katla", appLocale)).first()).toBeVisible();
+      await shot(page, test.info(), "site-package");
+      await page.getByRole("link", { name: t.customise }).click();
+      await expect(page).toHaveURL(/\/build\/package\/case-12-package$/);
+      await total(page, "₹1,35,000");
+    });
+
+    test("the thali on the landing page asks the engine (LP-04)", async ({ page }) => {
+      const t = (appLocale === "bn" ? site_bn : site_en).home.plate;
+      await page.goto(`/${appLocale}`);
+      const price = page.getByTestId("plate-price");
+      const amount = (text: string) => expect(price.locator('[data-slot="price"]')).toHaveText(new RegExp(`^(${text}){1,2}$`));
+      const dish = (slug: string) => page.getByRole("button", { name: dishName(slug, appLocale), exact: true });
+      await dish("doi-katla").click(); // the fifth dish
+      await amount("₹45,000"); // complete, 100 guests, 1–6 dishes: 450
+      await dish("papad").click();
+      await dish("paneer").click();
+      await amount("₹55,000"); // seven dishes: the next size
+      await dish("fuchka").click();
+      await amount("₹60,000"); // the counter costs ₹5,000 and is no menu item
+      await page.getByLabel(t.guests, { exact: true }).selectOption("200");
+      await amount("₹1,11,000"); // 530 × 200 + 5,000
+      await page.getByRole("heading", { name: t.title }).scrollIntoViewIfNeeded();
+      await shot(page, test.info(), "site-plate-priced");
     });
 
     test("a package made one's own: cases 12 and 13, services, save and reopen (TP-02)", async ({ page }) => {

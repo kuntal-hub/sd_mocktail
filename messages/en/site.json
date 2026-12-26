@@ -79,10 +79,14 @@
     },
     "plate": {
       "title": "Build your plate",
-      "lead": "Tap the dishes you would like to serve. They land on the thali, and you can send the list with your request.",
+      "lead": "Tap the dishes you would like to serve. They land on the thali, and you see how the menu adds up.",
       "empty": "Your plate is empty. Tap a dish to begin.",
       "count": "{count, plural, one {# dish} other {# dishes}} on your plate",
       "clear": "Start again",
+      "guests": "Guests",
+      "size": "Menu of {range} dishes",
+      "perPlate": "{amount} per plate",
+      "builder": "Continue in Menu Builder",
       "quote": "Ask for a quote with this plate",
       "groups": {
         "start": "To begin",
@@ -105,6 +109,10 @@
         "rosogolla": "Nolen gurer rosogolla",
         "doi": "Mishti doi"
       }
+    },
+    "packages": {
+      "title": "Packages to start from",
+      "lead": "The menu and services are already chosen. You can change them."
     },
     "celebrations": {
       "title": "The days we help with",
@@ -216,7 +224,17 @@
       }
     },
     "note": "The final list of what is included is written in your quotation.",
-    "pictures": "From the kitchen and the counter"
+    "pictures": "From the kitchen and the counter",
+    "plan": "Plan your catering",
+    "menus": {
+      "title": "A menu to start from",
+      "lead": "Take it as it is, or change every dish.",
+      "sample": "Sample menu",
+      "use": "Start with this menu",
+      "own": "Begin with an empty menu"
+    },
+    "packages": "Catering packages",
+    "packagesLead": "Food and serving at one price, without any other service."
   },
   "packages": {
     "title": "Packages",

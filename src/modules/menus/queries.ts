@@ -1,6 +1,7 @@
 import { Types } from "mongoose";
 import type { MenuForCard } from "@/core/designs";
-import type { CateringType } from "@/core/pricing";
+import { typedNumber } from "@/core/digits";
+import { type CateringType, MAX_COUNT } from "@/core/pricing";
 import { connectDb } from "@/lib/db/mongoose";
 import { publicCache } from "@/lib/db/public-cache";
 import { type BusinessContext, scoped } from "@/lib/db/scoped";
@@ -80,7 +81,8 @@ export function startingDraft(
     .slice(0, 60)
     .flatMap((slug) => dishes.dishes.find((d) => d.slug === slug)?.id ?? []);
   if (picked.length === 0) return null;
-  return { ...fallback, sections: picked.reduce<DraftSection[]>((menu, id) => addDish(menu, id, places), []) };
+  const guests = typeof query.guests === "string" ? Math.min(Number(typedNumber(query.guests)), MAX_COUNT) : 0;
+  return { ...fallback, guests, sections: picked.reduce<DraftSection[]>((menu, id) => addDish(menu, id, places), []) };
 }
 
 // --- A customer's own menus (MB-06). Every read names the customer (SEC-02). ---

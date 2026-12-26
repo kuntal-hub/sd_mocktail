@@ -3,7 +3,6 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import type * as React from "react";
-import { packagePrice } from "@/components/site/package-row";
 import { PageTop, Section } from "@/components/site/section";
 import { pageMetadata } from "@/components/site/seo";
 import { SitePicture } from "@/components/site/site-picture";
@@ -15,6 +14,7 @@ import type { Locale } from "@/lib/i18n/routing";
 import { siteContext } from "@/modules/business/site";
 import { MenuText } from "@/modules/menus/components/menu-text";
 import { getPublicPackage } from "@/modules/packages/queries";
+import { totalView } from "@/modules/pricing/view";
 
 export const instant = false;
 
@@ -65,7 +65,7 @@ export default async function PackagePage({ params }: PageProps<"/[locale]/packa
         {/* On a phone the price comes first: it is what people look for. */}
         <aside className="h-fit rounded-panel border border-line bg-white p-6 lg:sticky lg:top-24 lg:order-2 lg:p-8">
           <h2 className="sr-only">{t("price")}</h2>
-          <PriceDisplay price={packagePrice(pkg.price)} size="xl" />
+          <PriceDisplay price={totalView(pkg.price)} size="xl" />
           <p className="mt-1 text-charcoal-muted">{pkg.price.status === "ON_REQUEST" ? t("askPrice") : t("priceFor", { count: pkg.guests })}</p>
           <dl className="mt-6 flex flex-col gap-3 border-t border-line pt-5">
             <Fact label={t("guests")}>{range ? `${pkg.guests} (${range})` : pkg.guests}</Fact>

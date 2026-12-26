@@ -1,6 +1,7 @@
 import type { Page } from "@playwright/test";
 import site_bn from "../../messages/bn/site.json";
 import site_en from "../../messages/en/site.json";
+import { builderPage, dishName } from "../helpers/builder";
 import { expect, expectNoHorizontalScroll, test } from "../helpers/fixtures";
 import { shot } from "../helpers/screens";
 
@@ -84,18 +85,44 @@ test("menus open, close and lead on", async ({ page, gotoLocale, appLocale }, in
   await expect(page.locator("#site-menu")).toBeHidden();
 });
 
-test("the plate counts dishes and carries them to the quote form", async ({ page, gotoLocale, appLocale }) => {
+/** No rate is set here, so the engine answers "Price on Request"; prices.spec.ts sees it calculate. */
+test("the plate counts dishes and carries them to the menu builder and the quote form (LP-04)", async ({ page, gotoLocale, appLocale }) => {
   const t = (appLocale === "bn" ? site_bn : site_en).home.plate;
   await gotoLocale("/");
-  const dish = (name: string) => page.getByRole("button", { name, exact: true });
-  await expect(dish(t.dishes.kosha)).toHaveAttribute("aria-pressed", "true"); // a small meal is on it already
+  const dish = (slug: string) => page.getByRole("button", { name: dishName(slug, appLocale), exact: true });
+  await expect(dish("mutton-kosha")).toHaveAttribute("aria-pressed", "true"); // a small meal is on it already
   await page.getByRole("button", { name: t.clear }).click();
   await expect(page.getByText(t.empty)).toBeVisible();
-  await dish(t.dishes.kosha).click();
-  await dish(t.dishes.pulao).click();
+  await dish("mutton-kosha").click();
+  await dish("basanti-pulao").click();
+  await expect(page.getByTestId("plate-price").locator('[data-status="ON_REQUEST"]')).toBeVisible();
+  await page.getByLabel(t.guests, { exact: true }).selectOption("200");
+  await page.getByRole("link", { name: t.builder }).click();
+  await expect(page).toHaveURL(/\/build\/menu\?dishes=mutton-kosha(%2C|,)basanti-pulao&guests=200/);
+  const b = builderPage(page, appLocale);
+  await expect(b.guests).toHaveValue("200");
+  await b.show("plan");
+  await expect(b.rows).toHaveCount(2);
+
+  await gotoLocale("/");
+  await page.getByRole("button", { name: t.clear }).click();
+  await dish("mutton-kosha").click();
+  await dish("basanti-pulao").click();
   await page.getByRole("link", { name: t.quote }).click();
   await expect(page).toHaveURL(/\/quote\?dishes=kosha(%2C|,)pulao/);
   await expect(page.locator("main section li").getByText(t.dishes.kosha)).toBeVisible();
+});
+
+test("a menu on the catering page opens in the menu builder (PUB-05)", async ({ page, gotoLocale, appLocale }) => {
+  const t = (appLocale === "bn" ? site_bn : site_en).catering;
+  await gotoLocale("/catering");
+  await expect(page.getByRole("link", { name: t.plan })).toHaveAttribute("href", `/${appLocale}/build/catering`);
+  await page.getByRole("link", { name: t.menus.use }).click();
+  await expect(page).toHaveURL(/\/build\/menu\?template=/);
+  const b = builderPage(page, appLocale);
+  await b.show("plan");
+  await expect(b.rows.first()).toBeVisible();
+  expect(await b.rows.count()).toBeGreaterThan(10);
 });
 
 test("the gallery filters and opens pictures", async ({ page, gotoLocale, appLocale }) => {

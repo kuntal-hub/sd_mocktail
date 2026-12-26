@@ -9,6 +9,14 @@ export function toPriceView(result: Pick<PriceResult, "status" | "totalPaise" | 
   return { status: "PARTIAL", total: result.totalPaise, onRequest: [...new Set(missing)] };
 }
 
+/** A total without the names of what is on request, for lists and short summaries. */
+export const totalView = ({ status, totalPaise }: Pick<PriceResult, "status" | "totalPaise">): PriceView =>
+  status === "ON_REQUEST" || totalPaise === null
+    ? { status: "ON_REQUEST" }
+    : status === "PRICED"
+      ? { status, total: totalPaise }
+      : { status, total: totalPaise, onRequest: [] };
+
 /** A "From" price for lists and pages; no price is always "Price on Request". */
 export const fromPriceView = (from: FromPrice | null): PriceView =>
   from ? { status: "PRICED", total: from.paise } : { status: "ON_REQUEST" };

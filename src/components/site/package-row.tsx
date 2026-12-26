@@ -1,14 +1,12 @@
 import { getTranslations } from "next-intl/server";
-import { PriceDisplay, type PriceView } from "@/components/ui/price/price-display";
+import { PriceDisplay } from "@/components/ui/price/price-display";
 import { Link } from "@/lib/i18n/navigation";
 import type { Locale } from "@/lib/i18n/routing";
 import { cn } from "@/lib/utils";
 import type { PublicPackage } from "@/modules/packages/queries";
+import { totalView } from "@/modules/pricing/view";
 import { SitePicture } from "./site-picture";
 
-/** Without the names of what is on request: the page of the package says more. */
-export const packagePrice = ({ status, totalPaise }: PublicPackage["price"]): PriceView =>
-  status === "ON_REQUEST" || totalPaise === null ? { status: "ON_REQUEST" } : status === "PRICED" ? { status, total: totalPaise } : { status, total: totalPaise, onRequest: [] };
 
 /** Dishes named in a list before "and 9 more". */
 const NAMED = 6;
@@ -41,7 +39,7 @@ export async function PackageRow({ pkg, locale, level = 2 }: { pkg: PublicPackag
             </Link>
           </Heading>
           <span className="hidden min-w-8 flex-1 border-b-2 border-dotted border-gold sm:block" aria-hidden="true" />
-          <PriceDisplay price={packagePrice(pkg.price)} className="shrink-0" />
+          <PriceDisplay price={totalView(pkg.price)} className="shrink-0" />
         </div>
         {pkg.description[locale] ? <p className="mt-2 line-clamp-3 max-w-measure">{pkg.description[locale]}</p> : null}
         {served.length > 0 ? (
