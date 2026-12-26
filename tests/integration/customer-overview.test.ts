@@ -92,6 +92,7 @@ describe("plans and requests", () => {
     const { bookingId } = await sendPlan(me, { id: saved.id, version: saved.version, shown: null, locale: "en" });
     const request = (await getMyRequest(me, bookingId))!;
     expect(request.catering!.menu.flatMap((s) => s.places)).toHaveLength(dishes.length);
+    expect(request.number).toMatch(/^SD-ENQ-/);
     expect(request.services).toHaveLength(1);
     expect(JSON.stringify(request)).not.toMatch(/paise|budget|Id"/i);
     expect(await getMyRequest(await newCustomer(owner), bookingId)).toBeNull();

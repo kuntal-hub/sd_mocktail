@@ -127,6 +127,8 @@ test("the owner makes the package of case 12 from the Catering Base Package", as
   for (const [i, slug] of TEN.entries()) {
     if (i > 0) await page.getByRole("button", { name: "Add a place" }).click();
     await page.getByRole("combobox", { name: `Dish for place ${i + 1}`, exact: true }).click();
+    // The list of the place before may still be closing.
+    await expect(page.getByPlaceholder("Search in English or Bengali")).toHaveCount(1);
     await page.getByPlaceholder("Search in English or Bengali").fill(dishName(slug, "en"));
     await page.getByRole("option", { name: new RegExp(`^${dishName(slug, "en")}`) }).first().click();
   }
@@ -464,6 +466,7 @@ for (const appLocale of ["en", "bn"] as const) {
     await part.getByRole("combobox", { name: "For which booking" }).click();
     await page.getByPlaceholder("Search by name or number").fill(name);
     await page.getByRole("option", { name }).click();
+    await expect(page.getByPlaceholder("Search by name or number")).toHaveCount(0); // the list has closed
     await shot(page, info, `admin-quotation-new-package-${appLocale}`);
     await press("Start from this package").click();
     await expect(page).toHaveURL(/\/admin\/quotations\/[0-9a-f]{24}$/);

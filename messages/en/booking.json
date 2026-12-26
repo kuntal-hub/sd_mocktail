@@ -18,7 +18,7 @@
   "sent": "Asked on",
   "request": {
     "title": "What you asked for",
-    "lead": "As you sent it. What we agree on is in the quotation.",
+    "lead": "Your request {number}, as you sent it. What we agree on is in the quotation.",
     "menu": "{count, plural, one {The menu, one dish} other {The menu, # dishes}}",
     "or": "or",
     "contact": "Questions about this booking?",

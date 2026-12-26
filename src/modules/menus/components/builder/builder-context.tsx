@@ -154,7 +154,11 @@ export function BuilderProvider({
       onSaved: ({ id, priceChanged }, first) => {
         if (!priceChanged) setPriceUpdated(false);
         // The address now names the record, so reloading or sharing the tab opens it again.
-        if (first) window.history.replaceState(null, "", `/${locale}${recordPath}/${id}${window.location.search}`);
+        // Of the old address only the step of the event builder still means something.
+        if (first) {
+          const step = new URLSearchParams(window.location.search).get("step");
+          window.history.replaceState(null, "", `/${locale}${recordPath}/${id}${step ? `?step=${encodeURIComponent(step)}` : ""}`);
+        }
       },
       onPriceChanged: (next) => {
         setConfig(next);

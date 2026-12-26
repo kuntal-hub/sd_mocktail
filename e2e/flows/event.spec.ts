@@ -97,7 +97,7 @@ test("a guest plans an event, creates an account and sends it", async ({ page, g
   await expect(page).toHaveURL(/\/build\/event\/[a-f0-9]{24}/, SLOW_ON_PURPOSE);
   await expect(b.status).toHaveText(b.t.save.saved);
   await w.at("send"); // the step where it was left
-  await expect(page.getByText("Ananya Test")).toBeVisible();
+  await expect(page.getByRole("paragraph").filter({ hasText: "Ananya Test" })).toBeVisible();
   await shot(page, info, "event-10-send");
   const draft = page.url();
 

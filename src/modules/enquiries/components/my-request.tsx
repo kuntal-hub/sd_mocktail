@@ -20,7 +20,7 @@ export async function MyRequestParts({ customer, bookingId, number, locale }: { 
   return (
     <>
       {request && (catering || request.services.length > 0) ? (
-        <PanelSection title={t("title")} description={t("lead")}>
+        <PanelSection title={t("title")} description={t("lead", { number: request.number })}>
           <div className="flex flex-col gap-6">
             {request.services.length > 0 ? (
               <ul className="list-disc pl-5">

@@ -5,10 +5,13 @@ import { connectDb } from "@/lib/db/mongoose";
 import { type BusinessContext, scoped } from "@/lib/db/scoped";
 import { Booking } from "@/modules/bookings/model";
 import type { Text2 } from "@/modules/catalog/dto";
+import { Enquiry } from "./model";
 import { getRequestedPlan } from "./queries";
 
 /** What the customer asked for, as they sent it (CUS-06). Fields by hand: no ids, no prices, no budget. */
 export interface MyRequest {
+  /** the number they were given when they sent it */
+  number: string;
   catering: { type: CateringType; menu: { title: Text2; places: Text2[][] }[]; components: ComponentKey[] } | null;
   services: { name: Text2; variant: Text2 | null; qty: number | null }[];
 }
@@ -19,9 +22,11 @@ export async function getMyRequest(customer: BusinessContext & { customerId: Typ
   await connectDb();
   const booking = await scoped(Booking, customer).findOne({ _id: new Types.ObjectId(bookingId), customerId: customer.customerId });
   const plan = booking && (await getRequestedPlan(customer, booking.enquiryId));
-  if (!plan) return null;
+  const enquiry = plan && (await scoped(Enquiry, customer).findById(booking.enquiryId));
+  if (!plan || !enquiry) return null;
   const { catering, services } = plan;
   return {
+    number: enquiry.enquiryNumber,
     catering: catering && {
       type: catering.type,
       menu: catering.menu.map((s) => ({ title: s.title, places: s.places })),

@@ -73,7 +73,7 @@ function Estimate() {
   return (
     <PlanCard id="estimate" title={t("estimate")}>
       <p className="font-display text-h2 text-forest tabular-nums">
-        {totalPaise === null || status === "ON_REQUEST" ? price("lineOnRequest") : formatINR(totalPaise)}
+        {totalPaise === null || status === "ON_REQUEST" ? price("onRequest") : formatINR(totalPaise)}
       </p>
       {status === "PARTIAL" ? <p className="text-small text-charcoal-muted">{t("partial")}</p> : null}
       <BudgetMeter className="mt-4" />
