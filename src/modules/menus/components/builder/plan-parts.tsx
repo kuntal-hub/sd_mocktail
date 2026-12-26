@@ -36,7 +36,7 @@ export function PlanCard({ id, title, help, children }: { id: string; title: str
 }
 
 /** Occasion, day and place. All may stay open; they only make the price more exact. */
-export function EventFields() {
+export function EventFields({ error }: { error?: string }) {
   const t = useTranslations("builder.basics");
   const locale = useLocale() as "en" | "bn";
   const { draft, edit, setup } = useBuilder();
@@ -44,13 +44,13 @@ export function EventFields() {
   const options = (list: typeof zones) => [{ value: "", label: t("notChosen") }, ...list.map((x) => ({ value: x.id, label: x.name[locale] }))];
   return (
     <>
-      <Field label={t("eventType")}>
+      <Field label={t("eventType")} error={error}>
         <ChoiceSelect value={draft.eventTypeId} onValueChange={(eventTypeId) => edit(() => ({ eventTypeId }))} options={options(eventTypes)} />
       </Field>
       <Field label={t("eventDate")}>
         <DatePicker
           value={(draft.eventDate || null) as LocalDate | null}
-          min={setup.today}
+          min={setup.choices!.firstDay}
           placeholder={t("notChosen")}
           onValueChange={(day) => edit(() => ({ eventDate: day ?? "" }))}
         />
@@ -102,10 +102,10 @@ export function ThemePicker() {
   );
 }
 
-const needsQuantity = (rule: PriceRule | undefined) => rule !== undefined && QUANTITY_RULE_TYPES.includes(rule.type);
-const firstQuantity = (rule: PriceRule | undefined) => (needsQuantity(rule) ? (rule!.minQty ?? 1) : null);
+export const needsQuantity = (rule: PriceRule | undefined) => rule !== undefined && QUANTITY_RULE_TYPES.includes(rule.type);
+export const firstQuantity = (rule: PriceRule | undefined) => (needsQuantity(rule) ? (rule!.minQty ?? 1) : null);
 
-function RulePrice({ rule }: { rule: PriceRule | undefined }) {
+export function RulePrice({ rule }: { rule: PriceRule | undefined }) {
   const from = rule ? ruleFromPrice(rule) : null;
   return <FromPrice service={{ fromPrice: fromPriceView(from), fromPriceUnit: from?.unit ?? "FIXED" }} />;
 }
@@ -158,7 +158,7 @@ export function ExtrasEditor() {
   );
 }
 
-function Quantity({ name, value, disabled, onValueChange }: { name: string; value: number | null; disabled?: boolean; onValueChange: (qty: number | null) => void }) {
+export function Quantity({ name, value, disabled, onValueChange }: { name: string; value: number | null; disabled?: boolean; onValueChange: (qty: number | null) => void }) {
   const t = useTranslations("builder.services");
   return (
     <div className="w-24">
@@ -236,7 +236,7 @@ export function useServiceName(): (id: string) => string {
   return (id) => (config.services[id]?.name ?? setup.choices?.goneServices.find((s) => s.id === id)?.name)?.[locale] ?? t("something");
 }
 
-function VariantSelect({
+export function VariantSelect({
   name,
   rules,
   value,

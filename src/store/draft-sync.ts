@@ -5,13 +5,15 @@ import { type DraftState, hasUnsaved } from "./draft-slice";
 import { draftOf, draftSlices, type AppStore } from "./index";
 import { dropMirror, writeMirror } from "./mirror";
 
-/** Quiet time after a change before a draft that has a record is saved by itself. */
+/** Quiet time after a change before a draft is saved by itself. */
 export const AUTOSAVE_MS = 1200;
 
 export interface DraftSyncOptions {
   store: AppStore;
   kind: DraftKind;
   save: (input: DraftSaveInput) => Promise<Result<DraftSaved>>;
+  /** Saves by itself from the first change on. Without it the person asks for the first save. */
+  auto?: boolean;
   /** The price on the screen, sent along so the server can say when it is another one (PRC-02). */
   shown: () => Pick<PriceResult, "status" | "totalPaise"> | null;
   onSaved: (saved: DraftSaved, first: boolean) => void;
@@ -20,23 +22,24 @@ export interface DraftSyncOptions {
 
 /**
  * Keeps a builder's draft safe: every unsaved change is in the browser's storage, the first save is
- * asked for by the person, later changes follow by themselves, one request at a time. Nothing is ever
+ * asked for by the person (or not, with `auto`), later changes follow by themselves, one request at a time. Nothing is ever
  * called saved before the server has confirmed that very change.
  */
-export function createDraftSync({ store, kind, save, shown, onSaved, onPriceChanged }: DraftSyncOptions) {
+export function createDraftSync({ store, kind, save, auto = false, shown, onSaved, onPriceChanged }: DraftSyncOptions) {
   const { actions } = draftSlices[kind];
   const current = (): DraftState => draftOf(kind)(store.getState());
   let timer: ReturnType<typeof setTimeout> | undefined;
-  let busy = false;
+  let running: Promise<void> | null = null;
   let again = false;
 
-  async function saveNow(): Promise<void> {
+  function saveNow(): Promise<void> {
     clearTimeout(timer);
-    if (busy) {
-      again = true;
-      return;
-    }
-    busy = true;
+    if (running) again = true;
+    else running = saveOnce();
+    return running;
+  }
+
+  async function saveOnce(): Promise<void> {
     store.dispatch(actions.saving());
     const before = current();
     const scope = before.scope!;
@@ -54,7 +57,7 @@ export function createDraftSync({ store, kind, save, shown, onSaved, onPriceChan
     } catch {
       // No answer: the draft stays in the browser and the person can go on.
     }
-    busy = false;
+    running = null;
     if (current().draftKey !== before.draftKey || current().scope !== scope) return; // another draft was opened meanwhile
     if (!result) {
       store.dispatch(actions.notSaved({ status: navigator.onLine ? "failed" : "offline", problem: { messageKey: "errors.offline" } }));
@@ -77,6 +80,18 @@ export function createDraftSync({ store, kind, save, shown, onSaved, onPriceChan
     }
   }
 
+  /** Saves until nothing is left, for sending exactly what is on the screen. Null when that did not work. */
+  async function flush(): Promise<{ id: string; version: number } | null> {
+    for (let tries = 0; tries < 5; tries++) {
+      while (running) await running;
+      const { recordId, version, status } = current();
+      if (recordId && !hasUnsaved(current())) return { id: recordId, version };
+      if (tries > 0 && status !== "idle") return null;
+      await saveNow();
+    }
+    return null;
+  }
+
   function schedule(): void {
     clearTimeout(timer);
     timer = setTimeout(() => void saveNow(), AUTOSAVE_MS);
@@ -97,16 +112,17 @@ export function createDraftSync({ store, kind, save, shown, onSaved, onPriceChan
     seen = state.rev;
     keepCopy();
     const waits = state.status === "signedOut" || state.status === "conflict" || state.status === "gone";
-    if (state.recordId && hasUnsaved(state) && !waits) schedule();
+    if ((state.recordId || auto) && hasUnsaved(state) && !waits) schedule();
   });
   const retry = () => {
     const { recordId, status } = current();
-    if (recordId && hasUnsaved(current()) && (status === "offline" || status === "failed")) void saveNow();
+    if ((recordId || auto) && hasUnsaved(current()) && (status === "offline" || status === "failed")) void saveNow();
   };
   window.addEventListener("online", retry);
 
   return {
     saveNow,
+    flush,
     /** A guest goes to sign in: the draft is saved by itself when they come back (D-049). */
     keepForSignIn(): boolean {
       const state = current();

@@ -57,7 +57,8 @@
     "illustration": "Illustration",
     "drawings": "The drawings are illustrations, not photographs of our work.",
     "inspiration": "Inspiration",
-    "all": "All"
+    "all": "All",
+    "planEvent": "Plan your event"
   },
   "home": {
     "title": "Mocktails, catering and events",
@@ -165,6 +166,7 @@
     }
   },
   "services": {
+    "plan": "Plan this service",
     "title": "Services",
     "description": "Catering, decoration, lighting, photography, makeup, mocktails, sound, tents, flowers, staff and transport for your event.",
     "lead": "Choose what you need. Each service can be booked alone or with others.",
@@ -358,6 +360,7 @@
     "services": "Services that suit it",
     "pictures": "Pictures in this theme",
     "others": "Other themes",
+    "use": "Use this theme",
     "quote": "Ask for a quote in this theme"
   },
   "about": {

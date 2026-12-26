@@ -200,6 +200,9 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
             ))}
           </ol>
         </div>
+        <Button asChild variant="secondary" className="mt-10">
+          <Link href="/build/event">{t("common.planEvent")}</Link>
+        </Button>
       </Section>
 
       {quotes.length > 0 ? (

@@ -15,6 +15,11 @@
     "max": "For up to {max} guests",
     "services": "The services of this package are fixed."
   },
+  "cheaper": {
+    "title": "Other packages that cost less",
+    "help": "Compared for {count, plural, one {# guest} other {# guests}}, as we offer them. Your version stays as it is.",
+    "less": "{amount} less"
+  },
   "updated": {
     "title": "This package was updated",
     "body": "We changed it after you made your version. You can keep yours as it is, or bring in what is new. Your own changes stay.",

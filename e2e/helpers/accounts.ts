@@ -1,7 +1,9 @@
 import { randomBytes, randomInt } from "node:crypto";
 import { expect, type Page } from "@playwright/test";
 import auth_bn from "../../messages/bn/auth.json";
+import ui_bn from "../../messages/bn/ui.json";
 import auth_en from "../../messages/en/auth.json";
+import ui_en from "../../messages/en/ui.json";
 import type { AppLocale } from "./fixtures";
 import { E2E_OWNER, OUTBOX_PORT } from "./server-config";
 
@@ -13,6 +15,15 @@ export const uniqueEmail = (label: string) => `${label}-${randomBytes(5).toStrin
 export async function ownAddress(page: Page): Promise<void> {
   const part = () => randomInt(1, 254);
   await page.context().setExtraHTTPHeaders({ "x-forwarded-for": `10.${part()}.${part()}.${part()}` });
+}
+
+/** Opens a section of a panel by its name; on phones and tablets some of them stand behind "More". */
+export async function openSection(page: Page, name: string): Promise<void> {
+  const link = page.getByRole("link", { name, exact: true }).filter({ visible: true });
+  const more = page.getByRole("button", { name: new RegExp(`^(${ui_en.more}|${ui_bn.more})$`) }).filter({ visible: true });
+  await expect(link.or(more).first()).toBeVisible();
+  if ((await link.count()) === 0) await more.click();
+  await link.first().click();
 }
 
 /** All messages "sent" to an address so far (scripts/e2e-server.ts keeps them). */

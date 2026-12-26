@@ -3,6 +3,57 @@
   "lead": "Your details, how we reach you, and your password.",
   "save": "Save changes",
   "saved": "Saved.",
+  "dashboard": {
+    "newLead": "Good to have you here. Where would you like to begin?",
+    "planEvent": "Plan a whole event",
+    "planEventBody": "Food, decoration, photos and everything else in one plan. You see the estimate as you go, and we send you a quotation.",
+    "start": "Start planning",
+    "other": "Or begin with one part",
+    "ways": {
+      "oneService": { "title": "Book one service", "body": "Only decoration, only photography, or whatever you need." },
+      "catering": { "title": "Plan catering", "body": "The kind of service, the menu, the date and the place." },
+      "packages": { "title": "Look at packages", "body": "Ready combinations that you can change." },
+      "menu": { "title": "Put a menu together", "body": "Choose dishes for your guests and see the price as you go." },
+      "gallery": { "title": "Look at pictures", "body": "Decoration, food and themes." }
+    },
+    "bookings": "Bookings",
+    "waiting": "Quotations to answer",
+    "confirmed": "Confirmed",
+    "upcoming": "Coming up",
+    "payments": "Payments",
+    "paymentsNote": "For all bookings with an agreed price. Paid means we have received and checked it.",
+    "agreed": "Agreed",
+    "paid": "Paid",
+    "due": "Still to pay",
+    "news": "News for you",
+    "allNews": "All notifications",
+    "plans": "Plans you have not sent yet",
+    "allPlans": "All my plans",
+    "menus": "{count, plural, =0 {Plan a menu} one {One saved menu} other {# saved menus}}"
+  },
+  "services": {
+    "title": "All services",
+    "lead": "Choose one to book it on its own, or plan everything together.",
+    "all": "Plan a whole event"
+  },
+  "events": {
+    "title": "My plans",
+    "lead": "What you are planning and have not sent yet. Once sent, you find it under Bookings.",
+    "new": "Plan an event",
+    "emptyTitle": "No plans yet",
+    "emptyBody": "Plan an event step by step. It is saved by itself, and you can go on another day."
+  },
+  "savedItems": {
+    "title": "Saved",
+    "lead": "Everything you have kept, in one place.",
+    "events": "Events and services",
+    "packages": "Packages you have changed",
+    "menus": "Menus",
+    "designs": "Cards",
+    "emptyTitle": "Nothing saved yet",
+    "emptyBody": "Plans, menus and cards you save show here.",
+    "start": "Plan an event"
+  },
   "details": {
     "title": "Your details",
     "language": "Language",

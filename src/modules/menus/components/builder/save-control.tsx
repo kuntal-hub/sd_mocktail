@@ -7,7 +7,7 @@ import { useErrorText } from "@/components/forms/use-action-form";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { formatINR } from "@/core/money";
-import { useRouter } from "@/lib/i18n/navigation";
+import { Link, useRouter } from "@/lib/i18n/navigation";
 import { cn } from "@/lib/utils";
 import { hasUnsaved } from "@/store/draft-slice";
 import { samePrice } from "../../draft";
@@ -41,7 +41,7 @@ export function SaveControl({ className }: { className?: string }) {
 }
 
 /** Guests keep working without an account; the draft is saved by itself once they have signed in. */
-function SignInToSave({ children }: { children: React.ReactNode }) {
+export function SignInToSave({ children }: { children: React.ReactNode }) {
   const t = useTranslations("builder.signInDialog");
   const router = useRouter();
   const { keepForSignIn } = useBuilder();
@@ -97,6 +97,8 @@ export function Notices({ children }: { children?: React.ReactNode }) {
   const was = setup.record?.price ?? null;
   const pricesMoved = was !== null && state.rev === setup.record?.clientRev && result.issues.length === 0 && !samePrice(was, result);
   const start = setup.start;
+  /** The plan was sent, perhaps from another tab or device: it does not change any more. */
+  const sent = state.problem?.messageKey === "builder.errors.sent";
   return (
     <div className="flex flex-col gap-3 empty:hidden" lang={locale}>
       {setup.viewer === "other" ? <Notice>{t("save.customersOnly")}</Notice> : null}
@@ -115,9 +117,16 @@ export function Notices({ children }: { children?: React.ReactNode }) {
       ) : null}
       {status === "gone" ? (
         <Notice tone="warning">
-          {t("save.gone")}
+          {sent ? errorText(state.problem!) : t("save.gone")}
           <Actions>
-            <Button size="sm" onClick={() => saveAsNew()}>
+            {sent ? (
+              <Button size="sm" asChild>
+                <Link href="/account/bookings" prefetch={false}>
+                  {t("save.openBookings")}
+                </Link>
+              </Button>
+            ) : null}
+            <Button size="sm" variant={sent ? "secondary" : "primary"} onClick={() => saveAsNew()}>
               {t("save.saveAgain")}
             </Button>
           </Actions>

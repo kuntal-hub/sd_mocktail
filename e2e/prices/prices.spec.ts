@@ -1,7 +1,9 @@
 import { randomBytes } from "node:crypto";
 import type { Page } from "@playwright/test";
-import { ownAddress, registerCustomer, signInOwner } from "../helpers/accounts";
-import { builderPage, dishName } from "../helpers/builder";
+import { SEED_ADD_ONS } from "../../src/modules/catalog/seed-data";
+import { ownAddress, registerCustomer, signInOwner, SLOW_ON_PURPOSE } from "../helpers/accounts";
+import { builderPage, dishName, fill } from "../helpers/builder";
+import { basics, nameIn, wizard } from "../helpers/event";
 import { type AppLocale, expect, test } from "../helpers/fixtures";
 import { shot } from "../helpers/screens";
 import packages_bn from "../../messages/bn/packages.json";
@@ -125,6 +127,8 @@ test("the owner makes the package of case 12 from the Catering Base Package", as
   for (const [i, slug] of TEN.entries()) {
     if (i > 0) await page.getByRole("button", { name: "Add a place" }).click();
     await page.getByRole("combobox", { name: `Dish for place ${i + 1}`, exact: true }).click();
+    // The list of the place before may still be closing.
+    await expect(page.getByPlaceholder("Search in English or Bengali")).toHaveCount(1);
     await page.getByPlaceholder("Search in English or Bengali").fill(dishName(slug, "en"));
     await page.getByRole("option", { name: new RegExp(`^${dishName(slug, "en")}`) }).first().click();
   }
@@ -227,7 +231,7 @@ for (const [appLocale, viewport] of [["en", { width: 1440, height: 900 }], ["bn"
       await page.reload();
       await expect(b.guests).toHaveValue("200");
       await total(page, "₹1,25,000");
-      await page.goto(`/${appLocale}/account/menus`);
+      await page.goto(`/${appLocale}/account/events`);
       await expect(page.getByText("₹1,25,000").first()).toBeVisible();
     });
 
@@ -336,14 +340,105 @@ for (const [appLocale, viewport] of [["en", { width: 1440, height: 900 }], ["bn"
       await expect(theme).toBeChecked();
       await total(page, "₹2,17,500");
 
+      const mine = page.url();
+
       // The package itself is as before (PKG-06).
       await page.goto(address);
       await expect(b.rows).toHaveCount(10);
       await expect(b.guests).toHaveValue("300");
       await total(page, "₹1,35,000");
+
+      // It is asked for like any other plan; in Bengali at 360 px this is journey 2 of §20.
+      await page.goto(mine);
+      await basics(page, appLocale, "350");
+      await total(page, "₹2,17,500");
+      await wizard(page, appLocale).send.click();
+      await expect(page).toHaveURL(/\/build\/submitted\/SD-ENQ-/, SLOW_ON_PURPOSE);
+      await everySize(page, "package-submitted");
+    });
+
+    test("an event for 50, 100, 300, 500 and 800 guests, over budget and back (TP-03)", async ({ page }) => {
+      test.setTimeout(300_000);
+      await ownAddress(page);
+      await registerCustomer(page, appLocale);
+      await page.goto(`/${appLocale}/build/event`);
+      const w = wizard(page, appLocale);
+      const { t, b } = w;
+      await basics(page, appLocale, "50");
+      await w.next("budget");
+      await page.getByRole("radio", { name: t.budget.modes.exact }).click();
+      await page.getByRole("textbox", { name: t.budget.amount, exact: true }).fill("150000");
+      await w.next("services");
+      await w.category("catering").click();
+      await w.category("decoration").click();
+      await w.next("catering");
+      await b.add(...TEN);
+      await w.next("decoration");
+      await w.service("stage-decoration").click();
+      await w.open("summary");
+      // 550 a plate, 530 from 200 guests, 510 from 500; the stage is ₹10,000.
+      const meter = page.getByTestId("budget-meter").filter({ visible: true }).first();
+      for (const [guests, amount, state] of [
+        ["50", "₹37,500", "within"],
+        ["100", "₹65,000", "within"],
+        ["300", "₹1,69,000", "over"],
+        ["500", "₹2,65,000", "over"],
+        ["800", "₹4,18,000", "over"],
+      ] as const) {
+        await w.open("details");
+        await b.guests.fill(guests);
+        await w.open("summary");
+        await total(page, amount);
+        await expect(meter).toHaveAttribute("data-state", state);
+      }
+      await everySize(page, "event-800");
+
+      await w.open("details");
+      await b.guests.fill("300");
+      await w.open("summary");
+      await expect(meter).toContainText("₹19,000");
+      const less = page.getByTestId("savings");
+      const row = (amount: string) => less.getByRole("listitem").filter({ hasText: fill(t.savings.less, { amount }) });
+      // Food and serving is ₹70 a plate less, and nobody marked the stage as something to do without.
+      await expect(row("₹21,000")).toHaveCount(1);
+      await expect(row("₹10,000")).toHaveCount(0);
+      await everySize(page, "event-savings");
+      await row("₹21,000").getByRole("button", { name: t.savings.take }).click();
+      await total(page, "₹1,48,000");
+      await expect(meter).toHaveAttribute("data-state", "within");
+      await page.getByRole("button", { name: b.t.editor.undo }).filter({ visible: true }).first().click();
+      await total(page, "₹1,69,000");
+
+      const stage = nameIn(SEED_ADD_ONS, "stage-decoration", appLocale);
+      await page.getByRole("radiogroup", { name: fill(t.summary.need, { name: stage }) }).getByRole("radio").nth(1).click();
+      await expect(row("₹10,000")).toHaveCount(1);
+      const together = page.getByTestId("savings-together");
+      await expect(together).toContainText(fill(t.savings.less, { amount: "₹55,000" }));
+      await expect(together).toContainText(fill(t.savings.thenWithin, { amount: "₹36,000" }));
+      await everySize(page, "event-savings-together");
+      await together.getByRole("button", { name: t.savings.takeAll }).click();
+      await total(page, "₹1,14,000");
+      await w.open("send");
+      await w.send.click();
+      await expect(page).toHaveURL(/\/build\/submitted\/SD-ENQ-/, SLOW_ON_PURPOSE);
     });
   });
 }
+
+test("the owner reads the plan behind a request, with the estimate the customer saw (BME-06)", async ({ page }) => {
+  await ownAddress(page);
+  await signInOwner(page);
+  await page.goto("/admin/enquiries");
+  await page.locator('a[href*="/admin/enquiries/"]:not([href$="/new"])').filter({ visible: true }).first().click();
+  const plan = page.locator("section").filter({ has: page.getByRole("heading", { name: "Their plan" }) }).last();
+  await expect(plan).toContainText("₹1,14,000"); // the last one sent: the event after its savings
+  await expect(plan).toContainText("Food only");
+  await expect(plan).toContainText("₹1,50,000");
+  for (const [width, height] of [[360, 780], [768, 1024], [1440, 900]] as const) {
+    await page.setViewportSize({ width, height });
+    await shot(page, test.info(), `admin-enquiry-plan-${width}`);
+  }
+});
 
 for (const appLocale of ["en", "bn"] as const) {
   test(`a quotation from the package, in ${appLocale} (QT-01)`, async ({ page }, info) => {
@@ -371,6 +466,7 @@ for (const appLocale of ["en", "bn"] as const) {
     await part.getByRole("combobox", { name: "For which booking" }).click();
     await page.getByPlaceholder("Search by name or number").fill(name);
     await page.getByRole("option", { name }).click();
+    await expect(page.getByPlaceholder("Search by name or number")).toHaveCount(0); // the list has closed
     await shot(page, info, `admin-quotation-new-package-${appLocale}`);
     await press("Start from this package").click();
     await expect(page).toHaveURL(/\/admin\/quotations\/[0-9a-f]{24}$/);

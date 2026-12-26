@@ -1,7 +1,10 @@
 import { connection } from "next/server";
-import { toLocalDate } from "@/core/dates";
+import { type LocalDate, toLocalDate } from "@/core/dates";
 import type { BusinessContext } from "@/lib/db/scoped";
-import { listEventTypes, listPublicServices, listServiceReplacements } from "@/modules/catalog/queries";
+import type { ServiceKey } from "@/core/service-types";
+import { firstBookableDay } from "@/modules/bookings/availability";
+import type { AddOnKind } from "@/modules/catalog/constants";
+import { listEventTypes, listPublicCategories, listPublicServices, listServiceReplacements } from "@/modules/catalog/queries";
 import type { Text2 } from "@/modules/catalog/dto";
 import { listGoneDishes, listPublicDishes } from "@/modules/food/queries";
 import { getPublicPricingConfig, listPublicZones } from "@/modules/pricing/queries";
@@ -18,7 +21,10 @@ interface Named {
 export interface PlanChoices {
   eventTypes: Named[];
   zones: Named[];
-  services: (Named & { category: Text2 })[];
+  /** The first day that can be booked (BME-04) */
+  firstDay: LocalDate;
+  categories: (Named & { slug: string; key: ServiceKey | null; summary: Text2 })[];
+  services: (Named & { slug: string; categoryId: string; category: Text2; addOnKind: AddOnKind | null })[];
   /** Services in the draft that can no longer be booked, for their names */
   goneServices: Named[];
   /** Looks for the decoration, for packages that leave it open */
@@ -26,18 +32,30 @@ export interface PlanChoices {
 }
 
 export async function planChoices(ctx: BusinessContext, record: DraftRecord | null): Promise<PlanChoices> {
-  const [eventTypes, zones, services, gone, themes] = await Promise.all([
+  await connection(); // the first day belongs to the visit
+  const [eventTypes, zones, services, gone, themes, categories, firstDay] = await Promise.all([
     listEventTypes(ctx),
     listPublicZones(ctx),
     listPublicServices(ctx),
     listServiceReplacements(ctx, record?.draft.services.map((s) => s.serviceId) ?? []),
     listThemeChoices(ctx, record?.draft.themeId ?? ""),
+    listPublicCategories(ctx),
+    firstBookableDay(ctx),
   ]);
   const named = ({ id, name }: Named): Named => ({ id, name });
   return {
     eventTypes: eventTypes.map(named),
     zones: zones.map(named),
-    services: services.map((s) => ({ id: s.id, name: s.name, category: s.category.name })),
+    firstDay,
+    categories: categories.map((c) => ({ id: c.id, slug: c.slug, key: c.illustrationKey, name: c.name, summary: c.summary })),
+    services: services.map((s) => ({
+      id: s.id,
+      slug: s.slug,
+      name: s.name,
+      categoryId: s.category.id,
+      category: s.category.name,
+      addOnKind: s.addOnKind,
+    })),
     goneServices: gone.map(named),
     themes,
   };

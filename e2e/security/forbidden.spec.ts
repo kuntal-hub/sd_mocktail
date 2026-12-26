@@ -18,6 +18,12 @@ const EXAMPLES: Record<string, string> = {
   "/build/catering/[eventId]": "/build/catering/aaaaaaaaaaaaaaaaaaaaaaaa",
   "/build/package/[slug]": "/build/package/catering-base-package",
   "/build/package/draft/[eventId]": "/build/package/draft/aaaaaaaaaaaaaaaaaaaaaaaa",
+  "/build/event/[eventId]": "/build/event/aaaaaaaaaaaaaaaaaaaaaaaa",
+  "/build/service/[service]": "/build/service/decoration",
+  "/build/service/draft/[eventId]": "/build/service/draft/aaaaaaaaaaaaaaaaaaaaaaaa",
+  "/build/submitted/[enquiryNumber]": "/build/submitted/SD-ENQ-2026-99999",
+  "/account/events/[eventId]/share": "/account/events/aaaaaaaaaaaaaaaaaaaaaaaa/share",
+  "/account/budget/[eventId]": "/account/budget/aaaaaaaaaaaaaaaaaaaaaaaa",
   "/r/[token]": `/r/${"A".repeat(43)}`,
   "/account/designs/menu-cards/[id]": "/account/designs/menu-cards/new",
   "/account/designs/invitations/[id]": "/account/designs/invitations/new",
@@ -40,7 +46,7 @@ const PAGES = readdirSync("src/app/[locale]", { recursive: true, encoding: "utf8
 
 test("nobody but the owner receives private details", async ({ page, browser, appLocale }, info) => {
   test.skip(info.project.name !== "en-1440", "the same responses at every size");
-  test.setTimeout(180_000);
+  test.setTimeout(360_000);
   const missing = PAGES.filter((path) => path.includes("[") && !EXAMPLES[path]);
   expect(missing, "add an example address for these pages").toEqual([]);
 

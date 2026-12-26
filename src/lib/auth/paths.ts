@@ -18,9 +18,16 @@ export function landingPath(role: Role, locale: Locale, next?: unknown): string 
 }
 
 /** The builders need no account, but saving does: people come back to theirs after signing in (D-049). */
-const BUILDER = /^\/(en|bn)\/build\/(menu|catering|package)(\/|$)/;
+const BUILDER = /^\/(en|bn)\/build\/(menu|catering|package|event|service|submitted)(\/|$)/;
 /** A saved plan does need one: it belongs to a customer. */
-const SAVED_PLAN = /^\/(en|bn)\/build\/(menu|catering|package\/draft)\/[a-f0-9]{24}$/;
+const SAVED_PLAN = /^\/(en|bn)\/build\/(menu|catering|package\/draft|event|service\/draft|submitted)\/([a-f0-9]{24}|SD-[A-Z0-9-]+)$/;
+
+/**
+ * A builder that saves by itself has to hear that the session ended, so it can keep the work and say so (BME-07).
+ * Sent to the sign-in page instead, it would only see an answer it cannot read. The action checks the session itself.
+ */
+export const isSavingPlan = (path: string, method: string, headers: Headers): boolean =>
+  method === "POST" && headers.has("next-action") && (SAVED_PLAN.test(path) || /^\/(en|bn)\/account\/budget\/[a-f0-9]{24}$/.test(path));
 
 /** Set by the proxy on every page request: the address being opened. */
 export const PATH_HEADER = "x-sd-path";

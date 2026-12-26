@@ -6,7 +6,7 @@ import share_bn from "../../messages/bn/share.json";
 import designs_en from "../../messages/en/designs.json";
 import panel_en from "../../messages/en/panel.json";
 import share_en from "../../messages/en/share.json";
-import { ownAddress, registerCustomer } from "../helpers/accounts";
+import { ownAddress, registerCustomer, openSection } from "../helpers/accounts";
 import { expect, type AppLocale, test } from "../helpers/fixtures";
 import { shot } from "../helpers/screens";
 
@@ -62,7 +62,7 @@ test("a customer makes, saves, prints and shares a menu card", async ({ page, go
   await ownAddress(page);
   await gotoLocale("/register");
   await registerCustomer(page, appLocale);
-  await page.getByRole("link", { name: p.account.designs, exact: true }).filter(SEEN).click();
+  await openSection(page, p.account.designs);
   await expect(page.getByText(t.emptyTitle)).toBeVisible();
   await shot(page, info, "designs-empty");
   await page.getByRole("link", { name: t.newMenu }).click();

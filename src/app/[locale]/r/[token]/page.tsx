@@ -18,6 +18,8 @@ import { SharedDesign } from "@/modules/designs/components/shared-design";
 import { designPrintPath } from "@/modules/designs/paths";
 import { getSharedDesign } from "@/modules/designs/queries";
 import { cardDictionary, lookOf } from "@/modules/designs/texts";
+import { SharedEvent } from "@/modules/events/components/shared-event";
+import { getSharedEvent } from "@/modules/events/queries";
 import { SharedMenu } from "@/modules/menus/components/shared-menu";
 import { getSharedMenu } from "@/modules/menus/queries";
 import { QuotationSheet } from "@/modules/quotations/components/sheet";
@@ -37,10 +39,13 @@ export async function generateMetadata(): Promise<Metadata> {
 type View = (ctx: BusinessContext, id: Types.ObjectId, token: string) => Promise<React.ReactNode | null>;
 
 /**
- * What each kind of link shows; null when the thing itself is gone. An event joins here with a view
- * of its own; until then no link of that kind can be made.
+ * What each kind of link shows; null when the thing itself is gone.
  */
-const VIEWS: Partial<Record<ShareKind, View>> = {
+const VIEWS: Record<ShareKind, View> = {
+  async event(ctx, id) {
+    const event = await getSharedEvent(ctx, id);
+    return event && <SharedEvent event={event} />;
+  },
   async menu(ctx, id) {
     const menu = await getSharedMenu(ctx, id);
     return menu && <SharedMenu menu={menu} />;
@@ -77,7 +82,7 @@ async function open(ctx: BusinessContext, token: string): Promise<React.ReactNod
     () => false,
   );
   const share = allowed ? await findShare(ctx, token) : null;
-  return (share && (await VIEWS[share.kind]?.(ctx, share.resourceId, token))) ?? null;
+  return (share && (await VIEWS[share.kind](ctx, share.resourceId, token))) ?? null;
 }
 
 export default async function SharedPage({ params }: PageProps<"/[locale]/r/[token]">) {

@@ -10,7 +10,14 @@ import { savedPriceView, useListAction } from "@/modules/menus/components/saved-
 import { deletePlanDraftAction } from "../actions";
 import type { PlanRow } from "../queries";
 
-/** Catering bookings and own versions of packages that are not sent yet. */
+const PATHS: Record<PlanRow["kind"], string> = {
+  wizard: "/build/event/",
+  single_service: "/build/service/draft/",
+  catering: "/build/catering/",
+  package: "/build/package/draft/",
+};
+
+/** Everything a customer has planned and not sent yet. */
 export function PlanList({ plans }: { plans: PlanRow[] }) {
   const t = useTranslations("builder");
   const locale = useLocale() as "en" | "bn";
@@ -18,10 +25,10 @@ export function PlanList({ plans }: { plans: PlanRow[] }) {
   return (
     <ul className="grid gap-4 md:grid-cols-2">
       {plans.map((plan) => {
-        const name = plan.name || plan.packageName?.[locale] || t("catering.unnamed");
-        const href = plan.kind === "package" ? `/build/package/draft/${plan.id}` : `/build/catering/${plan.id}`;
+        const name = plan.name || plan.packageName?.[locale] || t(`plans.kinds.${plan.kind}`);
+        const href = PATHS[plan.kind] + plan.id;
         const facts = [
-          plan.packageName ? t("plans.fromPackage", { name: plan.packageName[locale] }) : t("plans.catering"),
+          plan.packageName ? t("plans.fromPackage", { name: plan.packageName[locale] }) : t(`plans.kinds.${plan.kind}`),
           plan.guests ? t("preview.guests", { count: plan.guests }) : t("list.noGuests"),
           ...(plan.eventDate ? [formatDate(plan.eventDate as LocalDate, locale)] : []),
         ];
@@ -41,6 +48,11 @@ export function PlanList({ plans }: { plans: PlanRow[] }) {
               <Button asChild size="sm">
                 <Link href={href} aria-label={`${t("list.open")}: ${name}`}>
                   {t("list.open")}
+                </Link>
+              </Button>
+              <Button asChild variant="quiet" size="sm" className="px-2.5">
+                <Link href={`/account/events/${plan.id}/share`} aria-label={`${t("share.button")}: ${name}`}>
+                  {t("share.button")}
                 </Link>
               </Button>
               <ConfirmDialog

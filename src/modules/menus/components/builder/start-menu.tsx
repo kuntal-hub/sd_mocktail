@@ -60,7 +60,8 @@ export function StartChoices({ templates, saved, onDone }: { templates: PublicMe
       ...(countPlaces(draft.sections) === 0 && m.suggestedCateringType && config.catering.types[m.suggestedCateringType].enabled
         ? { cateringType: m.suggestedCateringType }
         : {}),
-      name: draft.name || m.name[locale],
+      // A menu is called after its template; a whole event is more than its menu.
+      name: setup.kind === "event" ? draft.name : draft.name || m.name[locale],
     });
   const choice = (key: string, name: string, facts: React.ReactNode, use: () => void) => (
     <li key={key} className="flex items-center justify-between gap-4 py-3">

@@ -44,9 +44,14 @@ export default async function CategoryPage({ params }: PageProps<"/[locale]/serv
   return (
     <>
       <PageTop title={category.name[locale]} lead={category.summary[locale]}>
-        <Button asChild size="lg" className="mt-6">
-          <Link href={quote}>{t("services.quote")}</Link>
-        </Button>
+        <div className="mt-6 flex flex-wrap gap-3">
+          <Button asChild size="lg">
+            <Link href={category.illustrationKey === "catering" ? "/build/catering" : `/build/service/${slug}`}>{t("services.plan")}</Link>
+          </Button>
+          <Button asChild size="lg" variant="secondary">
+            <Link href={quote}>{t("services.quote")}</Link>
+          </Button>
+        </div>
       </PageTop>
       <Section className="flex flex-col gap-16 py-10 lg:gap-24 lg:py-16">
         {services.length > 0 ? (

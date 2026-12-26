@@ -39,7 +39,7 @@ export default async function BuilderLayout({ children }: { children: React.Reac
         <MeniscusEdge from="forest" to="ivory" className="h-6 sm:h-8" />
       </header>
       <main id="main" className="mx-auto w-full max-w-[90rem] flex-1 px-4 pt-2 pb-12 md:px-6">
-        <AreaMessages only={["builder", "packages", "pricing", "catalog"]}>
+        <AreaMessages only={["builder", "event", "packages", "pricing", "catalog"]}>
           <AppProviders>
             <StoreProvider>{children}</StoreProvider>
           </AppProviders>

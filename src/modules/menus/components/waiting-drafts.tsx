@@ -7,8 +7,12 @@ import { Link } from "@/lib/i18n/navigation";
 import { waitingDrafts } from "@/store/mirror";
 import type { DraftKind } from "../draft";
 
-const pathOf = (kind: DraftKind, scope: string) =>
-  /^[a-f0-9]{24}$/.test(scope) ? (kind === "package" ? `/build/package/draft/${scope}` : `/build/${kind}/${scope}`) : kind === "package" ? `/build/package/${scope}` : `/build/${kind}`;
+/** Package and service pages carry the package or service in their address. */
+function pathOf(kind: DraftKind, scope: string): string {
+  const named = kind === "package" || kind === "service";
+  if (/^[a-f0-9]{24}$/.test(scope)) return named ? `/build/${kind}/draft/${scope}` : `/build/${kind}/${scope}`;
+  return named ? `/build/${kind}/${scope}` : `/build/${kind}`;
+}
 
 const never = () => () => undefined;
 const read = () => JSON.stringify(waitingDrafts());

@@ -4,7 +4,9 @@ import { BOOKING_STATUS_LABELS, type BookingStatus } from "@/core/workflow";
 import { connectDb } from "@/lib/db/mongoose";
 import { type BusinessContext, scoped } from "@/lib/db/scoped";
 import { findCaseStatuses } from "@/modules/bookings/queries";
+import type { Types } from "mongoose";
 import { ContactMessage, Enquiry } from "./model";
+import type { RequestedPlan } from "./requested-plan";
 
 /* Owner only. */
 
@@ -99,6 +101,14 @@ export async function getEnquiry(ctx: BusinessContext, id: string): Promise<Enqu
     dishes: r.request.dishes.map((d) => d.en),
     message: r.request.message ?? null,
   };
+}
+
+/** The plan behind a request from a builder; null for a quick quote and for what the owner wrote down. */
+export async function getRequestedPlan(ctx: BusinessContext, enquiryId: Types.ObjectId | null | undefined): Promise<RequestedPlan | null> {
+  if (!enquiryId) return null;
+  await connectDb();
+  const row = await scoped(Enquiry, ctx).findById(enquiryId);
+  return (row?.request?.plan as RequestedPlan | null | undefined) ?? null;
 }
 
 export interface MessageRow {

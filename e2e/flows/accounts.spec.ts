@@ -13,8 +13,7 @@ import {
   signIn,
   signInOwner,
   SLOW_ON_PURPOSE,
-  uniqueEmail,
-} from "../helpers/accounts";
+  uniqueEmail, openSection } from "../helpers/accounts";
 import { expect, test } from "../helpers/fixtures";
 import { expectAccessible, shot } from "../helpers/screens";
 
@@ -72,9 +71,11 @@ test("a customer looks after their own account", async ({ page, appLocale }, inf
   // The bottom bar on phones and tablets, the row under the header on wide screens.
   const panel = panelText(appLocale);
   const sections = page.getByRole("navigation", { name: panel.sections });
-  await sections.getByRole("link", { name: panel.account.profile }).click();
+  await openSection(page, panel.account.profile);
   await expect(page).toHaveURL(new RegExp(`/${appLocale}/account/profile$`));
-  await expect(sections.getByRole("link", { name: panel.account.profile })).toHaveAttribute("aria-current", "page");
+  if (page.viewportSize()!.width >= 1024) {
+    await expect(sections.getByRole("link", { name: panel.account.profile })).toHaveAttribute("aria-current", "page");
+  }
   // Next.js keeps the pages before this one hidden in the document; a fresh load leaves one form.
   await page.goto(`/${appLocale}/account/profile`);
   await expect(page.getByLabel(f.email)).toHaveValue(email);

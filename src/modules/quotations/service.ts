@@ -16,6 +16,7 @@ import { type BookingDoc, ChangeRequest, type ChangeRequestDoc } from "@/modules
 import { caseNumber, tellCustomer, tellOwner } from "@/modules/bookings/notices";
 import { type CaseActor, changeCase, loadCase, moveCase, type OwnerContext, recordAcceptedPrice } from "@/modules/bookings/service";
 import { getBookingRules } from "@/modules/business/queries";
+import { getRequestedPlan } from "@/modules/enquiries/queries";
 import { findPersonName } from "@/modules/customers/queries";
 import { sendQueuedEmails } from "@/modules/notifications/service";
 import { createShareLink, forgetShareLinks } from "@/modules/shares/service";
@@ -39,17 +40,26 @@ const PREPARES: ReadonlySet<BookingStatus> = new Set(["UNDER_REVIEW", "VENDOR_QU
 
 const byOwner = (owner: OwnerContext): CaseActor => ({ role: "owner", userId: owner.userId });
 
-/** What a new quotation begins with: what is known from the enquiry, or what is in the package the owner chose. */
+/**
+ * What a new quotation begins with: what the customer chose in a builder, with the package they changed if
+ * there is one, or else what is known from the enquiry. A package the owner picks replaces all of it.
+ */
 async function startingInput(owner: BusinessContext, booking: BookingDoc, packageId: string): Promise<QuoteInput> {
-  const [rules, pkg] = await Promise.all([getBookingRules(owner), packageId ? findQuotedPackage(owner, packageId) : null]);
+  const [rules, pkg, asked] = await Promise.all([
+    getBookingRules(owner),
+    packageId ? findQuotedPackage(owner, packageId) : null,
+    getRequestedPlan(owner, booking.enquiryId),
+  ]);
   if (packageId && !pkg) throw notFound();
   return {
-    packageId,
+    packageId: packageId || (asked?.package?.packageId ?? ""),
     guests: booking.guestCount ?? 1,
-    cateringType: "",
-    menu: [],
-    components: [],
-    services: booking.services.flatMap((s) => (s.serviceId ? [{ serviceId: s.serviceId.toHexString(), ruleId: "" as const, qty: null }] : [])),
+    cateringType: asked?.choices.cateringType ?? "",
+    menu: asked?.choices.menu.map(({ key, rule, dishIds }) => ({ key, rule, dishIds: [...dishIds] })) ?? [],
+    components: asked?.choices.components.map(({ key, qty }) => ({ key, qty })) ?? [],
+    services:
+      asked?.choices.services.map(({ serviceId, ruleId, qty }) => ({ serviceId, ruleId, qty })) ??
+      booking.services.flatMap((s) => (s.serviceId ? [{ serviceId: s.serviceId.toHexString(), ruleId: "" as const, qty: null }] : [])),
     ...(pkg && packageSet(pkg.price)),
     zoneId: booking.zoneId?.toHexString() ?? "",
     overrides: [],

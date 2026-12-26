@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { hasSessionCookie, landingPath, signInPathFor } from "./paths";
+import { hasSessionCookie, isSavingPlan, landingPath, signInPathFor } from "./paths";
 
 describe("where people land after signing in", () => {
   it("sends each role to its own area in its own language", () => {
@@ -14,7 +14,7 @@ describe("where people land after signing in", () => {
   });
 
   it("brings a customer back to the plan they were making, and nobody else", () => {
-    for (const path of ["/bn/build/menu", "/en/build/package/classic", `/en/build/catering/${"a".repeat(24)}`]) {
+    for (const path of ["/bn/build/menu", "/en/build/package/classic", "/bn/build/event", "/en/build/service/lighting", `/en/build/catering/${"a".repeat(24)}`]) {
       expect(landingPath("customer", "en", path)).toBe(path);
       expect(landingPath("vendor", "en", path)).toBe("/en/vendor");
       expect(landingPath("owner", "en", path)).toBe("/admin");
@@ -55,7 +55,18 @@ describe("which pages need a session", () => {
     const id = "a".repeat(24);
     expect(signInPathFor(`/en/build/menu/${id}`)).toBe(`/en/login?next=%2Fen%2Fbuild%2Fmenu%2F${id}`);
     expect(signInPathFor(`/bn/build/package/draft/${id}`)).toBe(`/bn/login?next=%2Fbn%2Fbuild%2Fpackage%2Fdraft%2F${id}`);
-    for (const path of ["/en/build/menu", "/en/build/catering", "/en/build/package/classic"]) expect(signInPathFor(path)).toBeNull();
+    for (const kind of ["event", "service/draft"]) expect(signInPathFor(`/en/build/${kind}/${id}`)).toContain("/en/login?next=");
+    for (const path of ["/en/build/menu", "/en/build/catering", "/en/build/package/classic", "/en/build/event", "/en/build/service/lighting"]) expect(signInPathFor(path)).toBeNull();
+  });
+
+  it("lets a builder hear that the session ended, and nothing else", () => {
+    const id = "a".repeat(24);
+    const action = new Headers({ "next-action": "x" });
+    expect(isSavingPlan(`/en/build/event/${id}`, "POST", action)).toBe(true);
+    expect(isSavingPlan(`/bn/account/budget/${id}`, "POST", action)).toBe(true);
+    expect(isSavingPlan(`/en/build/event/${id}`, "GET", action)).toBe(false);
+    expect(isSavingPlan(`/en/build/event/${id}`, "POST", new Headers())).toBe(false);
+    for (const path of ["/en/account", "/admin/customers", "/en/vendor"]) expect(isSavingPlan(path, "POST", action)).toBe(false);
   });
 
   it("leaves public and sign-in pages alone", () => {

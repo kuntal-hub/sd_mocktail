@@ -4,8 +4,7 @@ import Form from "next/form";
 import { getTranslations } from "next-intl/server";
 import { PageTop, Section, SectionTitle } from "@/components/site/section";
 import { pageMetadata } from "@/components/site/seo";
-import { ServiceIllustration } from "@/components/brand/illustrations";
-import { DrawingsNote, UrlPicture } from "@/components/site/site-picture";
+import { DrawingsNote } from "@/components/site/site-picture";
 import { ServiceCard } from "@/components/site/service-card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -13,6 +12,7 @@ import { EmptyState } from "@/components/ui/states";
 import { Link } from "@/lib/i18n/navigation";
 import type { Locale } from "@/lib/i18n/routing";
 import { siteContext } from "@/modules/business/site";
+import { CategoryRows } from "@/modules/catalog/components/category-rows";
 import type { PublicCategory, PublicService } from "@/modules/catalog/dto";
 import { listPublicCategories, listPublicServices } from "@/modules/catalog/queries";
 
@@ -55,7 +55,11 @@ export default async function ServicesPage({ params, searchParams }: PageProps<"
   const searching = Boolean(q || kind);
   return (
     <>
-      <PageTop title={t("services.title")} lead={t("services.lead")} />
+      <PageTop title={t("services.title")} lead={t("services.lead")}>
+        <Button asChild size="lg" className="mt-6">
+          <Link href="/build/event">{t("common.planEvent")}</Link>
+        </Button>
+      </PageTop>
       <Section className="py-10 lg:py-16">
         {all.length > 0 ? (
           <div className="mb-10 lg:mb-14">
@@ -102,27 +106,7 @@ export default async function ServicesPage({ params, searchParams }: PageProps<"
           </div>
         ) : null}
         {searching ? null : (
-          <ul className="grid border-t border-line lg:grid-cols-2 lg:gap-x-16">
-            {categories.map((c) => (
-              <li key={c.id} className="border-b border-line">
-                <article className="group/line relative grid grid-cols-[8.5rem_1fr] gap-x-4 py-5 sm:grid-cols-[12rem_1fr] sm:gap-x-8 sm:py-6">
-                  <div className="relative flex row-span-2 aspect-16/10 items-center justify-center self-start overflow-hidden rounded-panel bg-ivory-deep text-forest">
-                    {c.imageUrl ? (
-                      <UrlPicture src={c.imageUrl} className="size-full object-cover" />
-                    ) : c.illustrationKey ? (
-                      <ServiceIllustration kind={c.illustrationKey} className="h-4/5 w-4/5" />
-                    ) : null}
-                  </div>
-                  <h2 className="font-display self-end text-h4 text-forest sm:text-h3">
-                    <Link href={`/services/${c.slug}`} className="underline-offset-8 after:absolute after:inset-0 group-hover/line:underline">
-                      {c.name[locale]}
-                    </Link>
-                  </h2>
-                  {c.summary[locale] ? <p className="col-start-2 mt-1 text-charcoal-muted">{c.summary[locale]}</p> : null}
-                </article>
-              </li>
-            ))}
-          </ul>
+          <CategoryRows categories={categories} locale={locale} hrefOf={(c) => `/services/${c.slug}`} />
         )}
         {searching || services.length === 0 ? null : (
           <section aria-labelledby="single" className="mt-16 lg:mt-24">

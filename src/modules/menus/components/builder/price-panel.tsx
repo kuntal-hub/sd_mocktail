@@ -2,6 +2,7 @@
 
 import { LightbulbIcon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
+import type * as React from "react";
 import { PriceBreakdown } from "@/components/ui/price/price-breakdown";
 import { PriceSummaryBar } from "@/components/ui/price/price-summary-bar";
 import { intlLocale } from "@/core/dates";
@@ -13,12 +14,12 @@ import { useBuilder } from "./builder-context";
 import { SaveControl } from "./save-control";
 
 /** The live estimate (§9.5): counts, range, rate, every line and the total. The engine works it all out. */
-export function PricePanel() {
+export function PricePanel({ children, action = <SaveControl /> }: { children?: React.ReactNode; action?: React.ReactNode }) {
   const locale = useLocale() as "en" | "bn";
   const t = useTranslations("pricing");
   const { result } = useBuilder();
   const view = toPriceView(result, (line) => lineLabel(line, locale, t));
-  return <PriceSummaryBar price={view} breakdown={<Breakdown />} action={<SaveControl />} />;
+  return <PriceSummaryBar price={view} breakdown={children ? <div className="flex flex-col gap-5">{children}<Breakdown /></div> : <Breakdown />} action={action} />;
 }
 
 function Breakdown() {
@@ -110,11 +111,12 @@ export function Hints() {
 /** What has to change before there is a price. Dishes that are gone also say so on their own row. */
 function Issues() {
   const t = useTranslations("builder");
-  const { result } = useBuilder();
+  const { result, draft } = useBuilder();
   const name = useIssueName();
   if (result.issues.length === 0) return null;
   const text = (issue: PriceIssue): string => {
     if (issue.code === "INVALID_GUESTS") return t("price.enterGuests");
+    if (issue.code === "NOTHING_SELECTED" && draft.catering !== "required") return t("price.addServices");
     if (issue.code === "EMPTY_MENU" || issue.code === "NOTHING_SELECTED") return t("price.addDishes");
     return t(`issues.${issue.code}`, { name: name(issue.ref) ?? t("issues.something"), limit: issue.limit ?? 0 });
   };

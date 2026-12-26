@@ -39,9 +39,14 @@ export default async function ThemePage({ params }: PageProps<"/[locale]/themes/
   return (
     <>
       <PageTop title={theme.name[locale]}>
-        <Button asChild size="lg" className="mt-6">
-          <Link href={{ pathname: "/quote", query: { theme: slug } }}>{t("themes.quote")}</Link>
-        </Button>
+        <div className="mt-6 flex flex-wrap gap-3">
+          <Button asChild size="lg">
+            <Link href={{ pathname: "/build/event", query: { theme: slug } }}>{t("themes.use")}</Link>
+          </Button>
+          <Button asChild size="lg" variant="secondary">
+            <Link href={{ pathname: "/quote", query: { theme: slug } }}>{t("themes.quote")}</Link>
+          </Button>
+        </div>
       </PageTop>
       <Section className="grid gap-10 py-10 lg:grid-cols-[5fr_7fr] lg:gap-16 lg:py-16">
         <div className="relative flex aspect-4/5 max-h-136 w-full items-center justify-center rounded-arch bg-ivory-deep text-forest">
