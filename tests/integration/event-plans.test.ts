@@ -214,6 +214,19 @@ describe("the other builders send in the same way", () => {
     expect(await Package.findById(packageId).lean()).toEqual(before);
   });
 
+  it("a changed package becomes a quotation from that package, with the changes and at the same price", async () => {
+    const packageId = await offerPackage(owner, { guests: "300", basePrice: "135000", sections: formSections(dishes.slice(0, 3)) });
+    const { copy } = (await getPackageToCustomise(owner, (await Package.findById(packageId).lean())!.slug))!;
+    const { eventTypeId, eventDate, place } = event();
+    const changed = { ...draftFromBase(copy.base, "Ours"), guests: 350, services: [{ serviceId: mandap, ruleId: "" as const, qty: null }], eventTypeId, eventDate, place };
+    const saved = await savePackageDraft(me, packageId, saveInput(changed));
+    expect(saved.price!.totalPaise).toBeGreaterThan(13_500_000 + 2_500_000);
+    const { bookingId } = await send(me, saved);
+    const quotation = (await getQuotation(owner, await startDraft(owner, { bookingId, changeRequestId: "" })))!;
+    expect(quotation.input).toMatchObject({ packageId, guests: 350, services: [{ serviceId: mandap }] });
+    expect(quotation.preview!.totals!.totalPaise).toBe(saved.price!.totalPaise);
+  });
+
   it("one service, and nothing of another kind beside it", async () => {
     const one = event({ categoryIds: [look], sections: [], optionalIds: [] });
     const saved = await saveServicePlan(me, saveInput(one));

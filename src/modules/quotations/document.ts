@@ -7,7 +7,7 @@ import type { Text2 } from "@/modules/catalog/dto";
  * owner sends it, and never read from the catalogue again. Customers, the print page and shared links
  * get exactly this: costs, margins and the owner's notes are kept beside it, never in it (QT-04).
  */
-export const LINE_GROUPS = ["food", "serving", "catering", "decoration", "photography", "other", "addon", "transport", "discount", "tax", "rounding"] as const;
+export const LINE_GROUPS = ["package", "food", "serving", "catering", "decoration", "photography", "other", "addon", "transport", "discount", "tax", "rounding"] as const;
 export type LineGroup = (typeof LINE_GROUPS)[number];
 
 export interface DocumentLine {
@@ -27,6 +27,8 @@ export interface QuotationDocument {
   /** one entry for a place on the menu; more than one dish means they are served side by side */
   menu: Text2[][];
   included: ComponentKey[];
+  /** services inside a package's price; they have no line of their own. Empty without a package. */
+  packageServices?: Text2[];
   lines: DocumentLine[];
   totals: { grossPaise: number; discountPaise: number; taxPaise: number; totalPaise: number };
   /** the tax is inside the prices and shown as information */

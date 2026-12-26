@@ -12,7 +12,8 @@ const files = ["src", "scripts", "e2e"].flatMap((dir) =>
 );
 const importers = (pattern: RegExp) => files.filter((f) => pattern.test(readFileSync(path.join(root, f), "utf8")));
 
-describe("pricing", () => {
+// Reads every source file, which takes longer while other checks run beside it.
+describe("pricing", { timeout: 30_000 }, () => {
   it("uses the invented figures of §9.7 in tests only", () => {
     const users = importers(/from "[^"]*pricing\/test-config"|from "\.\/test-config"/);
     expect(users.length).toBeGreaterThan(3);

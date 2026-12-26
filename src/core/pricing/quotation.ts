@@ -1,10 +1,12 @@
 import { type Bp, type Paise, percentOf, roundToRupee, sum } from "../money";
 import { price } from "./engine";
+import { pricePackage } from "./packages";
 import { finish } from "./totals";
 import type {
   IssueCode,
   LineKind,
   OwnerAdjustments,
+  PackageForPricing,
   PriceIssue,
   PriceLine,
   PriceResult,
@@ -24,6 +26,9 @@ export interface QuotationAdjustments extends OwnerAdjustments {
 /** Lines that are worked out from the others, so they have no cost and cannot be overridden. */
 const DERIVED: ReadonlySet<LineKind> = new Set(["discount", "owner_discount", "tax", "rounding", "floor"]);
 export const isDerivedLine = (line: Pick<PriceLine, "kind">): boolean => DERIVED.has(line.kind);
+
+/** The package itself and everything that changes it. What was added to it is a line like any other. */
+export const isPackagePart = (line: Pick<PriceLine, "kind">): boolean => line.kind.startsWith("package_") && line.kind !== "package_added";
 
 /**
  * Problems that the owner's own price cannot solve. The others ("fewer than your minimum") are the
@@ -59,9 +64,16 @@ export interface QuotationPrice extends Pick<PriceResult, "version" | "lines" | 
   ready: boolean;
 }
 
-export function priceQuotation(config: PricingConfig, selection: PricingSelection, owner: QuotationAdjustments = {}): QuotationPrice {
+/** With `pkg` the price starts from the package (§9.6), and only the package's own offers apply. */
+export function priceQuotation(
+  config: PricingConfig,
+  selection: PricingSelection,
+  owner: QuotationAdjustments = {},
+  pkg: PackageForPricing | null = null,
+): QuotationPrice {
   const { overrides = {}, ...adjustments } = owner;
-  const base = price(config, selection, { lines: adjustments.lines, noAutomaticDiscount: true });
+  const plain = { lines: adjustments.lines, noAutomaticDiscount: true };
+  const base = pkg ? pricePackage(config, pkg, selection, plain) : price(config, selection, plain);
   const overridden: string[] = [];
   const lines = base.lines
     .filter((l) => !isDerivedLine(l))
@@ -77,7 +89,7 @@ export function priceQuotation(config: PricingConfig, selection: PricingSelectio
     {
       lines,
       mainPriceMissing: lines.every((l) => l.amountPaise === null),
-      discounts: config.discounts,
+      discounts: pkg ? pkg.discounts : config.discounts,
       today: selection.today,
       eventTypeId: selection.eventTypeId,
     },

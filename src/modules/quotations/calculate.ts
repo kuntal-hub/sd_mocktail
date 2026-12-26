@@ -1,10 +1,11 @@
 import { toLocalDate } from "@/core/dates";
 import { type EstimatedMargin, estimatedMargin } from "@/core/finance";
-import { advanceOf, isDerivedLine, type PriceLine, priceQuotation, type PricingSelection, type QuotationPrice } from "@/core/pricing";
+import { advanceOf, isDerivedLine, isPackagePart, type PriceLine, priceQuotation, type PricingSelection, type QuotationPrice } from "@/core/pricing";
 import { type LineCost, quotationCosts } from "@/core/pricing/cost";
+import { notFound } from "@/core/errors";
 import { localPhone } from "@/core/validation";
 import { type BusinessContext, scoped } from "@/lib/db/scoped";
-import { getTranslator } from "@/lib/i18n/translator";
+import { getTranslator, type Translate } from "@/lib/i18n/translator";
 import type { BookingDoc } from "@/modules/bookings/model";
 import { Business } from "@/modules/business/model";
 import { type Text2, text2 } from "@/modules/catalog/dto";
@@ -14,10 +15,12 @@ import { MenuItem } from "@/modules/food/model";
 import { getCostConfig, getPricingConfig } from "@/modules/pricing/queries";
 import { lineLabel } from "@/modules/pricing/view";
 import type { DocumentLine, LineGroup, QuotationDocument } from "./document";
+import { findQuotedPackage } from "./packages";
 import type { QuoteInput } from "./schema";
 
 /** Owner only, all of this: it holds costs. What customers get is `buildDocument()`. */
 export interface Calculation {
+  packageName: Text2 | null;
   price: QuotationPrice;
   costs: LineCost[];
   /** false while a cost is missing: the margin is then at most what it says */
@@ -56,7 +59,12 @@ const both = (en: string, bn: string): Text2 => ({ en, bn: bn || en });
 
 /** Prices a quotation from the owner's choices with today's rates (QT-02, QT-04). */
 export async function calculate(owner: BusinessContext, booking: QuotedCase, input: QuoteInput): Promise<Calculation> {
-  const [config, costConfig] = await Promise.all([getPricingConfig(owner), getCostConfig(owner)]);
+  const [config, costConfig, pkg] = await Promise.all([
+    getPricingConfig(owner),
+    getCostConfig(owner),
+    input.packageId ? findQuotedPackage(owner, input.packageId) : null,
+  ]);
+  if (input.packageId && !pkg) throw notFound();
   const selection = selectionOf(booking, input);
   const { discount } = input;
   const price = priceQuotation(config, selection, {
@@ -69,9 +77,10 @@ export async function calculate(owner: BusinessContext, booking: QuotedCase, inp
       name: discount.nameEn ? both(discount.nameEn, discount.nameBn) : { en: "Special discount", bn: "বিশেষ ছাড়" },
     },
     noAutomaticDiscount: input.noAutomaticDiscount,
-  });
+  }, pkg?.price);
   const costs = quotationCosts(costConfig, selection, price.lines, Object.fromEntries(input.costs.map((c) => [c.lineId, c.paise])));
   return {
+    packageName: pkg?.name ?? null,
     price,
     costs: costs.lines,
     costsComplete: costs.complete,
@@ -81,9 +90,16 @@ export async function calculate(owner: BusinessContext, booking: QuotedCase, inp
   };
 }
 
+/** A package is called by its own name, and a part of it that changed says how. */
+function quotedLabel(line: PriceLine, packageName: Text2 | null, locale: "en" | "bn", t: Translate): string {
+  if (line.kind === "package_base" && packageName) return packageName[locale] || packageName.en;
+  const label = lineLabel(line, locale, t);
+  return isPackagePart(line) && (line.name || line.component) ? `${t(`lines.${line.kind}`)}: ${label}` : label;
+}
+
 /** The customer-facing document of a priced quotation. Every field is listed by hand (SEC-03). */
 export async function buildDocument(owner: BusinessContext, booking: BookingDoc, input: QuoteInput, calc: Calculation): Promise<QuotationDocument> {
-  const { price, advancePaise } = calc;
+  const { price, advancePaise, packageName } = calc;
   if (!price.totals || !price.ready) throw new TypeError("a quotation without all its prices has no document");
   const [business, customer, services, categories, dishes, en, bn] = await Promise.all([
     Business.findById(owner.businessId).lean(),
@@ -99,7 +115,8 @@ export async function buildDocument(owner: BusinessContext, booking: BookingDoc,
   const service = new Map(services.map((s) => [s._id.toHexString(), s]));
 
   const groupOf = (line: PriceLine): LineGroup => {
-    switch (line.kind) {
+    if (isPackagePart(line)) return "package";
+    switch (line.kind === "package_added" ? (line.component ? "component" : "service") : line.kind) {
       case "food":
       case "premium":
       case "counter":
@@ -109,9 +126,11 @@ export async function buildDocument(owner: BusinessContext, booking: BookingDoc,
       case "component":
         return line.component === "serving_staff" ? "serving" : line.component === "transport" ? "transport" : "catering";
       case "transport":
+        return "transport";
       case "tax":
+        return "tax";
       case "rounding":
-        return line.kind;
+        return "rounding";
       case "discount":
       case "owner_discount":
         return "discount";
@@ -130,12 +149,18 @@ export async function buildDocument(owner: BusinessContext, booking: BookingDoc,
   const lines = price.lines.map((line): DocumentLine => ({
     id: line.id,
     group: groupOf(line),
-    label: { en: lineLabel(line, "en", en), bn: lineLabel(line, "bn", bn) },
-    qty: line.qty,
-    unitPaise: line.unitPaise,
+    label: { en: quotedLabel(line, packageName, "en", en), bn: quotedLabel(line, packageName, "bn", bn) },
+    // A difference is not "so many times so much".
+    qty: isPackagePart(line) ? null : line.qty,
+    unitPaise: isPackagePart(line) ? null : line.unitPaise,
     amountPaise: line.amountPaise!,
   }));
   const { catering, totals } = price;
+  const charged = price.lines.filter((l) => !isPackagePart(l));
+  const inPackage = {
+    services: packageName ? input.services.filter((s) => !charged.some((l) => l.id.split(":")[1] === s.serviceId)) : [],
+    extras: packageName ? input.components.map((c) => c.key).filter((key) => !charged.some((l) => l.component === key)) : [],
+  };
   return {
     business: {
       name: text2(business?.name),
@@ -152,12 +177,21 @@ export async function buildDocument(owner: BusinessContext, booking: BookingDoc,
       place: booking.place,
       guests: input.guests,
     },
-    catering: catering && { type: catering.type, itemCount: catering.itemCount, perPlatePaise: catering.perPlatePaise },
+    catering: catering && {
+      type: catering.type,
+      itemCount: catering.itemCount,
+      // In a package the ordinary plate rate is not what they pay.
+      perPlatePaise: packageName ? null : catering.perPlatePaise,
+    },
     menu:
       catering && catering.type !== "SERVING_ONLY"
         ? input.menu.map((slot) => (slot.rule === "alternatives" ? slot.dishIds : slot.dishIds.slice(0, 1)).flatMap((id) => dishName.get(id) ?? []))
         : [],
-    included: price.included,
+    included: [...new Set([...price.included, ...inPackage.extras])],
+    packageServices: inPackage.services.flatMap((s) => {
+      const row = service.get(s.serviceId);
+      return row ? [text2(row.name)] : [];
+    }),
     lines,
     totals,
     taxIncluded: price.includedTaxPaise ? text2((await getPricingConfig(owner)).tax.label) : null,
@@ -179,6 +213,8 @@ export interface OwnerLine {
   own: boolean;
   costPaise: number | null;
   costIsOwn: boolean;
+  /** a change of the package: what it costs is part of the package's own line */
+  costInPackage: boolean;
   marginPaise: number | null;
 }
 
@@ -187,17 +223,19 @@ export async function ownerLines(calc: Calculation): Promise<OwnerLine[]> {
   const cost = new Map(calc.costs.map((c) => [c.id, c]));
   return calc.price.lines.map((line) => {
     const c = cost.get(line.id);
-    const costPaise = c?.paise ?? null;
+    const costInPackage = isPackagePart(line) && line.kind !== "package_base" && c?.source !== "owner";
+    const costPaise = costInPackage ? null : (c?.paise ?? null);
     return {
       id: line.id,
-      label: lineLabel(line, "en", t),
+      label: quotedLabel(line, calc.packageName, "en", t),
       amountPaise: line.amountPaise,
-      qty: line.qty,
-      unitPaise: line.unitPaise,
+      qty: isPackagePart(line) ? null : line.qty,
+      unitPaise: isPackagePart(line) ? null : line.unitPaise,
       derived: isDerivedLine(line),
       own: calc.price.overridden.includes(line.id),
       costPaise,
       costIsOwn: c?.source === "owner",
+      costInPackage,
       marginPaise: c && costPaise !== null && line.amountPaise !== null ? line.amountPaise - costPaise : null,
     };
   });

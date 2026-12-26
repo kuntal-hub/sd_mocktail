@@ -1,3 +1,4 @@
+import { randomBytes } from "node:crypto";
 import type { Page } from "@playwright/test";
 import { SEED_ADD_ONS } from "../../src/modules/catalog/seed-data";
 import { ownAddress, registerCustomer, signInOwner, SLOW_ON_PURPOSE } from "../helpers/accounts";
@@ -9,6 +10,8 @@ import packages_bn from "../../messages/bn/packages.json";
 import packages_en from "../../messages/en/packages.json";
 import pricing_bn from "../../messages/bn/pricing.json";
 import pricing_en from "../../messages/en/pricing.json";
+import quotation_bn from "../../messages/bn/quotation.json";
+import quotation_en from "../../messages/en/quotation.json";
 import site_bn from "../../messages/bn/site.json";
 import site_en from "../../messages/en/site.json";
 
@@ -434,6 +437,57 @@ test("the owner reads the plan behind a request, with the estimate the customer 
     await shot(page, test.info(), `admin-enquiry-plan-${width}`);
   }
 });
+
+for (const appLocale of ["en", "bn"] as const) {
+  test(`a quotation from the package, in ${appLocale} (QT-01)`, async ({ page }, info) => {
+    test.setTimeout(180_000);
+    const quotation = appLocale === "bn" ? quotation_bn : quotation_en;
+    const press = (name: string) => page.getByRole("button", { name, exact: true }).filter({ visible: true });
+    await ownAddress(page);
+    await signInOwner(page);
+    const name = `Mita ${randomBytes(3).toString("hex")}`;
+    await page.goto("/admin/enquiries/new");
+    await page.getByLabel("Customer’s name").fill(name);
+    await page.getByLabel("Mobile number").fill("98" + String(Math.floor(10_000_000 + Math.random() * 89_999_999)));
+    if (appLocale === "bn") await choose(page, "Language of the quotation", "Bengali");
+    await choose(page, "Event", /./);
+    await page.getByLabel("Place").fill("Howrah");
+    await page.getByLabel("Guests").fill("350");
+    await page.getByLabel("Catering", { exact: true }).check();
+    await press("Save the request").click();
+    await expect(page).toHaveURL(/\/admin\/bookings\/[0-9a-f]{24}$/);
+
+    await page.goto("/admin/quotations/new");
+    const part = page.locator("section").filter({ has: page.getByRole("heading", { name: "From a package" }) }).last();
+    await part.getByRole("combobox", { name: "Package" }).click();
+    await page.getByRole("option", { name: PACKAGE }).click();
+    await part.getByRole("combobox", { name: "For which booking" }).click();
+    await page.getByPlaceholder("Search by name or number").fill(name);
+    await page.getByRole("option", { name }).click();
+    await shot(page, info, `admin-quotation-new-package-${appLocale}`);
+    await press("Start from this package").click();
+    await expect(page).toHaveURL(/\/admin\/quotations\/[0-9a-f]{24}$/);
+    const price = page.getByRole("region", { name: "Price" });
+    // 50 more guests at ₹460 on top of the base price; the owner adds a service.
+    await expect(price.getByText("₹1,58,000").first()).toBeVisible();
+    await page.getByRole("combobox", { name: "Add a service" }).click();
+    await page.getByPlaceholder("Search services").fill("stage");
+    await page.getByRole("option", { name: /^Stage decoration/ }).first().click();
+    await expect(price.getByText("₹1,68,000").first()).toBeVisible();
+    await shot(page, info, `admin-quotation-package-${appLocale}`);
+    await press("Send to the customer").click();
+    await page.getByRole("alertdialog").getByRole("button", { name: "Send the quotation" }).click();
+    await expect(page.getByRole("heading", { name: "Your figures" })).toBeVisible();
+    const id = new URL(page.url()).pathname.split("/").at(-1)!;
+    await page.goto(`/print/quotation/${id}`);
+    await expect(page.locator(".quotation-paper")).toHaveAttribute("lang", appLocale);
+    await expect(page.getByText(quotation.groups.package, { exact: true })).toBeVisible();
+    await expect(page.getByText(PACKAGE)).toBeVisible();
+    await expect(page.getByText("₹1,68,000").first()).toBeVisible();
+    await shot(page, info, `quotation-print-package-${appLocale}`);
+    await page.pdf({ path: `e2e/.screenshots/quotation-print-package-${appLocale}.pdf`, preferCSSPageSize: true, printBackground: true });
+  });
+}
 
 test("the customers' versions left the owner's package as it was (PKG-06)", async ({ page }) => {
   await ownAddress(page);

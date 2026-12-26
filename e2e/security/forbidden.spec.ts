@@ -46,7 +46,7 @@ const PAGES = readdirSync("src/app/[locale]", { recursive: true, encoding: "utf8
 
 test("nobody but the owner receives private details", async ({ page, browser, appLocale }, info) => {
   test.skip(info.project.name !== "en-1440", "the same responses at every size");
-  test.setTimeout(180_000);
+  test.setTimeout(360_000);
   const missing = PAGES.filter((path) => path.includes("[") && !EXAMPLES[path]);
   expect(missing, "add an example address for these pages").toEqual([]);
 

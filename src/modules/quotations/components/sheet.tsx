@@ -11,7 +11,7 @@ import type { CustomerQuotation } from "../queries";
 
 export type LineMarks = ReadonlyMap<string, { change: Exclude<LineChange, "same" | "removed">; beforePaise: number | null }>;
 
-const GROUPS: readonly LineGroup[] = ["food", "serving", "catering", "decoration", "photography", "other", "addon", "transport"];
+const GROUPS: readonly LineGroup[] = ["package", "food", "serving", "catering", "decoration", "photography", "other", "addon", "transport"];
 
 /**
  * The quotation as the customer reads it: on their page, behind a shared link and on paper, so all
@@ -44,6 +44,7 @@ export function QuotationSheet({
     const lines = d.lines.filter((l) => l.group === key);
     return lines.length > 0 ? [{ key, lines }] : [];
   });
+  const included = [...(d.packageServices ?? []).map(say), ...d.included.map((key) => pricing(`components.${key}`))];
   const after = d.lines.filter((l) => ["discount", "tax", "rounding"].includes(l.group));
   const facts = [
     { label: t("event"), value: say(event.name) },
@@ -112,10 +113,10 @@ export function QuotationSheet({
         </section>
       ) : null}
 
-      {d.included.length > 0 ? (
+      {included.length > 0 ? (
         <section>
-          <h3 className="font-medium">{t("included")}</h3>
-          <p>{d.included.map((key) => pricing(`components.${key}`)).join(", ")}</p>
+          <h3 className="font-medium">{t(d.lines.some((l) => l.group === "package") ? "includedPackage" : "included")}</h3>
+          <p>{included.join(", ")}</p>
         </section>
       ) : null}
 
@@ -177,13 +178,13 @@ function Fact({ label, value }: { label: string; value: string }) {
 function Row({ line, label, t, mark }: { line: DocumentLine; label: string; t: Translate; mark?: { change: "added" | "changed"; beforePaise: number | null } }) {
   return (
     <tr className={cn("border-b border-line align-top", mark && "bg-warning-bg")}>
-      <th scope="row" className="py-2.5 pr-4 font-normal">
+      <th scope="row" className={cn("py-2.5 pr-4 font-normal", mark && "pl-2")}>
         <span className="wrap-anywhere">{label}</span> {mark ? <Badge variant="gold">{t(`mark.${mark.change}`)}</Badge> : null}
         {line.qty !== null && line.unitPaise !== null ? (
           <span className="block text-small text-charcoal-muted tabular-nums">{t("quantity", { count: line.qty, price: formatINR(line.unitPaise) })}</span>
         ) : null}
       </th>
-      <td className="py-2.5 text-right tabular-nums">
+      <td className={cn("py-2.5 text-right tabular-nums", mark && "pr-2")}>
         {formatINR(line.amountPaise)}
         {mark?.change === "changed" && mark.beforePaise !== null ? (
           <span className="block text-small text-charcoal-muted">{t("was", { price: formatINR(mark.beforePaise) })}</span>

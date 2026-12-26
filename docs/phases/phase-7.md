@@ -14,7 +14,7 @@ The full booking state machine, quotations with revisions and printing, snapshot
 - [x] 7.1 `core/workflow`: booking machine (all transitions in §15.2, owner correction with reason) and assignment machine (WF-07), test-first with every illegal move. Files: `src/core/workflow/*`
 - [x] 7.2 Booking service: transitions with status history, simplified customer timeline. Files: `src/modules/bookings/*`
 - [x] 7.3 Vendor quotation requests (one or more vendors), vendor accept/reject/quote/revise, owner side-by-side comparison with rating, availability, past work, selling price, live margin; agreed cost frozen. Files: `src/modules/assignments/*`, `src/app/admin/{bookings,assignments}/*` Ratings join the comparison with the reviews of Phase 9.
-- [x] 7.4 Quotation builder: create from enquiry/package/blank, engine lines, owner overrides with notes, cost/margin per line (owner only), manual discount, all priced before sending, send, duplicate, revise, history; quotation expiry computed on read. Files: `src/modules/quotations/*`, `src/app/admin/quotations/*` "From a package" joins with Phase 5 (one place: `startingInput` in `src/modules/quotations/service.ts`).
+- [x] 7.4 Quotation builder: create from enquiry/package/blank, engine lines, owner overrides with notes, cost/margin per line (owner only), manual discount, all priced before sending, send, duplicate, revise, history; quotation expiry computed on read. Files: `src/modules/quotations/*`, `src/app/admin/quotations/*`
 - [x] 7.5 Print page `/print/quotation/[revisionId]` in the customer's language (premium look; Bengali conjunct check); share by secure link and WhatsApp. Files: `src/app/print/quotation/*`
 - [x] 7.6 Customer quotation view: revisions with highlighted differences, request changes with comment, accept (snapshot), reject with reason (Negotiation or Cancelled), renewal request when expired. Files: `src/app/[locale]/account/bookings/[id]/quotation/*`
 - [x] 7.7 Snapshots (immutable) and change orders (change requests → revision → acceptance → new snapshot). Files: `src/modules/bookings/snapshots.ts`, `src/modules/bookings/change-requests.ts` Both live in `src/modules/bookings/service.ts`.
@@ -35,4 +35,4 @@ The full booking state machine, quotations with revisions and printing, snapshot
 - [x] Changing rates does not alter an accepted quotation.
 - [x] Vendor responses pass the forbidden-field test.
 - [x] Bengali quotation prints correctly.
-- [ ] Phase gate (§0.3).
+- [x] Phase gate (§0.3), on the branch; numbers in docs/wave/p9.md. The coordinator repeats it after the merge.

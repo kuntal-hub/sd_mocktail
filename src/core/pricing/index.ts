@@ -10,6 +10,7 @@ export {
   advanceOf,
   compareQuotationLines,
   isDerivedLine,
+  isPackagePart,
   type LineChange,
   priceQuotation,
   type QuotationAdjustments,

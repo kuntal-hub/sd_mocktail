@@ -74,6 +74,7 @@ type Action = (...input: unknown[]) => Promise<{ ok: boolean; data?: unknown; er
 const actions = { ...bookingActions, ...quotationActions, ...paymentActions, ...assignmentActions } as unknown as Record<string, Action>;
 /** Valid input for every action, so a refusal is about who asks and not about what was sent. */
 const DRAFT = {
+  packageId: "",
   guests: 80, cateringType: "", menu: [], components: [], services: [], zoneId: "", overrides: [], lines: [], discount: null,
   noAutomaticDiscount: false, costs: [], advance: { kind: "percent", bp: 3000 }, validDays: 7, termsEn: "", termsBn: "", message: "",
 };

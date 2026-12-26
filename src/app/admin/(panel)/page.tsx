@@ -47,7 +47,8 @@ export default async function DashboardPage() {
       ) : null}
       <dl className="grid gap-px overflow-hidden rounded-panel border border-line bg-line sm:grid-cols-2 xl:grid-cols-4">
         {figures.map((f) => (
-          <div key={f.label} className="flex flex-col gap-1 bg-white p-5">
+          // Seven figures: the last one takes the free place beside it.
+          <div key={f.label} className="flex flex-col gap-1 bg-white p-5 sm:last:col-span-2">
             <dt>
               <Link href={f.href} className="inline-flex min-h-11 items-center font-medium text-forest underline underline-offset-4">
                 {f.label}

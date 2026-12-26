@@ -5,6 +5,7 @@ import {
   type CateringType,
   compareQuotationLines,
   isDerivedLine,
+  isPackagePart,
   COMPONENT_KEYS,
   type ComponentKey,
   type LineChange,
@@ -31,6 +32,7 @@ import { listShareLinks } from "@/modules/shares/queries";
 import { calculate, type Calculation, type OwnerLine, ownerLines } from "./calculate";
 import { type QuotationDocument, type RevisionKind, type RevisionStatus, statusToday, waitsForAnswer } from "./document";
 import { QuotationRevision, type QuotationRevisionDoc } from "./model";
+import { listPackageChoices, type PackageChoice } from "./packages";
 import { quoteInput, type QuoteInput } from "./schema";
 
 const validId = (id: string) => /^[a-f0-9]{24}$/i.test(id);
@@ -123,7 +125,6 @@ export interface Preview {
   knownCostPaise: number;
   costsComplete: boolean;
   margin: { marginPaise: number; marginBp: number | null } | null;
-  perPlatePaise: number | null;
   itemCount: number | null;
   issues: Calculation["price"]["issues"];
   hints: Calculation["price"]["hints"];
@@ -140,7 +141,6 @@ async function toPreview(calc: Calculation): Promise<Preview> {
     knownCostPaise: calc.knownCostPaise,
     costsComplete: calc.costsComplete,
     margin: calc.margin,
-    perPlatePaise: price.catering?.perPlatePaise ?? null,
     itemCount: price.catering?.itemCount ?? null,
     issues: price.issues,
     hints: price.hints,
@@ -159,34 +159,44 @@ export async function previewQuotation(owner: BusinessContext, revisionId: strin
 
 const FOOD_GROUPS: ReadonlySet<string> = new Set(["food", "serving", "catering"]);
 
+export interface Selling {
+  /** a service that has no price yet is left out */
+  paise: Record<string, number>;
+  /** services inside the price of a package: they have no price of their own */
+  inPackage: string[];
+}
+
 /**
  * Owner only: what the customer pays (or is offered) for each service, from the newest quotation of
- * the booking, before discount and tax. A service that has no price yet is left out. Used beside a
- * vendor's price; nothing is stored, so it is right whenever the quotation changes (QT-04).
+ * the booking, before discount and tax. Used beside a vendor's price; nothing is stored, so it is
+ * right whenever the quotation changes (QT-04).
  */
-export async function sellingByService(owner: BusinessContext, bookingId: string): Promise<Record<string, number>> {
+export async function sellingByService(owner: BusinessContext, bookingId: string): Promise<Selling> {
   await connectDb();
   const revision = (await scoped(QuotationRevision, owner)
     .findOne({ bookingId: new Types.ObjectId(bookingId), status: { $in: ["draft", "sent", "accepted"] } })
     .sort({ revisionNo: -1 })) as QuotationRevisionDoc | null;
-  if (!revision) return {};
+  if (!revision) return { paise: {}, inPackage: [] };
   let lines: { id: string; food: boolean; transport: boolean; paise: number | null }[];
   if (revision.document) {
-    lines = revision.document.lines.map((l) => ({ id: l.id, food: FOOD_GROUPS.has(l.group), transport: l.group === "transport", paise: l.amountPaise }));
+    lines = revision.document.lines.filter((l) => l.group !== "package").map((l) => ({ id: l.id, food: FOOD_GROUPS.has(l.group), transport: l.group === "transport", paise: l.amountPaise }));
   } else {
     const booking = await scoped(Booking, owner).findById(bookingId);
-    if (!booking) return {};
+    if (!booking) return { paise: {}, inPackage: [] };
     const { price } = await calculate(owner, booking as BookingDoc, revision.input);
     lines = price.lines
-      .filter((l) => !isDerivedLine(l))
+      .filter((l) => !isDerivedLine(l) && !isPackagePart(l))
       .map((l) => ({
         id: l.id,
-        food: ["food", "premium", "counter", "serving", "component"].includes(l.kind) && l.component !== "transport",
+        food: (["food", "premium", "counter", "serving", "component"].includes(l.kind) || l.component !== null) && l.component !== "transport",
         transport: l.kind === "transport" || l.component === "transport",
         paise: l.amountPaise,
       }));
   }
-  const ids = lines.map((l) => l.id.split(":")[1] ?? "").filter((id) => objectIdString.safeParse(id).success);
+  const { packageId, services: chosen, components } = revision.input;
+  const own = new Set(lines.map((l) => l.id.split(":")[1] ?? ""));
+  const inside = packageId ? chosen.map((s) => s.serviceId).filter((id) => !own.has(id)) : [];
+  const ids = [...own, ...inside].filter((id) => objectIdString.safeParse(id).success);
   const services = await scoped(Service, owner, { includeArchived: true }).find({ _id: { $in: ids } });
   const categories = await scoped(ServiceCategory, owner, { includeArchived: true }).find({ _id: { $in: services.map((s) => s.categoryId) } });
   const slug = new Map(categories.map((c) => [c._id.toHexString(), c.slug]));
@@ -198,7 +208,14 @@ export async function sellingByService(owner: BusinessContext, bookingId: string
     const before = result.has(key) ? result.get(key)! : 0;
     result.set(key, before === null || line.paise === null ? null : before + line.paise);
   }
-  return Object.fromEntries([...result].filter((entry): entry is [string, number] => entry[1] !== null));
+  // Part of these prices is in the package, so what is left over would only be half the story.
+  const inPackage = !packageId
+    ? []
+    : ["catering", ...inside.flatMap((id) => byId.get(id) ?? []), ...(components.some((c) => c.key === "transport") && !lines.some((l) => l.transport) ? ["transport"] : [])];
+  return {
+    paise: Object.fromEntries([...result].filter((entry): entry is [string, number] => entry[1] !== null && !inPackage.includes(entry[0]))),
+    inPackage,
+  };
 }
 
 export interface QuotationRecord extends RevisionRow {
@@ -280,6 +297,7 @@ async function whatTheyAsked(owner: BusinessContext, draft: QuotationRevisionDoc
 
 /** Everything the builder offers to choose from. */
 export interface QuoteChoices {
+  packages: PackageChoice[];
   dishes: DishOption[];
   menus: { id: string; name: string; slots: SelectedSlot[] }[];
   cateringTypes: { type: CateringType; optional: ComponentKey[] }[];
@@ -287,17 +305,19 @@ export interface QuoteChoices {
   zones: { id: string; name: string }[];
 }
 
-export async function findQuoteChoices(owner: BusinessContext): Promise<QuoteChoices> {
+export async function findQuoteChoices(owner: BusinessContext, packageId = ""): Promise<QuoteChoices> {
   await connectDb();
-  const [config, dishes, menus, services, categories] = await Promise.all([
+  const [config, dishes, menus, services, categories, packages] = await Promise.all([
     getPricingConfig(owner),
     listDishOptions(owner),
     scoped(MenuTemplate, owner).find({ status: "active" }).sort({ featured: -1, "name.en": 1 }),
     scoped(Service, owner).find({ status: "active" }).sort({ order: 1, _id: 1 }),
     listCategoryOptions(owner),
+    listPackageChoices(owner, packageId),
   ]);
   const category = new Map(categories.map((c: { id: string; name: string }) => [c.id, c.name]));
   return {
+    packages,
     dishes,
     menus: menus.map((m) => ({
       id: m._id.toHexString(),
