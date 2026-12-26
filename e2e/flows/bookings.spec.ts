@@ -172,7 +172,7 @@ test("from a request to the day of the event", async ({ page, appLocale, browser
   await owner.goto(caseUrl);
   await shot(owner, info, "admin-booking-advance");
   await decide(owner, "Approve");
-  await expect(owner.getByText("Agreed cost")).toBeVisible();
+  await expect(owner.locator("#vendors").getByText("Agreed cost")).toBeVisible();
   await owner.getByLabel("Amount received").fill("5400");
   await owner.getByRole("combobox", { name: "How it was paid" }).click();
   await owner.getByRole("option", { name: "Cash" }).click();

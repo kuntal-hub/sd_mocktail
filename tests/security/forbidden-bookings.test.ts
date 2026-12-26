@@ -71,7 +71,9 @@ const booking = { id, version: 0 };
 const today = toLocalDate();
 
 type Action = (...input: unknown[]) => Promise<{ ok: boolean; data?: unknown; error?: { code: string } } | undefined>;
-const actions = { ...bookingActions, ...quotationActions, ...paymentActions, ...assignmentActions } as unknown as Record<string, Action>;
+// The other payment actions, and the check that none is forgotten, are in forbidden-finance.test.ts.
+const { recordPaymentAction, voidPaymentAction } = paymentActions;
+const actions = { ...bookingActions, ...quotationActions, recordPaymentAction, voidPaymentAction, ...assignmentActions } as unknown as Record<string, Action>;
 /** Valid input for every action, so a refusal is about who asks and not about what was sent. */
 const DRAFT = {
   packageId: "",

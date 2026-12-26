@@ -139,26 +139,24 @@ export default async function DashboardPage({ searchParams }: PageProps<"/admin"
           ))}
         </dl>
       </PanelSection>
-      <div className="grid gap-x-10 xl:grid-cols-[3fr_2fr]">
-        <PanelSection title="Revenue by month" description="Finished events of the last twelve months, by the month of the event.">
-          {months.some((m) => m.revenuePaise > 0) ? (
-            <RevenueChart points={months} />
-          ) : (
-            <p className="text-charcoal-muted">No finished event in these twelve months yet. The chart starts with the first booking you complete.</p>
-          )}
-        </PanelSection>
-        <PanelSection title="Bookings by stage" description="Where every request stands today.">
-          <StageBars
-            stages={[
-              { label: "Being quoted", count: cases.open, href: "/admin/bookings?view=open" },
-              { label: "Waiting for advance", count: cases.advance, href: "/admin/bookings?view=advance" },
-              { label: "Upcoming", count: cases.upcoming, href: "/admin/bookings?view=upcoming" },
-              { label: "Completed", count: cases.completed, href: "/admin/bookings?view=completed" },
-              { label: "Cancelled", count: cases.closed, href: "/admin/bookings?view=closed" },
-            ]}
-          />
-        </PanelSection>
-      </div>
+      <PanelSection title="Revenue by month" description="Finished events of the last twelve months, by the month of the event.">
+        {months.some((m) => m.revenuePaise > 0) ? (
+          <RevenueChart points={months} />
+        ) : (
+          <p className="text-charcoal-muted">No finished event in these twelve months yet. The chart starts with the first booking you complete.</p>
+        )}
+      </PanelSection>
+      <PanelSection title="Bookings by stage" description="Where every request stands today.">
+        <StageBars
+          stages={[
+            { label: "Being quoted", count: cases.open, href: "/admin/bookings?view=open" },
+            { label: "Waiting for advance", count: cases.advance, href: "/admin/bookings?view=advance" },
+            { label: "Upcoming", count: cases.upcoming, href: "/admin/bookings?view=upcoming" },
+            { label: "Completed", count: cases.completed, href: "/admin/bookings?view=completed" },
+            { label: "Cancelled", count: cases.closed, href: "/admin/bookings?view=closed" },
+          ]}
+        />
+      </PanelSection>
       <PanelSection title="All time">
         <dl className="grid gap-px overflow-hidden rounded-panel border border-line bg-line sm:grid-cols-2 xl:grid-cols-3">
           {counts.map((c) => (
