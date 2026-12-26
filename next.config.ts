@@ -57,6 +57,8 @@ const nextConfig: NextConfig = {
     agentUpgrade: false,
     // Two root layouts ([locale] and admin) need one 404 for unmatched URLs (D-077).
     globalNotFound: true,
+    // The styles (16 KB) come inside the page, so text does not wait for a second request (D-244).
+    inlineCss: true,
     // Fewer, larger script files: each file costs a phone a request of its own (D-244).
     turbopackChunking: { minChunkSize: 60_000, requestCost: 400_000, firstPageLoadPriority: 0.8 },
   },
