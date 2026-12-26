@@ -6,8 +6,8 @@
 | 2 | Accounts, roles and shells | DONE | 2026-12-25 | phase-2: phase gate (acceptance) |
 | 3 | Public website | IN PROGRESS (in main and tested; loading speed misses its target) | 2026-12-26 | merge: public website (wave 1, p3) |
 | 4 | Catalogue and pricing engine | DONE | 2026-12-26 | merge: public website (wave 1, p3) |
-| 5 | Menu builder and packages | IN PROGRESS | | |
-| 6 | Event builder and customer panel | NOT STARTED | | |
+| 5 | Menu builder and packages | IN PROGRESS (in main; last browser tests running) | 2026-12-26 | merge: menu builder and packages (wave 2, p5) |
+| 6 | Event builder and customer panel | IN PROGRESS | | |
 | 7 | Quotations, bookings and vendor panel | IN PROGRESS | | |
 | 8 | Payments, expenses and accounts | IN PROGRESS | | |
 | 9 | Customer attraction features | IN PROGRESS | | |
@@ -18,8 +18,9 @@ Status values: `NOT STARTED`, `IN PROGRESS`, `DONE` (phase gate passed, §0.3), 
 ## Current phase
 Parallel build (user, 2026-12-25: several phases at once, for a client demo). Wave 1 runs in three git worktrees:
 - Phase 3 is merged (2026-12-26). Left: loading speed (LCP under 2.5 s, Bengali pages at 85 or more), see Measurements.
-- `C:\dev\sdm\p4` (branch `wave2/phase-5`): Phase 5. Phase 4 and task 3.4 are merged.
-- `C:\dev\sdm\p8` (branch `wave3/phase-7`): Phase 7, quotations and bookings. The vendor panel without bookings, share links, menu cards and invitations are merged, and so are tasks 7.1, 8.1, 8.6, 8.8 and 8.13.
+- `C:\dev\sdm\p3` (branch `wave3/speed`): loading speed, the last open point of Phase 3.
+- Phase 5 is merged (2026-12-26). `C:\dev\sdm\p4` (branch `wave4/phase-6`, main with Phase 7 joined in): Phase 6.
+- `C:\dev\sdm\p8` (branch `wave3/phase-7`): Phase 7, quotations and bookings; paused until the speed is measured, merged before Phase 6. The vendor panel without bookings, share links, menu cards and invitations are merged, and so are tasks 7.1, 8.1, 8.6, 8.8 and 8.13.
 
 Next step: read `C:\dev\sdm\STATE.md` (who is running, merge order, later waves). Do not start these phases again on main.
 Blocked by: nothing.

@@ -214,6 +214,29 @@ Last reviewed: 2026-12-22 (Phase 1A).
 
 ---
 
+## Added in the parallel build: menu builder and packages
+
+| ID | Decision and reason | Status |
+|---|---|---|
+| D-190 | The number of guests a package allows (`minGuests`, `maxGuests`) is also the limit for a customer's own version. There is no second pair of limits for customising. | Accepted |
+| D-191 | `addOnIds` is a list of services. The price variant is chosen by the customer, so the package does not store a `ruleId` for a suggestion. | Accepted |
+| D-192 | The below-cost warning is worked out when the owner opens the package, never stored: costs and rates change after saving. `costWarning` is dropped from the data model. The calculation is `core/pricing/package-check.ts`, server only. | Accepted |
+| D-193 | The rule "services" also covers the catering extras (serving staff, utensils and so on). | Accepted |
+| D-194 | Places where the customer chooses one dish stay open when the menu of a package is fixed. | Accepted |
+| D-195 | A customer's version keeps its own copy of the parts that decide the price (`package.copy`). Offers are looked up live. `revision` rises only when something in that copy would differ, so a new picture or a corrected text does not say "This package was updated". | Accepted |
+| D-196 | Drafts carry `draftKey` (a repeated first save finds its record) and `editorId` (a page whose last answer got lost may save again). Any other difference in version is a conflict, and the customer decides. | Accepted |
+| D-197 | Catering on its own has no services. Ones that are sent along are left out by the server. | Accepted |
+| D-198 | The Catering Base Package starts with the client's sample menu (800 guests, complete catering), without a price and as a draft. | Accepted |
+| D-199 | Prices in browser tests are set in a Playwright project of their own, see "playwright.config.ts" below. | Accepted |
+| D-200 | A shared menu shows the name, the number of guests and the dishes that are served. No price, no person. | Accepted |
+| D-201 | The web address of a package follows its English name while it is a draft, and stays the same from the moment it is on the website. The Catering Base Package always keeps its address, because the seed recognises it by that. | Accepted |
+| D-202 | The thali on the landing page offers the 14 dishes that have a drawing, taken from the owner's catalogue by their address. A dish that is not offered is left out; without any of them the section is hidden. The quote form still names them from the texts. | Accepted |
+| D-203 | The thali calculates in the browser with the engine and a small part of the public prices (only its own dishes and the usual catering type). The visitor chooses the number of guests from round numbers, because a rate depends on it. Dishes and guests go on to `/build/menu?dishes=…&guests=…`. | Accepted |
+| D-204 | Filters of the package page live in the address. A package without a complete price is under "Price on Request", never in a price range. With a fixed number of guests a package also suits a smaller party. The price ranges are those of the gallery. | Accepted |
+| D-205 | The home page shows packages the owner has marked as featured, three at most. Without one the section is hidden. | Accepted |
+| D-206 | The desktop menu shows the first six pages with content. "Contact" now comes before "About us", so it stays in the bar when "Packages" joins. | Accepted |
+| D-207 | A decoration theme can be chosen when the package allows it. It changes no price. A theme the owner hides stays with the plans that have it. | Accepted |
+
 ## Assumptions to confirm with the client (requirements §22)
 
 Remind the user at the end of Phases 4, 7 and 8. Build with these defaults until the client answers.
