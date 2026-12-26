@@ -19,6 +19,12 @@ export const ownerMessages = {
       costMissing: "Agree the vendor's cost first.",
     },
   },
+  packages: {
+    errors: {
+      guestsOutside: "The number of guests the base price is for must fit.",
+      emptyMenu: "Add dishes first. A package on the website needs a menu.",
+    },
+  },
   money: {
     errors: {
       zero: "Enter an amount above zero.",

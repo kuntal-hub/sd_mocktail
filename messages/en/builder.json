@@ -1,0 +1,248 @@
+{
+  "errors": {
+    "tooMany": "You already have {max} saved here. Delete one you no longer need, then save again.",
+    "locked": "This part of the package cannot be changed."
+  },
+  "account": "My account",
+  "signIn": "Sign in",
+  "back": "Back",
+  "loading": "Opening your plan",
+  "menu": {
+    "title": "Plan your menu",
+    "description": "Choose dishes, set the number of guests and see the price as you go.",
+    "unnamed": "My menu",
+    "name": "Name of this menu",
+    "tabs": "What to show",
+    "dishesTab": "Dishes",
+    "menuTab": "My menu ({count})"
+  },
+  "share": {
+    "button": "Share",
+    "title": "Share a menu",
+    "description": "Send your menu to family or friends. They can read it, but not change it.",
+    "theySee": "What they will see",
+    "message": "This is the menu we are planning. Have a look: {url}"
+  },
+  "catering": {
+    "title": "Plan your catering",
+    "description": "Choose the kind of catering, the menu and the number of guests. No other service is needed.",
+    "unnamed": "My catering",
+    "name": "Name of this plan"
+  },
+  "extras": {
+    "title": "Extras",
+    "help": "Not part of the rate for this catering type. Add what you need."
+  },
+  "services": {
+    "title": "Services",
+    "help": "What comes with the food. You can add more.",
+    "none": "Only catering so far. Add decoration, photography or anything else you need.",
+    "add": "Add a service",
+    "addBody": "It is added to your plan straight away.",
+    "addShort": "Add",
+    "addNamed": "Add {name}",
+    "search": "Search services",
+    "noMatch": "No service matches.",
+    "suggested": "Suggested",
+    "always": "Always included",
+    "remove": "Remove {name}",
+    "quantity": "How many: {name}",
+    "variant": "Kind of {name}",
+    "standard": "Standard",
+    "unavailable": "No longer available. Remove it to go on."
+  },
+  "theme": {
+    "title": "Theme of the decoration",
+    "help": "A starting point for colours and flowers. It does not change the price here.",
+    "none": "Not decided yet"
+  },
+  "notes": {
+    "title": "Special requirements",
+    "label": "Anything we should know?",
+    "help": "For example allergies, a separate vegetarian counter, or the time the food should be ready."
+  },
+  "plans": {
+    "title": "Packages and catering you are planning",
+    "description": "Your own versions of packages, and catering plans.",
+    "fromPackage": "From {name}",
+    "catering": "Catering",
+    "deleted": "The plan was deleted"
+  },
+  "save": {
+    "save": "Save",
+    "saved": "Saved",
+    "saving": "Saving",
+    "notSaved": "Not saved yet",
+    "unsaved": "Changes not saved yet",
+    "keptHere": "Kept in this browser",
+    "failed": "Could not save. Your changes are kept in this browser.",
+    "offline": "No connection. Your changes are kept in this browser and saved when you are back online.",
+    "signedOut": "You are signed out. Your changes are kept in this browser. Sign in to save them.",
+    "gone": "This was deleted. Your changes are kept in this browser.",
+    "saveAgain": "Save as new",
+    "retry": "Try again",
+    "copyName": "{name} (2)",
+    "restored": "We brought back changes that were not saved last time.",
+    "customersOnly": "Plans are saved to a customer account. You are signed in with another kind of account."
+  },
+  "signInDialog": {
+    "title": "Save it to your account",
+    "body": "What you have made stays in this browser. After you sign in or create an account, it is saved there and you can open it on any device.",
+    "signIn": "Sign in",
+    "register": "Create an account"
+  },
+  "conflict": {
+    "title": "This was changed on another device",
+    "body": "Your version here is not saved. Choose which one to go on with.",
+    "useOther": "Open the other version",
+    "keepMine": "Save mine as a copy"
+  },
+  "basics": {
+    "guests": "Number of guests",
+    "type": "Catering type",
+    "eventType": "Occasion",
+    "eventDate": "Event date",
+    "zone": "Where is the event?",
+    "notChosen": "Not chosen yet",
+    "typeHelp": {
+      "FOOD_ONLY": "We cook and deliver the food. Serving can be added.",
+      "SERVING_ONLY": "Our staff serve food that you arrange.",
+      "FOOD_SERVING": "We cook the food and our staff serve it.",
+      "COMPLETE": "Food, serving, buffet, plates, water and cleaning up."
+    }
+  },
+  "dishes": {
+    "title": "Find dishes",
+    "search": "Search, for example কষা or kosha",
+    "category": "Kind of dish",
+    "allCategories": "All dishes",
+    "diet": "Veg or non-veg",
+    "all": "All",
+    "veg": "Veg",
+    "nonveg": "Non-veg",
+    "vegLong": "Vegetarian",
+    "nonvegLong": "Non-vegetarian",
+    "premium": "Premium",
+    "liveCounter": "Live counter",
+    "surcharge": "Premium, {amount} more per plate",
+    "found": "{count, plural, =0 {No dishes} one {# dish} other {# dishes}}",
+    "none": "No dish matches. Try another word or remove a filter.",
+    "clear": "Remove filters",
+    "add": "Add",
+    "added": "Added",
+    "addDish": "Add {dish}",
+    "removeDish": "Remove {dish}"
+  },
+  "editor": {
+    "title": "Your menu",
+    "count": "{count, plural, =0 {No dishes yet} one {# dish} other {# dishes}}",
+    "reorderHelp": "Drag a dish by its handle to change the order, or use the up and down buttons. On a small screen, tap the handle to see them.",
+    "emptyTitle": "Your menu is empty",
+    "emptyBody": "Add dishes one by one, or start with a ready menu and change what you like.",
+    "browse": "Choose dishes",
+    "chooseOne": "Choose one",
+    "alternatives": "Served as alternatives, so every guest can choose",
+    "move": "Move {dish}",
+    "moveHelp": "Drag, or press the up and down arrow keys",
+    "up": "Move {dish} up",
+    "down": "Move {dish} down",
+    "replace": "Replace {dish}",
+    "remove": "Remove {dish}",
+    "moved": "{dish} is now number {position} of {total} in {section}",
+    "unavailable": "No longer available. Choose another dish or remove it.",
+    "removed": "Removed {dish}",
+    "replacedMenu": "Your earlier menu was replaced",
+    "removedService": "Removed {service}",
+    "undo": "Undo"
+  },
+  "replace": {
+    "title": "Instead of {dish}",
+    "body": "Choose the dish that takes its place.",
+    "suggested": "Suggested",
+    "same": "Same kind of dish",
+    "others": "All other dishes",
+    "choose": "Choose"
+  },
+  "start": {
+    "button": "Start from a ready menu",
+    "title": "Start from a ready menu",
+    "body": "You can change every dish afterwards.",
+    "ready": "Our menus",
+    "saved": "Your saved menus",
+    "empty": "Empty menu",
+    "emptyBody": "Take everything off and begin again.",
+    "sample": "Sample menu",
+    "use": "Use this menu",
+    "none": "There are no ready menus yet.",
+    "waiting": "You still have an unsaved menu from earlier. It is open now.",
+    "useChosen": "Open the chosen menu instead"
+  },
+  "price": {
+    "items": "Dishes that count",
+    "premium": "Premium dishes",
+    "slab": "Range",
+    "slabItems": "{range} dishes",
+    "slabGuests": "{range} guests",
+    "perPlate": "Per plate",
+    "each": "{amount} × {count}",
+    "minimum": "Minimum charge",
+    "included": "Included in the rate: {parts}",
+    "includesTax": "Includes {label} of {amount}",
+    "enterGuests": "Enter the number of guests to see the price.",
+    "addDishes": "Add dishes to see the price.",
+    "updated": "The price was updated. It is now {amount}.",
+    "updatedOnRequest": "The price was updated. It is now on request.",
+    "since": "Prices have changed since you last saved this. It was {before}.",
+    "why": "Why does it say “Price on Request”?",
+    "whyBody": "We have not set a price for this yet. Send us your plan and we will give you one in your quotation."
+  },
+  "hints": {
+    "itemsLeft": "{count, plural, one {# more dish keeps the same rate.} other {# more dishes keep the same rate.}}",
+    "slabFull": "One more dish moves to the next range: {amount} per plate.",
+    "slabFullUnknown": "One more dish moves to the next range.",
+    "moreGuests": "{count, plural, one {With # more guest} other {With # more guests}} the rate falls to {amount} per plate, and the meal costs less in total."
+  },
+  "issues": {
+    "ITEM_UNAVAILABLE": "{name} is no longer available. Choose something else or remove it.",
+    "TYPE_NOT_OFFERED": "We do not offer {name} at the moment. Choose another catering type.",
+    "COMPONENT_NOT_OFFERED": "{name} is not offered with this catering type.",
+    "BELOW_MINIMUM": "{name}: at least {limit}.",
+    "ABOVE_MAXIMUM": "{name}: at most {limit}.",
+    "INVALID_QUANTITY": "{name}: enter how many.",
+    "NOT_ON_THIS_DATE": "{name} has no price for this date.",
+    "REQUIRED_SERVICE": "{name} always belongs to this package.",
+    "something": "Something you chose"
+  },
+  "preview": {
+    "open": "Preview",
+    "title": "Your menu",
+    "body": "This is how the menu reads.",
+    "or": "or",
+    "guests": "{count, plural, one {# guest} other {# guests}}"
+  },
+  "list": {
+    "title": "Menus",
+    "description": "Menus you have saved. Open one to go on with it.",
+    "new": "New menu",
+    "emptyTitle": "No saved menus yet",
+    "emptyBody": "Put a menu together and save it. You will find it here on every device.",
+    "open": "Open",
+    "card": "Menu card",
+    "rename": "Rename",
+    "duplicate": "Copy",
+    "delete": "Delete",
+    "renameTitle": "Rename this menu",
+    "renamed": "The name was changed",
+    "duplicated": "A copy was made",
+    "deleted": "The menu was deleted",
+    "deleteTitle": "Delete {name}?",
+    "deleteBody": "It disappears from your list. This cannot be undone.",
+    "facts": "{dishes, plural, one {# dish} other {# dishes}}",
+    "noGuests": "Number of guests not set",
+    "incomplete": "Not complete yet",
+    "changed": "Changed on {date}",
+    "waitingTitle": "You have work that is not saved yet",
+    "waitingBody": "You made {name} before you signed in. Open it to save it to your account.",
+    "waitingOpen": "Open and save"
+  }
+}

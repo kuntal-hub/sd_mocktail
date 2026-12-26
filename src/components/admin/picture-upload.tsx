@@ -16,7 +16,7 @@ export function PictureUpload({
   done,
   attach,
 }: {
-  purpose: "service" | "dish";
+  purpose: "service" | "dish" | "package";
   label: string;
   help?: string;
   done: string;

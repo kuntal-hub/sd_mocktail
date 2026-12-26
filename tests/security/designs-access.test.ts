@@ -30,6 +30,7 @@ vi.mock("next/headers", () => ({
   cookies: async () => ({ set: () => {}, toString: () => state.headers.get("cookie") ?? "" }),
 }));
 vi.mock("next/cache", () => ({ refresh: () => {} }));
+vi.mock("next/server", async (original) => ({ ...(await original<object>()), connection: async () => {} }));
 vi.mock("next/navigation", async (original) => ({
   ...(await original<object>()),
   notFound: () => {

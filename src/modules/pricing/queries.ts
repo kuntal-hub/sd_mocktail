@@ -20,7 +20,7 @@ import { type Text2, text2 } from "@/modules/catalog/dto";
 import { Service, ServicePricingRule, type ServicePricingRuleDoc } from "@/modules/catalog/model";
 import { currentCateringConfig } from "@/modules/catering/queries";
 import { MenuItem } from "@/modules/food/model";
-import { Discount, ServiceZone } from "./model";
+import { Discount, type DiscountDoc, ServiceZone } from "./model";
 import { EMPTY_RULE, engineRule, type Side, storedRuleFor } from "./rule-fields";
 
 /**
@@ -99,18 +99,7 @@ async function buildConfig(ctx: BusinessContext, side: Side): Promise<PricingCon
     discounts:
       side === "cost"
         ? []
-        : discounts.map((d) => ({
-            id: d._id.toHexString(),
-            name: text2(d.name),
-            kind: d.kind,
-            valueBp: d.valueBp,
-            valuePaise: d.valuePaise,
-            capPaise: d.capPaise,
-            minOrderPaise: d.minOrderPaise,
-            validFrom: d.validFrom,
-            validTo: d.validTo,
-            eventTypeIds: d.eventTypeIds.map((id) => id.toHexString()),
-          })),
+        : discounts.map(engineDiscount),
     tax: {
       enabled: side === "price" && (tax?.enabled ?? false),
       rateBp: tax?.rateBp ?? 0,
@@ -119,6 +108,20 @@ async function buildConfig(ctx: BusinessContext, side: Side): Promise<PricingCon
     },
   };
 }
+
+/** An offer as the engine takes it; also for the offers attached to a package. */
+export const engineDiscount = (d: DiscountDoc): PricingConfig["discounts"][number] => ({
+  id: d._id.toHexString(),
+  name: text2(d.name),
+  kind: d.kind,
+  valueBp: d.valueBp,
+  valuePaise: d.valuePaise,
+  capPaise: d.capPaise,
+  minOrderPaise: d.minOrderPaise,
+  validFrom: d.validFrom,
+  validTo: d.validTo,
+  eventTypeIds: d.eventTypeIds.map((id) => id.toHexString()),
+});
 
 function serviceRule(r: ServicePricingRuleDoc, side: Side): PricingService["rules"][number] {
   const entered = [r.internalCostPaise, r.vendorRatePaise].filter((p) => p !== null);

@@ -13,9 +13,14 @@ export function landingPath(role: Role, locale: Locale, next?: unknown): string 
   const inArea =
     role === "owner"
       ? next.startsWith("/admin/") && !/^\/admin\/(sign-in|two-factor)/.test(next)
-      : new RegExp(`^/(en|bn)/${area}(/|$)`).test(next);
+      : new RegExp(`^/(en|bn)/${area}(/|$)`).test(next) || (role === "customer" && BUILDER.test(next));
   return inArea ? next : home;
 }
+
+/** The builders need no account, but saving does: people come back to theirs after signing in (D-049). */
+const BUILDER = /^\/(en|bn)\/build\/(menu|catering|package)(\/|$)/;
+/** A saved plan does need one: it belongs to a customer. */
+const SAVED_PLAN = /^\/(en|bn)\/build\/(menu|catering|package\/draft)\/[a-f0-9]{24}$/;
 
 /** Set by the proxy on every page request: the address being opened. */
 export const PATH_HEADER = "x-sd-path";
@@ -30,6 +35,8 @@ export function signInPathFor(path: string): string | null {
   if (path === "/admin") return "/admin/sign-in";
   if (/^\/admin\/(sign-in|two-factor)(\/|$)/.test(path)) return null;
   if (path.startsWith("/admin/")) return `/admin/sign-in?next=${encodeURIComponent(path)}`;
+  const plan = SAVED_PLAN.exec(path);
+  if (plan) return `/${plan[1]}/login?next=${encodeURIComponent(path)}`;
   const panel = /^\/(en|bn)\/(account|vendor)(\/|$)/.exec(path);
   if (!panel) return null;
   return `/${panel[1]}/${panel[2] === "vendor" ? "vendor-login" : "login"}?next=${encodeURIComponent(path)}`;

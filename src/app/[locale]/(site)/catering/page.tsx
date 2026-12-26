@@ -4,6 +4,7 @@ import { getTranslations } from "next-intl/server";
 import { AreaMessages } from "@/components/area-messages";
 import { ServiceIllustration } from "@/components/brand/illustrations";
 import { PictureGrid } from "@/components/site/lightbox";
+import { PackageRow } from "@/components/site/package-row";
 import { PageTop, Section, SectionTitle } from "@/components/site/section";
 import { pageMetadata } from "@/components/site/seo";
 import { PictureNote } from "@/components/site/site-picture";
@@ -15,6 +16,10 @@ import { FromPrice } from "@/modules/catalog/components/from-price";
 import { listPublicCateringTypes } from "@/modules/catering/queries";
 import { forLightbox } from "@/modules/gallery/present";
 import { listPublicGallery } from "@/modules/gallery/queries";
+import { MenuText } from "@/modules/menus/components/menu-text";
+import { countPlaces } from "@/modules/menus/edit";
+import { listPublicMenus, menuWords } from "@/modules/menus/queries";
+import { listPublicPackages } from "@/modules/packages/queries";
 
 export const instant = false;
 
@@ -32,11 +37,22 @@ const TYPES = [
   { type: "COMPLETE", key: "complete", does: ["food", "serve", "setup", "clear"] },
 ] as const;
 
-/** The catering types the owner offers, side by side, with their lowest rate per plate (PUB-05, CAT-01). Sample menus join in Phase 5. */
+/**
+ * The catering types the owner offers, side by side, with their lowest rate per plate; then a menu to
+ * start from and the packages that are catering alone (PUB-05, CAT-01).
+ */
 export default async function CateringPage({ params }: PageProps<"/[locale]/catering">) {
   const locale = (await params).locale as Locale;
   const ctx = await siteContext();
-  const [t, offered, gallery] = await Promise.all([getTranslations("site"), listPublicCateringTypes(ctx), listPublicGallery(ctx, { category: "catering" })]);
+  const [t, offered, gallery, [menu, ...otherMenus], packages] = await Promise.all([
+    getTranslations("site"),
+    listPublicCateringTypes(ctx),
+    listPublicGallery(ctx, { category: "catering" }),
+    listPublicMenus(ctx),
+    listPublicPackages(ctx),
+  ]);
+  const courses = menu ? await menuWords(ctx, menu.sections, "offered") : [];
+  const cateringOnly = packages.filter((p) => p.cateringOnly);
   const types = TYPES.flatMap((type) => {
     const offer = offered.find((o) => o.type === type.type);
     return offer ? [{ ...type, fromPerPlate: offer.fromPerPlate }] : [];
@@ -81,13 +97,74 @@ export default async function CateringPage({ params }: PageProps<"/[locale]/cate
         </ul>
         <div className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-4">
           <Button asChild size="lg">
+            <Link href="/build/catering">{t("catering.plan")}</Link>
+          </Button>
+          <Button asChild size="lg" variant="secondary">
             <Link href={{ pathname: "/quote", query: { category: "catering" } }}>{t("services.quote")}</Link>
           </Button>
           <p className="text-charcoal-muted">{t("catering.note")}</p>
         </div>
       </Section>
+      {menu ? (
+        <div className="bg-ivory-deep">
+          <Section labelledBy="menus" className="grid gap-10 lg:grid-cols-[4fr_8fr] lg:gap-16">
+            <div className="h-fit lg:sticky lg:top-28">
+              <SectionTitle id="menus" lead={t("catering.menus.lead")}>
+                {t("catering.menus.title")}
+              </SectionTitle>
+              <div className="mt-6 flex flex-wrap gap-3">
+                <Button asChild>
+                  <Link href={{ pathname: "/build/menu", query: { template: menu.slug } }}>{t("catering.menus.use")}</Link>
+                </Button>
+                <Button asChild variant="quiet">
+                  <Link href="/build/menu">{t("catering.menus.own")}</Link>
+                </Button>
+              </div>
+              {otherMenus.length > 0 ? (
+                <ul className="mt-8 divide-y divide-line-strong/40 border-y border-line-strong/40">
+                  {otherMenus.map((m) => (
+                    <li key={m.id}>
+                      <Link
+                        href={{ pathname: "/build/menu", query: { template: m.slug } }}
+                        className="flex min-h-12 flex-wrap items-baseline justify-between gap-x-4 py-3 text-forest underline-offset-4 hover:underline"
+                      >
+                        <span className="font-medium">{m.name[locale]}</span>
+                        <span className="text-small text-charcoal-muted">{t("packages.dishes", { count: countPlaces(m.sections) })}</span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+            </div>
+            <article className="rounded-panel border border-line bg-white px-6 py-8 sm:px-10 sm:py-10">
+              <h3 className="font-display text-h3 text-forest">{menu.name[locale]}</h3>
+              {menu.isSample ? <p className="mt-1 text-charcoal-muted">{t("catering.menus.sample")}</p> : null}
+              {menu.description[locale] ? <p className="mt-2 max-w-measure">{menu.description[locale]}</p> : null}
+              <MenuText
+                or={t("packages.or")}
+                className="mt-7 grid gap-x-12 gap-y-8 sm:grid-cols-2"
+                sections={courses.map((s) => ({ title: s.title[locale], places: s.places.map((place) => place.map((dish) => dish[locale])) }))}
+              />
+            </article>
+          </Section>
+        </div>
+      ) : null}
+      {cateringOnly.length > 0 ? (
+        <Section labelledBy="catering-packages">
+          <SectionTitle id="catering-packages" lead={t("catering.packagesLead")}>
+            {t("catering.packages")}
+          </SectionTitle>
+          <ul className="mt-6 divide-y divide-line border-b border-line lg:mt-8">
+            {cateringOnly.map((p) => (
+              <li key={p.id}>
+                <PackageRow pkg={p} locale={locale} level={3} />
+              </li>
+            ))}
+          </ul>
+        </Section>
+      ) : null}
       {gallery.length > 0 ? (
-        <Section labelledBy="pictures" className="pt-4 lg:pt-4">
+        <Section labelledBy="pictures">
           <SectionTitle id="pictures">{t("catering.pictures")}</SectionTitle>
           <AreaMessages only={["site.gallery", "site.common"]}>
             <PictureGrid

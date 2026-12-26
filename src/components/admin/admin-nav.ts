@@ -28,8 +28,8 @@ export const ADMIN_GROUPS: AdminGroup[] = [
     items: [
       { label: "Services", href: "/admin/services" },
       { label: "Service Categories", href: "/admin/service-categories" },
-      { label: "Packages" },
-      { label: "Package Builder" },
+      { label: "Packages", href: "/admin/packages" },
+      { label: "Package Builder", href: "/admin/packages/new" },
       { label: "Menu Builder", href: "/admin/menus" },
     ],
   },

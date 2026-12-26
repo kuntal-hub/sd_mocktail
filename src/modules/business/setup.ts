@@ -6,6 +6,7 @@ import { CateringConfigVersion } from "@/modules/catering/model";
 import { countDraftPolicies } from "@/modules/content/queries";
 import { listPublicGallery } from "@/modules/gallery/queries";
 import { MenuItem } from "@/modules/food/model";
+import { Package } from "@/modules/packages/model";
 import { getBookingSettings, getBusinessProfile } from "./queries";
 
 /** One line of the setup guide (ADM-06). `done` is always read from the real data, never ticked by hand. */
@@ -19,7 +20,7 @@ export interface SetupStep {
 }
 
 export async function getSetupSteps(ctx: BusinessContext): Promise<SetupStep[]> {
-  const [profile, settings, draftPolicies, gallery, rates, servicePrice, dish] = await Promise.all([
+  const [profile, settings, draftPolicies, gallery, rates, servicePrice, dish, offered] = await Promise.all([
     getBusinessProfile(ctx),
     getBookingSettings(ctx),
     countDraftPolicies(ctx),
@@ -31,6 +32,7 @@ export async function getSetupSteps(ctx: BusinessContext): Promise<SetupStep[]> 
     }),
     // The dishes of the sample menu do not count: a dish is the owner's own once it is added or saved.
     scoped(MenuItem, ctx).findOne({ $or: [{ version: { $gt: 0 } }, { createdBy: { $ne: null } }] }),
+    scoped(Package, ctx).findOne({ status: "active" }),
   ]);
   const env = getEnv();
   return [
@@ -91,6 +93,13 @@ export async function getSetupSteps(ctx: BusinessContext): Promise<SetupStep[]> 
       done: Boolean(dish),
     },
     {
+      key: "packages",
+      title: "Packages",
+      description: "Give the Catering Base Package a price and put it on the website, or build your own.",
+      href: "/admin/packages",
+      done: Boolean(offered),
+    },
+    {
       key: "email",
       title: "Email account",
       description: "Until it is added to the .env file, sign-in codes and messages are not sent. See docs/SETUP.md.",
@@ -105,5 +114,3 @@ export async function getSetupSteps(ctx: BusinessContext): Promise<SetupStep[]> 
   ];
 }
 
-/** Steps whose screens are not built yet; listed so the owner knows what is coming. */
-export const LATER_STEPS = ["Packages"] as const;
