@@ -39,4 +39,4 @@ The complete public site in both languages with the 3D hero and all landing sect
 - [x] Imported photos have no GPS data.
 - [x] No invented content appears.
 - [x] Both languages complete.
-- [ ] Phase gate (§0.3). (Every part passes, but the whole browser suite not yet in one run: one sign-in timed out and passed when repeated. To confirm after the merge.)
+- [ ] Phase gate (§0.3): every check passes after the merge (2026-12-26, see PROGRESS.md). Stays open because of the loading speed above.

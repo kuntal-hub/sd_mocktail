@@ -12,6 +12,7 @@ import {
   registerVendor,
   signIn,
   signInOwner,
+  SLOW_ON_PURPOSE,
   uniqueEmail,
 } from "../helpers/accounts";
 import { expect, test } from "../helpers/fixtures";
@@ -61,7 +62,7 @@ test("a customer registers, signs out and signs in again", async ({ page, appLoc
   await page.goto(`/${appLocale}/account`);
   await expect(page).toHaveURL(new RegExp(`/${appLocale}/login\\?next=`));
   await signIn(page, appLocale, email);
-  await expect(page).toHaveURL(new RegExp(`/${appLocale}/account$`));
+  await expect(page).toHaveURL(new RegExp(`/${appLocale}/account$`), SLOW_ON_PURPOSE);
 });
 
 test("a customer looks after their own account", async ({ page, appLocale }, info) => {
@@ -155,7 +156,7 @@ test("a customer signs in with an emailed code", async ({ page, appLocale }) => 
   await page.getByRole("button", { name: t.login.sendCode }).click();
   await page.getByLabel(t.fields.code).fill(await emailedCode(email, 2));
   await page.getByRole("button", { name: t.login.submit, exact: true }).click();
-  await expect(page).toHaveURL(new RegExp(`/${appLocale}/account$`));
+  await expect(page).toHaveURL(new RegExp(`/${appLocale}/account$`), SLOW_ON_PURPOSE);
 });
 
 test("a forgotten password can be replaced", async ({ page, appLocale }, info) => {
@@ -174,7 +175,7 @@ test("a forgotten password can be replaced", async ({ page, appLocale }, info) =
   await signIn(page, appLocale, email, PASSWORD);
   await expect(page.getByText(t.errors.invalidCredentials)).toBeVisible();
   await signIn(page, appLocale, email, "a brand new secret");
-  await expect(page).toHaveURL(new RegExp(`/${appLocale}/account$`));
+  await expect(page).toHaveURL(new RegExp(`/${appLocale}/account$`), SLOW_ON_PURPOSE);
 });
 
 test("a new vendor sees only the waiting screen", async ({ page, appLocale }, info) => {

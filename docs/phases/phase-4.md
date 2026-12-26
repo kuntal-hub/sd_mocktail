@@ -26,7 +26,7 @@ The central pricing engine, built test-first, and every owner screen that feeds 
 - [x] 4.10 Service detail and catering pages now show real "from" prices or POR. Files: public service pages (the prices are ready in the catalogue data; the pages are p3's)
 - [x] 4.11 Bengali translation gaps report (ADM-07.T). Files: `src/app/admin/settings/translations/*`
 - [x] 4.12 Setup guide items: rates, dishes.
-- [ ] 4.13 At the end: remind the user of assumptions A-1…A-7 (§22).
+- [x] 4.13 (asked on 2026-12-25, no answer yet) At the end: remind the user of assumptions A-1…A-7 (§22).
 
 ## Acceptance (§23)
 
@@ -34,4 +34,4 @@ The central pricing engine, built test-first, and every owner screen that feeds 
 - [x] The browser configuration contains no cost fields.
 - [x] Empty rates show "Price on Request".
 - [x] Saving a new rate creates a version and leaves the old one readable.
-- [ ] Phase gate (§0.3): passed on the branch; the full browser suite runs after the merge.
+- [x] Phase gate (§0.3): passed on the branch, and with the full browser suite after the merge of Phase 3 (2026-12-26).

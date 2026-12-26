@@ -459,6 +459,14 @@ Keyed blocks for owner-edited text.
 - `external { personName, date, permissionNote }` (labelled "Shared with us directly"; excluded from averages)
 - Indexes: `{ businessId, bookingId }` unique partial; `{ businessId, status, featured, createdAt }`; `{ businessId, source, status }`
 
+### As built (2026-12-25, D-110 to D-126); where it differs from the lists above, this is right
+- New collections: `siteContent`, `themes`, `galleryItems`, `reviews`, `enquiries`, `contactMessages`, `bookings` and
+  `statusHistory` (bookings: only the fields that D-073 needs).
+- `mediaAssets`: photo and video purposes, `variants`, `width`, `height`, `blurDataUrl`.
+- New notification types for the owner: `newEnquiry` (number, name, event) and `newMessage` (name), both also by email.
+- Removing a customer's personal details also blanks their enquiries and deletes contact messages from the same phone
+  or email (`forgetEnquirer`, called by `deleteCustomerAccount`).
+
 ---
 
 ## 10. Communication

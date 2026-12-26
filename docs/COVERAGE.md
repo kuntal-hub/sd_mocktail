@@ -143,19 +143,19 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 | TYPE-04 | No character-level animation on Bengali (word/line only) | 5.4 | 1, 3 | IN PROGRESS | `components/motion/split-words.tsx` | `motion.test.tsx`, `rules.test.ts` |
 | TYPE-05 | Tabular figures for prices (companion font if needed) | 5.4 | 1 | DONE | `PriceDisplay` | visual |
 | TYPE-06 | Bengali up to 40% longer: no fixed-width buttons or truncation of important text | 5.4 | 1, every | IN PROGRESS | components | e2e at 320 px in `bn` |
-| LP-01 | Hero "The Pour": 3D glass, two buttons, camera sinks and page surfaces on ivory | 5.5 | 3 | PLANNED | `(site)/page.tsx`, `components/three/hero` | e2e + screenshots |
-| LP-02 | What we do: 12 categories as interactive index; swipe list on mobile | 5.5 | 3 | PLANNED | `CategoryIndex` | e2e |
-| LP-03 | Popular services | 5.5 | 3, 4 | PLANNED | landing section (hidden if none) | e2e |
-| LP-04 | Build your plate: interactive thali; live count and slab via engine; POR; carries over to Menu Builder | 5.5 | 3, 5 | PLANNED | `ThaliBuilder` | e2e |
+| LP-01 | Hero "The Pour": 3D glass, two buttons, camera sinks and page surfaces on ivory | 5.5 | 3 | DONE | `(site)/page.tsx`, `components/three/hero` | `e2e/site/pages.spec.ts`, `e2e/site/hero.spec.ts` |
+| LP-02 | What we do: 12 categories as interactive index; swipe list on mobile | 5.5 | 3 | DONE | `CategoryIndex` | `e2e/site/pages.spec.ts`, `e2e/smoke/home.spec.ts` |
+| LP-03 | Popular services | 5.5 | 3, 4 | DONE | landing section (hidden if none) | `e2e/site/pages.spec.ts`; hidden until the owner marks popular services |
+| LP-04 | Build your plate: interactive thali; live count and slab via engine; POR; carries over to Menu Builder | 5.5 | 3, 5 | IN PROGRESS | `ThaliBuilder` | `e2e/site/pages.spec.ts`; dish count only, prices come with Phase 5 |
 | LP-05 | Featured packages | 5.5 | 5 | PLANNED | landing section (hidden if none) | e2e |
-| LP-06 | Celebrations: pinned horizontal journey (desktop), vertical list (mobile), real photos | 5.5 | 3 | PLANNED | `CelebrationJourney` | e2e + reduced motion |
-| LP-07 | Recent event gallery with expand-to-lightbox | 5.5 | 3 | PLANNED | `GalleryMosaic`, `Lightbox` | e2e |
-| LP-08 | Why choose us: owner-editable statements, no numbers | 5.5 | 3 | PLANNED | `siteContent home.whyChooseUs` | e2e |
-| LP-09 | Booking process line drawing through Plan, Customise, Quotation, Advance, Celebrate | 5.5 | 3 | PLANNED | `ProcessLine` | e2e |
-| LP-10 | Reviews and testimonials: approved only | 5.5 | 3, 9 | PLANNED | landing section | e2e |
-| LP-11 | Final call to action: quote, contact, WhatsApp | 5.5 | 3 | PLANNED | landing section | e2e |
-| LP-12 | Footer: address, map link, service areas, social, policies | 5.5 | 3 | PLANNED | `SiteFooter` | e2e |
-| LP-13 | Always visible: header with language switch and sign-in menu, WhatsApp button, "Get a Quote" | 5.5 | 3 | PLANNED | `SiteHeader`, `WhatsAppButton` | e2e |
+| LP-06 | Celebrations: pinned horizontal journey (desktop), vertical list (mobile), real photos | 5.5 | 3 | DONE | `CelebrationJourney` | `e2e/site/pages.spec.ts`, `e2e/site/hero.spec.ts` |
+| LP-07 | Recent event gallery with expand-to-lightbox | 5.5 | 3 | DONE | `GalleryMosaic`, `Lightbox` | `e2e/site/pages.spec.ts`, `e2e/smoke/home.spec.ts` |
+| LP-08 | Why choose us: owner-editable statements, no numbers | 5.5 | 3 | DONE | `siteContent home.whyChooseUs` | `e2e/site/pages.spec.ts`, `e2e/smoke/home.spec.ts` |
+| LP-09 | Booking process line drawing through Plan, Customise, Quotation, Advance, Celebrate | 5.5 | 3 | DONE | `ProcessLine` | `e2e/site/pages.spec.ts`, `e2e/site/hero.spec.ts` |
+| LP-10 | Reviews and testimonials: approved only | 5.5 | 3, 9 | IN PROGRESS | landing section | `e2e/site/pages.spec.ts`, `e2e/site/owner-website.spec.ts`; customer reviews come with Phase 9 |
+| LP-11 | Final call to action: quote, contact, WhatsApp | 5.5 | 3 | DONE | landing section | `e2e/site/pages.spec.ts`, `e2e/smoke/home.spec.ts` |
+| LP-12 | Footer: address, map link, service areas, social, policies | 5.5 | 3 | DONE | `SiteFooter` | `e2e/site/pages.spec.ts`, `e2e/smoke/home.spec.ts` |
+| LP-13 | Always visible: header with language switch and sign-in menu, WhatsApp button, "Get a Quote" | 5.5 | 3 | DONE | `SiteHeader`, `WhatsAppButton` | `e2e/site/pages.spec.ts`, `e2e/smoke/home.spec.ts` |
 | MOT-01 | Page transitions: short fade and rise, ≤250 ms delay | 5.6 | 1, 3 | IN PROGRESS | `PageTransition` | e2e timing |
 | MOT-02 | Card entrance staggered on first view only | 5.6 | 1, 3 | IN PROGRESS | `StaggerGroup` | visual |
 | MOT-03 | Hover/button 120–200 ms, transform and opacity only | 5.6 | 1 | DONE | tokens | visual |
@@ -169,11 +169,11 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 | MOT-11 | 3D after main paint, capability-gated, still image fallback (data-saver, reduced motion, no WebGL) | 5.6 | 3 | PLANNED | `components/three/HeroGate` | screenshots (3) |
 | MOT-12 | Pause 3D off-screen or when hidden; pixel ratio ≤1.75 | 5.6 | 3 | PLANNED | `components/three` | unit + manual |
 | MOT-13 | All content readable and buttons working without JS animation | 5.6 | 3 | PLANNED | progressive enhancement | `e2e/site/no-js.spec.ts` |
-| PERF-01 | Mobile Lighthouse landing: Perf 85+, A11y 95+, SEO 95+, BP 95+ | 5.7 | 3, 10 | PLANNED | — | Lighthouse run recorded in PROGRESS |
-| PERF-02 | LCP < 2.5 s, CLS < 0.1 on simulated 4G; LCP element text or image | 5.7 | 3 | PLANNED | — | Lighthouse |
-| PERF-03 | Landing first-load JS < 200 KB compressed (excl. lazy 3D) | 5.7 | 3 | PLANNED | — | `check-bundles.mjs` |
-| PERF-04 | 3D bundle + model < 450 KB compressed | 5.7 | 3 | PLANNED | — | `check-bundles.mjs` |
-| PERF-05 | Three.js absent from customer, vendor and admin bundles | 5.7 | 3, 10 | PLANNED | — | `check-bundles.mjs` |
+| PERF-01 | Mobile Lighthouse landing: Perf 85+, A11y 95+, SEO 95+, BP 95+ | 5.7 | 3, 10 | IN PROGRESS | — | Lighthouse 2026-12-25: /en 86, /bn 80 (target 85); accessibility and best practices 100; SEO not measured on an open copy |
+| PERF-02 | LCP < 2.5 s, CLS < 0.1 on simulated 4G; LCP element text or image | 5.7 | 3 | IN PROGRESS | — | Lighthouse 2026-12-25: CLS 0; LCP 3.2 to 5.3 s, target missed on all five pages |
+| PERF-03 | Landing first-load JS < 200 KB compressed (excl. lazy 3D) | 5.7 | 3 | DONE | — | `scripts/check-bundles.mjs` |
+| PERF-04 | 3D bundle + model < 450 KB compressed | 5.7 | 3 | DONE | — | `scripts/check-bundles.mjs` |
+| PERF-05 | Three.js absent from customer, vendor and admin bundles | 5.7 | 3, 10 | DONE | — | `scripts/check-bundles.mjs` |
 | A11Y-01 | WCAG 2.2 AA keyboard access | 5.7 | 1, every | IN PROGRESS | components | axe + keyboard e2e |
 | A11Y-02 | Visible focus | 5.7 | 1 | DONE | tokens | axe |
 | A11Y-03 | Labels on all controls | 5.7 | 1 | DONE | form kit | axe |
@@ -190,43 +190,43 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 | ID | Feature | § | Phase | Status | Where | Test |
 |---|---|---|---|---|---|---|
 | AST-01 | `assets/` folder tree with simple-language README | 6 | 1 | DONE | `assets/README.md` | file check |
-| AST-02 | Optional `info.json` per event subfolder (title EN/BN, date, guests, services, theme, budget range, consent) | 6 | 3 | PLANNED | `scripts/import-assets.ts` | `import-assets.test.ts` |
-| AST-03 | `pnpm assets:import`: category from folder name, fix rotation | 6 | 3 | PLANNED | `scripts/import-assets.ts` | `import-assets.test.ts` |
-| AST-04 | Remove GPS and personal metadata | 6 | 3 | PLANNED | sharp pipeline | test asserts no EXIF GPS |
-| AST-05 | Optimised AVIF and WebP sizes + blur placeholder, uploaded via storage interface | 6 | 3 | PLANNED | sharp + `lib/storage` | `import-assets.test.ts` |
-| AST-06 | Gallery item per file, unpublished, linked to category | 6 | 3 | PLANNED | `galleryItems` | `import-assets.test.ts` |
-| AST-07 | Skip already-imported files by content hash; report added/skipped/failed | 6 | 3 | PLANNED | `contentHash` | `import-assets.test.ts` |
-| AST-08 | Handle HEIC or list files that need converting | 6 | 3 | PLANNED | D-064 | `import-assets.test.ts` |
+| AST-02 | Optional `info.json` per event subfolder (title EN/BN, date, guests, services, theme, budget range, consent) | 6 | 3 | DONE | `scripts/import-assets.ts` | `tests/integration/import-assets.test.ts` |
+| AST-03 | `pnpm assets:import`: category from folder name, fix rotation | 6 | 3 | DONE | `scripts/import-assets.ts` | `tests/integration/import-assets.test.ts` |
+| AST-04 | Remove GPS and personal metadata | 6 | 3 | DONE | sharp pipeline | `tests/integration/import-assets.test.ts` |
+| AST-05 | Optimised AVIF and WebP sizes + blur placeholder, uploaded via storage interface | 6 | 3 | DONE | sharp + `lib/storage` | `tests/integration/import-assets.test.ts` |
+| AST-06 | Gallery item per file, unpublished, linked to category | 6 | 3 | DONE | `galleryItems` | `tests/integration/import-assets.test.ts` |
+| AST-07 | Skip already-imported files by content hash; report added/skipped/failed | 6 | 3 | DONE | `contentHash` | `tests/integration/import-assets.test.ts` |
+| AST-08 | Handle HEIC or list files that need converting | 6 | 3 | IN PROGRESS | D-064 | `tests/integration/import-assets.test.ts`; not tried with a real HEIC photo |
 | AST-09 | Raw files git-ignored and excluded from deployment; README says keep a backup | 6 | 1 | DONE | `.gitignore`, `.dockerignore`, `.vercelignore` | file check |
 | AST-10 | No stock photos; branded illustration and ornament; dish category icons | 6 | 1, 3, 4 | DONE | `components/brand/illustrations` | `components/brand/illustrations/dishes.ts` |
-| AST-11 | Owner reviews, tags and publishes imports in admin gallery, incl. bulk | 6 | 3 | PLANNED | `/admin/gallery` | e2e |
+| AST-11 | Owner reviews, tags and publishes imports in admin gallery, incl. bulk | 6 | 3 | DONE | `/admin/gallery` | `e2e/site/owner-website.spec.ts` |
 
 ## §7 Public website
 
 | ID | Feature | § | Phase | Status | Where | Test |
 |---|---|---|---|---|---|---|
-| PUB-00 | Public pages owner-editable, server-rendered, cached, refreshed on owner change | 7 | 3 | PLANNED | `"use cache"` + tags (D-060) | `cache-tags.test.ts` |
-| PUB-01 | Home | 7 | 3 | PLANNED | `/[locale]` | LP rows |
-| PUB-02 | About Us: story, values, Our Team | 7 | 3 | PLANNED | `/[locale]/about` | e2e |
-| PUB-03 | Services: 12 categories, filter and search | 7 | 3 | PLANNED | `/[locale]/services` | e2e |
-| PUB-04 | Service detail: name, description, gallery, details, packages, pricing or POR, availability, locations, options, enquiry and booking buttons | 7 | 3, 4, 5 | PLANNED | `/[locale]/services/[category]/[service]` | e2e |
-| PUB-05 | Catering: four types compared, sample menu, links to Menu Builder and Catering Base Package | 7 | 3, 5 | PLANNED | `/[locale]/catering` | e2e |
+| PUB-00 | Public pages owner-editable, server-rendered, cached, refreshed on owner change | 7 | 3 | DONE | `"use cache"` + tags (D-060) | `src/lib/site-cache.test.ts`, `e2e/site/owner-website.spec.ts` |
+| PUB-01 | Home | 7 | 3 | DONE | `/[locale]` | `e2e/site/pages.spec.ts` |
+| PUB-02 | About Us: story, values, Our Team | 7 | 3 | DONE | `/[locale]/about` | `e2e/site/pages.spec.ts` |
+| PUB-03 | Services: 12 categories, filter and search | 7 | 3 | DONE | `/[locale]/services` | `e2e/site/pages.spec.ts` |
+| PUB-04 | Service detail: name, description, gallery, details, packages, pricing or POR, availability, locations, options, enquiry and booking buttons | 7 | 3, 4, 5 | IN PROGRESS | `/[locale]/services/[category]/[service]` | `e2e/site/pages.spec.ts`; links to packages come with Phase 5 |
+| PUB-05 | Catering: four types compared, sample menu, links to Menu Builder and Catering Base Package | 7 | 3, 5 | IN PROGRESS | `/[locale]/catering` | `e2e/site/pages.spec.ts`; links to packages come with Phase 5 |
 | PUB-06 | Packages: filters; detail with inclusions, exclusions, menu, add-ons, terms, "Customise" | 7 | 5 | PLANNED | `/[locale]/packages` | e2e |
 | PUB-07 | Build Your Own Event without an account; sign-in only to save, share, submit; draft survives sign-up | 7 | 6 | PLANNED | `/[locale]/build/event` | `e2e/builder/guest-draft.spec.ts` |
-| PUB-08 | Gallery: real photos/videos; filter by event type, decoration, catering, photography, theme, budget | 7 | 3 | PLANNED | `/[locale]/gallery` | e2e |
-| PUB-09 | Themes & Inspiration: six collections | 7 | 3 | PLANNED | `/[locale]/themes` | e2e |
-| PUB-10 | Reviews: approved reviews with service ratings | 7 | 3, 9 | PLANNED | `/[locale]/reviews` | e2e |
-| PUB-11 | Contact: form, phone, email, address, map, hours, WhatsApp | 7 | 3 | PLANNED | `/[locale]/contact` | e2e |
-| PUB-12 | Our Team, Service Areas, FAQ; hidden from navigation when empty | 7 | 3 | PLANNED | `/[locale]/team` etc. | e2e |
-| PUB-13 | Terms, Privacy, Cancellation & Refund drafts marked "Draft: owner must review"; owner to-do; no invented legal facts | 7 | 3 | PLANNED | `/[locale]/terms` etc., setup guide | e2e |
-| PUB-14 | Quick quote form creates a real enquiry | 7 | 3 | PLANNED | `/[locale]/quote`, `QuickQuoteDialog` (D-073) | `e2e/site/quick-quote.spec.ts` |
-| PUB-15 | WhatsApp `wa.me` link with prefilled message in current language | 7 | 3 | PLANNED | `lib/whatsapp.ts` | `whatsapp.test.ts` |
-| PUB-16 | Map: static card that loads Google Maps embed on tap; no paid key | 7 | 3 | PLANNED | `MapCard` | e2e |
-| PUB-17 | Social links from Business Profile | 7 | 3 | PLANNED | `SiteFooter` | e2e |
-| PUB-18 | Navigation: Home, About, Services, Catering, Packages, Build Your Own Event, Gallery, Reviews, Contact, Customer Login, Vendor Login | 7 | 3, 6 | PLANNED | `SiteHeader` (unbuilt items hidden until their phase) | e2e |
-| PUB-19 | SEO: metadata per page and language, hreflang, sitemap, robots, LocalBusiness + FAQ structured data, share images | 7 | 3 | PLANNED | `generateMetadata`, `sitemap.ts`, `robots.ts` | `e2e/seo/*.spec.ts` |
-| PUB-20 | Spam protection: honeypot, timing check, rate limit on public forms | 7 | 3 | PLANNED | `lib/spam.ts`, `lib/rate-limit.ts` | `spam.test.ts` |
-| PUB-21 | Language in address; switcher keeps page; default EN; first-visit "বাংলায় দেখুন" prompt; cookie and account | 7 | 1, 2, 3 | IN PROGRESS | `proxy.ts`, `LanguageSwitch`, `BengaliPrompt`, `users.locale` | `e2e/i18n/switch.spec.ts` |
+| PUB-08 | Gallery: real photos/videos; filter by event type, decoration, catering, photography, theme, budget | 7 | 3 | DONE | `/[locale]/gallery` | `e2e/site/pages.spec.ts` |
+| PUB-09 | Themes & Inspiration: six collections | 7 | 3 | DONE | `/[locale]/themes` | `e2e/site/pages.spec.ts` |
+| PUB-10 | Reviews: approved reviews with service ratings | 7 | 3, 9 | IN PROGRESS | `/[locale]/reviews` | `e2e/site/pages.spec.ts`, `tests/integration/website.test.ts`; customer reviews come with Phase 9 |
+| PUB-11 | Contact: form, phone, email, address, map, hours, WhatsApp | 7 | 3 | DONE | `/[locale]/contact` | `e2e/site/forms.spec.ts`, `tests/integration/website.test.ts` |
+| PUB-12 | Our Team, Service Areas, FAQ; hidden from navigation when empty | 7 | 3 | DONE | `/[locale]/team` etc. | `e2e/site/pages.spec.ts`, `e2e/site/owner-website.spec.ts` |
+| PUB-13 | Terms, Privacy, Cancellation & Refund drafts marked "Draft: owner must review"; owner to-do; no invented legal facts | 7 | 3 | DONE | `/[locale]/terms` etc., setup guide | `e2e/site/pages.spec.ts` |
+| PUB-14 | Quick quote form creates a real enquiry | 7 | 3 | DONE | `/[locale]/quote`, `QuickQuoteDialog` (D-073) | `e2e/site/forms.spec.ts`, `tests/integration/website.test.ts` |
+| PUB-15 | WhatsApp `wa.me` link with prefilled message in current language | 7 | 3 | DONE | `lib/whatsapp.ts` | `e2e/site/pages.spec.ts` |
+| PUB-16 | Map: static card that loads Google Maps embed on tap; no paid key | 7 | 3 | DONE | `MapCard` | `e2e/site/pages.spec.ts` |
+| PUB-17 | Social links from Business Profile | 7 | 3 | DONE | `SiteFooter` | `e2e/site/pages.spec.ts` |
+| PUB-18 | Navigation: Home, About, Services, Catering, Packages, Build Your Own Event, Gallery, Reviews, Contact, Customer Login, Vendor Login | 7 | 3, 6 | IN PROGRESS | `SiteHeader` (unbuilt items hidden until their phase) | `e2e/site/pages.spec.ts`; Packages and Build Your Own Event join when they exist |
+| PUB-19 | SEO: metadata per page and language, hreflang, sitemap, robots, LocalBusiness + FAQ structured data, share images | 7 | 3 | DONE | `generateMetadata`, `sitemap.ts`, `robots.ts` | `e2e/site/seo.spec.ts` |
+| PUB-20 | Spam protection: honeypot, timing check, rate limit on public forms | 7 | 3 | DONE | `lib/spam.ts`, `lib/rate-limit.ts` | `e2e/site/forms.spec.ts`, `tests/integration/website.test.ts` |
+| PUB-21 | Language in address; switcher keeps page; default EN; first-visit "বাংলায় দেখুন" prompt; cookie and account | 7 | 1, 2, 3 | DONE | `proxy.ts`, `LanguageSwitch`, `BengaliPrompt`, `users.locale` | `e2e/smoke/home.spec.ts` |
 
 ## §8 Catalogue
 
@@ -668,14 +668,14 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 
 | ID | Feature | § | Phase | Status | Where | Test |
 |---|---|---|---|---|---|---|
-| GAL-01 | Event images and videos, catering, decoration, photography samples, theme collections | 18.1 | 3 | PLANNED | `galleryItems` | unit |
-| GAL-02 | Tags: event type, services, theme, budget range, guest range, date, featured, consent, linked booking | 18.1 | 3 | PLANNED | `galleryItems` | unit |
-| GAL-03 | Admin bulk upload, bulk tagging, ordering, publish/unpublish; video upload (size limit) or YouTube link | 18.1 | 3 | PLANNED | `/admin/gallery` | e2e |
-| GAL-04 | Publishing needs consent flag + real-event confirmation | 18.1 | 3 | PLANNED | gallery service | `gallery.test.ts` |
+| GAL-01 | Event images and videos, catering, decoration, photography samples, theme collections | 18.1 | 3 | DONE | `galleryItems` | `e2e/site/owner-website.spec.ts`, `tests/integration/website.test.ts` |
+| GAL-02 | Tags: event type, services, theme, budget range, guest range, date, featured, consent, linked booking | 18.1 | 3 | DONE | `galleryItems` | `e2e/site/owner-website.spec.ts`, `tests/integration/website.test.ts` |
+| GAL-03 | Admin bulk upload, bulk tagging, ordering, publish/unpublish; video upload (size limit) or YouTube link | 18.1 | 3 | DONE | `/admin/gallery` | `e2e/site/owner-website.spec.ts`, `tests/integration/website.test.ts` |
+| GAL-04 | Publishing needs consent flag + real-event confirmation | 18.1 | 3 | DONE | gallery service | `e2e/site/owner-website.spec.ts`, `tests/integration/website.test.ts` |
 | REV-01 | Only the customer of a completed booking, once per booking | 18.2 | 9 | PLANNED | `reviews` | `reviews.test.ts` |
 | REV-02 | Owner approves, hides, features, replies; cannot edit text or rating; hiding low ratings needs a recorded reason | 18.2 | 9 | PLANNED | `/admin/reviews` | `reviews.test.ts` |
-| REV-03 | External testimonial with name, date, permission; "Shared with us directly"; excluded from average | 18.2 | 3 | PLANNED | `/admin/reviews`, `reviews.source` | unit |
-| REV-04 | Average shown only with ≥ 3 approved reviews | 18.2 | 3 | PLANNED | reviews query | unit |
+| REV-03 | External testimonial with name, date, permission; "Shared with us directly"; excluded from average | 18.2 | 3 | DONE | `/admin/reviews`, `reviews.source` | `e2e/site/owner-website.spec.ts`, `tests/integration/website.test.ts` |
+| REV-04 | Average shown only with ≥ 3 approved reviews | 18.2 | 3 | DONE | reviews query | `e2e/site/owner-website.spec.ts`, `tests/integration/website.test.ts` |
 | DOC-01 | Quotation, receipt, menu card, invitation as HTML print pages; "Download PDF" opens print dialog with guidance | 18.3 | 7, 8, 9 | IN PROGRESS | `/print/*` | `src/modules/designs/components/cards.test.tsx`, `e2e/flows/designs.spec.ts` |
 | DOC-02 | Image export in the browser after fonts load; card PDF from that image | 18.3 | 9 | PLANNED | export helper | e2e |
 | DOC-03 | No Bengali drawn by a PDF library; conjunct test string renders correctly | 18.3 | 7, 9 | PLANNED | print pages | `e2e/print/bengali.spec.ts` (screenshot) |

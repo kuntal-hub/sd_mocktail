@@ -2,22 +2,26 @@ import { signInOwner } from "../helpers/accounts";
 import { expect, test } from "../helpers/fixtures";
 
 /**
- * Signed-in pages are not fetched ahead (D-127). Before, one look at an owner page asked the server for every
- * page in the menu, and again after every save, so the owner's own click had to wait for them.
+ * The pages of the menu are not fetched ahead (D-127). Before, one look at an owner page asked the server for all of
+ * them, and again after every save, so the owner's own click had to wait. Links inside a page still are.
  */
-test("the owner panel asks only for the page that is opened", async ({ page }, info) => {
+test("the pages of the owner menu are not fetched ahead", async ({ page }, info) => {
   test.skip(info.project.name !== "en-1440", "the same code in every size and language");
   await signInOwner(page);
-  await expect(page.getByRole("navigation", { name: "Owner panel" })).toBeVisible();
+  // A page without cards or rows that lead to the same places as the menu.
+  await page.goto("/admin/enquiries?view=messages");
+  await page.waitForLoadState("networkidle");
+  const menu = page.getByRole("navigation", { name: "Owner panel" });
+  const pages = await menu.getByRole("link").evaluateAll((links) => links.map((a) => (a as HTMLAnchorElement).pathname));
+  expect(pages.length).toBeGreaterThan(5);
 
   const ahead: string[] = [];
   page.on("request", (request) => {
-    if (request.headers()["next-router-prefetch"]) ahead.push(new URL(request.url()).pathname);
+    const { pathname } = new URL(request.url());
+    if (request.headers()["next-router-prefetch"] && pages.includes(pathname)) ahead.push(pathname);
   });
-  await page.getByRole("navigation", { name: "Owner panel" }).getByRole("link", { name: "Enquiries" }).click();
-  await expect(page.getByRole("heading", { level: 1, name: "Enquiries" })).toBeVisible();
-  await page.getByRole("link", { name: "Messages" }).click();
-  await expect(page).toHaveURL(/view=messages/);
+  await page.reload();
+  await expect(menu).toBeVisible();
   await page.waitForLoadState("networkidle");
   expect(ahead).toEqual([]);
 });

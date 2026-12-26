@@ -37,7 +37,7 @@ export async function emailedCode(email: string, nth = 1): Promise<string> {
 }
 
 /** Storing or checking a password is slow on purpose, and slower while many tests do it at once. */
-const SLOW_ON_PURPOSE = { timeout: 20_000 };
+export const SLOW_ON_PURPOSE = { timeout: 20_000 };
 
 export async function registerCustomer(page: Page, locale: AppLocale, email = uniqueEmail("customer")) {
   const t = authText(locale);
