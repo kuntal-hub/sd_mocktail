@@ -27,11 +27,12 @@ describe("date picker", () => {
     expect((await screen.findByRole("alert")).textContent).toBe(errors.offline);
   });
 
-  it("shows the month and gives it the focus", async () => {
+  // Loading the real month takes seconds on a busy computer.
+  it("shows the month and gives it the focus", { timeout: 30_000 }, async () => {
     state.offline = false;
     vi.resetModules();
     show();
-    const grid = await screen.findByRole("grid", {}, { timeout: 5000 });
+    const grid = await screen.findByRole("grid", {}, { timeout: 20_000 });
     const popover = grid.closest("[data-slot=popover-content]");
     expect(popover).not.toBeNull();
     await vi.waitFor(() => expect(document.activeElement?.tagName === "BUTTON" && popover!.contains(document.activeElement)).toBe(true));

@@ -6,6 +6,7 @@ import * as React from "react";
 import type { DateRange, Matcher } from "react-day-picker";
 import { formatDate, isLocalDate, type LocalDate, type LocalTime } from "@/core/dates";
 import { cn } from "@/lib/utils";
+import type { Calendar as FullCalendar } from "./calendar";
 import { fieldBase } from "./input";
 import { Popover, PopoverContent, PopoverTrigger } from "./popover";
 
@@ -15,7 +16,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "./popover";
  * `min` and `blocked` stop past or unavailable dates from being chosen; the server checks again.
  */
 
-type Month = typeof import("./calendar").Calendar;
+type Month = typeof FullCalendar;
 let month: Month | null = null;
 const loadMonth = async () => (month = (await import("./calendar")).Calendar);
 const early = () => void loadMonth().catch(() => null);
