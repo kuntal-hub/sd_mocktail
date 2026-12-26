@@ -42,10 +42,10 @@ const toMoney = (row: ExpenseDoc): ExpenseMoney => ({
 });
 
 /** Active expenses dated in a period, for reports. */
-export async function expenseMoney(ctx: BusinessContext, period: Period): Promise<ExpenseMoney[]> {
+export async function expenseMoney(ctx: BusinessContext, period: Period): Promise<(ExpenseMoney & { bookingId: string | null })[]> {
   await connectDb();
   const rows = await scoped(Expense, ctx).find({ ...between(period), status: "active" });
-  return rows.map(toMoney);
+  return rows.map((row) => ({ ...toMoney(row), bookingId: row.bookingId?.toHexString() ?? null }));
 }
 
 export async function expenseSummary(ctx: BusinessContext, filter: ExpenseFilter): Promise<ExpenseSummary> {

@@ -1,13 +1,14 @@
 import type { Types } from "mongoose";
 import { limits } from "@/config/limits";
-import type { LocalDate } from "@/core/dates";
-import { type LedgerDirection, type PartnerEntryType, type PartnerTotals, partnerTotals } from "@/core/finance";
+import { type LocalDate, toLocalDate } from "@/core/dates";
+import { exceedsUndistributed, type LedgerDirection, type PartnerEntry, type PartnerEntryType, type PartnerTotals, partnerTotals, undistributedProfit } from "@/core/finance";
 import type { Bp, Paise } from "@/core/money";
 import type { PaymentMethod } from "@/core/payment-methods";
 import { localPhone, objectIdString } from "@/core/validation";
 import { connectDb } from "@/lib/db/mongoose";
 import { type BusinessContext, scoped } from "@/lib/db/scoped";
-import { Partner, type PartnerLedgerDoc, PartnerLedgerEntry, PartnerShareAgreement } from "./model";
+import { netProfitFor } from "@/modules/reports/queries";
+import { Partner, type PartnerLedgerDoc, PartnerLedgerEntry, PartnerShareAgreement, ProfitDistribution } from "./model";
 
 /** Owner only, all of it (§16.4). Nothing here may be sent to a customer, vendor or visitor. */
 
@@ -125,6 +126,63 @@ function toItem(row: PartnerLedgerDoc): LedgerItem {
     status: row.status,
     voidReason: row.voidReason ?? null,
   };
+}
+
+/** Active entries as core/finance reads them, for cash flow. */
+export async function partnerMoney(ctx: BusinessContext): Promise<PartnerEntry[]> {
+  await connectDb();
+  const rows = await scoped(PartnerLedgerEntry, ctx).find({ status: "active" });
+  return rows.map((r) => ({ type: r.type, direction: r.direction, amountPaise: r.amountPaise, date: r.date, status: r.status }));
+}
+
+/** Net profit of all time up to today that has not been shared out (D-156). */
+export async function profitNotSharedOut(ctx: BusinessContext): Promise<Paise> {
+  const [toDate, earlier] = await Promise.all([
+    netProfitFor(ctx, { from: null, to: toLocalDate() }),
+    ProfitDistribution.find({ businessId: ctx.businessId, status: "confirmed" }).lean(),
+  ]);
+  return undistributedProfit(toDate.netProfitPaise, earlier);
+}
+
+export interface DistributionItem {
+  id: string;
+  from: LocalDate;
+  to: LocalDate;
+  /** profit of the period when it was prepared */
+  netProfitPaise: Paise;
+  undistributedBeforePaise: Paise;
+  amountPaise: Paise;
+  /** more than the profit that was left; needs an explicit yes (PTR-04) */
+  exceeds: boolean;
+  allocations: { partnerId: string; name: string; percentBp: Bp; amountPaise: Paise }[];
+  status: "draft" | "confirmed" | "void";
+  confirmedAt: Date | null;
+  voidReason: string | null;
+}
+
+/** Newest first, void ones included. */
+export async function listDistributions(ctx: BusinessContext): Promise<DistributionItem[]> {
+  await connectDb();
+  const rows = await scoped(ProfitDistribution, ctx).find().sort({ createdAt: -1, _id: -1 });
+  const names = await partnerNames(ctx, rows.flatMap((r) => r.allocations.map((a) => a.partnerId)));
+  return rows.map((r) => ({
+    id: r._id.toHexString(),
+    from: r.periodFrom,
+    to: r.periodTo,
+    netProfitPaise: r.netProfitPaise,
+    undistributedBeforePaise: r.undistributedBeforePaise,
+    amountPaise: r.amountPaise,
+    exceeds: exceedsUndistributed(r.amountPaise, r.undistributedBeforePaise),
+    allocations: r.allocations.map((a) => ({
+      partnerId: a.partnerId.toHexString(),
+      name: names.get(a.partnerId.toHexString()) ?? "",
+      percentBp: a.percentBp,
+      amountPaise: a.amountPaise,
+    })),
+    status: r.status,
+    confirmedAt: r.confirmedAt ?? null,
+    voidReason: r.voidReason ?? null,
+  }));
 }
 
 /** Every entry of every partner, oldest first, for the export. */

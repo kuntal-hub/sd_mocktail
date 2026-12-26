@@ -49,6 +49,7 @@ export default async function PartnerPage({ params, searchParams }: PageProps<"/
           },
           { figure: "contributed", amountPaise: totals.contributedPaise },
           { figure: "paidPersonally", amountPaise: totals.expensesPaidPaise },
+          { figure: "profitShare", amountPaise: totals.distributedPaise },
           { figure: "withdrawn", amountPaise: totals.withdrawnPaise },
           { figure: "settled", amountPaise: totals.settledPaise },
         ]}

@@ -1,7 +1,7 @@
 import { addDays, isLocalDate, type LocalDate } from "../dates";
 import { type Paise, sum } from "../money";
 import type { BookingStatus } from "../workflow/booking";
-import { type BookingFigures, type BookingMoney, bookingFigures, isCancelled, netProfit } from "./booking";
+import { type BookingFigures, type BookingMoney, bookingFigures, isCancelled, netProfit, vendorCost, vendorPaid } from "./booking";
 import type { ExpenseMoney } from "./expenses";
 
 /** Both days are included. A missing day leaves that side open. */
@@ -85,7 +85,8 @@ export function periodFigures(
   period: Period,
   view: ProfitView = "actual",
 ): PeriodFigures {
-  const figures = bookings.filter((b) => countsInPeriod(b, period, view)).map(bookingFigures);
+  const counted = bookings.filter((b) => countsInPeriod(b, period, view));
+  const figures = counted.map(bookingFigures);
   const total = (of: (f: BookingFigures) => number) => sum(figures.map(of));
   const totals = {
     grossPaise: total((f) => f.grossPaise),
@@ -111,7 +112,13 @@ export function periodFigures(
     bookings: figures.length,
     customerDuePaise: total((f) => Math.max(0, f.customerOutstandingPaise)),
     owedToCustomersPaise: total((f) => Math.max(0, -f.customerOutstandingPaise)),
-    vendorDuePaise: total((f) => Math.max(0, f.vendorOutstandingPaise)),
+    // Vendor by vendor, so money one of them has to give back never hides what another one still gets.
+    vendorDuePaise: sum(counted.flatMap((b) => b.vendors.map((v) => Math.max(0, (vendorCost(v, isCancelled(b.status)) ?? 0) - vendorPaid(v))))),
     netProfitPaise: netProfit(totals),
   };
+}
+
+/** The same period as part of an address, so links, exports and printed pages show the same days. */
+export function periodQuery({ preset, period }: { preset: PeriodPreset | null; period: Period }): Record<string, string> {
+  return preset ? { period: preset } : { ...(period.from ? { from: period.from } : {}), ...(period.to ? { to: period.to } : {}) };
 }

@@ -21,6 +21,7 @@ export const instant = false;
 const PATH = "/admin/quotations";
 const VIEWS: Record<QuotationView, { label: string; empty: string }> = {
   sent: { label: "Waiting", empty: "Quotations that the customer has not answered yet appear here." },
+  expiring: { label: "Ending soon", empty: "Quotations whose last day is today or in the next two days appear here." },
   draft: { label: "Drafts", empty: "Quotations you are still working on appear here." },
   answered: { label: "Answered", empty: "What customers accepted, rejected or want changed appears here." },
   expired: { label: "Expired", empty: "Quotations whose last day passed without an answer appear here." },

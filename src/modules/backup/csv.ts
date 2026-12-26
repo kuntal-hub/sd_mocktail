@@ -1,4 +1,4 @@
-import { toLocalDate } from "@/core/dates";
+import { isLocalDate, toLocalDate } from "@/core/dates";
 import { choosePeriod, EXPENSE_CATEGORY_LABELS, PARTNER_ENTRY_LABELS } from "@/core/finance";
 import { formatBp } from "@/core/money";
 import { PAYMENT_METHOD_LABELS } from "@/core/payment-methods";
@@ -11,6 +11,8 @@ import { expenseCategoryParam } from "@/modules/expenses/schema";
 import { allLedgerEntries, listAgreements, listPartners } from "@/modules/partnership/queries";
 import { paymentName } from "@/modules/payments/constants";
 import { allPayments } from "@/modules/payments/queries";
+import { type Cell, findReport, type ReportKey } from "@/modules/reports/kinds";
+import { buildReport } from "@/modules/reports/reports";
 import { allVendorPayments } from "@/modules/vendorPayments/queries";
 import { allVendors } from "@/modules/vendors/queries";
 import { CSV_EXPORTS, type CsvExport } from "./exports";
@@ -155,8 +157,27 @@ const BUILDERS: Record<CsvExport, (ctx: BusinessContext, params: URLSearchParams
   ),
 };
 
+/** A report as its page shows it, for the same days, with its totals in the last line. */
+async function reportCsv(ctx: BusinessContext, key: ReportKey, params: URLSearchParams): Promise<string> {
+  const projection = params.get("view") === "projection" && key !== "cash-flow";
+  const { columns, rows, total } = await buildReport(ctx, key, periodOf(params), projection ? "projection" : "actual");
+  return toCsv(
+    columns.map(({ label, kind }, i) => ({
+      header: i === 0 && projection ? `${label} (projection)` : label,
+      value: (cells: Cell[]) => {
+        const cell = cells[i] ?? null;
+        if (kind === "money") return csvRupees(cell as number | null);
+        return kind === "month" && isLocalDate(cell) ? cell.slice(0, 7) : cell;
+      },
+    })),
+    [...rows.map((r) => r.cells), ...(total ? [total] : [])],
+  );
+}
+
 /** The CSV file for a name in the address, or null when there is no such export. */
 export async function buildCsv(ctx: BusinessContext, name: string, params: URLSearchParams): Promise<string | null> {
+  const report = name.startsWith("report-") ? findReport(name.slice("report-".length)) : undefined;
+  if (report) return reportCsv(ctx, report.key, params);
   const known = CSV_EXPORTS.find((e) => e.key === name);
   return known ? BUILDERS[known.key](ctx, params) : null;
 }

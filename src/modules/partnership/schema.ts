@@ -82,3 +82,6 @@ export const distributionForm = z
   .object({ from: localDate, to: localDate, amount: amountInput })
   .refine((v) => v.from <= v.to, { message: "money.errors.periodOrder", path: ["to"] });
 export type DistributionInput = z.output<typeof distributionForm>;
+
+/** `exceedsConfirmed`: the owner has read that this is more than the profit not shared out yet. */
+export const confirmDistributionForm = z.object({ id: objectIdString, exceedsConfirmed: z.boolean() });

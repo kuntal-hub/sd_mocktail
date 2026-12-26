@@ -10,7 +10,6 @@ import {
   type PartnerEntryType,
   partnerTotals,
   settlementFor,
-  undistributedProfit,
 } from "@/core/finance";
 import type { Paise } from "@/core/money";
 import type { PaymentMethod } from "@/core/payment-methods";
@@ -27,6 +26,7 @@ import {
   PartnerShareAgreement,
   ProfitDistribution,
 } from "./model";
+import { profitNotSharedOut } from "./queries";
 import type {
   AgreementInput,
   DistributionInput,
@@ -278,7 +278,7 @@ async function voidEntries(owner: Owner, entries: PartnerLedgerDoc[], reason: st
 }
 
 // ---------------------------------------------------------------------------------------------
-// Profit distribution (PTR-04, PTR-06). No screen offers this until bookings feed the profit.
+// Profit distribution (PTR-04, PTR-06). Prepared first, looked at, then confirmed.
 // ---------------------------------------------------------------------------------------------
 
 export interface DistributionFigures {
@@ -299,12 +299,7 @@ export async function previewDistribution(ctx: BusinessContext, input: Distribut
   if ("problem" in found) {
     throw found.problem === "none" ? moneyError("sharesMissing") : moneyError("sharesChanged", { date: found.on });
   }
-  const [{ netProfitPaise }, toDate, earlier] = await Promise.all([
-    netProfitFor(ctx, period),
-    netProfitFor(ctx, { from: null, to: toLocalDate() }),
-    ProfitDistribution.find({ businessId: ctx.businessId, status: "confirmed" }).lean(),
-  ]);
-  const undistributedPaise = undistributedProfit(toDate.netProfitPaise, earlier);
+  const [{ netProfitPaise }, undistributedPaise] = await Promise.all([netProfitFor(ctx, period), profitNotSharedOut(ctx)]);
   return {
     netProfitPaise,
     undistributedPaise,

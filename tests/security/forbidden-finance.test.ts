@@ -66,6 +66,9 @@ const INPUT: Record<string, unknown[]> = {
   addLedgerEntryAction: [newRequestKey(), { partnerId: id, type: "contribution", amount: 1, ...money }],
   settlePartnerAction: [{ partnerId: id, balancePaise: 1, ...money }],
   voidLedgerEntryAction: [{ id, reason: "x" }],
+  prepareDistributionAction: [{ from: "2026-01-01", to: "2026-01-31", amount: 1 }],
+  confirmDistributionAction: [{ id, exceedsConfirmed: true }],
+  voidDistributionAction: [{ id, reason: "x" }],
   recordPaymentAction: [
     newRequestKey(),
     { bookingId: id, kind: "advance", amount: 1, paidOn: today, method: "cash", reference: "", notes: "", sameReferenceOk: false, overpaymentOk: false },
@@ -211,7 +214,7 @@ it("no public, customer or vendor file uses the money modules (SEC-03)", () => {
     .filter((f) => /@\/modules\/(expenses|partnership|reports|backup|commissions)\/|components\/admin\/owner-messages/.test(readFileSync(f, "utf8")))
     .map((f) => path.relative(src, f).replaceAll("\\", "/"));
   // bookings/money.ts adds up what a booking leaves for the owner. Only the files below may use it.
-  const allowed = /^(app\/admin\/|app\/api\/export\/|modules\/(expenses|partnership|reports|backup|commissions)\/|modules\/bookings\/money\.ts$)/;
+  const allowed = /^(app\/admin\/|app\/api\/export\/|app\/print\/report\/|modules\/(expenses|partnership|reports|backup|commissions)\/|modules\/bookings\/money\.ts$)/;
   expect(using.length).toBeGreaterThan(5);
   expect(using.filter((f) => !allowed.test(f))).toEqual([]);
 

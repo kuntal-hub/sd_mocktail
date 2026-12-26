@@ -1,12 +1,15 @@
 import { Types } from "mongoose";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { toLocalDate } from "@/core/dates";
-import { fromRupees as rs } from "@/core/money";
+import { addDays, toLocalDate } from "@/core/dates";
+import { type Period, periodQuery, type ProfitView } from "@/core/finance";
+import { formatINR, fromRupees as rs } from "@/core/money";
 import { newRequestKey } from "@/core/money-form";
 import type { ServiceKey } from "@/core/service-types";
 import { workKey } from "@/modules/assignments/constants";
 import { VendorAssignment } from "@/modules/assignments/model";
 import { answerRequest, asVendor, decideQuote, submitQuote } from "@/modules/assignments/service";
+import { buildCsv } from "@/modules/backup/csv";
+import { runDailyJob } from "@/modules/bookings/daily";
 import { getCaseMoney } from "@/modules/bookings/money";
 import { advanceStage, cancelCase, completeCase } from "@/modules/bookings/stages";
 import { ServicePricingRule } from "@/modules/catalog/model";
@@ -18,14 +21,18 @@ import { addCommission, markCommissionPaid, voidCommission } from "@/modules/com
 import { expenseForm } from "@/modules/expenses/schema";
 import { addExpense } from "@/modules/expenses/service";
 import { Notification } from "@/modules/notifications/model";
+import { customersStillPay, openCustomerAccounts } from "@/modules/payments/due";
 import { Payment } from "@/modules/payments/model";
 import { getMyMoney, getReceipt, listBookingPayments } from "@/modules/payments/queries";
 import { paidForm, refundForm } from "@/modules/payments/schema";
+import { paymentReminderText } from "@/modules/payments/reminder";
 import { recordRefund, rejectPayment, submitPayment, verifyPayment, voidPayment } from "@/modules/payments/service";
+import type { Report, ReportKey } from "@/modules/reports/kinds";
 import { netProfitFor } from "@/modules/reports/queries";
+import { buildReport, cashFlowFor, centralFigures, monthlyFigures } from "@/modules/reports/reports";
 import { createOwner } from "@/modules/users/service";
 import { VendorPayment } from "@/modules/vendorPayments/model";
-import { getMyMoney as getVendorMoney, listBookingVendorAccounts } from "@/modules/vendorPayments/queries";
+import { getMyMoney as getVendorMoney, listBookingVendorAccounts, openVendorAccounts, vendorsStillGet } from "@/modules/vendorPayments/queries";
 import { vendorPaymentForm } from "@/modules/vendorPayments/schema";
 import { recordVendorPayment, settleVendor, voidVendorPayment } from "@/modules/vendorPayments/service";
 import { clearAccounts } from "../setup/auth";
@@ -106,6 +113,14 @@ const lastPayment = async () => {
 };
 const verify = async (over: object = {}) => verifyPayment(owner, { ...(await lastPayment()), sameReferenceOk: false, overpaymentOk: false, ...over });
 
+/** The event is over; the vendors have done their work. */
+async function complete(booking: string): Promise<void> {
+  await VendorAssignment.collection.updateMany({}, { $set: { status: "completed" } });
+  await advanceStage(owner, { ...(await at(booking)), to: "PREPARATION" });
+  await advanceStage(owner, { ...(await at(booking)), to: "IN_PROGRESS" });
+  await completeCase(owner, await at(booking));
+}
+
 describe("the example of §16.2", () => {
   it("comes out exactly, step by step", async () => {
     const booking = await agreed();
@@ -130,10 +145,7 @@ describe("the example of §16.2", () => {
     // Nothing counts in the accounts before the event is completed; until then it is a projection.
     expect(await netProfitFor(owner, ALL)).toMatchObject({ bookings: 0, revenuePaise: 0 });
     expect(await netProfitFor(owner, ALL, "projection")).toMatchObject({ bookings: 1, netProfitPaise: rs(54_000) });
-    await VendorAssignment.collection.updateMany({}, { $set: { status: "completed" } });
-    await advanceStage(owner, { ...(await at(booking)), to: "PREPARATION" });
-    await advanceStage(owner, { ...(await at(booking)), to: "IN_PROGRESS" });
-    await completeCase(owner, await at(booking));
+    await complete(booking);
     expect(await netProfitFor(owner, ALL)).toMatchObject({ bookings: 1, grossMarginPaise: rs(67_000), netProfitPaise: rs(54_000), vendorDuePaise: rs(50_000) });
     expect(await netProfitFor(owner, { from: EVENT_DAY, to: EVENT_DAY })).toMatchObject({ bookings: 1 });
   });
@@ -315,5 +327,139 @@ describe("commissions (FIN-03)", () => {
     await expect(markCommissionPaid(owner, paid)).rejects.toMatchObject({ code: "CONFLICT" });
     await voidCommission(owner, { id, reason: "Not agreed" });
     expect(await figures(booking)).toMatchObject({ commissionsPayablePaise: 0, leftPaise: rs(82_000) });
+  });
+});
+
+describe("the reports (FIN-01, FIN-02)", () => {
+  const PROFIT = ["Revenue", "Vendor cost", "Commissions", "Expenses", "Net profit"];
+  /** The columns that hold money, added up from the rows and as the report's own total. */
+  function columnsOf(report: Report): Record<string, { added: number; total: number }> {
+    return Object.fromEntries(
+      report.columns.flatMap((c, i) =>
+        c.kind === "money" ? [[c.label, { added: report.rows.reduce((n, r) => n + Number(r.cells[i]), 0), total: Number(report.total![i]) }]] : [],
+      ),
+    );
+  }
+
+  /** One finished event, one cancelled, one still to come, and an expense of no booking. */
+  async function threeBookings(): Promise<string> {
+    const done = await agreed();
+    const vendor = await withVendor(done);
+    await pay(owner, done, "190000");
+    await payVendor(vendor, 70_000);
+    await expense(done, 8_000);
+    await commission(done);
+    await refund(done, 3_000, "price_reduction");
+    await complete(done);
+
+    const off = await agreed();
+    await pay(owner, off, "30000", { kind: "partial" });
+    await cancelCase(owner, { ...(await at(off)), reason: "They asked", note: "", chargePaise: rs(10_000) });
+
+    const coming = await agreed();
+    await withVendor(coming, 100_000);
+    await pay(owner, coming, "50000");
+    await expense("", 2_000);
+    return coming;
+  }
+
+  it("agree with each other for the same days, on the screen and in the CSV file", async () => {
+    await threeBookings();
+    const periods: Period[] = [ALL, { from: EVENT_DAY, to: EVENT_DAY }, { from: today, to: today }];
+    const views: ProfitView[] = ["actual", "projection"];
+    for (const period of periods) {
+      for (const view of views) {
+        const f = await netProfitFor(owner, period, view);
+        const main = [f.revenuePaise, f.vendorCostPaise, f.commissionsPayablePaise - f.commissionsReceivablePaise, f.expensesPaise, f.netProfitPaise];
+        for (const key of ["monthly", "daily", "bookings"] as ReportKey[]) {
+          const columns = columnsOf(await buildReport(owner, key, period, view));
+          PROFIT.forEach((label, i) => expect(columns[label], `${key} ${label} ${view}`).toEqual({ added: main[i], total: main[i] }));
+        }
+        expect(columnsOf(await buildReport(owner, "services", period, view)).Revenue).toEqual({ added: f.revenuePaise, total: f.revenuePaise });
+        const statement = await buildReport(owner, "profit-loss", period, view);
+        const line = (id: string) => statement.rows.find((r) => r.id === id)!.cells[1];
+        expect([line("revenue"), line("margin"), statement.total![1]]).toEqual([f.revenuePaise, f.grossMarginPaise, f.netProfitPaise]);
+        const items = statement.rows.filter((r) => !r.strong).reduce((n, r) => n + Number(r.cells[1]), 0);
+        expect(items, "the lines of the statement lead to its result").toBe(f.netProfitPaise);
+        expect(await centralFigures(owner, period, view)).toMatchObject(f);
+      }
+    }
+    // 1,87,000 of the finished event and 10,000 kept from the cancelled one, less costs.
+    expect(await netProfitFor(owner, ALL)).toMatchObject({ bookings: 2, revenuePaise: rs(197_000), netProfitPaise: rs(62_000) });
+    const csv = (await buildCsv(owner, "report-monthly", new URLSearchParams(periodQuery({ preset: "all", period: ALL }))))!;
+    expect(csv.trimEnd().split("\r\n").at(-1)).toBe("Total,2,197000.00,120000.00,5000.00,10000.00,62000.00");
+    expect(await buildCsv(owner, "report-everything", new URLSearchParams())).toBeNull();
+  });
+
+  it("names the services of a booking, and keeps a cancellation charge apart", async () => {
+    await threeBookings();
+    const { rows } = await buildReport(owner, "services", ALL, "actual");
+    expect(rows).toHaveLength(2);
+    expect(rows[1]!.cells).toEqual(["Cancellation charges", 1, rs(10_000)]);
+  });
+
+  it("cash flow counts money on the day it moved, whatever the event", async () => {
+    await threeBookings();
+    expect(await cashFlowFor(owner, { from: today, to: today })).toMatchObject({
+      customersInPaise: rs(270_000),
+      refundsOutPaise: rs(3_000),
+      vendorsOutPaise: rs(70_000),
+      expensesOutPaise: rs(10_000),
+      commissionsOutPaise: 0,
+      netPaise: rs(187_000),
+    });
+    expect(await cashFlowFor(owner, { from: EVENT_DAY, to: EVENT_DAY })).toMatchObject({ netPaise: 0 });
+    expect((await centralFigures(owner, { from: today, to: today })).vendorPaymentsPaise).toBe(rs(70_000));
+  });
+
+  it("the chart shows what the monthly report shows", async () => {
+    await threeBookings();
+    const [point] = await monthlyFigures(owner, EVENT_DAY, EVENT_DAY);
+    expect(point!.revenuePaise).toBe((await netProfitFor(owner, { from: EVENT_DAY, to: EVENT_DAY })).revenuePaise);
+  });
+
+  it("what is still open is the same in the lists and in the figures", async () => {
+    const coming = await threeBookings();
+    const accounts = await openCustomerAccounts(owner, today);
+    const all = await netProfitFor(owner, ALL, "projection");
+    expect(accounts.find((a) => a.bookingId === coming)).toMatchObject({ outstandingPaise: rs(140_000), dueOn: EVENT_DAY, overdue: false });
+    expect(customersStillPay(accounts)).toBe(all.customerDuePaise);
+    expect(accounts.filter((a) => a.outstandingPaise < 0).map((a) => a.outstandingPaise)).toEqual([-rs(20_000)]);
+    expect(all.owedToCustomersPaise).toBe(rs(20_000));
+    expect(vendorsStillGet(await openVendorAccounts(owner))).toBe(all.vendorDuePaise);
+    expect(all.vendorDuePaise).toBe(rs(150_000));
+  });
+});
+
+describe("reminders to pay (§17.4)", () => {
+  it("go to the customer once before the last day, and to the owner once after it", async () => {
+    const booking = await agreed();
+    const at6 = (day: string) => new Date(`${day}T06:00:00Z`);
+    await runDailyJob(owner, at6(addDays(EVENT_DAY, -2)));
+    expect(await told(me), "an accepted price without an advance is not a debt").not.toContain("paymentDue");
+    await pay(owner, booking, "50000");
+    await runDailyJob(owner, at6(addDays(EVENT_DAY, -4)));
+    expect(await told(me)).not.toContain("paymentDue");
+    await runDailyJob(owner, at6(addDays(EVENT_DAY, -3)));
+    await runDailyJob(owner, at6(addDays(EVENT_DAY, -2)));
+    expect((await told(me)).filter((t) => t === "paymentDue")).toHaveLength(1);
+    expect(await told(owner)).not.toContain("paymentOverdue");
+    await runDailyJob(owner, at6(addDays(EVENT_DAY, 1)));
+    await runDailyJob(owner, at6(addDays(EVENT_DAY, 2)));
+    expect((await told(owner)).filter((t) => t === "paymentOverdue")).toHaveLength(1);
+    expect((await openCustomerAccounts(owner, addDays(EVENT_DAY, 1)))[0]).toMatchObject({ overdue: true });
+  });
+
+  it("have a text for WhatsApp with the amount, the day and the page to pay on", async () => {
+    const booking = await agreed();
+    const text = await paymentReminderText(owner, {
+      bookingId: booking, customer: { name: "Test Customer", phone: "+919876543210", registered: true }, asks: "balance", amountPaise: rs(140_000), dueOn: EVENT_DAY, today,
+    });
+    expect(text.message).toContain(formatINR(rs(140_000)));
+    expect(text.message).toContain(`/account/bookings/${booking}/payments`);
+    expect(text.href).toMatch(/^https:\/\/wa\.me\/919876543210\?text=/);
+    const guest = await paymentReminderText(owner, { bookingId: booking, customer: { name: "Test", phone: "", registered: false }, asks: "advance", amountPaise: rs(50_000), dueOn: null, today });
+    expect(guest.href).toBeNull();
+    expect(guest.message).not.toContain("http");
   });
 });

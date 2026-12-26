@@ -8,3 +8,4 @@ export * from "./estimate";
 export * from "./expenses";
 export * from "./partners";
 export * from "./periods";
+export * from "./split";

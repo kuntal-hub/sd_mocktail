@@ -23,7 +23,7 @@ export function BookingSettingsForm({ settings }: { settings: BookingSettings })
   });
   const tiers = useFieldArray({ control: form.control, name: "cancellationTiers" });
   const number = (
-    name: "quotationValidityDays" | "defaultAdvancePercent" | "minNoticeDays" | "maxEventsPerDay",
+    name: "quotationValidityDays" | "defaultAdvancePercent" | "balanceDueDays" | "minNoticeDays" | "maxEventsPerDay",
     label: string,
     help: string,
     optional = false,
@@ -36,6 +36,7 @@ export function BookingSettingsForm({ settings }: { settings: BookingSettings })
     <form onSubmit={submit} noValidate className="flex flex-col gap-5">
       {number("quotationValidityDays", "Days a quotation stays valid", "After this, the customer has to ask for a new price.")}
       {number("defaultAdvancePercent", "Advance payment in %", "The part of the price you suggest as advance. You can change it for each booking.")}
+      {number("balanceDueDays", "Days before the event by which the rest must be paid", "0 means on the day of the event. Customers get a reminder, and you see who is late.")}
       {number("minNoticeDays", "Days of notice you need", "Customers cannot ask for an event sooner than this.")}
       {number("maxEventsPerDay", "Events you can take on one day", "Leave empty for no limit. On a full day customers can still ask, and you are warned.", true)}
       <Field label="Terms under every quotation, in English" optional help="You can change them for a single quotation." error={errorFor("termsEn")}>

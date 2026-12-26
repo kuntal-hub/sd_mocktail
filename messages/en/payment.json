@@ -113,5 +113,13 @@
     "amount": "Amount received",
     "notTax": "This is not a tax invoice.",
     "made": "This receipt was made by computer and is valid without a signature."
+  },
+  "whatsapp": {
+    "advance": "Hello {name}, to hold the date of your {event} ({number}), please pay the advance of {amount}.",
+    "balance": "Hello {name}, for your {event} ({number}) {amount} is still to be paid.",
+    "by": "Please pay by {date}.",
+    "upi": "UPI ID: {id}",
+    "link": "Pay and see your receipts here: {url}",
+    "thanks": "Thank you, {business}"
   }
 }

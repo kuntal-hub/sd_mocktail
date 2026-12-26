@@ -7,13 +7,13 @@ import { Pagination } from "@/components/ui/pagination";
 import { ResponsiveTable } from "@/components/ui/responsive-table";
 import { EmptyState } from "@/components/ui/states";
 import { formatDate, toLocalDate } from "@/core/dates";
-import { formatINR, sum } from "@/core/money";
+import { formatINR } from "@/core/money";
 import { ownerPage } from "@/lib/auth/page-guards";
 import { pageNumber } from "@/lib/page-number";
 import { CommissionList } from "@/modules/commissions/components/admin/commission-list";
 import { COMMISSION_VIEWS, type CommissionView } from "@/modules/commissions/constants";
 import { listCommissions, openCommissions } from "@/modules/commissions/queries";
-import { openVendorAccounts } from "@/modules/vendorPayments/queries";
+import { openVendorAccounts, vendorsStillGet } from "@/modules/vendorPayments/queries";
 
 export const metadata: Metadata = { title: "Commissions & Vendor Costs" };
 export const instant = false;
@@ -38,7 +38,7 @@ export default async function CommissionsPage({ searchParams }: PageProps<"/admi
       <Figures
         className="mb-8"
         items={[
-          { figure: "vendorDue", amountPaise: sum(accounts.map((a) => a.duePaise)) },
+          { figure: "vendorOutstanding", amountPaise: vendorsStillGet(accounts) },
           { figure: "commissionsPayable", amountPaise: open.payablePaise },
           { figure: "commissionsReceivable", amountPaise: open.receivablePaise },
         ]}

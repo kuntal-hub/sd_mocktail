@@ -51,8 +51,8 @@ export const ADMIN_GROUPS: AdminGroup[] = [
       { label: "Payments", href: "/admin/payments" },
       { label: "Expenses", href: "/admin/expenses" },
       { label: "Partnership Financial Reports", href: "/admin/partners" },
-      { label: "Profit & Loss" },
-      { label: "Reports" },
+      { label: "Profit & Loss", href: "/admin/profit-loss" },
+      { label: "Reports", href: "/admin/reports" },
     ],
   },
   {

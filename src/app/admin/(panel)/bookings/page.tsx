@@ -21,10 +21,12 @@ export const instant = false;
 const PATH = "/admin/bookings";
 const VIEWS: Record<CaseView, { label: string; empty: string }> = {
   upcoming: { label: "Upcoming", empty: "Confirmed bookings appear here, the next event first." },
+  week: { label: "Next 7 days", empty: "Confirmed events of today and the six days after it appear here." },
   advance: { label: "Waiting for advance", empty: "Bookings whose price the customer accepted appear here until the advance is verified." },
   open: { label: "Being quoted", empty: "Requests that have no accepted price yet appear here." },
   completed: { label: "Completed", empty: "Events that are over appear here." },
   closed: { label: "Cancelled", empty: "Bookings that did not happen appear here." },
+  booked: { label: "All with a price", empty: "Every request whose price the customer accepted appears here, finished and cancelled ones included." },
   all: { label: "All", empty: "Every request from the website opens a booking here." },
 };
 

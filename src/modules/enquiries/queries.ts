@@ -35,6 +35,11 @@ function caseOf(cases: Awaited<ReturnType<typeof findCaseStatuses>>, enquiryId: 
 const PAGE = limits.pagination.defaultPageSize;
 const pages = (total: number) => Math.max(1, Math.ceil(total / PAGE));
 
+export async function countEnquiries(ctx: BusinessContext): Promise<number> {
+  await connectDb();
+  return scoped(Enquiry, ctx).countDocuments();
+}
+
 export async function listEnquiries(ctx: BusinessContext, page: number): Promise<{ items: EnquiryRow[]; total: number; totalPages: number }> {
   await connectDb();
   const [rows, total] = await Promise.all([

@@ -4,12 +4,21 @@ import { refresh } from "next/cache";
 import { requestKey } from "@/core/money-form";
 import { type Result, toResult } from "@/core/result";
 import { type OwnerActor, requireOwner } from "@/lib/auth/guards";
-import { agreementForm, ledgerForm, partnerForm, settlementForm, voidForm } from "./schema";
-import { addAgreement, addLedgerEntry, savePartner, settlePartner, voidAgreement, voidLedgerEntry } from "./service";
+import { agreementForm, confirmDistributionForm, distributionForm, ledgerForm, partnerForm, settlementForm, voidForm } from "./schema";
+import {
+  addAgreement,
+  addLedgerEntry,
+  confirmDistribution,
+  prepareDistribution,
+  savePartner,
+  settlePartner,
+  voidAgreement,
+  voidDistribution,
+  voidLedgerEntry,
+} from "./service";
 
 /**
- * Partnership accounts, for the owner only (PTR-01 to PTR-05). Profit distribution has a tested
- * service but no action yet: without bookings the profit would be wrong (docs/wave/p8.md).
+ * Partnership accounts, for the owner only (PTR-01 to PTR-05).
  */
 async function asOwner<T>(work: (owner: OwnerActor) => Promise<T>): Promise<Result<T>> {
   const result = await toResult(async () => work(await requireOwner()));
@@ -50,6 +59,25 @@ export async function settlePartnerAction(input: unknown): Promise<Result<null>>
 export async function voidLedgerEntryAction(input: unknown): Promise<Result<null>> {
   return asOwner(async (owner) => {
     await voidLedgerEntry(owner, voidForm.parse(input));
+    return null;
+  });
+}
+
+/** Works out the shares and keeps them as a draft; nobody is credited yet (PTR-04). */
+export async function prepareDistributionAction(input: unknown): Promise<Result<string>> {
+  return asOwner((owner) => prepareDistribution(owner, distributionForm.parse(input)));
+}
+
+export async function confirmDistributionAction(input: unknown): Promise<Result<null>> {
+  return asOwner(async (owner) => {
+    await confirmDistribution(owner, confirmDistributionForm.parse(input));
+    return null;
+  });
+}
+
+export async function voidDistributionAction(input: unknown): Promise<Result<null>> {
+  return asOwner(async (owner) => {
+    await voidDistribution(owner, voidForm.parse(input));
     return null;
   });
 }

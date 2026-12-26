@@ -19,8 +19,31 @@ const toMoney = (r: PaymentDoc): CustomerMoney => {
   return r.type === "refund" ? { ...common, type: "refund", refundKind: r.refundKind! } : { ...common, type: "payment" };
 };
 
-/** What core/finance needs of the owner's side, left empty: only the customer's own figures are read. */
-export const CUSTOMER_SIDE_ONLY = { vendors: [], commissions: [], expensesPaise: 0 } as const;
+/**
+ * The customer's side of one booking. The owner's side (vendors, commissions, expenses) is left empty,
+ * so this can also serve the customer panel and reminders: no cost is ever read for them (SEC-03).
+ */
+export function customerSide(booking: BookingDoc, payments: CustomerMoney[]) {
+  const agreed = booking.agreedPricePaise ?? null;
+  const f = bookingFigures({
+    vendors: [],
+    commissions: [],
+    expensesPaise: 0,
+    status: booking.status,
+    eventDate: booking.eventDate ?? "",
+    price: agreed === null ? null : { grossPaise: agreed, discountPaise: 0, taxPaise: 0 },
+    cancellationChargePaise: booking.cancellation?.chargePaise ?? null,
+    payments,
+  });
+  return {
+    toPayPaise: f.agreedPaise - f.priceReductionPaise,
+    reductionPaise: f.priceReductionPaise,
+    receivedPaise: f.receivedPaise,
+    refundedPaise: f.refundedPaise,
+    /** below zero: we owe the customer */
+    duePaise: f.customerOutstandingPaise,
+  };
+}
 
 /** Money that moved in the period, for cash flow. */
 export async function paymentsIn(ctx: BusinessContext, period: { from: string | null; to: string | null }): Promise<CustomerMoney[]> {
@@ -104,7 +127,7 @@ export async function countWaitingPayments(owner: BusinessContext): Promise<numb
 
 export async function listPayments(
   owner: BusinessContext,
-  { q, page, view = "all", size = limits.pagination.defaultPageSize }: { q: string; page: number; view?: Exclude<PaymentView, "vendors">; size?: number },
+  { q, page, view = "all", size = limits.pagination.defaultPageSize }: { q: string; page: number; view?: Extract<PaymentView, "check" | "all">; size?: number },
 ): Promise<{ items: PaymentRow[]; totalPages: number }> {
   await connectDb();
   const text = q.trim();
@@ -188,20 +211,8 @@ export async function getMyMoney(customer: BusinessContext & { customerId: Types
   const cancelled = isCancelled(booking.status);
   if (cancelled && (booking.cancellation?.chargePaise ?? null) === null) return null;
   const rows = (await scoped(Payment, customer).find({ bookingId: id, customerId: customer.customerId }).sort({ date: 1, _id: 1 })) as PaymentDoc[];
-  const figures = bookingFigures({
-    ...CUSTOMER_SIDE_ONLY,
-    status: booking.status,
-    eventDate: booking.eventDate ?? "",
-    price: { grossPaise: booking.agreedPricePaise, discountPaise: 0, taxPaise: 0 },
-    cancellationChargePaise: booking.cancellation?.chargePaise ?? null,
-    payments: rows.map(toMoney),
-  });
   return {
-    toPayPaise: figures.agreedPaise - figures.priceReductionPaise,
-    reductionPaise: figures.priceReductionPaise,
-    receivedPaise: figures.receivedPaise,
-    refundedPaise: figures.refundedPaise,
-    duePaise: figures.customerOutstandingPaise,
+    ...customerSide(booking, rows.map(toMoney)),
     waitingPaise: rows.filter((r) => r.type === "payment" && r.status === "awaiting_verification").reduce((n, r) => n + r.amountPaise!, 0),
     payments: rows
       .filter((r) => r.status !== "void")

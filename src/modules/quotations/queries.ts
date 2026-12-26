@@ -1,6 +1,6 @@
 import { Types } from "mongoose";
 import { limits } from "@/config/limits";
-import { formatDate, toLocalDate } from "@/core/dates";
+import { addDays, formatDate, toLocalDate } from "@/core/dates";
 import {
   type CateringType,
   compareQuotationLines,
@@ -39,7 +39,17 @@ const validId = (id: string) => /^[a-f0-9]{24}$/i.test(id);
 
 // --- Owner only: these hold costs and the owner's notes ---
 
-export const QUOTATION_VIEWS = ["sent", "draft", "answered", "expired", "all"] as const;
+/** So many days before its last one, a quotation counts as ending soon. */
+const ENDING_DAYS = 2;
+const endingSoon = (today: string) => ({ status: "sent" as const, validUntil: { $gte: today, $lte: addDays(today, ENDING_DAYS) } });
+
+/** For the dashboard: sent quotations that end today or in the next two days. */
+export async function countExpiringQuotations(owner: BusinessContext): Promise<number> {
+  await connectDb();
+  return scoped(QuotationRevision, owner).countDocuments(endingSoon(toLocalDate()));
+}
+
+export const QUOTATION_VIEWS = ["sent", "expiring", "draft", "answered", "expired", "all"] as const;
 export type QuotationView = (typeof QUOTATION_VIEWS)[number];
 
 export interface RevisionRow {
@@ -84,6 +94,7 @@ export async function listQuotations(
     draft: { status: "draft" },
     // Expired is worked out from the day, so a missed daily job never shows a wrong list (WF-04).
     sent: { status: "sent", validUntil: { $gte: today } },
+    expiring: endingSoon(today),
     answered: { status: { $in: ["accepted", "rejected", "changes_requested"] } },
     expired: { $or: [{ status: "expired" }, { status: "sent", validUntil: { $lt: today } }] },
     all: { status: { $ne: "discarded" } },

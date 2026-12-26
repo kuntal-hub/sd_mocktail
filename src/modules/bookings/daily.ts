@@ -1,14 +1,16 @@
-import type { Types } from "mongoose";
+import { Types } from "mongoose";
 import { addDays, type LocalDate, toLocalDate } from "@/core/dates";
+import { formatINR } from "@/core/money";
 import type { BookingStatus } from "@/core/workflow";
 import { type BusinessContext, scoped } from "@/lib/db/scoped";
 import { withTransaction } from "@/lib/db/transaction";
 import { remindVendors } from "@/modules/assignments/service";
 import { remindOnce, retryFailedEmails } from "@/modules/notifications/service";
+import { openCustomerAccounts } from "@/modules/payments/due";
 import { expireQuotations } from "@/modules/quotations/service";
 import { cleanShareLinks } from "@/modules/shares/service";
 import { Booking, type BookingDoc } from "./model";
-import { tellCustomer } from "./notices";
+import { tellCustomer, tellOwner } from "./notices";
 import { loadCase, moveCase } from "./service";
 
 /** Numbers only, so the answer of the job never holds personal data. */
@@ -33,8 +35,8 @@ const REMINDERS = [
 
 /**
  * The daily job (§17.4, ARCHITECTURE §6.9). Safe to run twice: a reminder is sent once by its key,
- * and everything else has no effect the second time. No screen depends on it, because expired states
- * are also worked out when they are read. Phase 8 adds due payments, Phase 9 tastings and reviews.
+ * and everything else has no effect the second time. No screen depends on it, because expired and
+ * overdue states are also worked out when they are read. Phase 9 adds tastings and reviews.
  */
 export async function runDailyJob(ctx: BusinessContext, now = new Date()): Promise<DailyReport> {
   const today = toLocalDate(now);
@@ -51,11 +53,32 @@ export async function runDailyJob(ctx: BusinessContext, now = new Date()): Promi
   return {
     expired: await part("quotations", () => expireQuotations(ctx, today)),
     started: await part("events", () => startEvents(ctx, today)),
-    reminders: await part("reminders", () => sendReminders(ctx, today)),
+    reminders: (await part("reminders", () => sendReminders(ctx, today))) + (await part("payments", () => remindPayments(ctx, today))),
     emailsRetried: await part("emails", () => retryFailedEmails(ctx, now)),
     linksRemoved: await part("links", () => cleanShareLinks(ctx, now)),
     failed,
   };
+}
+
+/** So many days before the last day to pay the customer is reminded; a missed run loses nothing. */
+const PAYMENT_REMINDER_DAYS = 3;
+
+/**
+ * The customer hears before the last day to pay, the owner once it has passed. That day is part of
+ * the key, so a new date of the event brings a new reminder.
+ */
+async function remindPayments(ctx: BusinessContext, today: LocalDate): Promise<number> {
+  let sent = 0;
+  for (const { bookingId, customer, dueOn, outstandingPaise, overdue } of await openCustomerAccounts(ctx, today)) {
+    if (outstandingPaise <= 0 || !dueOn || (!overdue && dueOn > addDays(today, PAYMENT_REMINDER_DAYS))) continue;
+    const done = await remindOnce(ctx, `payment:${bookingId}:${dueOn}:${overdue ? "late" : "due"}`, async () => {
+      const booking = await loadCase(ctx, new Types.ObjectId(bookingId));
+      const amount = formatINR(outstandingPaise);
+      return overdue ? tellOwner(ctx, booking, "paymentOverdue", { name: customer, amount }) : tellCustomer(ctx, booking, "paymentDue", { amount }, "/payments");
+    });
+    if (done) sent += 1;
+  }
+  return sent;
 }
 
 async function sendReminders(ctx: BusinessContext, today: LocalDate): Promise<number> {

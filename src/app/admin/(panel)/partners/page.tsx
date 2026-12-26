@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { FigureLabel } from "@/components/admin/figures";
+import { FigureLabel, Figures } from "@/components/admin/figures";
 import { PanelSection } from "@/components/panel/section";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/ui/page-header";
@@ -10,7 +10,8 @@ import { formatDate, toLocalDate } from "@/core/dates";
 import { agreementOn } from "@/core/finance";
 import { formatBp, formatINR } from "@/core/money";
 import { ownerPage } from "@/lib/auth/page-guards";
-import { listAgreements, listPartners } from "@/modules/partnership/queries";
+import { DistributionCard, DistributionForm } from "@/modules/partnership/components/admin/distributions";
+import { listAgreements, listDistributions, listPartners, profitNotSharedOut } from "@/modules/partnership/queries";
 
 export const metadata: Metadata = { title: "Partners" };
 export const instant = false;
@@ -19,7 +20,12 @@ const PATH = "/admin/partners";
 
 export default async function PartnersPage() {
   const owner = await ownerPage();
-  const [partners, agreements] = await Promise.all([listPartners(owner), listAgreements(owner)]);
+  const [partners, agreements, distributions, left] = await Promise.all([
+    listPartners(owner),
+    listAgreements(owner),
+    listDistributions(owner),
+    profitNotSharedOut(owner),
+  ]);
   const current = agreementOn(
     agreements.filter((a) => a.status === "active"),
     toLocalDate(),
@@ -81,6 +87,12 @@ export default async function PartnersPage() {
             cell: (p) => formatINR(p.totals.expensesPaidPaise),
           },
           {
+            key: "profit",
+            header: <FigureLabel figure="profitShare" />,
+            numeric: true,
+            cell: (p) => formatINR(p.totals.distributedPaise),
+          },
+          {
             key: "out",
             header: <FigureLabel figure="withdrawn" />,
             numeric: true,
@@ -127,12 +139,23 @@ export default async function PartnersPage() {
           ) : null}
         </div>
       </PanelSection>
-      <PanelSection title="Sharing out profit" description="Not possible yet.">
-        <p>
-          Profit comes from completed bookings, and bookings are not in this panel yet. Any profit shown now would be wrong,
-          so it cannot be shared out here until they are.
-        </p>
-      </PanelSection>
+      <div id="sharing" className="scroll-mt-24">
+        <PanelSection title="Sharing out profit" description="First the shares are worked out. Partners are credited only after your yes. The net profit never changes.">
+          <div className="flex flex-col gap-6">
+            <Figures items={[{ figure: "undistributedProfit", amountPaise: left }]} />
+            {distributions.map((d) => (
+              <DistributionCard key={`${d.id}${d.status}`} item={d} />
+            ))}
+            {agreements.some((a) => a.status === "active") ? (
+              <div className="rounded-panel border border-line bg-white p-4">
+                <DistributionForm />
+              </div>
+            ) : (
+              <p className="text-charcoal-muted">Add a share agreement first. It says how profit is divided.</p>
+            )}
+          </div>
+        </PanelSection>
+      </div>
     </>
   );
 }

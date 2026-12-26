@@ -74,6 +74,7 @@ export const logoUpload = objectIdString;
 export const bookingSettings = z.object({
   quotationValidityDays: wholeNumber(1, 365),
   defaultAdvancePercent: wholeNumber(0, 100),
+  balanceDueDays: wholeNumber(0, 365),
   minNoticeDays: wholeNumber(0, 365),
   /** empty means no limit */
   maxEventsPerDay: z.union([z.literal("").transform(() => null), wholeNumber(1, 100)]),

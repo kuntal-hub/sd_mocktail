@@ -27,7 +27,7 @@ export type PaymentStatus = "awaiting_verification" | "verified" | "rejected" | 
 /** So many unchecked payments a customer can have waiting on one booking. */
 export const MAX_WAITING_PER_BOOKING = 5;
 
-export const PAYMENT_VIEWS = ["check", "all", "vendors"] as const;
+export const PAYMENT_VIEWS = ["check", "due", "all", "vendors"] as const;
 export type PaymentView = (typeof PAYMENT_VIEWS)[number];
 
 type State = { type: "payment" | "refund"; status: PaymentStatus };

@@ -10,7 +10,7 @@ import { PanelSection } from "@/components/panel/section";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/ui/page-header";
 import { formatDate, formatTime, toLocalDate } from "@/core/dates";
-import { suggestedCharge } from "@/core/finance";
+import { balanceDueOn, suggestedCharge } from "@/core/finance";
 import { formatBp, formatINR } from "@/core/money";
 import { localPhone } from "@/core/validation";
 import { ownerPage } from "@/lib/auth/page-guards";
@@ -33,8 +33,10 @@ import { CommissionList } from "@/modules/commissions/components/admin/commissio
 import { listBookingExpenses } from "@/modules/expenses/queries";
 import { PaymentForm } from "@/modules/payments/components/admin/payment-form";
 import { PaymentList } from "@/modules/payments/components/admin/payment-list";
+import { PaymentReminder } from "@/modules/payments/components/admin/payment-reminder";
 import { RefundForm } from "@/modules/payments/components/admin/refund-form";
 import { listBookingPayments } from "@/modules/payments/queries";
+import { paymentReminderText } from "@/modules/payments/reminder";
 import { BookingChanges, BookingQuotations } from "@/modules/quotations/components/admin/booking-price";
 import { listRevisions } from "@/modules/quotations/queries";
 import { VendorAccounts } from "@/modules/vendorPayments/components/admin/vendor-accounts";
@@ -73,6 +75,18 @@ export default async function BookingPage({ params }: PageProps<"/admin/bookings
   const missing = servicesWithoutVendor(booking.services, work).map((s) => s.name);
   const hint = hintOf(suggestedCharge(rules.cancellationTiers, { agreedPaise: booking.agreedPaise, eventDate: booking.eventDate, today }));
   const { customer } = booking;
+  const advance = booking.status === "AWAITING_ADVANCE" && (money?.advanceLeftPaise ?? 0) > 0;
+  const reminder =
+    money && money.outstandingPaise > 0
+      ? await paymentReminderText(owner, {
+          bookingId: booking.id,
+          customer,
+          asks: advance ? "advance" : "balance",
+          amountPaise: advance ? money.advanceLeftPaise : money.outstandingPaise,
+          dueOn: money.cancelled ? null : balanceDueOn(booking.eventDate, rules.balanceDueDays),
+          today,
+        })
+      : null;
   const when = booking.eventDate
     ? `${formatDate(booking.eventDate, "en", "full")}${booking.startTime && booking.endTime ? `, ${formatTime(booking.startTime, "en")} to ${formatTime(booking.endTime, "en")}` : ""}`
     : "Date not fixed";
@@ -133,6 +147,11 @@ export default async function BookingPage({ params }: PageProps<"/admin/bookings
                   <PaymentForm bookingId={booking.id} duePaise={money.outstandingPaise} advanceLeftPaise={money.advanceLeftPaise} today={today} />
                 </Fold>
               )}
+              {reminder ? (
+                <Fold title={booking.status === "AWAITING_ADVANCE" ? "Remind them of the advance" : "Remind them to pay"}>
+                  <PaymentReminder {...reminder} />
+                </Fold>
+              ) : null}
               {money.cancelled && money.outstandingPaise >= 0 ? null : (
                 <Fold title={money.outstandingPaise < 0 ? "Record a refund" : "Reduce the price or refund"} open={money.outstandingPaise < 0}>
                   <RefundForm key={`${money.cancelled}${money.outstandingPaise < 0}`} bookingId={booking.id} cancelled={money.cancelled} owedPaise={Math.max(0, -money.outstandingPaise)} today={today} />

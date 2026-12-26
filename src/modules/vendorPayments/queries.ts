@@ -1,6 +1,6 @@
 import { Types } from "mongoose";
 import { limits } from "@/config/limits";
-import { isCancelled, type VendorMoney, vendorCost, vendorPaid } from "@/core/finance";
+import { countsInPeriod, isCancelled, type VendorMoney, vendorCost, vendorPaid } from "@/core/finance";
 import type { PaymentMethod } from "@/core/payment-methods";
 import type { ServiceKey } from "@/core/service-types";
 import { type AssignmentStatus, isOpenAssignment } from "@/core/workflow";
@@ -25,6 +25,14 @@ export async function vendorMoney(ctx: BusinessContext, bookingIds: Types.Object
     result.set(id, [...(result.get(id) ?? []), toMoney(r)]);
   }
   return result;
+}
+
+/** Money that moved in the period, for cash flow. */
+export async function vendorPaymentsIn(ctx: BusinessContext, period: { from: string | null; to: string | null }): Promise<VendorMoney[]> {
+  await connectDb();
+  const day = { ...(period.from ? { $gte: period.from } : {}), ...(period.to ? { $lte: period.to } : {}) };
+  const rows = await scoped(VendorPayment, ctx).find({ status: "recorded", ...(Object.keys(day).length > 0 ? { date: day } : {}) });
+  return (rows as VendorPaymentDoc[]).map(toMoney);
 }
 
 /** One payment as both sides may see it. The owner's notes are added only for the owner. */
@@ -137,6 +145,9 @@ export interface OpenVendorAccount {
   duePaise: number;
 }
 
+/** What vendors still get. What one has to give back is not taken off what another one gets. */
+export const vendorsStillGet = (accounts: readonly OpenVendorAccount[]): number => accounts.reduce((n, a) => n + Math.max(0, a.duePaise), 0);
+
 /** Every vendor who still gets money, or has to give some back; the earliest event first. */
 export async function openVendorAccounts(owner: BusinessContext): Promise<OpenVendorAccount[]> {
   await connectDb();
@@ -154,7 +165,9 @@ export async function openVendorAccounts(owner: BusinessContext): Promise<OpenVe
     const booking = bookingOf.get(w.bookingId.toHexString());
     if (!booking) return [];
     const account = accountOf(w, paidFor.get(w._id.toHexString()) ?? [], isCancelled(booking.status));
-    if (account.duePaise === 0) return [];
+    // Before the booking is confirmed the vendor has a price but no claim yet.
+    const confirmed = countsInPeriod({ status: booking.status, eventDate: "" }, { from: null, to: null }, "projection");
+    if (account.duePaise === 0 || (!confirmed && account.paidPaise === 0)) return [];
     return [
       {
         assignmentId: w._id.toHexString(),

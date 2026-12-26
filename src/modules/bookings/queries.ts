@@ -1,6 +1,6 @@
 import { Types } from "mongoose";
 import { limits } from "@/config/limits";
-import { formatDate } from "@/core/dates";
+import { addDays, formatDate, toLocalDate } from "@/core/dates";
 import { sum } from "@/core/money";
 import { objectIdString } from "@/core/validation";
 import {
@@ -64,10 +64,10 @@ export async function findCaseChoices(ctx: BusinessContext) {
 }
 export type CaseChoices = Awaited<ReturnType<typeof findCaseChoices>>;
 
-export const CASE_VIEWS = ["upcoming", "advance", "open", "completed", "closed", "all"] as const;
+export const CASE_VIEWS = ["upcoming", "week", "advance", "open", "completed", "closed", "booked", "all"] as const;
 export type CaseView = (typeof CASE_VIEWS)[number];
 
-const VIEW_STATUSES: Record<Exclude<CaseView, "all">, BookingStatus[]> = {
+const VIEW_STATUSES: Record<Exclude<CaseView, "week" | "booked" | "all">, BookingStatus[]> = {
   upcoming: ["CONFIRMED", "VENDOR_ASSIGNED", "PREPARATION", "IN_PROGRESS"],
   advance: ["AWAITING_ADVANCE"],
   open: [
@@ -83,16 +83,26 @@ const VIEW_STATUSES: Record<Exclude<CaseView, "all">, BookingStatus[]> = {
   closed: ["CANCELLED", "REFUND_PENDING", "REFUNDED"],
 };
 
-/** Real numbers for the dashboard (ADM-01). */
-export async function countCases(owner: BusinessContext): Promise<{ fresh: number; advance: number; upcoming: number }> {
+/** What a list shows. The dashboard counts with the same condition, so its numbers match the lists. */
+function caseFilter(view: CaseView): Record<string, unknown> {
+  if (view === "all") return {};
+  if (view === "booked") return { agreedPricePaise: { $ne: null } };
+  if (view === "week") {
+    const today = toLocalDate();
+    return { status: { $in: VIEW_STATUSES.upcoming }, eventDate: { $gte: today, $lte: addDays(today, 6) } };
+  }
+  return { status: { $in: VIEW_STATUSES[view] } };
+}
+
+/** Real numbers for the dashboard (ADM-01): new requests, and how many each list holds. */
+export async function countCases(owner: BusinessContext): Promise<Record<CaseView | "fresh", number>> {
   await connectDb();
   const cases = scoped(Booking, owner);
-  const [fresh, advance, upcoming] = await Promise.all([
+  const [fresh, ...counts] = await Promise.all([
     cases.countDocuments({ status: "ENQUIRY_SUBMITTED" }),
-    cases.countDocuments({ status: { $in: VIEW_STATUSES.advance } }),
-    cases.countDocuments({ status: { $in: VIEW_STATUSES.upcoming } }),
+    ...CASE_VIEWS.map((view) => cases.countDocuments(caseFilter(view))),
   ]);
-  return { fresh, advance, upcoming };
+  return { fresh, ...(Object.fromEntries(CASE_VIEWS.map((view, i) => [view, counts[i]!])) as Record<CaseView, number>) };
 }
 
 export interface CaseRow {
@@ -114,7 +124,7 @@ export async function listCases(
   { q, view, page, size = limits.pagination.defaultPageSize }: { q: string; view: CaseView; page: number; size?: number },
 ): Promise<{ items: CaseRow[]; total: number; totalPages: number }> {
   await connectDb();
-  const where: Record<string, unknown> = view === "all" ? {} : { status: { $in: VIEW_STATUSES[view] } };
+  const where = caseFilter(view);
   const text = q.trim();
   if (text) {
     const people = await scoped(Customer, ctx).find(personSearch(text, "nameLower")).limit(200);
@@ -123,7 +133,7 @@ export async function listCases(
   }
   const cases = scoped(Booking, ctx);
   // What comes next stands first; what is over, newest first.
-  const sort: Record<string, 1 | -1> = view === "upcoming" || view === "advance" ? { eventDate: 1, _id: 1 } : { createdAt: -1, _id: -1 };
+  const sort: Record<string, 1 | -1> = view === "upcoming" || view === "week" || view === "advance" ? { eventDate: 1, _id: 1 } : { createdAt: -1, _id: -1 };
   const [rows, total] = await Promise.all([
     cases.find(where).sort(sort).skip((page - 1) * size).limit(size),
     cases.countDocuments(where),

@@ -121,6 +121,7 @@ export async function getUpi(ctx: BusinessContext): Promise<{ id: string; name: 
 export interface BookingRules {
   quotationValidityDays: number;
   defaultAdvancePercentBp: number;
+  balanceDueDays: number;
   minNoticeDays: number;
   /** null = no limit */
   maxEventsPerDay: number | null;
@@ -137,6 +138,7 @@ export async function getBookingRules(ctx: BusinessContext): Promise<BookingRule
   return {
     quotationValidityDays: row.quotationValidityDays,
     defaultAdvancePercentBp: row.defaultAdvancePercentBp,
+    balanceDueDays: row.balanceDueDays ?? 0,
     minNoticeDays: row.minNoticeDays,
     maxEventsPerDay: row.maxEventsPerDay ?? null,
     quotationTerms: { en: row.quotationTerms?.en ?? "", bn: row.quotationTerms?.bn ?? "" },
@@ -149,6 +151,7 @@ export async function getBookingRules(ctx: BusinessContext): Promise<BookingRule
 export interface BookingSettings {
   quotationValidityDays: string;
   defaultAdvancePercent: string;
+  balanceDueDays: string;
   minNoticeDays: string;
   maxEventsPerDay: string;
   termsEn: string;
@@ -165,6 +168,7 @@ export async function getBookingSettings(ctx: BusinessContext): Promise<BookingS
   return {
     quotationValidityDays: String(row.quotationValidityDays),
     defaultAdvancePercent: String(row.defaultAdvancePercentBp / 100),
+    balanceDueDays: String(row.balanceDueDays ?? 0),
     minNoticeDays: String(row.minNoticeDays),
     maxEventsPerDay: row.maxEventsPerDay == null ? "" : String(row.maxEventsPerDay),
     termsEn: row.quotationTerms?.en ?? "",

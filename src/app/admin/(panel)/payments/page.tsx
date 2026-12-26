@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Figures } from "@/components/admin/figures";
 import { ListSearch, oneParam } from "@/components/admin/list-search";
 import { ViewTabs } from "@/components/admin/view-tabs";
 import { StatusPill } from "@/components/ui/badge";
@@ -8,14 +9,15 @@ import { PageHeader } from "@/components/ui/page-header";
 import { Pagination } from "@/components/ui/pagination";
 import { ResponsiveTable } from "@/components/ui/responsive-table";
 import { EmptyState } from "@/components/ui/states";
-import { formatDate } from "@/core/dates";
-import { formatINR } from "@/core/money";
+import { formatDate, toLocalDate } from "@/core/dates";
+import { formatINR, sum } from "@/core/money";
 import { PAYMENT_METHOD_LABELS } from "@/core/payment-methods";
 import { ownerPage } from "@/lib/auth/page-guards";
 import type { OwnerActor } from "@/lib/auth/guards";
 import { pageNumber } from "@/lib/page-number";
 import { PaymentList, PaymentState } from "@/modules/payments/components/admin/payment-list";
 import { isOff, PAYMENT_VIEWS, paymentName, type PaymentView } from "@/modules/payments/constants";
+import { customersStillPay, openCustomerAccounts } from "@/modules/payments/due";
 import { countWaitingPayments, listPayments } from "@/modules/payments/queries";
 import { VENDOR_PAYMENT_KIND_LABELS } from "@/modules/vendorPayments/constants";
 import { listVendorPayments } from "@/modules/vendorPayments/queries";
@@ -55,13 +57,17 @@ export default async function PaymentsPage({ searchParams }: PageProps<"/admin/p
         tabs={[
           { key: "all", label: "From customers", href: href("all") },
           { key: "check", label: waiting > 0 ? `To check (${waiting})` : "To check", href: href("check") },
+          { key: "due", label: "Still to pay", href: href("due") },
           { key: "vendors", label: "To vendors", href: href("vendors") },
         ]}
       />
-      {view === "check" ? null : (
+      {view === "check" || view === "due" ? null : (
         <ListSearch path={PATH} keep={{ view }} label={view === "vendors" ? "Vendor, booking or payment number" : "Customer, booking, receipt or UPI reference"} value={q} />
       )}
-      {view === "check" ? <ToCheck owner={owner} page={page} hrefFor={hrefFor} /> : view === "vendors" ? <ToVendors owner={owner} q={q} page={page} hrefFor={hrefFor} /> : <FromCustomers owner={owner} q={q} page={page} hrefFor={hrefFor} />}
+      {view === "check" ? <ToCheck owner={owner} page={page} hrefFor={hrefFor} /> : null}
+      {view === "due" ? <StillToPay owner={owner} /> : null}
+      {view === "vendors" ? <ToVendors owner={owner} q={q} page={page} hrefFor={hrefFor} /> : null}
+      {view === "all" ? <FromCustomers owner={owner} q={q} page={page} hrefFor={hrefFor} /> : null}
     </>
   );
 }
@@ -89,6 +95,59 @@ async function ToCheck({ owner, page, hrefFor }: ListProps) {
         ))}
       </ul>
       <Pagination className="mt-6" page={page} totalPages={totalPages} hrefFor={hrefFor} linkAs={Link} />
+    </>
+  );
+}
+
+/** Customers with open money: late ones first, then the earliest event. */
+async function StillToPay({ owner }: { owner: OwnerActor }) {
+  const accounts = await openCustomerAccounts(owner, toLocalDate());
+  const owed = sum(accounts.map((a) => Math.max(0, -a.outstandingPaise)));
+  return (
+    <>
+      <Figures
+        className="mb-6"
+        items={[{ figure: "customerOutstanding", amountPaise: customersStillPay(accounts) }, ...(owed > 0 ? [{ figure: "owedToCustomers" as const, amountPaise: owed }] : [])]}
+      />
+      <ResponsiveTable
+        caption="Customers with open money"
+        rows={[...accounts].sort((a, b) => Number(b.overdue) - Number(a.overdue))}
+        rowKey={(r) => r.bookingId}
+        empty={<EmptyState title="Nobody owes you money" description="Customers of confirmed bookings appear here until they have paid everything." />}
+        columns={[
+          {
+            key: "customer",
+            header: "Customer",
+            primary: true,
+            cell: (r) => (
+              <Link href={`/admin/bookings/${r.bookingId}#payments`} prefetch={false} className={LINK}>
+                {r.customer || r.number}
+              </Link>
+            ),
+          },
+          { key: "booking", header: "Booking", cell: (r) => <span className="whitespace-nowrap tabular-nums">{r.number}</span> },
+          { key: "event", header: "Event", cell: (r) => <span className="whitespace-nowrap">{r.eventDate ? formatDate(r.eventDate, "en") : "Not fixed"}</span> },
+          {
+            key: "due",
+            header: "Pay by",
+            cell: (r) =>
+              r.outstandingPaise < 0 ? (
+                "You pay them back"
+              ) : (
+                <span className="inline-flex flex-wrap items-center gap-2 max-md:justify-end">
+                  {r.dueOn ? formatDate(r.dueOn, "en") : "Not fixed"}
+                  {r.overdue ? <StatusPill tone="danger">Late</StatusPill> : null}
+                </span>
+              ),
+          },
+          {
+            key: "amount",
+            header: "Open",
+            numeric: true,
+            cell: (r) => <span className="font-medium">{r.outstandingPaise < 0 ? `−${formatINR(-r.outstandingPaise)}` : formatINR(r.outstandingPaise)}</span>,
+          },
+        ]}
+      />
     </>
   );
 }

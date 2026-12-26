@@ -63,6 +63,8 @@ const settingsSchema = new Schema(
     defaultAdvancePercentBp: { type: Number, default: 3000, min: 0, max: 10_000 },
     minNoticeDays: { type: Number, default: 3, min: 0, max: 365 },
     maxEventsPerDay: { type: Number, default: null, min: 1 },
+    /** the rest of the price is due so many days before the event; 0 is the day itself */
+    balanceDueDays: { type: Number, default: 0, min: 0, max: 365 },
     /** printed under every new quotation; the owner may change it for one quotation */
     quotationTerms: { ...l10nField() },
     tax: {

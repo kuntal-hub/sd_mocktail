@@ -16,6 +16,17 @@ export const DEFINITIONS = {
   vendorDue: { label: "Vendor due", text: "Agreed vendor cost minus what you have paid the vendor." },
   commissionsPayable: { label: "Commissions to pay", text: "Commissions you have promised and not paid yet. They already count in the profit of their booking." },
   commissionsReceivable: { label: "Commissions to receive", text: "Commissions others owe you and have not paid yet. They already count in the profit of their booking." },
+  vendorCost: {
+    label: "Vendor cost",
+    text: "What you agreed to pay vendors for these bookings, paid or not. After a cancellation, only what the vendor keeps.",
+  },
+  vendorPayments: { label: "Vendor payments", text: "Money you paid vendors on these days, less what they gave back. It can be for bookings of another month." },
+  customerOutstanding: {
+    label: "Customer outstanding",
+    text: "What customers still have to pay on all bookings that are confirmed, finished or cancelled with a charge. Whatever the dates above.",
+  },
+  vendorOutstanding: { label: "Vendor outstanding", text: "What vendors still get for all bookings that are confirmed or finished. Whatever the dates above." },
+  owedToCustomers: { label: "Owed to customers", text: "Money you still have to give back, after a cancellation or an overpayment." },
   revenue: {
     label: "Revenue",
     text: "Agreed price without tax, minus price reductions. For a cancelled booking, only the cancellation charge you kept.",
