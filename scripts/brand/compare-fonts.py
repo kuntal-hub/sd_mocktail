@@ -1,4 +1,4 @@
-"""Proves that a cut font joins Bengali exactly like the complete one (D-240).
+"""Proves that the cut fonts join Bengali exactly like the complete ones (D-240).
 
   pip install fonttools brotli uharfbuzz
   python scripts/brand/compare-fonts.py "AnekBangla[wdth,wght].ttf"
@@ -18,7 +18,8 @@ from fontTools.ttLib import TTFont
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 FONTS = ROOT / "src" / "fonts"
-CHECKS = [("400-500", 400), ("400-500", 450), ("400-500", 500), ("600", 600)]
+TIRO = ROOT / "scripts" / "brand" / "fonts" / "TiroBangla-Regular.ttf"
+CHECKS = [("tiro-bangla-{}", None), ("anek-bangla-{}-400-500", 400), ("anek-bangla-{}-400-500", 450), ("anek-bangla-{}-400-500", 500), ("anek-bangla-{}-600", 600)]
 HASANT = "\u09cd"
 
 words = set()
@@ -31,6 +32,11 @@ for a, b in itertools.product(letters, letters):
     words.update(a + HASANT + b + sign for sign in signs)
     words.add("\u09b0" + HASANT + a + HASANT + b)
     words.update(a + HASANT + b + HASANT + c for c in "\u09af\u09b0\u09ac\u09ae\u09a8\u09b2\u09a4\u09a5\u09a7")
+
+
+REST = {chr(c) for c in range(0xA1, 0x180) if chr(c) not in "\u00a9\u00b7\u00d7"}
+BASIC = "".join(map(chr, range(0x20, 0x7F))) + "\u00a0\u00a9\u00b7\u00d7\u2013\u2014\u2018\u2019\u201c\u201d\u2022\u2026\u20b9\u2212"
+basic = {BASIC, "AVATAR To We fi fl ffi 1/2", "\u20b91,23,456.78", "0123456789"}
 
 
 def shaper(path, axes):
@@ -55,11 +61,11 @@ def shaper(path, axes):
             outlines[glyph] = points
         return outlines[glyph]
 
-    def shape(word):
+    def shape(word, rules=None):
         buffer = hb.Buffer()
         buffer.add_str(word)
         buffer.guess_segment_properties()
-        hb.shape(face, buffer)
+        hb.shape(face, buffer, rules)
         return [(outline(i.codepoint), i.codepoint == 0, (p.x_advance, p.x_offset, p.y_offset)) for i, p in zip(buffer.glyph_infos, buffer.glyph_positions)]
 
     return shape
@@ -79,11 +85,17 @@ def difference(one, two):
 
 
 failed = False
-for label, weight in CHECKS:
-    whole = shaper(sys.argv[1], {"wght": weight, "wdth": 100})
-    cut = shaper(FONTS / f"anek-bangla-bengali-{label}.woff2", {"wght": weight} if label != "600" else None)
-    differences = {word: difference(whole(word), cut(word)) for word in words}
-    bad = [word for word, size in differences.items() if size > 2.5]
-    failed = failed or bool(bad)
-    print(f"weight {weight}: {len(words)} words ({in_app} from the app), {len(bad)} different, largest rounding {max(differences.values()):.1f} units", ascii(bad[:5]))
+for name, weight in CHECKS:
+    whole = shaper(sys.argv[1] if weight else TIRO, {"wght": weight, "wdth": 100} if weight else None)
+    axes = {"wght": weight} if name.endswith("500") else None
+    for script, texts in (("bengali", words), ("basic", basic), ("latin", REST)):
+        path = FONTS / f"{name.format(script)}.woff2"
+        cut = shaper(path, axes)
+        differences = {text: difference(whole(text), cut(text)) for text in texts}
+        if weight and script == "basic":  # digits of one width, as prices use them
+            differences["tnum"] = difference(whole("0123456789", {"tnum": True}), cut("0123456789", {"tnum": True}))
+        bad = [text for text, size in differences.items() if size > 2.5]
+        failed = failed or bool(bad)
+        print(f"{path.name} at {weight or 400}: {len(texts)} texts, {len(bad)} different, largest rounding {max(differences.values()):.1f} units", ascii(bad[:5]))
+print(f"{in_app} of the words are from the app")
 sys.exit(1 if failed else 0)
