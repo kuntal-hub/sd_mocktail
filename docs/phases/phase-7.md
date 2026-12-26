@@ -26,11 +26,11 @@ The full booking state machine, quotations with revisions and printing, snapshot
 - [x] 7.13 Daily job `POST /api/cron/daily` (CRON_SECRET; expiry, event reminders, safe to run twice) + `vercel.json`; SETUP alternatives. Files: `src/app/api/cron/daily/route.ts`, `vercel.json`, `docs/SETUP.md`
 - [x] 7.14 Owner global search (D-071). Files: `src/app/admin/search/*`
 - [x] 7.15 Tests: journey J-01 up to vendor completion; J-05 (rate change does not alter accepted quotation); vendor forbidden-field and cross-vendor tests.
-- [ ] 7.16 At the end: remind the user of assumptions A-1…A-7 (§22).
+- [x] 7.16 At the end: remind the user of assumptions A-1…A-7 (§22).
 
 ## Acceptance (§23)
 
-- [ ] Journey 1 passes up to vendor completion.
+- [x] Journey 1 passes up to vendor completion.
 - [x] Every illegal status move is refused.
 - [x] Changing rates does not alter an accepted quotation.
 - [x] Vendor responses pass the forbidden-field test.

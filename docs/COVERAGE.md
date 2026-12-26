@@ -57,7 +57,7 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 | IMP-09 | Comparison shows owner-set public price, never vendor rate | 2 | 7, 9 | IN PROGRESS | vendor DTOs, `/compare` | `tests/integration/bookings.test.ts`, `e2e/flows/bookings.spec.ts`; the rest comes with Phase 9 |
 | IMP-10 | Polling instead of WebSockets | 2 | 2, 9 | IN PROGRESS | `/api/poll/notifications`, `components/bell.tsx` (tracker in Phase 9) | `access.test.ts` |
 | IMP-11 | Print-ready HTML + browser-rendered images for Bengali | 2 | 7, 9 | IN PROGRESS | `/print/*`, image export | `tests/integration/bookings.test.ts`, `e2e/flows/bookings.spec.ts`; the rest comes with Phase 9 |
-| IMP-12 | Blocked dates and max events/day; customer "Check availability", owner warning | 2 | 6, 7 | IN PROGRESS | `calendarBlocks`, `settings`, availability service | `tests/integration/bookings.test.ts`, `e2e/flows/bookings.spec.ts`; the wizard's own check comes with Phase 6 |
+| IMP-12 | Blocked dates and max events/day; customer "Check availability", owner warning | 2 | 6, 7 | DONE | `calendarBlocks`, `settings`, availability service | `src/core/availability.test.ts`, `tests/integration/event-plans.test.ts` (closed day, day too near) |
 | IMP-13 | Optional authenticator 2FA for owner with recovery codes | 2 | 2 | DONE | `lib/auth/flows.ts`, `/admin/security` (D-100) | `owner-security.test.ts`, `e2e/last/owner-security.spec.ts` |
 | IMP-14 | Gallery "customer agreed to publish" flag required | 2 | 3 | PLANNED | `galleryItems.consent` | `gallery.test.ts` |
 | IMP-15 | Version checks on edits; idempotency keys on submissions and payments | 2 | 1, 6, 8 | IN PROGRESS | `lib/db/versioned.ts`, `modules/system/service.ts` (`runIdempotent`) | `scoped.test.ts`, `system.test.ts` |
@@ -160,7 +160,7 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 | MOT-02 | Card entrance staggered on first view only | 5.6 | 1, 3 | IN PROGRESS | `StaggerGroup` | visual |
 | MOT-03 | Hover/button 120–200 ms, transform and opacity only | 5.6 | 1 | DONE | tokens | visual |
 | MOT-04 | Modal, drawer, expand/collapse 200–300 ms, interruptible | 5.6 | 1 | DONE | `Dialog`, `Drawer` | visual |
-| MOT-05 | Progress animation: wizard steps, booking timeline | 5.6 | 1, 6, 7 | IN PROGRESS | `Stepper`, `Timeline` | `tests/integration/bookings.test.ts`, `e2e/flows/bookings.spec.ts`; wizard steps come with Phase 6 |
+| MOT-05 | Progress animation: wizard steps, booking timeline | 5.6 | 1, 6, 7 | DONE | `Stepper`, `Timeline` | `e2e/flows/event.spec.ts`, `e2e/flows/bookings.spec.ts` |
 | MOT-06 | Number counter: prices and dashboard totals animate old → new | 5.6 | 1 | DONE | `NumberCounter` | `ui/price/price.test.tsx` |
 | MOT-07 | Skeletons match final layout | 5.6 | 1, every | IN PROGRESS | `Skeleton` per page | CLS check |
 | MOT-08 | Motion intensity by area (public expressive; customer calm; vendor/admin minimal) | 5.6 | 1, every | IN PROGRESS | DESIGN-SYSTEM §1.5 | review |
@@ -180,10 +180,10 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 | A11Y-04 | Live-region announcements for price changes | 5.7 | 4, 5 | DONE | `PriceBreakdown` | `e2e/prices/prices.spec.ts`, `e2e/flows/builder.spec.ts` |
 | A11Y-05 | Touch targets ≥ 44 px | 5.7 | 1 | DONE | tokens | e2e size check |
 | RESP-01 | Works at 320, 360, 375, 390, 430, 768, 1024, 1440 px | 5.8 | every | PLANNED | — | Playwright viewports |
-| RESP-02 | Panels: bottom nav ≤5 items + "More" sheet on mobile | 5.8 | 2 | IN PROGRESS | `components/panel/panel-shell.tsx` (bottom bar; the "More" sheet comes when a panel has more than five sections, Phase 6) | `e2e/flows/accounts.spec.ts` |
+| RESP-02 | Panels: bottom nav ≤5 items + "More" sheet on mobile | 5.8 | 2 | DONE | `components/panel/panel-shell.tsx` (bottom bar; the "More" sheet comes when a panel has more than five sections, Phase 6) | `event.spec.ts`, `designs.spec.ts` (through "More" on small screens) |
 | RESP-03 | Tables become cards on mobile | 5.8 | 1 | DONE | `ResponsiveTable` | e2e |
 | RESP-04 | Price summary: sticky bottom bar expanding to full breakdown | 5.8 | 1, 5 | DONE | `PriceSummaryBar` | `e2e/prices/prices.spec.ts`, `e2e/flows/builder.spec.ts` |
-| RESP-05 | Long forms split into steps on mobile | 5.8 | 2, 6 | IN PROGRESS | `Stepper` is ready; Phase 2 forms are short, the event builder uses it in Phase 6 | `ui.test.tsx` |
+| RESP-05 | Long forms split into steps on mobile | 5.8 | 2, 6 | DONE | `Stepper` is ready; Phase 2 forms are short, the event builder uses it in Phase 6 | `event.spec.ts`, `designs.spec.ts` (through "More" on small screens) |
 
 ## §6 Assets
 
@@ -212,7 +212,7 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 | PUB-04 | Service detail: name, description, gallery, details, packages, pricing or POR, availability, locations, options, enquiry and booking buttons | 7 | 3, 4, 5 | IN PROGRESS | `/[locale]/services/[category]/[service]` | `e2e/site/pages.spec.ts`; booking a single service comes with Phase 6 |
 | PUB-05 | Catering: four types compared, sample menu, links to Menu Builder and Catering Base Package | 7 | 3, 5 | DONE | `/[locale]/catering` | `e2e/site/pages.spec.ts` |
 | PUB-06 | Packages: filters; detail with inclusions, exclusions, menu, add-ons, terms, "Customise" | 7 | 5 | DONE | `/[locale]/packages` | `e2e/prices/prices.spec.ts`, `src/modules/packages/filter.test.ts` |
-| PUB-07 | Build Your Own Event without an account; sign-in only to save, share, submit; draft survives sign-up | 7 | 6 | PLANNED | `/[locale]/build/event` | `e2e/builder/guest-draft.spec.ts` |
+| PUB-07 | Build Your Own Event without an account; sign-in only to save, share, submit; draft survives sign-up | 7 | 6 | DONE | `/[locale]/build/event` | `event.spec.ts` (guest plans, registers, sends) |
 | PUB-08 | Gallery: real photos/videos; filter by event type, decoration, catering, photography, theme, budget | 7 | 3 | DONE | `/[locale]/gallery` | `e2e/site/pages.spec.ts` |
 | PUB-09 | Themes & Inspiration: six collections | 7 | 3 | DONE | `/[locale]/themes` | `e2e/site/pages.spec.ts` |
 | PUB-10 | Reviews: approved reviews with service ratings | 7 | 3, 9 | IN PROGRESS | `/[locale]/reviews` | `e2e/site/pages.spec.ts`, `tests/integration/website.test.ts`; customer reviews come with Phase 9 |
@@ -223,7 +223,7 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 | PUB-15 | WhatsApp `wa.me` link with prefilled message in current language | 7 | 3 | DONE | `lib/whatsapp.ts` | `e2e/site/pages.spec.ts` |
 | PUB-16 | Map: static card that loads Google Maps embed on tap; no paid key | 7 | 3 | DONE | `MapCard` | `e2e/site/pages.spec.ts` |
 | PUB-17 | Social links from Business Profile | 7 | 3 | DONE | `SiteFooter` | `e2e/site/pages.spec.ts` |
-| PUB-18 | Navigation: Home, About, Services, Catering, Packages, Build Your Own Event, Gallery, Reviews, Contact, Customer Login, Vendor Login | 7 | 3, 6 | IN PROGRESS | `SiteHeader` (unbuilt items hidden until their phase) | `e2e/site/pages.spec.ts`; Packages and Build Your Own Event join when they exist |
+| PUB-18 | Navigation: Home, About, Services, Catering, Packages, Build Your Own Event, Gallery, Reviews, Contact, Customer Login, Vendor Login | 7 | 3, 6 | IN PROGRESS | `SiteHeader` (unbuilt items hidden until their phase) | `e2e/site/pages.spec.ts`; Packages and Build Your Own Event are not in the top menu yet, Reviews comes with Phase 9 |
 | PUB-19 | SEO: metadata per page and language, hreflang, sitemap, robots, LocalBusiness + FAQ structured data, share images | 7 | 3 | DONE | `generateMetadata`, `sitemap.ts`, `robots.ts` | `e2e/site/seo.spec.ts` |
 | PUB-20 | Spam protection: honeypot, timing check, rate limit on public forms | 7 | 3 | DONE | `lib/spam.ts`, `lib/rate-limit.ts` | `e2e/site/forms.spec.ts`, `tests/integration/website.test.ts` |
 | PUB-21 | Language in address; switcher keeps page; default EN; first-visit "বাংলায় দেখুন" prompt; cookie and account | 7 | 1, 2, 3 | DONE | `proxy.ts`, `LanguageSwitch`, `BengaliPrompt`, `users.locale` | `e2e/smoke/home.spec.ts` |
@@ -238,7 +238,7 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 | SRV-04 | Several pricing rules per service: 11 types | 8.1 | 4 | DONE | `servicePricingRules`, `core/pricing/rules.ts` | `tests/integration/catalog-public.test.ts`, `core/pricing/rules.test.ts`, `tests/integration/pricing-config.test.ts` |
 | SRV-05 | Selling price, internal cost, additional charges, vendor rate set separately; only selling + additional reach customers | 8.1 | 4 | DONE | rule model + DTOs | `tests/security/forbidden-pricing.test.ts`, `tests/integration/pricing-config.test.ts`, `tests/integration/catalog-admin.test.ts` |
 | SRV-06 | Min/max quantity, minimum charge, start/end dates | 8.1 | 4 | DONE | rule model, engine | `tests/integration/catalog-public.test.ts`, `core/pricing/rules.test.ts`, `tests/integration/pricing-config.test.ts` |
-| SRV-07 | Archived service stays in old bookings; drafts show notice and alternative | 8.1 | 4, 6 | IN PROGRESS | services + builder notices | `tests/integration/catalog-admin.test.ts`, `tests/integration/catalog-public.test.ts` |
+| SRV-07 | Archived service stays in old bookings; drafts show notice and alternative | 8.1 | 4, 6 | IN PROGRESS | services + builder notices | `tests/integration/catalog-admin.test.ts`, `tests/integration/catalog-public.test.ts`; the notice in the event builder is written, a test of it is missing |
 | FOOD-01 | Dish fields (BN/EN names, image, category, veg, premium, prices, surcharge, description, availability, alternatives, countsTowardSlab, active) | 8.2 | 4 | DONE | `menuItems` | `tests/integration/catalog-admin.test.ts` |
 | FOOD-02 | 17 food categories | 8.2 | 4 | DONE | `menuCategories` seed | `tests/integration/catalog-admin.test.ts` |
 | FOOD-03 | Quick add, bulk edit, CSV import and export | 8.2 | 4 | DONE | `/admin/catering/dishes` | `tests/integration/catalog-admin.test.ts` |
@@ -325,7 +325,7 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 | ID | Feature | § | Phase | Status | Where | Test |
 |---|---|---|---|---|---|---|
 | PKG-01 | Categories Basic/Classic/Premium/Luxury/Custom; six event types; owner adds event types | 10 | 3, 5 | DONE | `eventTypes` (seeded in 3), `packages` | `e2e/flows/owner-packages.spec.ts`, `tests/integration/packages.test.ts` |
-| PKG-02 | Catering Base Package seeded unpriced and unpublished; catering only; bookable alone | 10 | 5 | IN PROGRESS | seed, `/build/package/[slug]` | `tests/integration/packages.test.ts`, `e2e/flows/builder.spec.ts`; sending it comes with Phase 6 |
+| PKG-02 | Catering Base Package seeded unpriced and unpublished; catering only; bookable alone | 10 | 5 | DONE | seed, `/build/package/[slug]` | `event.spec.ts` (one service, catering alone), `prices.spec.ts` (package) |
 | PKG-03 | Unlimited packages with all listed fields | 10 | 5 | DONE | `/admin/packages/[id]/builder` | `e2e/flows/owner-packages.spec.ts`, `tests/integration/packages.test.ts` |
 | PKG-04 | Customisation rules: changeable parts, min/max guests, required services | 10 | 5 | DONE | `packages.customisation` | `tests/integration/packages.test.ts` |
 | PKG-05 | Customer changes: dishes, premium, guests, type, counters, staff, utensils, buffet, decoration theme, other services, special requirements | 10 | 5 | DONE | `PackageCustomiser` | `tests/integration/packages.test.ts`, `e2e/prices/prices.spec.ts` |
@@ -336,45 +336,45 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 
 | ID | Feature | § | Phase | Status | Where | Test |
 |---|---|---|---|---|---|---|
-| WIZ-00 | 10-step wizard; revisitable after step 1; unselected service steps skipped | 11 | 6 | PLANNED | `EventWizard` | e2e |
-| WIZ-01 | Step 1 Event details (type, date, times, venue, location, guests, duration, indoor/outdoor, diet, requirements) | 11 | 6 | PLANNED | wizard step | e2e |
-| WIZ-02 | Step 2 Budget: exact, range or per person; flexible or strict | 11 | 6 | PLANNED | wizard step | e2e |
-| WIZ-03 | Step 3 Services: choose from all services | 11 | 6 | PLANNED | wizard step | e2e |
-| WIZ-04 | Step 4 Catering: type, menu builder, guests, food, premium, serving, counters | 11 | 6 | PLANNED | wizard step reusing `MenuBuilder` | e2e |
-| WIZ-05 | Step 5 Decoration: theme, stage, flowers, lighting, entrance, mandap | 11 | 6 | PLANNED | wizard step | e2e |
-| WIZ-06 | Step 6 Other services: photo, video, makeup, mocktail, DJ, tent, furniture, staff, transport | 11 | 6 | PLANNED | wizard step | e2e |
-| WIZ-07 | Step 7 Add-ons: return gifts, invitations, extra counters, special arrangements | 11 | 6 | PLANNED | wizard step | e2e |
-| WIZ-08 | Step 8 Live budget summary vs budget | 11 | 6 | PLANNED | `BudgetMeter` | e2e |
-| WIZ-09 | Step 9 Final preview | 11 | 6 | PLANNED | wizard step | e2e |
-| WIZ-10 | Step 10 Save draft, reopen, edit, share, request quotation, submit enquiry | 11 | 6 | PLANNED | wizard step | e2e |
-| BME-01 | Autosave: browser at once, server when signed in; "Saved" only after server confirms | 11 | 6 | PLANNED | D-049 | `e2e/builder/autosave.spec.ts` |
-| BME-02 | Running total visible from step 3 | 11 | 6 | PLANNED | `PriceSummaryBar` | e2e |
-| BME-03 | Over budget: amount over + Budget Optimizer; strict warns, never blocks | 11 | 6 | PLANNED | wizard | e2e |
-| BME-04 | Future dates, owner minimum notice, events past midnight | 11 | 6 | PLANNED | `core/dates.ts` (D-015) | `dates.test.ts` |
-| BME-05 | Blocked or full date: "Please check with us for this date", enquiry still allowed | 11 | 6 | PLANNED | availability (D-074) | `availability.test.ts` |
-| BME-06 | Submit: enquiry number, booking case, frozen copy, confirmation page | 11 | 6 | PLANNED | `submitEnquiry`, `/build/submitted/[n]` | `enquiry-submit.test.ts` |
-| BME-07 | Single-service booking without the wizard | 11 | 6 | PLANNED | `/build/service/[service]` | e2e |
+| WIZ-00 | 10-step wizard; revisitable after step 1; unselected service steps skipped | 11 | 6 | DONE | `EventWizard` | `e2e/flows/event.spec.ts` at every size in both languages; `src/modules/events/wizard.test.ts` |
+| WIZ-01 | Step 1 Event details (type, date, times, venue, location, guests, duration, indoor/outdoor, diet, requirements) | 11 | 6 | DONE | wizard step | `e2e/flows/event.spec.ts` at every size in both languages; `src/modules/events/wizard.test.ts` |
+| WIZ-02 | Step 2 Budget: exact, range or per person; flexible or strict | 11 | 6 | DONE | wizard step | `e2e/flows/event.spec.ts` at every size in both languages; `src/modules/events/wizard.test.ts` |
+| WIZ-03 | Step 3 Services: choose from all services | 11 | 6 | DONE | wizard step | `e2e/flows/event.spec.ts` at every size in both languages; `src/modules/events/wizard.test.ts` |
+| WIZ-04 | Step 4 Catering: type, menu builder, guests, food, premium, serving, counters | 11 | 6 | DONE | wizard step reusing `MenuBuilder` | `e2e/flows/event.spec.ts` at every size in both languages; `src/modules/events/wizard.test.ts` |
+| WIZ-05 | Step 5 Decoration: theme, stage, flowers, lighting, entrance, mandap | 11 | 6 | DONE | wizard step | `e2e/flows/event.spec.ts` at every size in both languages; `src/modules/events/wizard.test.ts` |
+| WIZ-06 | Step 6 Other services: photo, video, makeup, mocktail, DJ, tent, furniture, staff, transport | 11 | 6 | DONE | wizard step | `e2e/flows/event.spec.ts` at every size in both languages; `src/modules/events/wizard.test.ts` |
+| WIZ-07 | Step 7 Add-ons: return gifts, invitations, extra counters, special arrangements | 11 | 6 | DONE | wizard step | `e2e/flows/event.spec.ts` at every size in both languages; `src/modules/events/wizard.test.ts` |
+| WIZ-08 | Step 8 Live budget summary vs budget | 11 | 6 | DONE | `BudgetMeter` | `e2e/flows/event.spec.ts` at every size in both languages; `src/modules/events/wizard.test.ts` |
+| WIZ-09 | Step 9 Final preview | 11 | 6 | DONE | wizard step | `e2e/flows/event.spec.ts` at every size in both languages; `src/modules/events/wizard.test.ts` |
+| WIZ-10 | Step 10 Save draft, reopen, edit, share, request quotation, submit enquiry | 11 | 6 | DONE | wizard step | sending and reopening in `event.spec.ts`; private link in `tests/integration/customer-overview.test.ts` |
+| BME-01 | Autosave: browser at once, server when signed in; "Saved" only after server confirms | 11 | 6 | DONE | D-049 | `event.spec.ts` (saved without pressing anything, offline, ended session), `src/store/draft-sync.test.tsx` |
+| BME-02 | Running total visible from step 3 | 11 | 6 | DONE | `PriceSummaryBar` | `e2e/prices/prices.spec.ts` (TP-03) |
+| BME-03 | Over budget: amount over + Budget Optimizer; strict warns, never blocks | 11 | 6 | DONE | wizard | `e2e/prices/prices.spec.ts` (TP-03) |
+| BME-04 | Future dates, owner minimum notice, events past midnight | 11 | 6 | DONE | `core/dates.ts` (D-015) | `tests/integration/event-plans.test.ts`, `src/core/dates.test.ts` |
+| BME-05 | Blocked or full date: "Please check with us for this date", enquiry still allowed | 11 | 6 | DONE | availability (D-074) | `tests/integration/event-plans.test.ts`, `src/core/dates.test.ts` |
+| BME-06 | Submit: enquiry number, booking case, frozen copy, confirmation page | 11 | 6 | DONE | `submitEnquiry`, `/build/submitted/[n]` | `tests/integration/event-plans.test.ts`, `event.spec.ts` (double tap, one booking) |
+| BME-07 | Single-service booking without the wizard | 11 | 6 | DONE | `/build/service/[service]` | `event.spec.ts` (one service, catering alone), `prices.spec.ts` (package) |
 
 ## §12 Customer panel
 
 | ID | Feature | § | Phase | Status | Where | Test |
 |---|---|---|---|---|---|---|
-| CUS-00 | Navigation: Dashboard, All Services, Packages, Build My Own Event, Budget Planner, Menu Builder, Gallery, My Bookings, Notifications, My Account | 12 | 2, 6 | IN PROGRESS | `components/panel/panel-shell.tsx` (home, account and notifications so far) | `e2e/flows/accounts.spec.ts` |
+| CUS-00 | Navigation: Dashboard, All Services, Packages, Build My Own Event, Budget Planner, Menu Builder, Gallery, My Bookings, Notifications, My Account | 12 | 2, 6 | DONE | `components/panel/panel-shell.tsx` (home, account and notifications so far) | `e2e/flows/event.spec.ts` (the panel leads everywhere) |
 | CUS-01 | Registration: name, email, phone, password; email OTP; phone validated, labelled unverified for owner | 12 | 2 | DONE | `/[locale]/register`, `/verify-email` | `registration.test.ts`, `e2e/flows/accounts.spec.ts` |
 | CUS-02 | Sign-in by password or email OTP; forgot password by OTP | 12 | 2 | DONE | `/[locale]/login`, `/forgot-password` | `sign-in.test.ts`, `e2e/flows/accounts.spec.ts` |
 | CUS-03 | Profile: details, saved addresses, language, notification choices, change password, sign out other devices, request deletion | 12 | 2 | DONE | `/[locale]/account/profile` | `customer-profile.test.ts`, `e2e/flows/accounts.spec.ts` |
-| CUS-04 | Dashboard: upcoming, totals, pending quotations, confirmed, payments, due, notifications, saved packages and menus; start screen for new customers | 12 | 6, 7, 8 | IN PROGRESS | `/[locale]/account` | `tests/integration/bookings.test.ts`, `e2e/flows/bookings.spec.ts`; the rest comes with Phase 6 and 8 |
-| CUS-05 | Budget Planner: budget, split by service, planned vs estimated, optimizer | 12 | 6 | PLANNED | `/[locale]/account/budget` | e2e |
-| CUS-06 | My Bookings: history, upcoming, ID, status timeline, services, menu, documents | 12 | 6, 7 | IN PROGRESS | `/[locale]/account/bookings` | `tests/integration/bookings.test.ts`, `e2e/flows/bookings.spec.ts`; saved plans come with Phase 6 |
+| CUS-04 | Dashboard: upcoming, totals, pending quotations, confirmed, payments, due, notifications, saved packages and menus; start screen for new customers | 12 | 6, 7, 8 | DONE | `/[locale]/account` | `tests/integration/customer-overview.test.ts`, `event.spec.ts`; reported payments come with Phase 8 |
+| CUS-05 | Budget Planner: budget, split by service, planned vs estimated, optimizer | 12 | 6 | DONE | `/[locale]/account/budget` | `event.spec.ts`, `src/modules/events/division.test.ts` |
+| CUS-06 | My Bookings: history, upcoming, ID, status timeline, services, menu, documents | 12 | 6, 7 | IN PROGRESS | `/[locale]/account/bookings` | menu and services of the request are there; documents come with Phase 8 |
 | CUS-07 | Quotations: view, revisions with highlighted differences, request changes, accept or reject with reason | 12 | 7 | DONE | quotation view | `tests/integration/quotations.test.ts`, `tests/integration/quotation-packages.test.ts`, `e2e/flows/bookings.spec.ts` |
 | CUS-08 | Payments: advance, partial, due, history, receipts, UPI | 12 | 8 | PLANNED | `/account/bookings/[id]/payments` | e2e |
 | CUS-09 | Cancellation request with reason; policy and status | 12 | 7 | DONE | `/account/bookings/[id]/cancel` | `tests/integration/bookings.test.ts`, `e2e/flows/bookings.spec.ts` |
 | CUS-09.R | Refund status on cancelled bookings | 12 | 8 | PLANNED | same page | J-04 |
 | CUS-10 | Reviews after completion: overall, per service, text, photos, event type | 12 | 9 | PLANNED | `/account/bookings/[id]/review` | e2e |
-| CUS-11 | Saved items: events, packages, menus | 12 | 6 | PLANNED | `/account/saved` | e2e |
+| CUS-11 | Saved items: events, packages, menus | 12 | 6 | DONE | `/account/saved` | `event.spec.ts` |
 | CUS-11.D | Saved items: designs and invitations | 12 | 9 | PLANNED | `/account/saved` | e2e |
 | CUS-12 | Family members (see §14.11) | 12 | 9 | PLANNED | `/account/events/[id]/family` | FAM rows |
-| CUS-13 | WhatsApp contact on every booking with booking number prefilled | 12 | 6 | PLANNED | booking page | `whatsapp.test.ts` |
+| CUS-13 | WhatsApp contact on every booking with booking number prefilled | 12 | 6 | DONE | booking page | on each booking when the owner has entered a WhatsApp number; not opened in a browser test |
 | CUS-PRIV | Customers never see internal cost, vendor rate, margin, profit, commission or partner data (pages, source, network) | 12 | 2, every | IN PROGRESS | queries, D-101 | `forbidden-fields.test.ts`, `e2e/security/forbidden.spec.ts` |
 
 ## §13 Vendor panel
@@ -407,11 +407,11 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 | AI-05 | Labelled "AI-assisted idea"; edit, save, send to wizard | 14.1 | 9 | PLANNED | `DesignStudio` | e2e |
 | AI-06 | Manual Theme Planner when no key, error or limit reached; same save/use steps; no AI wording | 14.1 | 9 | PLANNED | `ManualThemePlanner` | `ai-fallback.test.ts`, e2e without key |
 | AI-07 | Owner-configurable limits per customer and per day; outside-AI notice before image upload; no personal details | 14.1 | 9 | PLANNED | `settings.ai`, `rateLimits` | `ai-limits.test.ts` |
-| OPT-01 | Budget Optimizer inputs: budget, guests, event type, must-have / nice-to-have | 14.2 | 6 | PLANNED | `OptimizerSuggestions` | unit |
-| OPT-02 | Options: change catering type, swap premium dishes, lower item slab, other package tier, drop optional services | 14.2 | 6 | PLANNED | `modules/events/optimizer.ts` | `optimizer.test.ts` |
-| OPT-03 | Every suggestion priced by the engine with exact saving | 14.2 | 6 | PLANNED | optimizer | `optimizer.test.ts` |
-| OPT-04 | Apply with one tap, with undo | 14.2 | 6 | PLANNED | wizard | e2e |
-| OPT-05 | POR never presented as fitting; not called AI | 14.2 | 6 | PLANNED | optimizer, copy | unit + copy review |
+| OPT-01 | Budget Optimizer inputs: budget, guests, event type, must-have / nice-to-have | 14.2 | 6 | DONE | `OptimizerSuggestions` | `optimizer.test.ts`, `tiers.test.ts`, `prices.spec.ts`; "another package" is a link in the package customiser (D-258) |
+| OPT-02 | Options: change catering type, swap premium dishes, lower item slab, other package tier, drop optional services | 14.2 | 6 | DONE | `modules/events/optimizer.ts` | `optimizer.test.ts`, `tiers.test.ts`, `prices.spec.ts`; "another package" is a link in the package customiser (D-258) |
+| OPT-03 | Every suggestion priced by the engine with exact saving | 14.2 | 6 | DONE | optimizer | `optimizer.test.ts`, `tiers.test.ts`, `prices.spec.ts`; "another package" is a link in the package customiser (D-258) |
+| OPT-04 | Apply with one tap, with undo | 14.2 | 6 | DONE | wizard | `optimizer.test.ts`, `tiers.test.ts`, `prices.spec.ts`; "another package" is a link in the package customiser (D-258) |
+| OPT-05 | POR never presented as fitting; not called AI | 14.2 | 6 | DONE | optimizer, copy | `optimizer.test.ts`, `tiers.test.ts`, `prices.spec.ts`; "another package" is a link in the package customiser (D-258) |
 | MD-01 | Saved menu → menu card in Bengali, English or both | 14.3 | 9 | IN PROGRESS | `MenuCardEditor` | `src/modules/designs/components/cards.test.tsx`, `e2e/flows/designs.spec.ts`; filling from a saved menu comes with Phase 5 |
 | MD-02 | At least 6 original templates | 14.3 | 9 | DONE | `modules/designs/menu-templates` | `src/modules/designs/components/cards.test.tsx`, `e2e/flows/designs.spec.ts` |
 | MD-03 | Edit title, names, date, message, colours | 14.3 | 9 | DONE | editor | `src/modules/designs/components/cards.test.tsx`, `e2e/flows/designs.spec.ts` |
@@ -433,7 +433,7 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 | TL-04 | Tasks linked to real events complete themselves | 14.7 | 9 | PLANNED | `autoRule` | `timeline.test.ts` |
 | THM-01 | Six themes with story, palette, décor ideas, services, real tagged photos | 14.8 | 3 | PLANNED | `themes`, `/[locale]/themes` | e2e |
 | THM-02 | Illustrations labelled as inspiration | 14.8 | 3 | PLANNED | theme pages | review |
-| THM-03 | "Use this theme" sends it to the wizard | 14.8 | 3, 6 | PLANNED | button shown from Phase 6 | e2e |
+| THM-03 | "Use this theme" sends it to the wizard | 14.8 | 3, 6 | DONE | button shown from Phase 6 | `event.spec.ts` |
 | TST-01 | Tasting request: vendor or kitchen, date, time, participants, menu, charge, availability | 14.9 | 9 | PLANNED | `/account/tastings` | e2e |
 | TST-02 | Owner approves, proposes another time or declines | 14.9 | 9 | PLANNED | `/admin/bookings` tastings tab | e2e |
 | TST-03 | Reminder before the date | 14.9 | 9 | PLANNED | daily job | `cron.test.ts` |
@@ -442,7 +442,7 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 | CMP-01 | Compare up to 3 (desktop) / 2 (mobile): portfolio, services, availability on date, area, price, genuine reviews | 14.10 | 9 | PLANNED | `/[locale]/compare` | e2e |
 | CMP-02 | Only approved, owner-published vendors | 14.10 | 9 | PLANNED | query filter | unit |
 | CMP-03 | Price = owner public "from" price or POR (IMP-09) | 14.10 | 9 | PLANNED | vendor public DTO | forbidden-field test |
-| CMP-04 | Preferred vendor passed on with the enquiry | 14.10 | 6, 9 | PLANNED | `events.preferredVendorIds` | unit |
+| CMP-04 | Preferred vendor passed on with the enquiry | 14.10 | 6, 9 | IN PROGRESS | `events.preferredVendorIds` | the field `preferredVendorIds` exists on enquiries; Phase 9 fills it |
 | CMP-05 | Featured Vendors first, labelled "Featured" | 14.10 | 9 | PLANNED | `/admin/vendors/featured` | e2e |
 | FAM-01 | Invite by email; person signs in or creates a customer account | 14.11 | 9 | PLANNED | `/[locale]/invite/[token]` | e2e |
 | FAM-02 | Permissions: view, comment, edit | 14.11 | 9 | PLANNED | `requireEventAccess` | `family.test.ts` |
@@ -461,7 +461,7 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 |---|---|---|---|---|---|---|
 | ADM-NAV-00 | 30 items grouped into 8 groups, usable on a phone | 15.1 | 2 | DONE | `components/admin/admin-shell.tsx`, `admin-nav.ts` | `e2e/flows/accounts.spec.ts` at 360 px |
 | ADM-NAV-01 | Dashboard | 15.1 | 2, 8 | IN PROGRESS | `/admin` (counts; the rest in Phase 8) | `e2e/flows/accounts.spec.ts` |
-| ADM-NAV-02 | Enquiries | 15.1 | 3, 6 | PLANNED | `/admin/enquiries` | e2e |
+| ADM-NAV-02 | Enquiries | 15.1 | 3, 6 | DONE | `/admin/enquiries` | `e2e/flows/bookings.spec.ts` |
 | ADM-NAV-03 | Quotations | 15.1 | 7 | DONE | `/admin/quotations` | `tests/integration/quotations.test.ts`, `tests/integration/quotation-packages.test.ts`, `e2e/flows/bookings.spec.ts` |
 | ADM-NAV-04 | Bookings | 15.1 | 7 | DONE | `/admin/bookings` | `tests/integration/bookings.test.ts`, `e2e/flows/bookings.spec.ts` |
 | ADM-NAV-05 | Vendor Assignments | 15.1 | 7 | DONE | `/admin/assignments` | `tests/integration/vendor-panel.test.ts`, `tests/integration/booking-journey.test.ts`, `e2e/flows/bookings.spec.ts` |
@@ -513,8 +513,8 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 | ADM-03 | Settings screen | 15.1 | 2 | IN PROGRESS | `/admin/settings` (booking settings; tax, zones, discounts and AI limits join with their features) | `business.test.ts`, `e2e/flows/owner-business.spec.ts` |
 | SET-01 | Setting: quotation validity | 15.1 | 7 | DONE | `settings` | `src/modules/business/schema.test.ts`, `src/core/availability.test.ts` |
 | SET-02 | Setting: default advance percentage | 15.1 | 7 | DONE | `settings` | `src/modules/business/schema.test.ts`, `src/core/availability.test.ts` |
-| SET-03 | Setting: minimum notice | 15.1 | 6 | PLANNED | `settings` | unit |
-| SET-04 | Setting: blocked dates | 15.1 | 6 | PLANNED | `calendarBlocks` | unit |
+| SET-03 | Setting: minimum notice | 15.1 | 6 | DONE | `settings` | `src/core/availability.test.ts`, `tests/integration/event-plans.test.ts`, `src/modules/business/schema.test.ts` |
+| SET-04 | Setting: blocked dates | 15.1 | 6 | DONE | `calendarBlocks` | `src/core/availability.test.ts`, `tests/integration/event-plans.test.ts` |
 | SET-05 | Setting: maximum events per day | 15.1 | 7 | DONE | `settings` | `src/modules/business/schema.test.ts`, `src/core/availability.test.ts` |
 | SET-06 | Setting: tax | 15.1 | 4 | DONE | `settings.tax` | `core/pricing/engine.test.ts`, `tests/integration/pricing-config.test.ts` |
 | SET-07 | Setting: UPI ID | 15.1 | 8 | PLANNED | `businesses.upiId` | unit |
@@ -533,8 +533,8 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 
 | ID | Feature | § | Phase | Status | Where | Test |
 |---|---|---|---|---|---|---|
-| WF-00 | One booking case per journey, created at enquiry with enquiry number and booking ID; called "enquiry" until confirmed | 15.2 | 3, 6 | PLANNED | `bookings` (D-011, Q-1) | `enquiry-submit.test.ts` |
-| WF-T01 | Draft → Enquiry Submitted (customer submits) | 15.2 | 6 | IN PROGRESS | `core/workflow` | `src/core/workflow/booking.test.ts`; screens to come |
+| WF-00 | One booking case per journey, created at enquiry with enquiry number and booking ID; called "enquiry" until confirmed | 15.2 | 3, 6 | DONE | `bookings` (D-011, Q-1) | `tests/integration/event-plans.test.ts` (one enquiry and one booking) |
+| WF-T01 | Draft → Enquiry Submitted (customer submits) | 15.2 | 6 | DONE | `core/workflow` | `tests/integration/event-plans.test.ts`, `event.spec.ts` (double tap, one booking) |
 | WF-T02 | Enquiry Submitted → Under Review (owner opens) | 15.2 | 6 | DONE | `core/workflow` | `src/core/workflow/booking.test.ts`, `tests/integration/booking-journey.test.ts`, `tests/integration/bookings.test.ts` |
 | WF-T03 | Under Review → Vendor Quote Requested | 15.2 | 7 | DONE | `core/workflow` | `src/core/workflow/booking.test.ts`, `tests/integration/booking-journey.test.ts`, `tests/integration/bookings.test.ts` |
 | WF-T04 | Vendor Quote Requested → Vendor Quote Received | 15.2 | 7 | DONE | `core/workflow` | `src/core/workflow/booking.test.ts`, `tests/integration/booking-journey.test.ts`, `tests/integration/bookings.test.ts` |
@@ -625,7 +625,7 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 
 | ID | Feature | § | Phase | Status | Where | Test |
 |---|---|---|---|---|---|---|
-| NTF-C01 | Customer: enquiry submitted | 17.1 | 6 | PLANNED | `notify()` | unit |
+| NTF-C01 | Customer: enquiry submitted | 17.1 | 6 | DONE | `notify()` | `tests/integration/event-plans.test.ts`, `event.spec.ts` (double tap, one booking) |
 | NTF-C02 | Customer: quotation ready | 17.1 | 7 | DONE | `notify()` | `tests/integration/bookings.test.ts`, `e2e/flows/bookings.spec.ts` |
 | NTF-C03 | Customer: quotation revised | 17.1 | 7 | DONE | `notify()` | `tests/integration/bookings.test.ts`, `e2e/flows/bookings.spec.ts` |
 | NTF-C04 | Customer: booking confirmed | 17.1 | 7 | DONE | `notify()` | `tests/integration/bookings.test.ts`, `e2e/flows/bookings.spec.ts` |
@@ -644,7 +644,7 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 | NTF-V05 | Vendor: event reminder | 17.1 | 7 | DONE | daily job | `tests/integration/bookings.test.ts`, `e2e/flows/bookings.spec.ts` |
 | NTF-V06 | Vendor: payment update | 17.1 | 8 | PLANNED | `notify()` | unit |
 | NTF-O01 | Owner: new customer | 17.1 | 2 | DONE | `users/service.ts` → `notify()` | `notifications.test.ts` |
-| NTF-O02 | Owner: new enquiry | 17.1 | 3, 6 | PLANNED | `notify()` | unit |
+| NTF-O02 | Owner: new enquiry | 17.1 | 3, 6 | IN PROGRESS | `notify()` | written; to be checked for each kind of enquiry in Phase 10 |
 | NTF-O03 | Owner: new booking | 17.1 | 7 | DONE | `notify()` | `tests/integration/bookings.test.ts`, `e2e/flows/bookings.spec.ts` |
 | NTF-O04 | Owner: vendor response | 17.1 | 7 | DONE | `notify()` | `tests/integration/bookings.test.ts`, `e2e/flows/bookings.spec.ts` |
 | NTF-O05 | Owner: payment received (to verify) | 17.1 | 8 | PLANNED | `notify()` | unit |
@@ -692,10 +692,10 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 | ENT-05 | Packages with services and rules embedded | 19.1 | 5 | DONE | DATA-MODEL §4 | `tests/integration/packages.test.ts` |
 | ENT-06 | Menu Templates, Menu Categories, Menu Items | 19.1 | 4 | DONE | DATA-MODEL §4 | `tests/integration/catalog-admin.test.ts` |
 | ENT-07 | Catering types and slabs as versioned configuration | 19.1 | 4 | DONE | `cateringConfigVersions` | `core/pricing/slabs.test.ts`, `tests/integration/pricing-config.test.ts` |
-| ENT-08 | Menu and event selections embedded in event; copied into enquiry, quotation, booking | 19.1 | 5, 6, 7 | IN PROGRESS | DATA-MODEL §5–6 | `tests/integration/bookings.test.ts`, `e2e/flows/bookings.spec.ts`; the event plan comes with Phase 6 |
-| ENT-09 | Events, Guests, Tasks, Activity Logs, Family Collaborators | 19.1 | 6, 9 | PLANNED | DATA-MODEL §5 | model tests |
-| ENT-10 | Enquiries, Quotations, Quotation Revisions (own documents), Bookings | 19.1 | 3, 6, 7 | IN PROGRESS | DATA-MODEL §6 | `tests/integration/bookings.test.ts`, `e2e/flows/bookings.spec.ts`; enquiries from the builders come with Phase 6 |
-| ENT-11 | Booking Services embedded in booking | 19.1 | 6 | PLANNED | `bookings.services` | unit |
+| ENT-08 | Menu and event selections embedded in event; copied into enquiry, quotation, booking | 19.1 | 5, 6, 7 | DONE | DATA-MODEL §5–6 | `tests/integration/event-plans.test.ts`, `tests/integration/quotation-packages.test.ts` |
+| ENT-09 | Events, Guests, Tasks, Activity Logs, Family Collaborators | 19.1 | 6, 9 | IN PROGRESS | DATA-MODEL §5 | events are done; guests, tasks and family members are Phase 9 |
+| ENT-10 | Enquiries, Quotations, Quotation Revisions (own documents), Bookings | 19.1 | 3, 6, 7 | DONE | DATA-MODEL §6 | `tests/integration/event-plans.test.ts`, `tests/integration/quotations.test.ts` |
+| ENT-11 | Booking Services embedded in booking | 19.1 | 6 | DONE | `bookings.services` | `tests/integration/event-plans.test.ts`, `tests/integration/bookings.test.ts` |
 | ENT-12 | Payments, Vendor Assignments, Expenses, Commissions; vendor payments own collection | 19.1 | 7, 8 | IN PROGRESS | DATA-MODEL §7–8 | `tests/integration/bookings.test.ts`, `e2e/flows/bookings.spec.ts`; the rest comes with Phase 8 |
 | ENT-13 | Partner ledger with entry type + distributions | 19.1 | 8 | PLANNED | DATA-MODEL §8 | model tests |
 | ENT-14 | Gallery Items, Reviews, Notifications, Referrals | 19.1 | 2, 3, 8, 9 | IN PROGRESS | DATA-MODEL §9–10; notifications built | model tests |
@@ -719,17 +719,17 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 | BAK-04 | SETUP explains Atlas snapshots if the free plan offers them | 19.3 | 10 | PLANNED | `docs/SETUP.md` | review |
 | ERR-01 | Empty form | 19.4 | 1, 6, 10 | IN PROGRESS | form kit | e2e |
 | ERR-02 | Invalid phone | 19.4 | 2 | DONE | `PhoneInput`, schema | `validation.test.ts`, `ui.test.tsx` |
-| ERR-03 | Invalid date | 19.4 | 6 | PLANNED | date schema | unit |
+| ERR-03 | Invalid date | 19.4 | 6 | DONE | date schema | `event-plans.test.ts`, `event.spec.ts` |
 | ERR-04 | Negative quantity | 19.4 | 4 | DONE | engine + schema | `core/pricing/engine.test.ts`, `core/pricing/properties.test.ts`, `core/pricing/rules.test.ts` |
 | ERR-05 | Zero quantity | 19.4 | 4 | DONE | engine + schema | `core/pricing/engine.test.ts`, `core/pricing/properties.test.ts`, `core/pricing/rules.test.ts` |
 | ERR-06 | Missing price | 19.4 | 4 | DONE | engine | `core/pricing/engine.test.ts`, `core/pricing/properties.test.ts`, `core/pricing/rules.test.ts` |
-| ERR-07 | Failed save | 19.4 | 5, 6 | IN PROGRESS | builders | `src/store/draft-sync.test.tsx`, `e2e/flows/builder.spec.ts`; the event wizard comes with Phase 6 |
-| ERR-08 | Duplicate submit | 19.4 | 6 | PLANNED | idempotency | `idempotency.test.ts` |
-| ERR-09 | Deleted (archived) service | 19.4 | 4, 6 | IN PROGRESS | SRV-07 | `tests/integration/catalog-admin.test.ts`, `tests/integration/catalog-public.test.ts` |
+| ERR-07 | Failed save | 19.4 | 5, 6 | DONE | builders | `event-plans.test.ts`, `event.spec.ts` |
+| ERR-08 | Duplicate submit | 19.4 | 6 | DONE | idempotency | `tests/integration/event-plans.test.ts`, `event.spec.ts` (double tap, one booking) |
+| ERR-09 | Deleted (archived) service | 19.4 | 4, 6 | IN PROGRESS | SRV-07 | `tests/integration/catalog-admin.test.ts`, `tests/integration/catalog-public.test.ts`; the notice in the event builder is written, a test of it is missing |
 | ERR-10 | Unavailable vendor | 19.4 | 7 | DONE | assignments | `tests/integration/vendor-panel.test.ts`, `tests/integration/booking-journey.test.ts`, `e2e/flows/bookings.spec.ts` |
 | ERR-11 | Unauthorised access | 19.4 | 2 | DONE | guards | `access.test.ts`, `e2e/flows/accounts.spec.ts` |
-| ERR-12 | Lost connection | 19.4 | 5, 6 | IN PROGRESS | local drafts | `src/store/draft-sync.test.tsx`, `e2e/flows/builder.spec.ts`; the event wizard comes with Phase 6 |
-| ERR-13 | Expired session during a long form (back to same step, data intact) | 19.4 | 6 | PLANNED | re-auth dialog | e2e |
+| ERR-12 | Lost connection | 19.4 | 5, 6 | DONE | local drafts | `event-plans.test.ts`, `event.spec.ts` |
+| ERR-13 | Expired session during a long form (back to same step, data intact) | 19.4 | 6 | DONE | re-auth dialog | `event-plans.test.ts`, `event.spec.ts` |
 | ERR-14 | Two people editing | 19.4 | 1, 7 | DONE | version checks | `tests/integration/bookings.test.ts`, `e2e/flows/bookings.spec.ts` |
 | ERR-15 | Messages friendly, in user's language, say what to do next; keep what the user typed | 19.4 | 1, every | IN PROGRESS | `messages/*/errors.json` | review + e2e |
 | LANG-01 | No hard-coded visible text in public/customer/vendor; key-parity test | 19.5 | 1 | DONE | `tests/i18n/keys.test.ts`, ESLint rule | itself |
@@ -743,12 +743,12 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 |---|---|---|---|---|---|---|
 | TP-01 | Catering list (four types; 8/10/14/18 items; add/remove/replace; premium; guest change; counter, staff, utensils; change type; save, reopen, quotation) | 20 | 5, 7 | DONE | — | `tests/integration/bookings.test.ts`, `e2e/flows/bookings.spec.ts` |
 | TP-02 | Packages list (Catering Base Package; 10→14 items; new slab; guest change; serving options; add/remove service; save/reopen; template unchanged) | 20 | 5 | DONE | — | `e2e/prices/prices.spec.ts` |
-| TP-03 | Build My Own Event list (50/100/300/500/800 guests; multiple services; over budget; alternatives) | 20 | 6 | PLANNED | — | `e2e/lists/bme.spec.ts` |
+| TP-03 | Build My Own Event list (50/100/300/500/800 guests; multiple services; over budget; alternatives) | 20 | 6 | DONE | — | `prices.spec.ts`: 50, 100, 300, 500 and 800 guests, over budget, savings, undo |
 | TP-04 | Finance list (advance … profit distribution) | 20 | 8 | PLANNED | — | `tests/integration/finance-list.test.ts` |
 | TP-05 | Roles list (no internal cost for customer; vendor isolation; owner-only admin; pending/suspended vendors no access) | 20 | 2, 7 | DONE | guards; vendor assignments in Phase 7 | `tests/security/forbidden-bookings.test.ts` |
 | TP-06 | Errors list (all of §19.4) | 20 | 6, 10 | PLANNED | — | `e2e/lists/errors.spec.ts` |
 | J-01 | Journey 1: 800-guest wedding → vendor quotes → quotation → change → revision → accept → UPI advance → verify → assign → progress → complete → balance → review → correct profit | 20 | 7, 8, 9, 10 | IN PROGRESS | — | `tests/integration/booking-journey.test.ts`, `e2e/flows/bookings.spec.ts`; the rest comes with Phase 8 and 9 and 10 |
-| J-02 | Journey 2: Catering Base Package only, in Bengali, on a 360 px phone | 20 | 6 | PLANNED | — | `e2e/journeys/j2.spec.ts` |
+| J-02 | Journey 2: Catering Base Package only, in Bengali, on a 360 px phone | 20 | 6 | DONE | — | `prices.spec.ts` at 360 px in Bengali, with a priced copy of the Catering Base Package |
 | J-03 | Journey 3: confirmed booking, guest change, change order, new snapshot, old intact | 20 | 8 | PLANNED | — | `e2e/journeys/j3.spec.ts` |
 | J-04 | Journey 4: cancellation with partial refund | 20 | 8 | PLANNED | — | `e2e/journeys/j4.spec.ts` |
 | J-05 | Journey 5: owner changes a rate; existing quotation and booking unchanged; new estimate uses new rate | 20 | 7 | DONE | — | `tests/integration/booking-journey.test.ts`, `e2e/flows/bookings.spec.ts` |

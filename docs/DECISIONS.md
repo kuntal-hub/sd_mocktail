@@ -273,6 +273,29 @@ Last reviewed: 2026-12-22 (Phase 1A).
 | D-226 | **A full or closed day never refuses a request.** The customer reads "Please check with us for this date"; the owner sees the reason on the booking. Only confirmed bookings count. (BME-05, D-074) | Accepted |
 | D-227 | **A quotation from a package uses the package of today** and the same calculation by difference as the website (§9.6): base price, one line for each kind of change, and only the package's own offers. The limits for customers (a required service, the numbers of guests) do not bind the owner. The cost of everything inside sits on the package's own line and is "not known" while one part is missing. A vendor's price for something inside the package has no selling price beside it ("In the package price"). (QT-01, PKG-06, QT-04) | Accepted |
 
+## Added in the parallel build: event builder and customer panel
+
+| ID | Decision and reason | Status |
+|---|---|---|
+| D-250 | One draft shape for every builder. The event wizard and the single service use `PlanDraft` with added fields that all have defaults, so browser copies from before Phase 6 still open. | Accepted |
+| D-251 | An enquiry from a builder keeps `request.plan`: the plan in words with the prices the customer saw, and the same choices as ids, from which the first quotation starts. It is written once. | Accepted |
+| D-252 | The plan is its own idempotency key. A sent plan stays sent: a second tap, another tab and a repeated request get the first number, and a late save is refused with `builder.errors.sent`. | Accepted |
+| D-253 | A customer's event is saved from the first change on; menus, catering and packages still ask for the first save (D-049). A guest's event stays in the browser and is saved after signing in. | Accepted |
+| D-254 | The step is in the address (`?step=`) for the browser's back button and in the draft for another day. | Accepted |
+| D-255 | Only a complete price can be "within" a budget. With an open price or something undecided the screen says that it cannot say yet. | Accepted |
+| D-256 | A booking keeps one row for each category. Several services of one category stay together in it; their names are in the enquiry's plan. | Accepted |
+| D-257 | The proxy lets the POST of a save through although the session has ended, for addresses of saved plans only (`isSavingPlan` in src/lib/auth/paths.ts). It redirected it to the sign-in page before, and the builder could only say "Could not save". The action checks the session itself and answers UNAUTHENTICATED. This also repairs saved menus and catering plans of Phase 5. | Accepted |
+| D-258 | Savings: each one is the engine's price before minus its price after. They come only from fixed rules, never leave out something the customer did not mark, and are not offered while another price is open. "Another package" belongs to the package customiser, as links: the plan at hand stays as it is. | Accepted |
+| D-259 | All unsent plans are under /account/events. /account/menus holds only menus now. | Accepted |
+| D-260 | The customer panel has eleven sections. Phones and tablets show the first four and "More". | Accepted |
+| D-261 | /account/services, /packages and /gallery use the same components as the website's pages, so they cannot say different things. Links inside the panel lead to the builders. | Accepted |
+| D-262 | The dashboard adds up money only through core/finance (`bookingFigures`, `customerMoney`), and shows none before something is agreed. | Accepted |
+| D-263 | A shared plan shows date, place, services and menu; never prices, the budget or the notes. The link ends when the plan or the customer's details are deleted; it goes on working after the plan was sent. | Accepted |
+| D-264 | "Use this theme" opens the event builder with the theme chosen; asking for a quote stays beside it. | Accepted |
+| D-265 | An event keeps its own name when a ready-made menu is used in it. | Accepted |
+| D-266 | A quotation for a request from a package starts from that package with the customer's own choices. A package the owner picks replaces them. It is priced with the package and rates of the day, so the total equals what the customer saw unless the owner has changed one of them since; "Their plan" shows the old estimate. | Accepted |
+| D-267 | After the first save the address keeps only `?step=`. The dishes or the theme from the website's link are in the saved plan by then. | Accepted |
+
 ## Assumptions to confirm with the client (requirements §22)
 
 Remind the user at the end of Phases 4, 7 and 8. Build with these defaults until the client answers.

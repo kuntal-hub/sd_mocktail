@@ -355,6 +355,11 @@ Keyed blocks for owner-edited text.
 - `trackerUpdates`: `step`, `note`, `photoAssetId` (media purpose `tracker_photo`, private).
 - `vendors.zoneIds`. `settings.quotationTerms`. `reminderKeys` as planned (TTL 400 days). `calendarBlocks`: unique among days that are not archived.
 
+### As built (2026-12-26, D-250 to D-267): events and requests; where it differs, this is right
+- `events`: details.{startTime,endTime,venue,place,setting,diet}, budget, allocations, selection.{catering,
+  categoryIds,optionalIds}, wizardStep, submittedAt, enquiryNumber, bookingId.
+- `enquiries`: request.plan (requested-plan.ts), preferredVendorIds (field only; Phase 9 fills and compares).
+
 ## 7. Vendor work
 
 ### `vendorAssignments` (WF-07, WF-08, VEN-07, VEN-08)

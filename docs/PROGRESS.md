@@ -7,21 +7,33 @@
 | 3 | Public website | DONE | 2026-12-26 | merge: loading speed of the public website (wave 3, p3) |
 | 4 | Catalogue and pricing engine | DONE | 2026-12-26 | merge: public website (wave 1, p3) |
 | 5 | Menu builder and packages | DONE | 2026-12-26 | merge: menu builder and packages (wave 2, p5) |
-| 6 | Event builder and customer panel | IN PROGRESS | | |
-| 7 | Quotations, bookings and vendor panel | IN PROGRESS (in main and tested; the whole browser suite in one run comes with Phase 6) | 2026-12-26 | merge: quotations, bookings and vendor work (wave 3, p9) |
-| 8 | Payments, expenses and accounts | IN PROGRESS | | |
-| 9 | Customer attraction features | IN PROGRESS | | |
+| 6 | Event builder and customer panel | DONE | 2026-12-26 | merge: event builder and customer panel (wave 4, p6) |
+| 7 | Quotations, bookings and vendor panel | DONE | 2026-12-26 | merge: quotations, bookings and vendor work (wave 3, p9) |
+| 8 | Payments, expenses and accounts | IN PROGRESS (4 of 16 tasks) | | |
+| 9 | Customer attraction features | IN PROGRESS (menu cards and invitations) | | |
 | 10 | Hardening, full testing and launch | NOT STARTED | | |
 
 Status values: `NOT STARTED`, `IN PROGRESS`, `DONE` (phase gate passed, §0.3), `BLOCKED`.
 
 ## Current phase
-Parallel build (user, 2026-12-25: several phases at once, for a client demo). Wave 1 runs in three git worktrees:
-- Phase 3 is done (2026-12-26), with the loading speed.
-- Phase 5 is merged (2026-12-26). `C:\dev\sdm\p4` (branch `wave4/phase-6`, main with Phase 7 joined in): Phase 6.
-- `C:\dev\sdm\p8` (branch `wave3/phase-7`): Phase 7, quotations and bookings; merged before Phase 6. The vendor panel without bookings, share links, menu cards and invitations are merged, and so are tasks 7.1, 8.1, 8.6, 8.8 and 8.13.
+None is running. The parallel build ended on 2026-12-26: the user asked to finish Phases 6 and 7 and then stop, and continues
+in normal sessions on `main`, one phase at a time. Everything built so far is in `main`; no work is waiting on another branch.
 
-Next step: read `C:\dev\sdm\STATE.md` (who is running, merge order, later waves). Do not start these phases again on main.
+Next step: **Phase 8** (`docs/phases/phase-8.md`), unless the user asks for the home page first. Do not start finished parts again.
+
+### Open work, in this order
+1. **New design of the home page (user, 2026-12-26: rejected).** They asked for a 3D website with 3D objects and got one glass. Wanted:
+   more real 3D objects through the page, not only in the hero. Show pictures of the design and get a yes before writing code.
+   Also seen: drawings labelled "Sample picture" instead of photos; "What we do" is a bare list; "How a booking goes" is nearly
+   empty; small text and much empty space; the floating language button covers "See all services" and the gallery button; Packages
+   and the event builder are missing from the top menu (PUB-18). The limits of requirements.md for 3D and speed still apply.
+2. **Phase 8.** Done: 8.1, 8.6, 8.8, 8.13, and the owner's form for a verified payment (Phase 7). Left: 8.2 to 8.5, 8.7, 8.9 to 8.12,
+   8.14 to 8.16. Notes for it: `docs/wave/p8.md` and `docs/wave/p9.md`.
+3. **Phase 9.** Menu cards (9.3) and invitations (9.4) are built, see `docs/wave/p7.md`; the RSVP link of an invitation needs 9.5. Left: 9.1, 9.2,
+   9.5 to 9.13. `preferredVendorIds` on enquiries is ready for the comparison of vendors (9.8).
+4. **Phase 10.** The table "Known gaps" below, then the full tests and the launch.
+
+How each part works and why: `docs/wave/*.md`, one file for each part of the parallel build.
 Blocked by: nothing.
 
 ## Phase 2 (DONE 2026-12-25)
@@ -63,6 +75,7 @@ Local site: `pnpm db:local` keeps one data folder per port, because a replica se
 | 4, and 3 without the speed target | pass | pass | pass: 90 files, 930 tests (618 unit and components, 312 integration; one file ran out of its preparation time and passed when repeated) | pass | 511 tests: 343 passed, 164 skipped by design, 3 failed, 1 not run. The three files again in all sizes: 60 passed, 11 skipped; the corrected owner menu test 5 of 5; `last` 1 passed | 2026-12-26. Two failures were steps slower than 5 seconds that did work, the third a wrong new test. The run before (6e7fc45 with Phase 3) found the owner panel fetching every menu page after each save; fixed (D-127). |
 | 5 | pass | pass | pass: 101 files, 1,017 tests (657 unit and components, 360 integration) | pass; landing page 189.0 KB (limit 200) | On the branch 248 passed, 40 skipped by design, 0 failing. The other files on main (c476101): 252 tests, 138 passed, 110 skipped by design, 4 failed; the three files again, all sizes: 73 passed, 23 skipped, 0 failing | 2026-12-26. The four failures were steps over the time limit while the computer stood still for about 5 seconds; in the second run 2 of 313 saves took over 2 seconds, both right after the start. Limits are now 10 seconds a step and 60 a test. |
 | 3, loading speed | pass | pass | pass: 1,021 tests (661 unit and components, 360 integration) | pass; landing page 187.5 KB (limit 200) | 570 tests in one run: 395 passed, 175 skipped by design, 0 failing | 2026-12-26, on `wave3/speed` (08298ca) with Phase 5 in it. Speed targets met; the method for the largest paint was chosen by the user (D-245). |
+| 6 and 7 together | pass | pass | pass: 1,187 tests (734 unit and components, 453 integration) | pass; landing page 187.6 KB (limit 200) | 629 tests in one run (27.8 minutes): 443 passed, 186 skipped by design, 0 failing, with `prices` and `last` | 2026-12-26, on `wave4/phase-6` with Phase 7 joined in; `main` has the same files. New screens looked at in both languages at 360, 768 and 1440, but not every screen in each combination |
 
 ## Known gaps
 | Item | Reason | Planned phase |
@@ -77,6 +90,10 @@ Local site: `pnpm db:local` keeps one data folder per port, because a replica se
 | Days of neighbouring months in the shared date picker fail the contrast check | Found while building the vendor calendar, which hides them | 10 |
 | In Lighthouse's default method the main content appears after 3.2 to 4.7 s | That method counts every script as if it held up the page; without React none of the pages could get under 2.5 s (D-245). Measured on a slowed connection it is 1.1 to 2.2 s | Measure again before launch (10) |
 | Links inside signed-in pages are still fetched ahead (up to 0.1 s each) | To be changed for all of them at once, when no other branch is open (D-127) | 10 |
+| Notice for an archived service in an event plan is not tested (SRV-07, ERR-09) | Written in Phase 6 without a test of its own | 10 |
+| WhatsApp button of a booking not opened in a browser test | It shows only when the owner has entered a number | 10 |
+| The server may log "unstable value new Date()" on first opening /build/event or /r/[token] | From the database driver's connections; the page is complete | 10 |
+| security/forbidden.spec.ts takes about 3 minutes | It opens every page as every role; its limit is 6 minutes | 10 |
 | HEIC photos not tried | No sample file | 10 |
 | Docker image not built yet | Docker Desktop was not running during Phase 1; the Dockerfile is written | 10 (HOST-03) |
 
@@ -112,7 +129,7 @@ First load of the landing page 188.2 KB (limit 200), 3D scene 246.9 KB (limit 45
 
 ## Waiting for the user
 - Open questions Q-1 to Q-5: answered 2026-12-24 (defaults accepted; the project stays in OneDrive).
-- Client confirmation of assumptions A-1 to A-7 (remind at the end of Phases 4, 7 and 8).
+- Client confirmation of assumptions A-1 to A-7 (reminded at the end of Phases 4 and 7; remind again after Phase 8).
 - Real photos in `assets/`: the user will add them later. Labelled sample artwork is used until then (D-091, Phase 3 task 3.0).
 - Logo choice: answered 2026-12-24, option 3 Rim mark (LOGO-06, D-090). Nothing more needed.
 - Accounts and keys when needed: MongoDB Atlas (Phase 1B for a shared dev database; local memory server works for tests), Gmail app password or SMTP (Phase 2), Cloudinary (Phase 2), Gemini key (Phase 9, optional), hosting plan before launch (Vercel Pro or another host; Phase 10).
