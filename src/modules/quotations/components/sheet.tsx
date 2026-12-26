@@ -115,7 +115,7 @@ export function QuotationSheet({
 
       {included.length > 0 ? (
         <section>
-          <h3 className="font-medium">{t("included")}</h3>
+          <h3 className="font-medium">{t(d.lines.some((l) => l.group === "package") ? "includedPackage" : "included")}</h3>
           <p>{included.join(", ")}</p>
         </section>
       ) : null}

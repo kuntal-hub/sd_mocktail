@@ -213,6 +213,8 @@ export interface OwnerLine {
   own: boolean;
   costPaise: number | null;
   costIsOwn: boolean;
+  /** a change of the package: what it costs is part of the package's own line */
+  costInPackage: boolean;
   marginPaise: number | null;
 }
 
@@ -221,7 +223,8 @@ export async function ownerLines(calc: Calculation): Promise<OwnerLine[]> {
   const cost = new Map(calc.costs.map((c) => [c.id, c]));
   return calc.price.lines.map((line) => {
     const c = cost.get(line.id);
-    const costPaise = c?.paise ?? null;
+    const costInPackage = isPackagePart(line) && line.kind !== "package_base" && c?.source !== "owner";
+    const costPaise = costInPackage ? null : (c?.paise ?? null);
     return {
       id: line.id,
       label: quotedLabel(line, calc.packageName, "en", t),
@@ -232,6 +235,7 @@ export async function ownerLines(calc: Calculation): Promise<OwnerLine[]> {
       own: calc.price.overridden.includes(line.id),
       costPaise,
       costIsOwn: c?.source === "owner",
+      costInPackage,
       marginPaise: c && costPaise !== null && line.amountPaise !== null ? line.amountPaise - costPaise : null,
     };
   });

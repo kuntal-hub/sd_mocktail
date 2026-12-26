@@ -77,7 +77,7 @@ export function PriceTable({
                 {line.derived ? null : (
                   <div className="mt-1 flex flex-wrap items-center justify-between gap-x-3 text-small text-charcoal-muted">
                     <p className="tabular-nums">
-                      {line.costPaise === null ? "Cost not known" : `Cost ${formatINR(line.costPaise)}${line.costIsOwn ? " (yours)" : ""}`}
+                      {line.costInPackage ? "Its cost is in the package’s line" : line.costPaise === null ? "Cost not known" : `Cost ${formatINR(line.costPaise)}${line.costIsOwn ? " (yours)" : ""}`}
                       {line.marginPaise !== null ? `, leaves ${formatINR(line.marginPaise)}` : ""}
                     </p>
                     <Button

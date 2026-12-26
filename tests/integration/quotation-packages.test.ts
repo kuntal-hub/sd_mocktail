@@ -70,6 +70,7 @@ describe("a quotation from a package", () => {
       ["Change in number of guests", rs(-115_000)],
     ]);
     expect(row.preview).toMatchObject({ ready: true, totals: { totalPaise: rs(20_000) } });
+    expect(row.preview!.lines[1], "no cost of zero that looks like pure profit").toMatchObject({ costInPackage: true, costPaise: null, marginPaise: null });
   });
 
   it("costs its base price unchanged, and follows every change, also past a customer's limits", async () => {

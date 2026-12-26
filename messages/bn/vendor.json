@@ -43,7 +43,7 @@
     "documents": "{count, plural, =0 {কিছু যোগ করা হয়নি} other {{count}টি নথি}}",
     "waiting": "{count}টি মঞ্জুরির অপেক্ষায়",
     "rejected": "{count}টি মঞ্জুর হয়নি",
-    "jobsDone": "{count, plural, =0 {এখনও কোনো কাজ শেষ হয়নি} other {#টি কাজ শেষ হয়েছে}}",
+    "jobsDone": "{count, plural, =0 {এখনও কোনো কাজ শেষ হয়নি} other {{count}টি কাজ শেষ হয়েছে}}",
     "acceptance": "আমাদের অনুরোধের {percent}% আপনি নিয়েছেন",
     "answerNeeded": "{count}টি অনুরোধ আপনার উত্তরের অপেক্ষায়",
     "coming": "সামনের কাজ"

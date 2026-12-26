@@ -16,6 +16,7 @@
   "perPlate": "{price} a plate",
   "together": "{first} with {rest}",
   "included": "Included in the catering price",
+  "includedPackage": "Included in the package price",
   "prices": "Prices",
   "item": "Item",
   "amount": "Amount",
