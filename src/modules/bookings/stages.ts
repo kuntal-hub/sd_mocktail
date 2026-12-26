@@ -78,7 +78,9 @@ export async function completeCase(owner: OwnerContext, input: { id: string; ver
     // Reports put a booking into the month of its event (§16.2), so the day must be known.
     if (!booking.eventDate) throw new AppError("ILLEGAL_TRANSITION", { messageKey: "booking.errors.dateNeeded" });
     await finishAllWork(owner, booking);
-    const done = await moveCase(owner, booking, "COMPLETED", { actor: byOwner(owner), set: { completedAt: new Date() } });
+    const now = new Date();
+    const open = booking.cancellation?.status === "requested" ? { ...booking.cancellation, status: "declined", decidedAt: now, decidedBy: owner.userId } : null;
+    const done = await moveCase(owner, booking, "COMPLETED", { actor: byOwner(owner), at: now, set: { completedAt: now, ...(open ? { cancellation: open } : {}) } });
     await declineOpenChanges(owner, booking._id);
     return tellCustomer(owner, done, "eventCompleted");
   });

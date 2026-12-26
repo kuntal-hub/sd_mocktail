@@ -95,6 +95,8 @@ async function addDraft(
         : "revision";
   const revisionNo = quotation.lastRevisionNo + 1;
   const start = input ?? last?.input ?? (await startingInput(owner, booking));
+  // A new offer for a wish that is still open answers the same wish, so accepting it closes the wish too.
+  const same = !changeRequest && last?.changeRequestId ? await scoped(ChangeRequest, owner).findOne({ _id: last.changeRequestId, status: { $in: ["open", "quoted"] } }) : null;
   await updateVersioned<QuotationDoc>(Quotation, owner, quotation._id, quotation.version, { $set: { lastRevisionNo: revisionNo } });
   const [row] = await QuotationRevision.create([
     {
@@ -112,7 +114,7 @@ async function addDraft(
         kind === "change_order" && !input
           ? { ...start, guests: changeRequest?.guests ?? start.guests, message: "", advance: { kind: "fixed", paise: booking.advanceRequiredPaise ?? 0 } }
           : start,
-      changeRequestId: changeRequest?._id ?? null,
+      changeRequestId: changeRequest?._id ?? same?._id ?? null,
     },
   ]);
   if (!row) throw new Error("revision was not created");

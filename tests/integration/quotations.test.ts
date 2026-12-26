@@ -285,6 +285,23 @@ describe("changes after the agreement (IMP-07)", () => {
     expect((await ChangeRequest.findOne().lean())!.status).toBe("accepted");
   });
 
+  it("a second offer for the same wish closes it too", async () => {
+    const booking = await newBooking();
+    await answerQuotation(me, customer(), { revisionId: await send(booking), action: "accept" });
+    await askForChange(me, { source: "customer", userId: me.userId, customerId: me.customerId }, { bookingId: booking, kind: "other", guests: null, note: "Chairs" });
+    const wish = (await ChangeRequest.findOne().lean())!._id.toHexString();
+    const chairs = (rupees: number) => ({ lines: [{ id: "a", nameEn: "Chairs", nameBn: "", amountPaise: rs(rupees), note: "" }] });
+    const first = await send(booking, chairs(3000), wish);
+    await answerQuotation(me, customer(), { revisionId: first, action: "request_changes", text: "Too much" });
+    expect((await ChangeRequest.findOne().lean())!.status).toBe("open");
+    const second = await send(booking, chairs(2000));
+    await answerQuotation(me, customer(), { revisionId: second, action: "accept" });
+    expect((await ChangeRequest.findOne().lean())!.status).toBe("accepted");
+    // The next change has nothing to do with the wish that is settled.
+    await send(booking, chairs(2500));
+    expect((await QuotationRevision.findOne().sort({ revisionNo: -1 }).lean())!.changeRequestId).toBeNull();
+  });
+
   it("leaves everything as agreed when the owner or the customer says no", async () => {
     const booking = await newBooking();
     await answerQuotation(me, customer(), { revisionId: await send(booking), action: "accept" });

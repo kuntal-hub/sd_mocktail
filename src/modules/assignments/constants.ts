@@ -1,4 +1,5 @@
 import { SERVICE_KEYS, type ServiceKey } from "@/core/service-types";
+import type { AssignmentStatus } from "@/core/workflow";
 
 /** The vendor service behind a category. A category the owner added themselves counts as "custom". */
 export const workKey = (category: string): ServiceKey => SERVICE_KEYS.find((k) => k === category) ?? "custom";
@@ -16,6 +17,9 @@ const ONLY_FOR: Partial<Record<TrackerStep, readonly string[]>> = {
 };
 export const stepsFor = (serviceKeys: readonly string[]): TrackerStep[] =>
   TRACKER_STEPS.filter((s) => s !== "event_completed" && (!ONLY_FOR[s] || ONLY_FOR[s].some((key) => serviceKeys.includes(key))));
+
+/** While the job runs. After "finished" the vendor adds nothing more. */
+export const REPORTABLE: ReadonlySet<AssignmentStatus> = new Set(["assigned", "preparing", "in_progress"]);
 
 /** For the owner panel, which is in English. */
 export const TRACKER_STEP_LABELS: Readonly<Record<TrackerStep, string>> = {

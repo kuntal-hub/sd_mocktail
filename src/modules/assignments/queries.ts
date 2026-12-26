@@ -20,7 +20,7 @@ import { sellingByService } from "@/modules/quotations/queries";
 import { QuotationRevision, type QuotationRevisionDoc } from "@/modules/quotations/model";
 import { Vendor } from "@/modules/vendors/model";
 import { findDayClashes, listVendorRates, type VendorRate } from "@/modules/vendors/queries";
-import { type TrackerStep, workKey } from "./constants";
+import { REPORTABLE, type TrackerStep, workKey } from "./constants";
 import { TrackerUpdate, type TrackerUpdateDoc, VendorAssignment, type VendorAssignmentDoc } from "./model";
 
 const photoUrl = (id: Types.ObjectId) => `/api/photos/${id.toHexString()}`;
@@ -379,7 +379,7 @@ export async function getMyWork(self: Self, id: string): Promise<MyWork | null> 
     canAnswer: r.status === "requested",
     canQuote: ["accepted", "quote_submitted", "quote_declined"].includes(r.status) && !["COMPLETED", "CANCELLED", "REFUND_PENDING", "REFUNDED"].includes(b.status),
     next: (live ? (next as MyWork["next"]) : null) ?? null,
-    canReport: live && ["assigned", "preparing", "in_progress"].includes(r.status),
+    canReport: live && REPORTABLE.has(r.status),
     updates: (updates as TrackerUpdateDoc[]).map(toUpdate),
   };
 }

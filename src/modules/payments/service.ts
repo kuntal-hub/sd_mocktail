@@ -8,7 +8,7 @@ import { withTransaction } from "@/lib/db/transaction";
 import { cleanText } from "@/lib/sanitize";
 import { loadBookingMoney } from "@/modules/bookings/money";
 import { tellCustomer } from "@/modules/bookings/notices";
-import { loadCase } from "@/modules/bookings/service";
+import { changeCase, loadCase } from "@/modules/bookings/service";
 import { confirmCase } from "@/modules/bookings/stages";
 import { sendQueuedEmails } from "@/modules/notifications/service";
 import { issueNumber, recordAudit, runIdempotent } from "@/modules/system/service";
@@ -79,7 +79,11 @@ export async function recordPayment(owner: Owner, key: string, input: PaymentInp
       });
       emails.push(...(await tellCustomer(owner, booking, "advanceReceived", { amount: formatINR(input.amount) })));
       const verified = received(money.payments) + input.amount;
-      if (booking.status !== "AWAITING_ADVANCE" || booking.advanceRequiredPaise == null || verified < booking.advanceRequiredPaise) return "recorded";
+      if (booking.status !== "AWAITING_ADVANCE" || booking.advanceRequiredPaise == null || verified < booking.advanceRequiredPaise) {
+        // Someone who cancels at this moment works out the refund again, with this money in it.
+        await changeCase(owner, booking, {});
+        return "recorded";
+      }
       emails.push(...(await confirmCase(owner, booking, { role: "owner", userId: owner.userId })).emails);
       return "confirmed";
     });

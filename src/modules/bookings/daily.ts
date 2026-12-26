@@ -77,9 +77,9 @@ async function sendReminders(ctx: BusinessContext, today: LocalDate): Promise<nu
   return sent;
 }
 
-/** On the day itself the booking moves to In Progress, if everything before it was done (§15.2). */
+/** On the day itself, or the day after when a run was missed, the booking moves to In Progress if everything before it was done (§15.2). */
 async function startEvents(ctx: BusinessContext, today: LocalDate): Promise<number> {
-  const rows = await scoped(Booking, ctx).find({ status: { $in: ["VENDOR_ASSIGNED", "PREPARATION"] }, eventDate: today });
+  const rows = await scoped(Booking, ctx).find({ status: { $in: ["VENDOR_ASSIGNED", "PREPARATION"] }, eventDate: { $gte: addDays(today, -1), $lte: today } });
   for (const row of rows) {
     await withTransaction(async () => {
       let booking = await loadCase(ctx, row._id);

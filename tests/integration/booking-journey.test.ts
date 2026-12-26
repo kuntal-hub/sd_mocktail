@@ -364,7 +364,56 @@ describe("vendors (WF-07, WF-08)", () => {
   });
 });
 
+describe("reports from the place (VEN-09)", () => {
+  it("keeps new words for a step that is known, and refuses what does not belong", async () => {
+    const { booking, vendor } = await withVendor();
+    const say = async (step: "vendor_arrived" | "decoration_completed" | "catering_ready" | "event_completed", note = "") =>
+      reportProgress(vendor, { id: (await work(vendor)).id, step, note, photoAssetId: "" });
+    await say("decoration_completed", "Gate first");
+    await say("decoration_completed", "Gate first"); // a second tap
+    await say("decoration_completed", "Stage too");
+    expect((await TrackerUpdate.find().sort({ _id: 1 }).lean()).map((u) => [u.step, u.note])).toEqual([
+      ["decoration_completed", "Gate first"],
+      ["progress_note", "Stage too"],
+    ]);
+    for (const step of ["catering_ready", "event_completed"] as const) await expect(say(step)).rejects.toMatchObject({ code: "ILLEGAL_TRANSITION" });
+    for (const to of ["preparing", "in_progress", "completed"] as const) await moveOwnWork(vendor, { ...(await work(vendor)), to });
+    await expect(say("decoration_completed", "Too late")).rejects.toMatchObject({ code: "ILLEGAL_TRANSITION" });
+    expect((await getMyBooking(me, booking))!.progress.map((p) => p.step)).toEqual(["decoration_completed", "vendor_arrived"]);
+  });
+
+  it("two taps on asking a vendor make one request", async () => {
+    const booking = await agreed();
+    const vendor = (await vendorsFor(booking, "A"))[0]!;
+    const taps = await Promise.allSettled([ask(owner, booking, [vendor], [need]), ask(owner, booking, [vendor], [need])]);
+    expect(taps.filter((t) => t.status === "fulfilled")).toHaveLength(1);
+    expect(await VendorAssignment.countDocuments()).toBe(1);
+  });
+});
+
 describe("cancelling (D-038)", () => {
+  it("money that arrives at the same moment is not forgotten", async () => {
+    const booking = await agreed();
+    const now = await at(booking);
+    const cancel = () => cancelCase(owner, { ...now, chargePaise: 0, reason: "x", note: "" });
+    const [paid, cancelled] = await Promise.allSettled([pay(owner, booking, "1000"), cancel()]);
+    // Either the payment was first and the old screen is refused, or the booking was cancelled first and takes no payment.
+    expect([paid.status, cancelled.status].sort()).toEqual(["fulfilled", "rejected"]);
+    if (paid.status === "fulfilled") expect(await status(booking)).toBe("AWAITING_ADVANCE");
+    else expect(await Payment.countDocuments()).toBe(0);
+  });
+
+  it("a request nobody answered ends with the event", async () => {
+    const { booking, vendor } = await withVendor();
+    for (const to of ["preparing", "in_progress"] as const) await moveOwnWork(vendor, { ...(await work(vendor)), to });
+    await Booking.updateOne(
+      { _id: booking },
+      { $set: { cancellation: { status: "requested", requestedAt: new Date(), requestedBy: "customer", reason: "x", chargePaise: null, decidedAt: null, decidedBy: null, note: null } } },
+    );
+    await completeCase(owner, await at(booking));
+    expect((await getMyBooking(me, booking))!.cancellation).toMatchObject({ status: "declined" });
+  });
+
   it("waits for the owner, frees the vendors and leaves the refund open", async () => {
     const { booking, vendor } = await withVendor();
     await askToCancel(me, { bookingId: booking, reason: "PRIVATE family reason" });
@@ -485,7 +534,8 @@ describe("the daily job (7.13)", () => {
     await Booking.updateOne({ _id: booking }, { $set: { "services.0.fulfilment": "in_house" } });
     await pay(owner, booking, "6000");
     expect(await status(booking)).toBe("VENDOR_ASSIGNED");
-    expect(await runDailyJob(owner, new Date(`${day}T06:00:00Z`))).toMatchObject({ started: 1, failed: [] });
+    // The run of the day itself was missed.
+    expect(await runDailyJob(owner, new Date(`${addDays(day, 1)}T06:00:00Z`))).toMatchObject({ started: 1, failed: [] });
     expect((await path(booking)).slice(-2)).toEqual(["PREPARATION", "IN_PROGRESS"]);
     expect(await TrackerUpdate.countDocuments()).toBe(0);
   });

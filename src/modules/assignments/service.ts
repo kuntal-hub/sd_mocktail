@@ -22,14 +22,14 @@ import { getTranslator } from "@/lib/i18n/translator";
 import { cleanText } from "@/lib/sanitize";
 import type { BookingDoc } from "@/modules/bookings/model";
 import { dayIn, eventIn, tellCustomer, tellOwner } from "@/modules/bookings/notices";
-import { type CaseActor, loadCase, moveCase, type OwnerContext } from "@/modules/bookings/service";
+import { type CaseActor, changeCase, loadCase, moveCase, type OwnerContext } from "@/modules/bookings/service";
 import { getBookingRules } from "@/modules/business/queries";
 import { finishUpload, removeAsset } from "@/modules/media/service";
 import { notify, sendQueuedEmails } from "@/modules/notifications/service";
 import { recordAudit } from "@/modules/system/service";
 import { Vendor, type VendorDoc } from "@/modules/vendors/model";
 import { markAssignmentDays, releaseAssignmentDays } from "@/modules/vendors/service";
-import { MAX_WORK_PHOTOS, TRACKER_STEP_LABELS, workKey } from "./constants";
+import { MAX_WORK_PHOTOS, REPORTABLE, stepsFor, TRACKER_STEP_LABELS, workKey } from "./constants";
 import { TrackerUpdate, VendorAssignment, type VendorAssignmentDoc } from "./model";
 import type { ProgressForm, QuoteDecision, QuoteForm, RequestAnswer, VendorRequestInput } from "./schema";
 
@@ -217,6 +217,9 @@ export async function requestQuotes(owner: OwnerContext, input: VendorRequestInp
     }
     if (booking.status === "UNDER_REVIEW") {
       booking = await moveCase(owner, booking, "VENDOR_QUOTE_REQUESTED", { actor: { role: "owner", userId: owner.userId }, note: vendors.map((v) => v.businessName).join(", ") });
+    } else {
+      // Two taps at the same moment both touch the booking, so the second one sees what the first did.
+      await changeCase(owner, booking, {});
     }
     return queued;
   });
@@ -396,26 +399,32 @@ async function tellProgress(ctx: BusinessContext, booking: BookingDoc, step: str
 export async function reportProgress(self: VendorSelf, input: ProgressForm): Promise<void> {
   const files = { ...self, ownerKind: "vendor" as const, ownerId: self.vendorId };
   const { work: seen } = await openWork(asVendor(self), input.id);
-  if (!isAcceptedAssignment(seen.status)) throw new AppError("ILLEGAL_TRANSITION");
+  if (!REPORTABLE.has(seen.status) || !stepsFor(seen.serviceKeys).includes(input.step)) throw new AppError("ILLEGAL_TRANSITION");
   const note = cleanText(input.note, { multiline: true, maxLength: 500 });
   if (input.step === "progress_note" && !note && !input.photoAssetId) throw new AppError("VALIDATION", { fieldErrors: { note: "validation.required" } });
   if (input.photoAssetId && (await TrackerUpdate.countDocuments({ assignmentId: seen._id, photoAssetId: { $ne: null } })) >= MAX_WORK_PHOTOS) {
     throw new AppError("QUOTA_EXCEEDED", { messageKey: "assignment.photosFull" });
   }
   const asset = input.photoAssetId ? await finishUpload(files, new Types.ObjectId(input.photoAssetId), "tracker_photo") : null;
+  let emails: Types.ObjectId[];
   try {
-    const emails = await withTransaction(async () => {
+    emails = await withTransaction(async () => {
       const { work, booking, vendor } = await openWork(asVendor(self), input.id);
-      if (!isAcceptedAssignment(work.status) || OVER.has(booking.status)) throw new AppError("ILLEGAL_TRANSITION");
-      // The same step twice is one step.
-      if (input.step !== "progress_note" && (await TrackerUpdate.exists({ assignmentId: work._id, step: input.step }))) return [];
+      if (!REPORTABLE.has(work.status) || OVER.has(booking.status)) throw new AppError("ILLEGAL_TRANSITION");
+      let { step } = input;
+      const before = step === "progress_note" ? null : await TrackerUpdate.findOne({ assignmentId: work._id, step }).lean();
+      if (before) {
+        // The same step twice is one step; a new photo or other words are kept as a note.
+        if (!asset && (!note || note === before.note)) return [];
+        step = "progress_note";
+      }
       await TrackerUpdate.create([
         {
           businessId: self.businessId,
           createdBy: self.userId,
           bookingId: booking._id,
           assignmentId: work._id,
-          step: input.step,
+          step,
           note,
           photoAssetId: asset?._id ?? null,
           actorUserId: self.userId,
@@ -423,13 +432,13 @@ export async function reportProgress(self: VendorSelf, input: ProgressForm): Pro
           at: new Date(),
         },
       ]);
-      const update = input.step === "progress_note" ? note || "a new photo" : TRACKER_STEP_LABELS[input.step];
+      const update = step === "progress_note" ? note || "a new photo" : TRACKER_STEP_LABELS[step];
       const told = await tellOwner(self, booking, "progressReported", { business: vendor.businessName, update });
-      return input.step === "progress_note" ? told : [...told, ...(await tellProgress(self, booking, input.step))];
+      return step === "progress_note" ? told : [...told, ...(await tellProgress(self, booking, step))];
     });
-    await sendQueuedEmails(self, emails);
   } catch (error) {
     if (asset) await removeAsset(files, asset._id);
     throw error;
   }
+  await sendQueuedEmails(self, emails);
 }
