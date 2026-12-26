@@ -1,3 +1,5 @@
+import { SearchIcon } from "lucide-react";
+import Link from "next/link";
 import { AdminShell } from "@/components/admin/admin-shell";
 import { ownerPage } from "@/lib/auth/page-guards";
 import { getBrand } from "@/modules/business/queries";
@@ -16,7 +18,14 @@ export default async function AdminPanelLayout({ children }: { children: React.R
     <AdminShell
       ownerName={owner.name}
       logo={brand.logo}
-      actions={<NotificationBell initial={unread} href="/admin/notifications" />}
+      actions={
+        <>
+          <Link href="/admin/search" prefetch={false} aria-label="Search" className="inline-flex size-11 shrink-0 items-center justify-center rounded-pill">
+            <SearchIcon className="size-5.5" aria-hidden="true" />
+          </Link>
+          <NotificationBell initial={unread} href="/admin/notifications" />
+        </>
+      }
     >
       {children}
     </AdminShell>

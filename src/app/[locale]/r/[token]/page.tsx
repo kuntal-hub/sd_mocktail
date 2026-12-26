@@ -6,10 +6,12 @@ import { getLocale, getTranslations } from "next-intl/server";
 import type * as React from "react";
 import { AreaMessages } from "@/components/area-messages";
 import { BrandMark } from "@/components/brand/logo/brand-mark";
+import { Button } from "@/components/ui/button";
 import { LanguageSwitch } from "@/components/ui/language-switch";
 import type { ShareKind } from "@/core/share";
 import { requestInfo } from "@/lib/auth/request";
 import type { BusinessContext } from "@/lib/db/scoped";
+import { getTranslator } from "@/lib/i18n/translator";
 import { enforceRateLimit } from "@/lib/rate-limit";
 import { brandName, getBrand, getBusinessContext } from "@/modules/business/queries";
 import { SharedDesign } from "@/modules/designs/components/shared-design";
@@ -18,6 +20,9 @@ import { getSharedDesign } from "@/modules/designs/queries";
 import { cardDictionary, lookOf } from "@/modules/designs/texts";
 import { SharedMenu } from "@/modules/menus/components/shared-menu";
 import { getSharedMenu } from "@/modules/menus/queries";
+import { QuotationSheet } from "@/modules/quotations/components/sheet";
+import { quotationPrintPath } from "@/modules/quotations/paths";
+import { getSentQuotation } from "@/modules/quotations/queries";
 import { RecordOpened } from "@/modules/shares/components/record-opened";
 import { findShare } from "@/modules/shares/queries";
 
@@ -32,8 +37,8 @@ export async function generateMetadata(): Promise<Metadata> {
 type View = (ctx: BusinessContext, id: Types.ObjectId, token: string) => Promise<React.ReactNode | null>;
 
 /**
- * What each kind of link shows; null when the thing itself is gone. A quotation and an event
- * (Phases 7 to 9) join here with a view of their own; until then no link of those kinds can be made.
+ * What each kind of link shows; null when the thing itself is gone. An event joins here with a view
+ * of its own; until then no link of that kind can be made.
  */
 const VIEWS: Partial<Record<ShareKind, View>> = {
   async menu(ctx, id) {
@@ -45,6 +50,22 @@ const VIEWS: Partial<Record<ShareKind, View>> = {
     if (!shared) return null;
     const { design } = shared;
     return <SharedDesign look={lookOf(design, await cardDictionary(), token)} printHref={designPrintPath(design.kind, design.id, token)} />;
+  },
+  async quotation(ctx, id, token) {
+    const quotation = await getSentQuotation(ctx, id);
+    if (!quotation) return null;
+    const locale = (await getLocale()) === "bn" ? "bn" : "en";
+    const [t, pricing, brand] = await Promise.all([getTranslator(locale, "quotation"), getTranslator(locale, "pricing"), getBrand(ctx)]);
+    return (
+      <div className="flex flex-col gap-4">
+        <Button asChild variant="secondary" size="sm" className="self-end">
+          <a href={quotationPrintPath(quotation.id, token)} target="_blank" rel="noreferrer">
+            {t("print")}
+          </a>
+        </Button>
+        <QuotationSheet quotation={quotation} locale={locale} t={t} pricing={pricing} logo={brand.logo} className="rounded-panel p-5 sm:p-10" />
+      </div>
+    );
   },
 };
 

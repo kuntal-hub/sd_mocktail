@@ -65,6 +65,14 @@ export async function recordShareOpened(ctx: BusinessContext, token: string, vie
   );
 }
 
+/** For the daily job: links that stopped working more than a month ago are of no use to anyone. */
+export async function cleanShareLinks(ctx: BusinessContext, now = new Date()): Promise<number> {
+  await connectDb();
+  const before = new Date(now.getTime() - 30 * DAY_MS);
+  const result = await ShareLink.deleteMany({ businessId: ctx.businessId, $or: [{ expiresAt: { $lt: before } }, { revokedAt: { $ne: null, $lt: before } }] });
+  return result.deletedCount;
+}
+
 /** When the shared thing itself is removed. Works inside the caller's transaction. */
 export async function forgetShareLinks(ctx: BusinessContext, kind: ShareKind, resourceIds: Types.ObjectId[]): Promise<void> {
   if (resourceIds.length === 0) return;

@@ -2,7 +2,7 @@ import type { Role } from "./permissions";
 
 /**
  * Every notification the app sends (§17.1). A type is listed only once something really sends it;
- * later phases add enquiries, quotations, bookings, payments and reminders here.
+ * later phases add due payments, tastings and reviews here.
  * The wording lives in messages/<locale>/notifications.json and the owner may change it.
  */
 export type NotificationGroup = "updates" | "reminders";
@@ -34,6 +34,33 @@ export const NOTIFICATIONS = {
   servicesRejected: { to: "vendor", params: ["business", "reason"], email: true, group: "updates" },
   photoApproved: { to: "vendor", params: ["business"], email: false, group: "updates" },
   photoRejected: { to: "vendor", params: ["business", "reason"], email: true, group: "updates" },
+  enquirySubmitted: { to: "customer", params: ["number", "event"], email: true, group: "updates" },
+  quotationReady: { to: "customer", params: ["number", "event", "until"], email: true, group: "updates" },
+  quotationRevised: { to: "customer", params: ["number", "event", "until"], email: true, group: "updates" },
+  advanceReceived: { to: "customer", params: ["number", "amount"], email: true, group: "updates" },
+  bookingConfirmed: { to: "customer", params: ["number", "event", "date"], email: true, group: "updates" },
+  teamReady: { to: "customer", params: ["number", "event"], email: false, group: "updates" },
+  eventProgress: { to: "customer", params: ["event", "update"], email: false, group: "updates" },
+  eventReminder: { to: "customer", params: ["number", "event", "date"], email: true, group: "reminders" },
+  eventCompleted: { to: "customer", params: ["number", "event"], email: false, group: "updates" },
+  bookingCancelled: { to: "customer", params: ["number", "event", "charge"], email: true, group: "updates" },
+  cancellationDeclined: { to: "customer", params: ["number", "note"], email: true, group: "updates" },
+  changeDeclined: { to: "customer", params: ["number", "note"], email: true, group: "updates" },
+  newBooking: { to: "owner", params: ["number", "name", "event", "amount"], email: true, group: "updates" },
+  changesRequested: { to: "owner", params: ["number", "name", "note"], email: true, group: "updates" },
+  quotationRejected: { to: "owner", params: ["number", "name", "reason"], email: true, group: "updates" },
+  renewalRequested: { to: "owner", params: ["number", "name"], email: true, group: "updates" },
+  cancellationRequested: { to: "owner", params: ["number", "name", "reason"], email: true, group: "updates" },
+  vendorAnswered: { to: "owner", params: ["business", "number", "answer"], email: true, group: "updates" },
+  progressReported: { to: "owner", params: ["business", "number", "update"], email: false, group: "updates" },
+  newAssignment: { to: "vendor", params: ["event", "date", "services"], email: true, group: "updates" },
+  priceRevisionAsked: { to: "vendor", params: ["event", "date", "note"], email: true, group: "updates" },
+  quoteApproved: { to: "vendor", params: ["event", "date", "amount"], email: true, group: "updates" },
+  quoteDeclined: { to: "vendor", params: ["event", "date", "reason"], email: true, group: "updates" },
+  jobConfirmed: { to: "vendor", params: ["event", "date"], email: true, group: "updates" },
+  jobChanged: { to: "vendor", params: ["event", "date"], email: true, group: "updates" },
+  assignmentCancelled: { to: "vendor", params: ["event", "date", "reason"], email: true, group: "updates" },
+  jobReminder: { to: "vendor", params: ["event", "date", "place"], email: true, group: "reminders" },
 } as const satisfies Record<string, NotificationDefinition>;
 
 export type NotificationType = keyof typeof NOTIFICATIONS;

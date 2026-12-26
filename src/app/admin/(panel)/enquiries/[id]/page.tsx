@@ -4,17 +4,18 @@ import { notFound } from "next/navigation";
 import type * as React from "react";
 import { BackLink } from "@/components/admin/back-link";
 import { PanelSection } from "@/components/panel/section";
-import { StatusPill } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/ui/page-header";
 import { formatDate } from "@/core/dates";
 import { ownerPage } from "@/lib/auth/page-guards";
+import { OpenMarker } from "@/modules/bookings/components/admin/open-marker";
+import { CaseStatus } from "@/modules/bookings/components/admin/status-pill";
 import { getEnquiry } from "@/modules/enquiries/queries";
 
 export const metadata: Metadata = { title: "Enquiry" };
 export const instant = false;
 
-/** What one visitor asked for, exactly as sent. Quotations are made from here in Phase 8. */
+/** What one visitor asked for, exactly as sent. The case itself is worked on in the booking. */
 export default async function EnquiryPage({ params }: PageProps<"/admin/enquiries/[id]">) {
   const owner = await ownerPage();
   const enquiry = await getEnquiry(owner, (await params).id);
@@ -22,13 +23,24 @@ export default async function EnquiryPage({ params }: PageProps<"/admin/enquirie
   const { phoneE164 } = enquiry;
   return (
     <>
+      {enquiry.unread ? <OpenMarker enquiryId={enquiry.id} /> : null}
       <BackLink href="/admin/enquiries">Enquiries</BackLink>
-      <PageHeader title={`${enquiry.event}, ${enquiry.name}`} description={`Request ${enquiry.number}, received ${formatDate(new Date(enquiry.submittedAt), "en", "long")}`} />
+      <PageHeader
+        title={`${enquiry.event}, ${enquiry.name}`}
+        description={`Request ${enquiry.number}, received ${formatDate(new Date(enquiry.submittedAt), "en", "long")}`}
+        actions={
+          enquiry.bookingId ? (
+            <Button asChild>
+              <Link href={`/admin/bookings/${enquiry.bookingId}`}>Open the booking</Link>
+            </Button>
+          ) : null
+        }
+      />
       <div className="mb-8 flex flex-wrap items-center gap-3">
-        {enquiry.status ? <StatusPill tone="info">{enquiry.status.label}</StatusPill> : null}
+        {enquiry.status ? <CaseStatus status={enquiry.status.key} /> : null}
         {phoneE164 ? (
           <>
-            <Button asChild size="sm">
+            <Button asChild size="sm" variant="secondary">
               <a href={`tel:${phoneE164}`}>Call {enquiry.phone}</a>
             </Button>
             <Button asChild size="sm" variant="secondary">

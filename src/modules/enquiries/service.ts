@@ -5,20 +5,107 @@ import { withTransaction } from "@/lib/db/transaction";
 import { getEnv } from "@/lib/env";
 import { getTranslator } from "@/lib/i18n/translator";
 import { cleanText } from "@/lib/sanitize";
-import { openBookingCase } from "@/modules/bookings/service";
+import { tellCustomer } from "@/modules/bookings/notices";
+import { findCaseChoices } from "@/modules/bookings/queries";
+import {
+  type CaseActor,
+  type CaseService,
+  loadCase,
+  moveCase,
+  openBookingCase,
+  type OwnerContext,
+  readCaseServices,
+} from "@/modules/bookings/service";
 import { getPublicService, listEventTypes, listPublicCategories, listPublicServices } from "@/modules/catalog/queries";
-import { findCustomerContact } from "@/modules/customers/queries";
+import { findCustomerContact, getCustomerRecord } from "@/modules/customers/queries";
 import { findOrCreateGuest } from "@/modules/customers/service";
 import { notify, sendQueuedEmails } from "@/modules/notifications/service";
 import { hashIp, issueNumber, runIdempotent } from "@/modules/system/service";
 import { listPublicThemes } from "@/modules/themes/queries";
-import { ContactMessage, Enquiry } from "./model";
-import type { ContactInput, QuickQuoteInput } from "./schema";
+import { ContactMessage, Enquiry, type EnquiryDoc } from "./model";
+import type { ContactInput, OwnerEnquiryInput, QuickQuoteInput } from "./schema";
 
 /** Who sent it: a signed-in customer, or a visitor without an account. */
 export interface Sender {
   userId: Types.ObjectId;
   customerId: Types.ObjectId;
+}
+
+type EnquiryRequest = NonNullable<EnquiryDoc["request"]>;
+
+/** A request to write down, whoever sent it and however. */
+export interface NewEnquiry {
+  source: EnquiryDoc["source"];
+  sentBy: CaseActor;
+  customerId: Types.ObjectId;
+  contact: { name: string; phone: string | null; email: string | null };
+  locale: "en" | "bn";
+  /** exactly what was asked, with the names of that day; it never changes afterwards */
+  request: EnquiryRequest;
+  /** where the case starts from; the owner may correct it later */
+  event: {
+    typeId: Types.ObjectId | null;
+    name: { en: string; bn: string };
+    startTime?: string | null;
+    endTime?: string | null;
+    zoneId?: Types.ObjectId | null;
+  };
+  services: CaseService[];
+}
+
+export interface CreatedEnquiry {
+  enquiryId: Types.ObjectId;
+  bookingId: Types.ObjectId;
+  /** SD-ENQ-â€¦, which the customer is shown */
+  number: string;
+  /** pass to sendQueuedEmails() after the commit */
+  emails: Types.ObjectId[];
+}
+
+/**
+ * The one way an enquiry and its booking case come into being (D-073, D-210). Every form that asks for
+ * a quotation ends here: the quick quote, the owner's own form and, in Phase 6, the event wizard.
+ * Call it inside the caller's transaction and inside runIdempotent(), so a double tap makes one case.
+ * The owner is told about it unless the owner wrote it.
+ */
+export async function createEnquiry(ctx: BusinessContext, input: NewEnquiry): Promise<CreatedEnquiry> {
+  const now = new Date();
+  const { number } = await issueNumber(ctx, "ENQ", now);
+  const { source, sentBy, customerId, contact, locale, request, event, services } = input;
+  const [enquiry] = await Enquiry.create([
+    { businessId: ctx.businessId, createdBy: sentBy.userId, enquiryNumber: number, source, customerId, contact, locale, request, submittedAt: now },
+  ]);
+  if (!enquiry) throw new Error("enquiry was not created");
+  const booking = await openBookingCase(
+    ctx,
+    {
+      sentBy,
+      enquiryNumber: number,
+      enquiryId: enquiry._id,
+      customerId,
+      locale,
+      eventTypeId: event.typeId,
+      eventName: event.name,
+      eventDate: request.eventDate ?? null,
+      startTime: event.startTime,
+      endTime: event.endTime,
+      zoneId: event.zoneId ?? null,
+      place: request.place,
+      guestCount: request.guestCount,
+      services,
+    },
+    now,
+  );
+  const emails: Types.ObjectId[] = [];
+  if (sentBy.role !== "owner") {
+    const told = await notify(ctx, "newEnquiry", {
+      to: "owner",
+      params: { number, name: contact.name, event: event.name.en },
+      link: `/admin/enquiries/${enquiry._id.toHexString()}`,
+    });
+    emails.push(...told, ...(await tellCustomer(ctx, await loadCase(ctx, booking.id), "enquirySubmitted", { number })));
+  }
+  return { enquiryId: enquiry._id, bookingId: booking.id, number, emails };
 }
 
 /**
@@ -33,54 +120,32 @@ export async function submitQuickQuote(ctx: BusinessContext, input: QuickQuoteIn
   const { number, emails } = await withTransaction(async () => {
     let queued: Types.ObjectId[] = [];
     const { resultRef } = await runIdempotent(ctx, { scope: "quick_quote", key: input.key, userId: sender?.userId ?? null }, async () => {
-      const now = new Date();
       const customerId = sender?.customerId ?? (await findOrCreateGuest(ctx, { ...contact, locale: input.locale, source: "quick_quote" }));
-      const { number } = await issueNumber(ctx, "ENQ", now);
-      const [enquiry] = await Enquiry.create([
-        {
-          businessId: ctx.businessId,
-          createdBy: sender?.userId ?? null,
-          enquiryNumber: number,
-          source: "quick_quote",
-          customerId,
-          contact,
-          locale: input.locale,
-          request: {
-            eventType: named(chosen.eventType),
-            eventDate: input.date || null,
-            place: cleanText(input.place, { maxLength: 200 }),
-            guestCount: input.guests,
-            categories: chosen.categories.map(named),
-            service: chosen.service && named(chosen.service),
-            theme: chosen.theme && named(chosen.theme),
-            dishes: chosen.dishes,
-            message: cleanText(input.message, { multiline: true, maxLength: 1500 }) || null,
-          },
-          submittedAt: now,
-        },
-      ]);
-      if (!enquiry) throw new Error("enquiry was not created");
-      await openBookingCase(
-        ctx,
-        {
-          userId: sender?.userId ?? null,
-          enquiryNumber: number,
-          enquiryId: enquiry._id,
-          customerId,
-          locale: input.locale,
-          eventTypeId: new Types.ObjectId(chosen.eventType.id),
+      const created = await createEnquiry(ctx, {
+        source: "quick_quote",
+        sentBy: { role: "customer", userId: sender?.userId ?? null },
+        customerId,
+        contact,
+        locale: input.locale,
+        request: {
+          eventType: named(chosen.eventType),
           eventDate: input.date || null,
+          place: cleanText(input.place, { maxLength: 200 }),
           guestCount: input.guests,
-          services: chosen.categories.map((c) => ({ key: c.slug, serviceId: null, categoryId: new Types.ObjectId(c.id), name: c.name })) as never,
-        },
-        now,
-      );
-      queued = await notify(ctx, "newEnquiry", {
-        to: "owner",
-        params: { number, name: contact.name, event: chosen.eventType.name.en },
-        link: `/admin/enquiries/${enquiry._id.toHexString()}`,
+          categories: chosen.categories.map(named),
+          service: chosen.service && named(chosen.service),
+          theme: chosen.theme && named(chosen.theme),
+          dishes: chosen.dishes,
+          message: cleanText(input.message, { multiline: true, maxLength: 1500 }) || null,
+        } as EnquiryRequest,
+        event: { typeId: new Types.ObjectId(chosen.eventType.id), name: chosen.eventType.name },
+        services: await readCaseServices(
+          ctx,
+          chosen.categories.map((c) => ({ categoryId: c.id, serviceId: "", fulfilment: "" })),
+        ),
       });
-      return number;
+      queued = created.emails;
+      return created.number;
     });
     return { number: resultRef, emails: queued };
   });
@@ -88,6 +153,55 @@ export async function submitQuickQuote(ctx: BusinessContext, input: QuickQuoteIn
   return number;
 }
 
+/**
+ * The owner writes down a request that came by phone or in person, which is also how a quotation
+ * without an enquiry begins (7.4 "blank"). It is under review from the start. Returns the booking's id.
+ */
+export async function recordEnquiry(owner: OwnerContext, input: OwnerEnquiryInput): Promise<string> {
+  return withTransaction(async () => {
+    const { resultRef } = await runIdempotent(owner, { scope: "owner_enquiry", key: input.key, userId: owner.userId }, async () => {
+      const { eventTypes, categories } = await findCaseChoices(owner);
+      const eventType = eventTypes.find((e) => e.id === input.eventTypeId);
+      if (!eventType) throw new AppError("VALIDATION", { fieldErrors: { eventTypeId: "validation.chooseOne" } });
+      const services = await readCaseServices(
+        owner,
+        input.categoryIds.map((categoryId) => ({ categoryId, serviceId: "", fulfilment: "" })),
+      );
+      const known = input.customerId ? await getCustomerRecord(owner, input.customerId) : null;
+      if (input.customerId && (!known || known.anonymized)) throw notFound();
+      const contact = known
+        ? { name: known.name, phone: known.phone || null, email: known.email || null }
+        : { name: cleanText(input.name, { maxLength: 100 }), phone: input.phone, email: input.email || null };
+      const locale = known?.locale ?? input.locale;
+      const customerId = known
+        ? new Types.ObjectId(known.id)
+        : await findOrCreateGuest(owner, { ...contact, phone: input.phone, locale, source: "owner" });
+      const { bookingId } = await createEnquiry(owner, {
+        source: "owner",
+        sentBy: { role: "owner", userId: owner.userId },
+        customerId,
+        contact,
+        locale,
+        request: {
+          eventType: named(eventType),
+          eventDate: input.date || null,
+          place: cleanText(input.place, { maxLength: 200 }),
+          guestCount: input.guests,
+          categories: categories.filter((c) => input.categoryIds.includes(c.id)).map(named),
+          service: null,
+          theme: null,
+          dishes: [],
+          message: cleanText(input.message, { multiline: true, maxLength: 1500 }) || null,
+        } as unknown as EnquiryRequest,
+        event: { typeId: new Types.ObjectId(eventType.id), name: eventType.name },
+        services,
+      });
+      await moveCase(owner, await loadCase(owner, bookingId), "UNDER_REVIEW", { actor: { role: "owner", userId: owner.userId } });
+      return bookingId.toHexString();
+    });
+    return resultRef;
+  });
+}
 /** What the enquiry keeps of a choice: its address and its name on that day. */
 const named = ({ slug, name }: { slug: string; name: { en: string; bn: string } }) => ({ slug, name });
 

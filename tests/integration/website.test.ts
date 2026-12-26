@@ -104,7 +104,7 @@ describe("quick quote (PUB-14, D-073)", () => {
     expect(record!.dishes).toHaveLength(2);
 
     const booking = await Booking.findOne().lean();
-    expect(booking).toMatchObject({ enquiryNumber: number, status: "ENQUIRY_SUBMITTED", guestCount: 350, bookingNumber: null });
+    expect(booking).toMatchObject({ enquiryNumber: number, status: "ENQUIRY_SUBMITTED", guestCount: 350, bookingNumber: expect.stringMatching(/^SD-BK-\d{4}-\d{4}$/) });
     expect(await StatusHistory.find().lean()).toMatchObject([{ from: "DRAFT", to: "ENQUIRY_SUBMITTED", actorRole: "customer" }]);
     expect(await Customer.countDocuments({ phone: "+919830011111" })).toBe(1);
     expect(await Notification.countDocuments({ link: `/admin/enquiries/${items[0]!.id}` })).toBe(1);

@@ -75,6 +75,114 @@
     "photoRejected": {
       "title": "আপনার ছবি মঞ্জুর হয়নি",
       "body": "{business}-এর একটি ছবি মঞ্জুর হয়নি। কারণ: {reason}"
+    },
+    "enquirySubmitted": {
+      "title": "আপনার অনুরোধ {number} পেয়েছি",
+      "body": "ধন্যবাদ। আপনার {event}-এর কোটেশন তৈরি হচ্ছে। হয়ে গেলেই জানাব।"
+    },
+    "quotationReady": {
+      "title": "আপনার {event}-এর কোটেশন তৈরি",
+      "body": "কোটেশন {number} দেখে নিন। {until} পর্যন্ত এটি মেনে নিতে, বদল চাইতে বা না বলতে পারবেন।"
+    },
+    "quotationRevised": {
+      "title": "আপনার {event}-এর কোটেশন বদলানো হয়েছে",
+      "body": "কী কী বদলেছে তা কোটেশন {number}-এ দেখানো আছে। এটি {until} পর্যন্ত চলবে।"
+    },
+    "advanceReceived": {
+      "title": "আমরা {amount} পেয়েছি",
+      "body": "বুকিং {number}-এর জন্য আপনার {amount} মিলিয়ে নেওয়া হয়েছে। ধন্যবাদ।"
+    },
+    "bookingConfirmed": {
+      "title": "আপনার বুকিং পাকা হয়েছে",
+      "body": "{date} তারিখের {event} পাকা। আপনার বুকিং নম্বর {number}।"
+    },
+    "teamReady": {
+      "title": "আপনার {event}-এর সবাই ঠিক হয়ে গেছে",
+      "body": "বুকিং {number}-এর সব লোক আর পরিষেবা আপনার দিনটির জন্য রাজি।"
+    },
+    "eventProgress": {
+      "title": "{event}: {update}",
+      "body": "দিনটির খবর দেখতে আপনার বুকিং খুলুন।"
+    },
+    "eventReminder": {
+      "title": "{date} তারিখে আপনার {event}",
+      "body": "আমরা যা যা লিখে রেখেছি সব বুকিং {number}-এ আছে। কিছু বদলালে তাড়াতাড়ি জানান।"
+    },
+    "eventCompleted": {
+      "title": "আপনার {event}-এ আমাদের রাখার জন্য ধন্যবাদ",
+      "body": "বুকিং {number} শেষ হয়েছে। যখন ইচ্ছে আবার দেখতে পারবেন।"
+    },
+    "bookingCancelled": {
+      "title": "বুকিং {number} বাতিল হয়েছে",
+      "body": "আপনার {event} বাতিল করা হয়েছে। বাতিলের জন্য কাটা হবে: {charge}। আপনার টাকা পাওনা থাকলে ফেরত দেব।"
+    },
+    "cancellationDeclined": {
+      "title": "বুকিং {number} বাতিল হয়নি",
+      "body": "বাতিল করার অনুরোধ রাখা গেল না। আমাদের উত্তর: {note}"
+    },
+    "changeDeclined": {
+      "title": "আপনার চাওয়া বদলটি করা যাচ্ছে না",
+      "body": "বুকিং {number} যেমন ছিল তেমনই থাকছে। আমাদের উত্তর: {note}"
+    },
+    "newBooking": {
+      "title": "{name} আপনার কোটেশন মেনে নিয়েছেন",
+      "body": "{event}, বুকিং {number}, ঠিক হয়েছে {amount}। এর পরে অগ্রিম।"
+    },
+    "changesRequested": {
+      "title": "{name} {number}-এ বদল চেয়েছেন",
+      "body": "তিনি লিখেছেন: {note}"
+    },
+    "quotationRejected": {
+      "title": "{name} {number} মানেননি",
+      "body": "কারণ: {reason}"
+    },
+    "renewalRequested": {
+      "title": "{name} {number} নতুন করে চেয়েছেন",
+      "body": "কোটেশনের মেয়াদ শেষ। দাম দেখে নতুন করে পাঠান।"
+    },
+    "cancellationRequested": {
+      "title": "{name} {number} বাতিল করতে চান",
+      "body": "কারণ: {reason}। সিদ্ধান্ত নিতে বুকিং খুলুন।"
+    },
+    "vendorAnswered": {
+      "title": "{business}: {answer}",
+      "body": "বুকিং {number}-এর জন্য তাদের উত্তর বুকিংয়ে আছে।"
+    },
+    "progressReported": {
+      "title": "{business}: {update}",
+      "body": "বুকিং {number}-এর জন্য জানানো হয়েছে।"
+    },
+    "newAssignment": {
+      "title": "নতুন কাজের অনুরোধ: {event}, {date}",
+      "body": "আমরা চাই আপনি এটি করুন: {services}। রাজি কি না জানান আর আপনার দর পাঠান।"
+    },
+    "priceRevisionAsked": {
+      "title": "নতুন দর পাঠান: {event}, {date}",
+      "body": "আমরা লিখেছি: {note}"
+    },
+    "quoteApproved": {
+      "title": "আপনার দর মঞ্জুর হয়েছে: {event}, {date}",
+      "body": "ঠিক হয়েছে {amount}। বুকিং পাকা হলেই জানাব।"
+    },
+    "quoteDeclined": {
+      "title": "এবার অন্য কাউকে নেওয়া হয়েছে: {event}, {date}",
+      "body": "দর পাঠানোর জন্য ধন্যবাদ। কারণ: {reason}"
+    },
+    "jobConfirmed": {
+      "title": "কাজটি আপনার: {event}, {date}",
+      "body": "বুকিং পাকা হয়েছে। দিনটি আপনার ক্যালেন্ডারে লেখা আছে।"
+    },
+    "jobChanged": {
+      "title": "আপনার কাজের নতুন তারিখ: {event}",
+      "body": "অনুষ্ঠানটি এখন {date}। সেদিন করতে না পারলে আমাদের ফোন করুন।"
+    },
+    "assignmentCancelled": {
+      "title": "বাতিল: {event}, {date}",
+      "body": "ওই দিন আপনি আবার খালি। কারণ: {reason}"
+    },
+    "jobReminder": {
+      "title": "মনে করিয়ে দিচ্ছি: {event}, {date}",
+      "body": "জায়গা: {place}। সময় ও বিবরণ দেখতে কাজটি খুলুন।"
     }
   }
 }

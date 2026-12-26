@@ -74,6 +74,12 @@ export function pricePackage(
       ["package_menu", "package_type", "package_guests"],
     );
 
+  if (!rateKnown) {
+    // The plate rate of what they chose is missing: said by a line, so nobody takes the rest for the whole price.
+    const changed = items0.itemCount !== items1.itemCount ? "package_menu" : from.type !== to.type ? "package_type" : "package_guests";
+    steps.unknown.push(makeLine(changed, changed, null));
+  }
+
   // 2: premium dishes, then what the new type and guest count make of them.
   const premium = (menu: typeof items0, type: CateringType, guests: number) =>
     type === "SERVING_ONLY" ? [] : premiumLines(menu.premium, guests);

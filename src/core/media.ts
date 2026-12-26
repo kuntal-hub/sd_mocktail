@@ -29,6 +29,13 @@ export const MEDIA_PURPOSES = {
     types: ["image/jpeg", "image/png", "image/webp"],
     maxBytes: 4 * MB,
   },
+  /** A vendor's photo of the work on the day (VEN-09): for that vendor and the owner, through /api/photos. */
+  tracker_photo: {
+    by: "vendor",
+    visibility: "private",
+    types: ["image/jpeg", "image/png", "image/webp"],
+    maxBytes: 4 * MB,
+  },
   /** Seen by the customer and by people with their private link, through /api/photos. */
   design_photo: {
     by: "customer",

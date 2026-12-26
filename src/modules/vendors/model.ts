@@ -17,6 +17,8 @@ const vendorSchema = new Schema(
     phone: { type: String, required: true },
     phoneDigits: { type: String, required: true },
     serviceKeys: { type: [{ type: String, enum: SERVICE_KEYS }], default: [] },
+    /** where they work: zones of the transport prices, and what they wrote themselves (VEN-01) */
+    zoneIds: { type: [{ type: Schema.Types.ObjectId, ref: "ServiceZone" }], default: [] },
     areaNotes: { type: String, default: "" },
     status: { type: String, enum: VENDOR_STATUSES, required: true, default: "pending" },
     statusReason: { type: String, default: null },

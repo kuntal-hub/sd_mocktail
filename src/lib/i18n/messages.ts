@@ -5,7 +5,7 @@ import type { Locale } from "./routing";
  * Each file becomes a namespace: messages/en/common.json → t("common.…") or useTranslations("common").
  * Later phases add their area here (site, auth, account, vendor, builder, print, email).
  */
-export const namespaces = ["common", "errors", "validation", "ui", "auth", "panel", "account", "vendor", "notifications", "legal", "email", "dev", "catalog", "pricing", "workflow", "builder", "packages", "share", "designs", "site", "enquiry"] as const;
+export const namespaces = ["common", "errors", "validation", "ui", "auth", "panel", "account", "vendor", "notifications", "legal", "email", "dev", "catalog", "pricing", "workflow", "builder", "packages", "share", "designs", "site", "enquiry", "quotation", "booking", "assignment"] as const;
 export type Namespace = (typeof namespaces)[number];
 
 type Messages = Record<Namespace, Record<string, unknown>>;

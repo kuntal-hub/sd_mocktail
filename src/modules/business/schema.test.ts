@@ -66,7 +66,7 @@ describe("business profile", () => {
 });
 
 describe("booking settings", () => {
-  const settings = { quotationValidityDays: "7", defaultAdvancePercent: "30", minNoticeDays: "3", maxEventsPerDay: "", version: 0 };
+  const settings = { quotationValidityDays: "7", defaultAdvancePercent: "30", minNoticeDays: "3", maxEventsPerDay: "", termsEn: "", termsBn: "", cancellationTiers: [], vendorPhoneShareDefault: false, version: 0 };
   it("turns the typed numbers into numbers; an empty limit means none", () => {
     expect(bookingSettings.parse(settings)).toMatchObject({ quotationValidityDays: 7, defaultAdvancePercent: 30, maxEventsPerDay: null });
     expect(bookingSettings.parse({ ...settings, minNoticeDays: "0", maxEventsPerDay: "2" })).toMatchObject({ minNoticeDays: 0, maxEventsPerDay: 2 });

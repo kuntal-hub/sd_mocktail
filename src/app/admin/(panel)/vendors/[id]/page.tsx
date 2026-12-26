@@ -9,6 +9,7 @@ import { addDays, formatDate, toLocalDate } from "@/core/dates";
 import { SERVICE_KEYS } from "@/core/service-types";
 import { type DayState, dayRanges } from "@/core/vendor-work";
 import { ownerPage } from "@/lib/auth/page-guards";
+import { pastWork } from "@/modules/assignments/queries";
 import { VendorDecisions } from "@/modules/vendors/components/admin/vendor-decisions";
 import { VendorForm } from "@/modules/vendors/components/admin/vendor-form";
 import { VendorStatusPill } from "@/modules/vendors/components/admin/vendor-status";
@@ -16,6 +17,7 @@ import { PortfolioReview, RateReview, ServiceReview } from "@/modules/vendors/co
 import {
   getServiceRequest,
   getVendorRecord,
+  listAreaZones,
   listMarkedDays,
   listPortfolio,
   listVendorRates,
@@ -32,7 +34,9 @@ export default async function VendorPage({ params }: PageProps<"/admin/vendors/[
   if (!vendor) notFound();
   const id = new Types.ObjectId(vendor.id);
   const today = toLocalDate();
-  const [kinds, services, rates, request, photos, days] = await Promise.all([
+  const [past, zones, kinds, services, rates, request, photos, days] = await Promise.all([
+    pastWork(owner, [id]),
+    listAreaZones(owner),
     getTranslations({ locale: "en", namespace: "vendor.documents.kinds" }),
     getTranslations({ locale: "en", namespace: "auth.services" }),
     listVendorRates(owner, id),
@@ -40,6 +44,8 @@ export default async function VendorPage({ params }: PageProps<"/admin/vendors/[
     listPortfolio(owner, id),
     listMarkedDays(owner, id, today, addDays(today, 92)),
   ]);
+  const work = past.get(vendor.id)!;
+  const served = zones.filter((z) => vendor.zoneIds.includes(z.id)).map((z) => z.name.en);
   const serviceNames = Object.fromEntries(SERVICE_KEYS.map((key) => [key, services(key)]));
   return (
     <>
@@ -54,6 +60,16 @@ export default async function VendorPage({ params }: PageProps<"/admin/vendors/[
           {vendor.statusReason ? <p className="wrap-anywhere">Reason given: {vendor.statusReason}</p> : null}
           <VendorDecisions id={vendor.id} name={vendor.businessName} status={vendor.status} told={vendor.registered} />
         </div>
+      </PanelSection>
+      <PanelSection title="Work for you">
+        {work.answered === 0 ? (
+          <p className="text-charcoal-muted">No request answered yet.</p>
+        ) : (
+          <p>
+            {work.completed} {work.completed === 1 ? "job" : "jobs"} finished. Said yes to {work.accepted} of {work.answered} requests.
+          </p>
+        )}
+        {served.length > 0 ? <p className="mt-2">Serves: {served.join(", ")}.</p> : null}
       </PanelSection>
       <PanelSection
         title="Services and rates"

@@ -441,8 +441,12 @@ export async function deleteCustomerAccount(
   owner: BusinessContext & { userId: Types.ObjectId },
   customerId: Types.ObjectId,
 ): Promise<void> {
+  // Loaded only here: it reaches cost files marked "server-only", which the owner:create and
+  // owner:reset scripts cannot load, and they import this file.
+  const { forgetQuotedCustomer } = await import("@/modules/quotations/service");
   await withTransaction(async () => {
     await forgetEnquirer(owner, customerId);
+    await forgetQuotedCustomer(owner, customerId);
     const userId = await anonymizeCustomer(owner, customerId);
     if (userId) {
       const user = await User.findOneAndDelete({ _id: userId, businessId: owner.businessId, role: "customer" }).lean();

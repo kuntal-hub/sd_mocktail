@@ -77,6 +77,19 @@ export const bookingSettings = z.object({
   minNoticeDays: wholeNumber(0, 365),
   /** empty means no limit */
   maxEventsPerDay: z.union([z.literal("").transform(() => null), wholeNumber(1, 100)]),
+  /** printed under every new quotation */
+  termsEn: emptyableText(4000),
+  termsBn: emptyableText(4000),
+  /** what a cancellation usually costs (D-038): only a proposal, the owner decides each time */
+  cancellationTiers: z
+    .array(z.object({ daysBefore: wholeNumber(0, 730), percent: wholeNumber(0, 100) }))
+    .max(10, "validation.tooLarge")
+    .superRefine((tiers, ctx) => {
+      tiers.forEach((t, i) => {
+        if (tiers.findIndex((x) => x.daysBefore === t.daysBefore) !== i) ctx.addIssue({ code: "custom", path: [i, "daysBefore"], message: "settings.errors.sameDays" });
+      });
+    }),
+  vendorPhoneShareDefault: z.boolean(),
   version,
 });
 export type BookingSettingsInput = z.output<typeof bookingSettings>;
