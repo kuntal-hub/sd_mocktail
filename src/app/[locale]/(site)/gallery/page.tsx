@@ -99,6 +99,7 @@ export default async function GalleryPage({ params, searchParams }: PageProps<"/
                 <PictureGrid
                   key={Object.values(now).join()}
                   items={await forLightbox(items, locale)}
+                  onFirstScreen
                   sizes="(min-width: 1024px) 33vw, (min-width: 480px) 50vw, 100vw"
                   className="mt-4 gap-4 min-[480px]:columns-2 lg:columns-3"
                   itemClassName="mb-4 break-inside-avoid"

@@ -110,8 +110,9 @@ test("the gallery filters and opens pictures", async ({ page, gotoLocale, appLoc
   await sample.click();
   const dialog = page.locator("dialog[open]");
   await expect(dialog).toContainText(site.common.sample);
+  const before = await dialog.textContent();
   await page.keyboard.press("ArrowRight");
-  await expect(dialog).toContainText(/2/);
+  await expect(dialog).not.toHaveText(before!);
   await page.keyboard.press("Escape");
   await expect(dialog).toHaveCount(0);
   await expect(sample).toBeFocused();

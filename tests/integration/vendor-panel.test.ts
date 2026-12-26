@@ -1,6 +1,7 @@
 import { Types } from "mongoose";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { addDays, toLocalDate } from "@/core/dates";
+import { withTransaction } from "@/lib/db/transaction";
 import type { BusinessContext } from "@/lib/db/scoped";
 import { Notification } from "@/modules/notifications/model";
 import { AuditLog } from "@/modules/system/model";
@@ -209,10 +210,11 @@ describe("calendar (VEN-05)", () => {
 
   it("two pieces of work at once both stay on the day", async () => {
     const self = await vendor();
-    const work = [new Types.ObjectId(), new Types.ObjectId(), new Types.ObjectId()];
-    await Promise.all(
-      work.map((assignmentId) => markAssignmentDays(ctx, { vendorId: self.vendorId, assignmentId, dates: [day(3)] })),
-    );
-    expect((await VendorAvailability.findOne({ date: day(3) }).lean())!.assignmentIds).toHaveLength(3);
+    // Several new days, because the race is only there while a day has no row yet; alone and inside a transaction.
+    for (let n = 3; n < 23; n++) {
+      const mark = () => markAssignmentDays(ctx, { vendorId: self.vendorId, assignmentId: new Types.ObjectId(), dates: [day(n)] });
+      await Promise.all([1, 2, 3, 4].map(() => (n % 2 ? mark() : withTransaction(mark))));
+      expect((await VendorAvailability.findOne({ date: day(n) }).lean())!.assignmentIds, day(n)).toHaveLength(4);
+    }
   });
 });

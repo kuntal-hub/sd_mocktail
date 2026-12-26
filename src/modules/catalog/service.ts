@@ -3,7 +3,7 @@ import { AppError, notFound } from "@/core/errors";
 import type { BusinessContext } from "@/lib/db/scoped";
 import { withTransaction } from "@/lib/db/transaction";
 import { updateVersioned } from "@/lib/db/versioned";
-import { finishUpload, type MediaOwner, removeAsset } from "@/modules/media/service";
+import { finishPhoto, type MediaOwner, removeAsset } from "@/modules/media/service";
 import { ServiceZone } from "@/modules/pricing/model";
 import { withNames } from "@/modules/pricing/log-names";
 import { type MoveInput, orderWrites } from "@/modules/pricing/order";
@@ -200,7 +200,7 @@ const mediaOwner = (owner: OwnerContext): MediaOwner => ({
 
 export async function addServiceImage(owner: OwnerContext, serviceId: string, assetId: Types.ObjectId): Promise<void> {
   if (!(await Service.exists(own(owner, serviceId)))) throw notFound();
-  const asset = await finishUpload(mediaOwner(owner), assetId, "service");
+  const asset = await finishPhoto(mediaOwner(owner), assetId, "service");
   const { matchedCount } = await Service.updateOne(
     { ...own(owner, serviceId), [`imageAssetIds.${MAX_SERVICE_IMAGES - 1}`]: { $exists: false } },
     { $push: { imageAssetIds: asset._id }, $inc: { version: 1 } },

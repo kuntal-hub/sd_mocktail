@@ -161,6 +161,12 @@
     -webkit-text-size-adjust: 100%;
   }
 
+  /* The two words that lead to the Bengali site use the visitor's own Bengali font: they are not worth
+     160 KB on every English page. A device without one still gets ours (3.13). */
+  html[lang="en"] a[hreflang="bn"] {
+    font-family: "Noto Sans Bengali", "Kohinoor Bangla", "Bangla Sangam MN", "Nirmala UI", var(--font-anek), sans-serif;
+  }
+
   body {
     font-size: var(--text-body);
     line-height: var(--text-body--line-height);

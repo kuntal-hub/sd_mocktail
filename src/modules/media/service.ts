@@ -18,6 +18,9 @@ export interface MediaOwner extends BusinessContext {
   ownerId: Types.ObjectId;
 }
 
+/** Photos for the website. Their originals may carry the place where they were taken, so only copies are shown. */
+export type PhotoPurpose = "photo" | "service" | "dish";
+
 const ABANDONED_AFTER_MS = 60 * 60 * 1000;
 
 const badType = () => new AppError("VALIDATION", { messageKey: "validation.fileType" });
@@ -100,7 +103,7 @@ export const hashOf = (bytes: Uint8Array): string => createHash("sha256").update
 export async function storePicture(
   owner: Omit<MediaOwner, "userId"> & { userId: Types.ObjectId | null },
   original: Uint8Array,
-  options: { name: string; isDemo?: boolean },
+  options: { name: string; isDemo?: boolean; purpose?: PhotoPurpose },
 ): Promise<MediaAssetDoc> {
   const made = await makeCopies(original).catch(() => {
     throw new AppError("VALIDATION", { messageKey: "validation.fileType" });
@@ -131,7 +134,7 @@ export async function storePicture(
       visibility: "public",
       ownerKind: owner.ownerKind,
       ownerId: owner.ownerId,
-      purpose: "photo",
+      purpose: options.purpose ?? "photo",
       status: "ready",
       width: made.width,
       height: made.height,
@@ -176,13 +179,16 @@ export async function storeVideo(
   return asset.toObject();
 }
 
-/** Step 2 for photos: checks the uploaded original, makes the website's copies, then deletes the original. */
-export async function finishPhoto(owner: MediaOwner, assetId: Types.ObjectId): Promise<MediaAssetDoc> {
-  const upload = await finishUpload(owner, assetId, "photo");
+/**
+ * Step 2 for photos: checks the uploaded original, makes the website's copies, then deletes the original.
+ * The picture has an id of its own: save that one, not the id of the upload.
+ */
+export async function finishPhoto(owner: MediaOwner, assetId: Types.ObjectId, purpose: PhotoPurpose = "photo"): Promise<MediaAssetDoc> {
+  const upload = await finishUpload(owner, assetId, purpose);
   try {
     const original = await getStorage().read(upload.key, upload.visibility);
     if (!original) throw new AppError("VALIDATION", { messageKey: "validation.fileMissing" });
-    return await storePicture(owner, original, { name: upload.name });
+    return await storePicture(owner, original, { name: upload.name, purpose });
   } finally {
     await removeAsset(owner, assetId);
   }

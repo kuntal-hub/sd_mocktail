@@ -91,7 +91,7 @@ export function PanelShell({
       </a>
       <header className="surface-forest">
         <div className="mx-auto flex w-full max-w-panel items-center justify-between gap-2 px-4 pt-3 md:px-6">
-          <Link href={`/${area}`} className="flex min-h-11 min-w-0 items-center gap-3">
+          <Link href={`/${area}`} prefetch={false} className="flex min-h-11 min-w-0 items-center gap-3">
             <BrandMark logo={brand.logo} surface="dark" size={36} className="shrink-0" />
             {/* No room beside the bell and the language switch on phones; the mark already says SD. */}
             <span className="truncate font-display text-body max-sm:sr-only">{brand.name}</span>
@@ -111,6 +111,7 @@ export function PanelShell({
                 <li key={href}>
                   <Link
                     href={href}
+                    prefetch={false}
                     aria-current={isCurrent(href) ? "page" : undefined}
                     className={cn(
                       "inline-flex min-h-11 items-center border-b-2 px-3 font-medium",
@@ -144,6 +145,7 @@ export function PanelShell({
               <li key={href} className="flex-1">
                 <Link
                   href={href}
+                  prefetch={false}
                   aria-current={isCurrent(href) ? "page" : undefined}
                   className={cn(
                     "flex min-h-14 flex-col items-center justify-center gap-0.5 px-1 text-caption",

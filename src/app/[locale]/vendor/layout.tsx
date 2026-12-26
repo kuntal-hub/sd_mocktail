@@ -11,6 +11,8 @@ import { unreadCount } from "@/modules/notifications/queries";
 export const metadata: Metadata = { robots: { index: false, follow: false } };
 /** Waits for the session check instead of showing a half-empty panel first (D-094). */
 export const instant = false;
+/** Nothing is fetched ahead for signed-in pages: each one asks the database, and every save would fetch them all again (D-127). */
+export const prefetch = "force-disabled";
 
 export default async function VendorLayout({ children }: { children: React.ReactNode }) {
   const vendor = await vendorPage({ anyStatus: true });

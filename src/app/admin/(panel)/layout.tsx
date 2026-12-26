@@ -8,6 +8,8 @@ import { unreadCount } from "@/modules/notifications/queries";
 
 /** Waits for the session check instead of showing a half-empty panel first (D-094). */
 export const instant = false;
+/** Nothing is fetched ahead for signed-in pages: each one asks the database, and every save would fetch them all again (D-127). */
+export const prefetch = "force-disabled";
 
 export default async function AdminPanelLayout({ children }: { children: React.ReactNode }) {
   const owner = await ownerPage();
