@@ -32,8 +32,8 @@
   --color-info-bg: #E4EEF5;
 
   /* Families (§3.1); next/font defines --font-tiro and --font-anek on <html> */
-  --font-display: var(--font-tiro), "Noto Serif Bengali", Georgia, serif;
-  --font-sans: var(--font-anek), "Noto Sans Bengali", system-ui, sans-serif;
+  --font-display: var(--font-tiro), "Tiro device 1", "Tiro device 2", "Tiro device 3", "Noto Serif Bengali", Georgia, serif;
+  --font-sans: var(--font-anek), "Anek device 1", "Anek device 2", "Noto Sans Bengali", system-ui, sans-serif;
 
   /* Type scale (§3.2), English line heights; Bengali overrides below */
   --text-hero: clamp(3rem, 8vw, 6.5rem);
@@ -117,6 +117,57 @@
   --radius-xl: var(--radius-panel);
 }
 
+/*
+ * Bengali text is shown at once in the device's own font and changes to ours when that has arrived
+ * (src/lib/fonts.ts). These sizes make the words equally long, measured over the 1,198 Bengali words
+ * of the public texts, so the page does not move at the change. Windows has Nirmala, Android has Noto.
+ */
+@font-face {
+  font-family: "Anek device 1";
+  src: local("Nirmala UI"), local("NirmalaUI");
+  unicode-range: U+0964-0965, U+0980-09FE, U+200C-200D;
+  size-adjust: 94.1%;
+  ascent-override: 132.8%;
+  descent-override: 65.4%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Anek device 2";
+  src: local("Noto Sans Bengali"), local("Noto Sans Bengali Regular"), local("NotoSansBengali-Regular"), local("NotoSansBengaliUI-Regular");
+  unicode-range: U+0964-0965, U+0980-09FE, U+200C-200D;
+  size-adjust: 101.3%;
+  ascent-override: 123.4%;
+  descent-override: 60.8%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Tiro device 1";
+  src: local("Nirmala UI"), local("NirmalaUI");
+  unicode-range: U+0964-0965, U+0980-09FE, U+200C-200D;
+  size-adjust: 88%;
+  ascent-override: 85.7%;
+  descent-override: 27.8%;
+  line-gap-override: 37.5%;
+}
+@font-face {
+  font-family: "Tiro device 2";
+  src: local("Noto Serif Bengali"), local("Noto Serif Bengali Regular"), local("NotoSerifBengali-Regular");
+  unicode-range: U+0964-0965, U+0980-09FE, U+200C-200D;
+  size-adjust: 106.5%;
+  ascent-override: 70.9%;
+  descent-override: 23%;
+  line-gap-override: 31%;
+}
+@font-face {
+  font-family: "Tiro device 3";
+  src: local("Noto Sans Bengali"), local("Noto Sans Bengali Regular"), local("NotoSansBengali-Regular"), local("NotoSansBengaliUI-Regular");
+  unicode-range: U+0964-0965, U+0980-09FE, U+200C-200D;
+  size-adjust: 94.7%;
+  ascent-override: 79.7%;
+  descent-override: 25.9%;
+  line-gap-override: 34.8%;
+}
+
 :root {
   --dur-fast: 120ms;
   --dur-base: 180ms;
@@ -162,9 +213,9 @@
   }
 
   /* The two words that lead to the Bengali site use the visitor's own Bengali font: they are not worth
-     160 KB on every English page. A device without one still gets ours (3.13). */
+     a font file on every English page. A device without one still gets ours (3.13). */
   html[lang="en"] a[hreflang="bn"] {
-    font-family: "Noto Sans Bengali", "Kohinoor Bangla", "Bangla Sangam MN", "Nirmala UI", var(--font-anek), sans-serif;
+    font-family: "Anek device 1", "Anek device 2", "Noto Sans Bengali", "Kohinoor Bangla", "Bangla Sangam MN", var(--font-anek), sans-serif;
   }
 
   body {
@@ -225,4 +276,14 @@
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/*
+ * A part of a long page further down: the browser works out its layout only when it comes near the
+ * screen, so the first screen of a phone does not wait for all the others (D-241). `auto` keeps the real
+ * height once it is known. Not on wide screens, where the celebrations measure the page above them.
+ */
+@utility far-down {
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto 40rem;
 }

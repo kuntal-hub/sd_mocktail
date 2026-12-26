@@ -1,7 +1,11 @@
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
 
-const withNextIntl = createNextIntlPlugin("./src/lib/i18n/request.ts");
+const withNextIntl = createNextIntlPlugin({
+  requestConfig: "./src/lib/i18n/request.ts",
+  // The texts are taken apart during the build, so no page has to load the code that does it (D-242).
+  experimental: { messages: { path: "./messages", format: "json", locales: ["en", "bn"], sourceLocale: "en", precompile: true } },
+});
 
 /**
  * One Content Security Policy for every page (D-099). Next.js prepares part of each page in advance,
@@ -53,6 +57,8 @@ const nextConfig: NextConfig = {
     agentUpgrade: false,
     // Two root layouts ([locale] and admin) need one 404 for unmatched URLs (D-077).
     globalNotFound: true,
+    // Fewer, larger script files: each file costs a phone a request of its own (D-244).
+    turbopackChunking: { minChunkSize: 50_000, requestCost: 160_000 },
   },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];

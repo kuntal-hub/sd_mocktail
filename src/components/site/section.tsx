@@ -23,7 +23,7 @@ export function SectionTitle({ id, children, lead, className }: { id?: string; c
 
 export function Section({ id, labelledBy, className, children }: { id?: string; labelledBy?: string; className?: string; children: React.ReactNode }) {
   return (
-    <section id={id} aria-labelledby={labelledBy} className={cn(WRAP, "py-14 lg:py-24", className)}>
+    <section id={id} aria-labelledby={labelledBy} className={cn(WRAP, "py-14 max-lg:far-down lg:py-24", className)}>
       {children}
     </section>
   );

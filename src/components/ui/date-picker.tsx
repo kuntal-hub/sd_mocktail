@@ -6,7 +6,6 @@ import * as React from "react";
 import type { DateRange, Matcher } from "react-day-picker";
 import { formatDate, isLocalDate, type LocalDate, type LocalTime } from "@/core/dates";
 import { cn } from "@/lib/utils";
-import { Calendar } from "./calendar";
 import { fieldBase } from "./input";
 import { Popover, PopoverContent, PopoverTrigger } from "./popover";
 
@@ -15,6 +14,19 @@ import { Popover, PopoverContent, PopoverTrigger } from "./popover";
  * LocalTime "HH:mm" in Asia/Kolkata, never Date objects, so a date cannot shift by a day.
  * `min` and `blocked` stop past or unavailable dates from being chosen; the server checks again.
  */
+
+const loadCalendar = () => import("./calendar");
+const LazyCalendar = React.lazy(() => loadCalendar().then((m) => ({ default: m.Calendar })));
+
+/** The month is fetched when somebody turns to the field, so a page with a form does not wait for it (D-243). */
+function Calendar(props: React.ComponentProps<typeof LazyCalendar>) {
+  return (
+    <React.Suspense fallback={<div className="h-96 w-83" aria-busy="true" />}>
+      <LazyCalendar {...props} />
+    </React.Suspense>
+  );
+}
+const early = { onPointerEnter: () => void loadCalendar(), onFocus: () => void loadCalendar() };
 
 /** A LocalDate as a Date at noon in Kolkata, so the calendar shows the same day everywhere. */
 function toDate(d: LocalDate): Date {
@@ -63,7 +75,7 @@ export function DatePicker({
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <button type="button" className={cn(triggerClass, !value && "text-charcoal-muted", className)} {...rest}>
+        <button type="button" className={cn(triggerClass, !value && "text-charcoal-muted", className)} {...early} {...rest}>
           <CalendarIcon className="size-4 shrink-0 text-charcoal-muted" aria-hidden="true" />
           <span className="truncate">{value ? formatDate(value, locale, "long") : (placeholder ?? t("pickDate"))}</span>
         </button>
@@ -108,7 +120,7 @@ export function DateRangePicker({
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <button type="button" className={cn(triggerClass, !value.from && "text-charcoal-muted", className)} {...rest}>
+        <button type="button" className={cn(triggerClass, !value.from && "text-charcoal-muted", className)} {...early} {...rest}>
           <CalendarIcon className="size-4 shrink-0 text-charcoal-muted" aria-hidden="true" />
           <span className="truncate">{label}</span>
         </button>
