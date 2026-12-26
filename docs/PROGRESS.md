@@ -4,8 +4,8 @@
 |---|---|---|---|---|
 | 1 | Plan, foundation and brand | DONE | 2026-12-23 | phase-1: clean-clone test and phase gate (acceptance) |
 | 2 | Accounts, roles and shells | DONE | 2026-12-25 | phase-2: phase gate (acceptance) |
-| 3 | Public website | IN PROGRESS | | |
-| 4 | Catalogue and pricing engine | IN PROGRESS (merged; full browser run to come) | | |
+| 3 | Public website | IN PROGRESS (in main and tested; loading speed misses its target) | 2026-12-26 | merge: public website (wave 1, p3) |
+| 4 | Catalogue and pricing engine | DONE | 2026-12-26 | merge: public website (wave 1, p3) |
 | 5 | Menu builder and packages | IN PROGRESS | | |
 | 6 | Event builder and customer panel | NOT STARTED | | |
 | 7 | Quotations, bookings and vendor panel | IN PROGRESS | | |
@@ -17,7 +17,7 @@ Status values: `NOT STARTED`, `IN PROGRESS`, `DONE` (phase gate passed, §0.3), 
 
 ## Current phase
 Parallel build (user, 2026-12-25: several phases at once, for a client demo). Wave 1 runs in three git worktrees:
-- `C:\dev\sdm\p3` (branch `wave1/phase-3`): Phase 3.
+- Phase 3 is merged (2026-12-26). Left: loading speed (LCP under 2.5 s, Bengali pages at 85 or more), see Measurements.
 - `C:\dev\sdm\p4` (branch `wave2/phase-5`): Phase 5. Phase 4 and task 3.4 are merged.
 - `C:\dev\sdm\p8` (branch `wave3/phase-7`): Phase 7, quotations and bookings. The vendor panel without bookings, share links, menu cards and invitations are merged, and so are tasks 7.1, 8.1, 8.6, 8.8 and 8.13.
 
@@ -60,18 +60,22 @@ Local site: `pnpm db:local` keeps one data folder per port, because a replica se
 |---|---|---|---|---|---|---|
 | 1 | pass | pass | pass: 26 files, 203 tests (unit, components, integration) | pass: 18 pages | 57 passed, 21 skipped by design, 0 failed (6 projects) | 2026-12-23. First e2e run failed one touch-target check on hidden Radix form inputs; check corrected, 3/3 then full run green. Docker image not built (Known gaps). |
 | 2 | pass | pass | pass: 47 files, 376 tests | pass (built by `scripts/e2e-server.ts`) | 211 tests on one build: 137 passed, 74 skipped by design, 0 failing (7 projects) | 2026-12-25. Run as two servers side by side, 10 tests timed out because the computer was overloaded; both affected files were then rerun whole on the same build with the usual 4 workers: 66 passed. Do not split the browser run on this computer. |
+| 4, and 3 without the speed target | pass | pass | pass: 90 files, 930 tests (618 unit and components, 312 integration; one file ran out of its preparation time and passed when repeated) | pass | 511 tests: 343 passed, 164 skipped by design, 3 failed, 1 not run. The three files again in all sizes: 60 passed, 11 skipped; the corrected owner menu test 5 of 5; `last` 1 passed | 2026-12-26. Two failures were steps slower than 5 seconds that did work, the third a wrong new test. The run before (6e7fc45 with Phase 3) found the owner panel fetching every menu page after each save; fixed (D-127). |
 
 ## Known gaps
 | Item | Reason | Planned phase |
 |---|---|---|
 | Cloudinary not tried against a real account | The provider is built; only its names, links and signatures are tested, because there are no keys yet | When the keys are in `.env.local`, before launch (10) |
-| Tab icon, share image, page titles, privacy page and manifest ignore a changed name or logo | They are made at build time; the public site connects them (D-098) | 3 |
+| Tab icon, share image, page titles, privacy page and manifest ignore a changed name or logo | They are made at build time (D-098); Phase 3 did not connect them | 10 |
 | Real emails not tried yet | There is no Gmail app password yet; the sending code is tested without a mail server | When the values are in `.env.local`, before launch (10) |
 | Terminal questions of `owner:create` and `owner:reset` not tested | They need a person typing; the services behind them are tested | By hand at first setup (SETUP.md §5) |
 | No owner screen for event types; no photo upload for a service category | Left out of Phase 4; both show their seeded names and drawings | 10 |
 | Expenses: no booking field, no double-count warning (EXP-04); no button to distribute profit | They need bookings and vendor assignments | 8 |
 | Card pictures not tried on Safari or a real phone | Checked in Chromium only; Safari has its own code path (D-179) | 10 |
 | Days of neighbouring months in the shared date picker fail the contrast check | Found while building the vendor calendar, which hides them | 10 |
+| Loading speed: the main content appears after 3.2 to 5.3 s on a simulated phone (target 2.5 s) | Bengali pages load 210 KB of fonts that English pages do not | Before launch (10), sooner if the demo needs it |
+| Links inside signed-in pages are still fetched ahead (up to 0.1 s each) | To be changed for all of them at once, when no other branch is open (D-127) | 10 |
+| HEIC photos not tried; the search engine score of an open site not measured | No sample file; test copies are closed to search engines on purpose | 10 |
 | Docker image not built yet | Docker Desktop was not running during Phase 1; the Dockerfile is written | 10 (HOST-03) |
 
 ## Measurements
@@ -79,6 +83,18 @@ Local site: `pnpm db:local` keeps one data folder per port, because a replica se
 |---|---|---|
 | | Lighthouse mobile, landing (Phase 3) | |
 | | Landing first-load JS / 3D bundle size (Phase 3) | |
+
+Phase 3, 2026-12-25, mobile Lighthouse, one run each, production build on this computer (targets: performance 85, LCP 2.5 s, CLS 0.1):
+
+| Page | Performance | Accessibility | Best practices | LCP | CLS |
+|---|---|---|---|---|---|
+| /en | 86 | 100 | 100 | 3.7 s | 0 |
+| /bn | **80** | 100 | 100 | 4.6 s | 0 |
+| /en/services | 93 | 100 | 100 | 3.2 s | 0 |
+| /bn/gallery | **76** | 100 | 100 | 5.3 s | 0 |
+| /en/quote | 87 | 100 | 100 | 4.0 s | 0 |
+
+First load of the landing page 188.2 KB (limit 200), 3D scene 246.9 KB (limit 450). SEO 66 to 69 only because test copies are closed to search engines.
 
 ## Waiting for the user
 - Open questions Q-1 to Q-5: answered 2026-12-24 (defaults accepted; the project stays in OneDrive).
