@@ -6,7 +6,7 @@ import { openPlanOrGo } from "@/modules/events/open-plan";
 import { getPackageDraft } from "@/modules/events/queries";
 import { sendContact } from "@/modules/events/start";
 import { builderSetup, planChoices } from "@/modules/menus/builder-setup";
-import { listPublicPackages } from "@/modules/packages/queries";
+import { listOtherPackages, listPublicPackages } from "@/modules/packages/queries";
 
 export const instant = false;
 
@@ -20,11 +20,12 @@ export default async function PackageDraftPage({ params }: PageProps<"/[locale]/
   const customer = await customerPage();
   const { eventId, locale } = await params;
   const { record, copy, packageName, news } = await openPlanOrGo(customer, eventId, locale, getPackageDraft);
-  const [setup, choices, offered, contact] = await Promise.all([
+  const [setup, choices, offered, contact, others] = await Promise.all([
     builderSetup(customer, record),
     planChoices(customer, record),
     listPublicPackages(customer),
     sendContact(customer),
+    listOtherPackages(customer, copy.id),
   ]);
   return (
     <PackageCustomiser
@@ -33,8 +34,9 @@ export default async function PackageDraftPage({ params }: PageProps<"/[locale]/
       copy={copy}
       suggested={offered.find((p) => p.id === copy.id)?.suggested.map((s) => s.id) ?? []}
       news={news}
-      back="/account/menus"
+      back="/account/events"
       contact={contact}
+      others={others}
     />
   );
 }

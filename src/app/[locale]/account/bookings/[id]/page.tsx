@@ -12,6 +12,7 @@ import { Link } from "@/lib/i18n/navigation";
 import { AskToCancel } from "@/modules/bookings/components/ask-to-cancel";
 import { ChangeForm } from "@/modules/bookings/components/change-form";
 import { getMyBooking, listChanges } from "@/modules/bookings/queries";
+import { MyRequestParts } from "@/modules/enquiries/components/my-request";
 import { getMyQuotation } from "@/modules/quotations/queries";
 
 export const instant = false;
@@ -114,6 +115,8 @@ export default async function MyBookingPage({ params }: PageProps<"/[locale]/acc
           ))}
         </dl>
       </PanelSection>
+
+      <MyRequestParts customer={customer} bookingId={id} number={booking.number} locale={locale} />
 
       {booking.canAskForChange || changes.length > 0 ? (
         <PanelSection title={booking.canAskForChange ? t("changes.title") : t("changes.asked")} description={booking.canAskForChange ? t("changes.lead") : undefined}>

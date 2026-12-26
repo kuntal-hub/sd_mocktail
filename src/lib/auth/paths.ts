@@ -27,7 +27,7 @@ const SAVED_PLAN = /^\/(en|bn)\/build\/(menu|catering|package\/draft|event|servi
  * Sent to the sign-in page instead, it would only see an answer it cannot read. The action checks the session itself.
  */
 export const isSavingPlan = (path: string, method: string, headers: Headers): boolean =>
-  method === "POST" && headers.has("next-action") && SAVED_PLAN.test(path);
+  method === "POST" && headers.has("next-action") && (SAVED_PLAN.test(path) || /^\/(en|bn)\/account\/budget\/[a-f0-9]{24}$/.test(path));
 
 /** Set by the proxy on every page request: the address being opened. */
 export const PATH_HEADER = "x-sd-path";

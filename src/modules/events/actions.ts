@@ -5,9 +5,11 @@ import { headers } from "next/headers";
 import { z } from "zod";
 import type { DayAnswer } from "@/core/availability";
 import { type Result, toResult } from "@/core/result";
+import { SHARE_DAYS } from "@/core/share";
 import { localDate, objectIdString } from "@/core/validation";
 import { type CustomerActor, requireCustomer } from "@/lib/auth/guards";
 import { requestInfo } from "@/lib/auth/request";
+import { getEnv } from "@/lib/env";
 import { enforceRateLimit } from "@/lib/rate-limit";
 import { checkDate } from "@/modules/bookings/availability";
 import { getBusinessContext } from "@/modules/business/queries";
@@ -21,6 +23,7 @@ import {
   saveEventPlan,
   savePackageDraft,
   saveServicePlan,
+  shareOwnPlan,
 } from "./service";
 
 /* The signed-in customer's own plans. No customer id and no amount is ever taken from the browser. */
@@ -77,6 +80,14 @@ export async function refreshPackageDraftAction(id: unknown): Promise<Result<voi
 }
 export async function keepPackageDraftAction(id: unknown): Promise<Result<void>> {
   return customerWork((customer) => keepPackageDraft(customer, objectIdString.parse(id)));
+}
+/** The address of a new private link is returned this once and never again. */
+export async function sharePlanAction(id: unknown, days: unknown): Promise<Result<{ url: string }>> {
+  return customerWork(async (customer) => {
+    const [plan, period] = [objectIdString.parse(id), z.literal(SHARE_DAYS).parse(days)];
+    await enforceRateLimit("shareCreate", "user", customer.userId.toHexString());
+    return { url: `${getEnv().appUrl}/${customer.locale}/r/${await shareOwnPlan(customer, plan, period)}` };
+  });
 }
 export async function deletePlanDraftAction(id: unknown): Promise<Result<void>> {
   const result = await customerWork((customer) => deletePlanDraft(customer, objectIdString.parse(id)));

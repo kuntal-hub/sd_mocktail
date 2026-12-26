@@ -123,6 +123,17 @@ export async function getPublicPackage(ctx: BusinessContext, slug: string): Prom
   return found ? publicPart(found) : null;
 }
 
+/** What another package of the website needs to be priced beside this one. */
+export interface OtherPackage {
+  slug: string;
+  name: Text2;
+  copy: PackageCopy;
+}
+export async function listOtherPackages(ctx: BusinessContext, packageId: string): Promise<OtherPackage[]> {
+  const offered = await offeredPackages(ctx.businessId.toHexString());
+  return offered.filter((p) => p.id !== packageId).map(({ slug, name, copy }) => ({ slug, name, copy }));
+}
+
 /** For the customiser: the package with its rules and what the engine needs to price changes. */
 export async function getPackageToCustomise(
   ctx: BusinessContext,

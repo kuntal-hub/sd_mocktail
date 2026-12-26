@@ -88,7 +88,8 @@ function Screen({ contact, ...starts }: Omit<Props, "setup">) {
         ) : (
           <span />
         )}
-        {continueButton}
+        {/* On a phone it stands in the bar with the price. */}
+        <div className={withPrice ? "max-md:hidden" : undefined}>{continueButton}</div>
       </div>
     </>
   );
@@ -128,7 +129,8 @@ function Screen({ contact, ...starts }: Omit<Props, "setup">) {
                 </>
               }
             >
-              <BudgetMeter />
+              {/* The cost step shows it already, larger. */}
+              {step === "summary" ? null : <BudgetMeter />}
             </PricePanel>
           }
         >

@@ -15,6 +15,12 @@
     "checkProfile": "Check my details",
     "checkProfileBody": "Your name, phone number and addresses, so we can reach you about your event.",
     "designs": "Cards",
+    "events": "My plans",
+    "budget": "Budget",
+    "services": "Services",
+    "packages": "Packages",
+    "gallery": "Gallery",
+    "saved": "Saved",
     "bookings": "Bookings"
   },
   "vendor": {

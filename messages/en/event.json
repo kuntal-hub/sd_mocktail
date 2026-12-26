@@ -1,4 +1,14 @@
 {
+  "share": {
+    "title": "Share your plan",
+    "description": "Send your plan to family or friends. They see the date, the place, the services and the menu, but no prices, and they cannot change it.",
+    "theySee": "What they will see",
+    "message": "This is the event we are planning. Have a look: {url}",
+    "unnamed": "Our event",
+    "time": "{from} to {to}",
+    "theme": "Theme: {name}",
+    "services": "Services"
+  },
   "title": "Plan your event",
   "description": "Choose what you need step by step, see the estimate as you go, and ask for a quotation when it feels right.",
   "unnamed": "My event",
@@ -124,6 +134,32 @@
       "service": "Do without {service}",
       "cateringType": "{to} instead of {from}"
     }
+  },
+  "planner": {
+    "title": "Budget planner",
+    "lead": "Decide what you want to spend, divide it, and compare it with the estimate.",
+    "start": "Plan an event",
+    "emptyTitle": "No event to plan a budget for yet",
+    "emptyBody": "Start with the occasion and the number of guests. Then you can divide your budget here.",
+    "noBudget": "No budget set",
+    "budgetIs": "Budget: {amount}",
+    "estimateIs": "Estimate: {amount}",
+    "toPlan": "Open the plan",
+    "estimate": "Estimate",
+    "partial": "Without the parts that are still on request.",
+    "divide": "Divide your budget",
+    "divideHelp": "Write how much you want to spend on each part. The estimate beside it comes from what you have chosen.",
+    "noServices": "You have not said yet what you need.",
+    "chooseServices": "Choose services",
+    "estimated": "Estimate:",
+    "nothingChosen": "Nothing chosen yet",
+    "more": "{amount} more than planned",
+    "left": "{amount} left",
+    "other": "Transport, offers and tax",
+    "dividedNoBudget": "Divided so far: {amount}",
+    "dividedTooMuch": "You have divided {amount} more than your budget.",
+    "dividedAll": "Your whole budget is divided.",
+    "dividedLeft": "{amount} of your budget is not divided yet."
   },
   "overview": {
     "change": "Change",

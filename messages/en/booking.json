@@ -16,6 +16,15 @@
   "guests": "Guests",
   "services": "Services",
   "sent": "Asked on",
+  "request": {
+    "title": "What you asked for",
+    "lead": "As you sent it. What we agree on is in the quotation.",
+    "menu": "{count, plural, one {The menu, one dish} other {The menu, # dishes}}",
+    "or": "or",
+    "contact": "Questions about this booking?",
+    "whatsapp": "Write to us on WhatsApp",
+    "whatsappText": "Hello, this is about my booking {number}."
+  },
   "price": "Price",
   "noQuotation": "We are working out a price for you. You will be told when it is ready.",
   "readQuotation": "Read the quotation",

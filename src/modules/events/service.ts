@@ -1,6 +1,8 @@
-import type { Types } from "mongoose";
+import { Types } from "mongoose";
 import { AppError, notFound } from "@/core/errors";
+import type { ShareDays } from "@/core/share";
 import { type BusinessContext, scoped, scopeFilter } from "@/lib/db/scoped";
+import { withTransaction } from "@/lib/db/transaction";
 import { EventType, Service, ServiceCategory } from "@/modules/catalog/model";
 import { type DraftSaved, type DraftSaveInput, NO_BUDGET, type PlanDraft } from "@/modules/menus/draft";
 import { checkDishes, cleanDraft, priceOnServer } from "@/modules/menus/draft-server";
@@ -10,6 +12,7 @@ import { baseOf, copyOf, pricedParts } from "@/modules/packages/copy";
 import { Package } from "@/modules/packages/model";
 import { findPremium } from "@/modules/food/queries";
 import { ServiceZone } from "@/modules/pricing/model";
+import { createShareLink, forgetShareLinks } from "@/modules/shares/service";
 import { Theme } from "@/modules/themes/model";
 import type { EventKind } from "./constants";
 import { EventPlan, type EventPlanDoc, type OwnPackage } from "./model";
@@ -151,7 +154,16 @@ export async function keepPackageDraft(customer: Customer, id: string): Promise<
 /** Out of the customer's list; kept in the archive (§19.3). Only drafts: a sent plan has to be cancelled. */
 export async function deletePlanDraft(customer: Customer, id: string): Promise<void> {
   if (!(await ownDraft(customer, null, { _id: id }))) throw notFound();
-  await changeOwnDraft(EventPlan, customer, id, { archivedAt: new Date(), status: "archived" }, DRAFT);
+  await withTransaction(async () => {
+    await changeOwnDraft(EventPlan, customer, id, { archivedAt: new Date(), status: "archived" }, DRAFT);
+    await forgetShareLinks(customer, "event", [new Types.ObjectId(id)]);
+  });
+}
+
+/** A private, view-only link to one of the customer's own plans (BME, step 10). */
+export async function shareOwnPlan(customer: Customer, id: string, days: ShareDays): Promise<string> {
+  if (!(await ownDraft(customer, null, { _id: id }))) throw notFound();
+  return (await createShareLink(customer, { kind: "event", resourceId: new Types.ObjectId(id), days })).token;
 }
 
 /**
@@ -159,6 +171,8 @@ export async function deletePlanDraft(customer: Customer, id: string): Promise<v
  * ones lose the customer's own words. Works inside the caller's transaction.
  */
 export async function forgetPlanDrafts(ctx: BusinessContext, customerId: Types.ObjectId): Promise<void> {
+  const all = await EventPlan.find({ businessId: ctx.businessId, customerId }, { _id: 1 }).lean();
+  await forgetShareLinks(ctx, "event", all.map((r) => r._id));
   await EventPlan.deleteMany({ businessId: ctx.businessId, customerId, status: { $in: ["draft", "archived"] } });
   await EventPlan.updateMany(
     { businessId: ctx.businessId, customerId },

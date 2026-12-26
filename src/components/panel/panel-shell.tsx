@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  BookmarkIcon,
   CalendarDaysIcon,
   ClipboardListIcon,
   FileTextIcon,
@@ -10,8 +11,12 @@ import {
   type LucideIcon,
   MailOpenIcon,
   MapPinIcon,
+  PackageIcon,
+  PartyPopperIcon,
+  SparklesIcon,
   UserRoundIcon,
   UtensilsIcon,
+  WalletIcon,
 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import type * as React from "react";
@@ -33,8 +38,14 @@ interface PanelItem {
 const ITEMS: Record<"account" | "vendor", PanelItem[]> = {
   account: [
     { href: "/account", key: "home", icon: HomeIcon },
-    { href: "/account/menus", key: "menus", icon: UtensilsIcon },
     { href: "/account/bookings", key: "bookings", icon: ClipboardListIcon },
+    { href: "/account/events", key: "events", icon: PartyPopperIcon },
+    { href: "/account/budget", key: "budget", icon: WalletIcon },
+    { href: "/account/menus", key: "menus", icon: UtensilsIcon },
+    { href: "/account/services", key: "services", icon: SparklesIcon },
+    { href: "/account/packages", key: "packages", icon: PackageIcon },
+    { href: "/account/gallery", key: "gallery", icon: ImagesIcon },
+    { href: "/account/saved", key: "saved", icon: BookmarkIcon },
     { href: "/account/designs", key: "designs", icon: MailOpenIcon },
     { href: "/account/profile", key: "profile", icon: UserRoundIcon },
   ],
@@ -108,7 +119,7 @@ export function PanelShell({
         </div>
         {items.length > 0 ? (
           <nav aria-label={t("sections")} className="mx-auto hidden w-full max-w-panel px-6 lg:block">
-            <ul className="flex gap-1">
+            <ul className="-mx-3 flex flex-wrap gap-x-1">
               {items.map(({ href, key }) => (
                 <li key={href}>
                   <Link

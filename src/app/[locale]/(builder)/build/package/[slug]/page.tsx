@@ -6,7 +6,7 @@ import { PackageCustomiser } from "@/modules/events/components/package-customise
 import { sendContact } from "@/modules/events/start";
 import { builderSetup, planChoices } from "@/modules/menus/builder-setup";
 import { draftFromBase } from "@/modules/packages/base";
-import { getPackageToCustomise } from "@/modules/packages/queries";
+import { getPackageToCustomise, listOtherPackages } from "@/modules/packages/queries";
 
 export const instant = false;
 
@@ -21,7 +21,12 @@ export default async function CustomisePackagePage({ params }: PageProps<"/[loca
   const { slug } = await params;
   const pkg = await getPackageToCustomise(ctx, slug);
   if (!pkg) notFound();
-  const [setup, choices, contact] = await Promise.all([builderSetup(ctx, null), planChoices(ctx, null), customer && sendContact(customer)]);
+  const [setup, choices, contact, others] = await Promise.all([
+    builderSetup(ctx, null),
+    planChoices(ctx, null),
+    customer && sendContact(customer),
+    listOtherPackages(ctx, pkg.copy.id),
+  ]);
   return (
     <PackageCustomiser
       setup={{
@@ -40,6 +45,7 @@ export default async function CustomisePackagePage({ params }: PageProps<"/[loca
       news="none"
       back={`/packages/${slug}`}
       contact={contact}
+      others={others}
     />
   );
 }

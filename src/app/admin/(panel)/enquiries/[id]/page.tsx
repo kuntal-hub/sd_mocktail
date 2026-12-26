@@ -10,6 +10,7 @@ import { formatDate } from "@/core/dates";
 import { ownerPage } from "@/lib/auth/page-guards";
 import { OpenMarker } from "@/modules/bookings/components/admin/open-marker";
 import { CaseStatus } from "@/modules/bookings/components/admin/status-pill";
+import { RequestedPlanSection } from "@/modules/enquiries/components/admin/requested-plan";
 import { getEnquiry } from "@/modules/enquiries/queries";
 
 export const metadata: Metadata = { title: "Enquiry" };
@@ -68,6 +69,7 @@ export default async function EnquiryPage({ params }: PageProps<"/admin/enquirie
           {enquiry.message ? <Row name="Message">{enquiry.message}</Row> : null}
         </dl>
       </PanelSection>
+      <RequestedPlanSection ctx={owner} enquiryId={enquiry.id} />
       <PanelSection title="Who asked">
         <dl className="grid gap-x-8 gap-y-4 sm:grid-cols-[10rem_1fr]">
           <Row name="Name">

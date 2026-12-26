@@ -63,6 +63,7 @@ describe("which pages need a session", () => {
     const id = "a".repeat(24);
     const action = new Headers({ "next-action": "x" });
     expect(isSavingPlan(`/en/build/event/${id}`, "POST", action)).toBe(true);
+    expect(isSavingPlan(`/bn/account/budget/${id}`, "POST", action)).toBe(true);
     expect(isSavingPlan(`/en/build/event/${id}`, "GET", action)).toBe(false);
     expect(isSavingPlan(`/en/build/event/${id}`, "POST", new Headers())).toBe(false);
     for (const path of ["/en/account", "/admin/customers", "/en/vendor"]) expect(isSavingPlan(path, "POST", action)).toBe(false);

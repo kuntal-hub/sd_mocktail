@@ -1,53 +1,20 @@
-import type { Page } from "@playwright/test";
-import event_bn from "../../messages/bn/event.json";
-import event_en from "../../messages/en/event.json";
-import { SEED_ADD_ONS, SEED_CATEGORIES, SEED_EVENT_TYPES } from "../../src/modules/catalog/seed-data";
+import account_bn from "../../messages/bn/account.json";
+import booking_bn from "../../messages/bn/booking.json";
+import site_bn from "../../messages/bn/site.json";
+import account_en from "../../messages/en/account.json";
+import booking_en from "../../messages/en/booking.json";
+import site_en from "../../messages/en/site.json";
+import { SEED_ADD_ONS, SEED_CATEGORIES } from "../../src/modules/catalog/seed-data";
 import { ownAddress, registerCustomer, signIn, SLOW_ON_PURPOSE } from "../helpers/accounts";
-import { builderPage, fill } from "../helpers/builder";
-import { type AppLocale, expect, test } from "../helpers/fixtures";
+import { fill } from "../helpers/builder";
+import { basics, nameIn, wizard } from "../helpers/event";
+import { expect, test } from "../helpers/fixtures";
 import { shot } from "../helpers/screens";
 
 /**
  * TP-03 (§20): "Build My Own Event" from the first step to a request with a number, in both languages and
  * at every size. Amounts are tested in e2e/prices; this shared business has none.
  */
-const eventText = (locale: AppLocale) => (locale === "bn" ? event_bn : event_en);
-type Step = keyof typeof event_en.steps.names;
-const nameIn = (list: readonly { slug: string; en: string; bn: string }[], slug: string, locale: AppLocale) => list.find((x) => x.slug === slug)![locale];
-
-function wizard(page: Page, locale: AppLocale) {
-  const t = eventText(locale);
-  const b = builderPage(page, locale);
-  const box = (name: string) => page.getByRole("textbox", { name: new RegExp(`^${name}`) });
-  const at = (step: Step) => expect(page.getByRole("heading", { level: 2, name: t.steps.names[step], exact: true }).first()).toBeVisible();
-  return {
-    t,
-    b,
-    box,
-    at,
-    /** The one below the step; phones have a second one in the bar with the price. */
-    next: async (step: Step) => {
-      await page.getByRole("button", { name: t.continue, exact: true }).filter({ visible: true }).first().click();
-      await at(step);
-    },
-    choose: async (label: string, option: string) => {
-      await page.getByRole("combobox", { name: new RegExp(`^${label}`) }).click();
-      await page.getByRole("option", { name: option, exact: true }).click();
-    },
-    category: (slug: string) => page.getByRole("checkbox", { name: nameIn(SEED_CATEGORIES, slug, locale), exact: true }),
-    service: (slug: string) => page.getByRole("checkbox", { name: nameIn(SEED_ADD_ONS, slug, locale) }),
-    send: page.getByRole("button", { name: t.send.button, exact: true }),
-  };
-}
-
-/** Occasion, guests and place: all that a request needs besides what is wanted. */
-async function basics(page: Page, locale: AppLocale, guests: string) {
-  const w = wizard(page, locale);
-  await w.choose(w.b.t.basics.eventType, nameIn(SEED_EVENT_TYPES, "wedding", locale));
-  await w.b.guests.fill(guests);
-  await w.box(w.t.details.place).fill("Salt Lake, Kolkata");
-}
-
 test.beforeEach(async ({ page, consoleErrors }) => {
   test.slow();
   void consoleErrors;
@@ -116,7 +83,7 @@ test("a guest plans an event, creates an account and sends it", async ({ page, g
   await shot(page, info, "event-8-summary");
 
   await w.next("preview");
-  await expect(page.getByText(nameIn(SEED_ADD_ONS, "mandap", appLocale), { exact: true })).toBeVisible();
+  await expect(page.getByRole("listitem").filter({ hasText: nameIn(SEED_ADD_ONS, "mandap", appLocale) }).filter({ visible: true }).first()).toBeVisible();
   await shot(page, info, "event-9-preview");
   await w.next("send");
   await expect(w.send).toHaveCount(0);
@@ -209,4 +176,80 @@ test("one service on its own, and catering on its own, are sent the same way (BM
   await shot(page, info, "catering-send");
   await w.send.click();
   await expect(page).toHaveURL(/\/build\/submitted\/SD-ENQ-/, SLOW_ON_PURPOSE);
+
+  // The account now begins with these two requests, and a booking shows what was asked for.
+  await gotoLocale("/account");
+  await expect(page.locator('a[href*="/account/bookings/"]').filter({ visible: true }).first()).toBeVisible();
+  await shot(page, info, "account-with-requests");
+  await page.locator('a[href*="/account/bookings/"]').filter({ visible: true }).first().click();
+  await expect(page.getByRole("heading", { name: (appLocale === "bn" ? booking_bn : booking_en).request.title })).toBeVisible();
+  await shot(page, info, "account-booking-request");});
+
+test("a budget is divided and compared, and the panel leads everywhere (CUS-04, CUS-05, CUS-11)", async ({ page, gotoLocale, appLocale }, info) => {
+  test.setTimeout(240_000);
+  const { t } = wizard(page, appLocale);
+  const a = appLocale === "bn" ? account_bn : account_en;
+  await registerCustomer(page, appLocale);
+  // Someone new sees how to begin, not a page of zeros.
+  await expect(page.getByRole("heading", { level: 2, name: a.dashboard.planEvent })).toBeVisible();
+  await expect(page.getByText(a.dashboard.waiting)).toHaveCount(0);
+  await shot(page, info, "account-start");
+  await gotoLocale("/account/budget");
+  await expect(page.getByText(t.planner.emptyTitle)).toBeVisible();
+
+  await page.getByRole("link", { name: a.dashboard.planEvent }).or(page.getByRole("link", { name: t.planner.start })).filter({ visible: true }).first().click();
+  const w = wizard(page, appLocale);
+  await w.at("details");
+  await page.getByRole("textbox", { name: t.name }).fill("Riya");
+  await basics(page, appLocale, "100");
+  await w.next("budget");
+  await page.getByRole("radio", { name: t.budget.modes.exact }).click();
+  await page.getByRole("textbox", { name: t.budget.amount, exact: true }).fill("500000");
+  await w.next("services");
+  await w.category("decoration").click();
+  await w.category("lighting").click();
+  await expect(w.b.status).toHaveText(w.b.t.save.saved);
+
+  await gotoLocale("/account/budget");
+  await expect(page.getByText(fill(t.planner.budgetIs, { amount: "₹5,00,000" }))).toBeVisible();
+  await shot(page, info, "budget-list");
+  await page.getByRole("link", { name: /^Riya/ }).filter({ visible: true }).click();
+  await page.getByRole("textbox", { name: nameIn(SEED_CATEGORIES, "decoration", appLocale), exact: true }).fill("200000");
+  await expect(page.getByText(fill(t.planner.dividedLeft, { amount: "₹3,00,000" }))).toBeVisible();
+  await page.getByRole("textbox", { name: nameIn(SEED_CATEGORIES, "lighting", appLocale), exact: true }).fill("350000");
+  await expect(page.getByText(fill(t.planner.dividedTooMuch, { amount: "₹50,000" }))).toBeVisible();
+  await expect(w.b.status).toHaveText(w.b.t.save.saved);
+  await shot(page, info, "budget-planner");
+  await page.reload();
+  await expect(page.getByRole("textbox", { name: nameIn(SEED_CATEGORIES, "lighting", appLocale), exact: true })).toHaveValue("3,50,000");
+
+  for (const path of ["", "/events", "/saved", "/services", "/packages", "/gallery"]) {
+    await gotoLocale(`/account${path}`);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await shot(page, info, `account${path.replace("/", "-") || "-home"}`);
+  }
+  // A private link shows the plan and no money.
+  await gotoLocale("/account/events");
+  await page.getByRole("link", { name: `${w.b.t.share.button}: Riya` }).click();
+  await expect(page.getByRole("heading", { level: 1, name: t.share.title })).toBeVisible();
+  await expect(page.locator("article").getByText("Salt Lake, Kolkata")).toBeVisible();
+  await expect(page.locator("article")).not.toContainText("₹");
+  await shot(page, info, "event-share");
+  await gotoLocale("/account/services");
+  await page.getByRole("link", { name: nameIn(SEED_CATEGORIES, "lighting", appLocale), exact: true }).click();
+  await expect(page).toHaveURL(/\/build\/service\/lighting$/);
+});
+
+test("a theme leads into the plan (THM-03)", async ({ page, gotoLocale, appLocale }, info) => {
+  test.skip(!info.project.name.endsWith("-360"), "the same at every size");
+  await gotoLocale("/themes/royal");
+  await page.getByRole("link", { name: appLocale === "bn" ? site_bn.themes.use : site_en.themes.use }).click();
+  await expect(page).toHaveURL(/\/build\/event\?theme=royal/);
+  const w = wizard(page, appLocale);
+  await basics(page, appLocale, "80");
+  await w.next("budget");
+  await w.next("services");
+  await expect(w.category("decoration")).toBeChecked();
+  await w.next("decoration");
+  await expect(page.getByRole("radio", { checked: true })).toHaveCount(1);
 });

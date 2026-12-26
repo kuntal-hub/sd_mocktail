@@ -22,6 +22,8 @@ const EXAMPLES: Record<string, string> = {
   "/build/service/[service]": "/build/service/decoration",
   "/build/service/draft/[eventId]": "/build/service/draft/aaaaaaaaaaaaaaaaaaaaaaaa",
   "/build/submitted/[enquiryNumber]": "/build/submitted/SD-ENQ-2026-99999",
+  "/account/events/[eventId]/share": "/account/events/aaaaaaaaaaaaaaaaaaaaaaaa/share",
+  "/account/budget/[eventId]": "/account/budget/aaaaaaaaaaaaaaaaaaaaaaaa",
   "/r/[token]": `/r/${"A".repeat(43)}`,
   "/account/designs/menu-cards/[id]": "/account/designs/menu-cards/new",
   "/account/designs/invitations/[id]": "/account/designs/invitations/new",

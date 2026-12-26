@@ -213,7 +213,7 @@ test("catering on its own is kept as a draft (PKG-02)", async ({ page, appLocale
   await page.reload();
   await expect(page.getByRole("textbox", { name: t.notes.label })).toHaveValue("Nuts are a problem");
   await expect(extras.getByRole("checkbox").first()).toBeChecked();
-  await page.goto(`/${appLocale}/account/menus`);
+  await page.goto(`/${appLocale}/account/events`);
   await expect(page.getByRole("heading", { name: "Annaprashan" })).toBeVisible();
   await shot(page, info, "account-plans");
 

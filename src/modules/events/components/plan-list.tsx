@@ -25,7 +25,7 @@ export function PlanList({ plans }: { plans: PlanRow[] }) {
   return (
     <ul className="grid gap-4 md:grid-cols-2">
       {plans.map((plan) => {
-        const name = plan.name || plan.packageName?.[locale] || t("catering.unnamed");
+        const name = plan.name || plan.packageName?.[locale] || t(`plans.kinds.${plan.kind}`);
         const href = PATHS[plan.kind] + plan.id;
         const facts = [
           plan.packageName ? t("plans.fromPackage", { name: plan.packageName[locale] }) : t(`plans.kinds.${plan.kind}`),
@@ -48,6 +48,11 @@ export function PlanList({ plans }: { plans: PlanRow[] }) {
               <Button asChild size="sm">
                 <Link href={href} aria-label={`${t("list.open")}: ${name}`}>
                   {t("list.open")}
+                </Link>
+              </Button>
+              <Button asChild variant="quiet" size="sm" className="px-2.5">
+                <Link href={`/account/events/${plan.id}/share`} aria-label={`${t("share.button")}: ${name}`}>
+                  {t("share.button")}
                 </Link>
               </Button>
               <ConfirmDialog

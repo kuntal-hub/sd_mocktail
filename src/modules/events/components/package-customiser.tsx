@@ -5,7 +5,9 @@ import * as React from "react";
 import { toast } from "sonner";
 import { useErrorText } from "@/components/forms/use-action-form";
 import { Button } from "@/components/ui/button";
+import { formatINR } from "@/core/money";
 import type { Result } from "@/core/result";
+import { Link } from "@/lib/i18n/navigation";
 import type { Text2 } from "@/modules/catalog/dto";
 import type { DraftSaveInput } from "@/modules/menus/draft";
 import { GuestsField, TypeField } from "@/modules/menus/components/builder/basics";
@@ -13,12 +15,14 @@ import { BuilderProvider, type BuilderSetup, type DraftLocks, useBuilder } from 
 import { BuilderBar, BuilderColumns, BuilderFacts, BuilderLoading, BuilderPage } from "@/modules/menus/components/builder/builder-frame";
 import { MenuEditor, UndoLine } from "@/modules/menus/components/builder/menu-editor";
 import { MenuPreview } from "@/modules/menus/components/builder/menu-preview";
-import { EventFields, ExtrasEditor, NotesField, ServicesEditor, ThemePicker, useServiceName } from "@/modules/menus/components/builder/plan-parts";
+import { EventFields, ExtrasEditor, NotesField, PlanCard, ServicesEditor, ThemePicker, useServiceName } from "@/modules/menus/components/builder/plan-parts";
 import { PricePanel } from "@/modules/menus/components/builder/price-panel";
 import { Actions, Notice, Notices } from "@/modules/menus/components/builder/save-control";
 import { fitDraft, type PackageCopy, packageToPrice } from "@/modules/packages/base";
+import type { OtherPackage } from "@/modules/packages/queries";
 import { keepPackageDraftAction, refreshPackageDraftAction, savePackageDraftAction } from "../actions";
 import type { PackageDraft } from "../queries";
+import { cheaperPackages } from "../tiers";
 import { DayNotice, PlaceFields, TimeFields } from "./event-fields";
 import { type Contact, SendCard } from "./send-plan";
 
@@ -31,6 +35,8 @@ interface Props {
   news: PackageDraft["news"];
   back: string;
   contact: Contact | null;
+  /** The rest of the website's packages, to compare with */
+  others: OtherPackage[];
 }
 
 /** A customer's own version of a package (PKG-05), with the difference in price for every change (PKP-07). */
@@ -57,7 +63,7 @@ export function PackageCustomiser({ setup, copy, ...rest }: Props) {
   );
 }
 
-function Screen({ copy, packageName, suggested, news, back, contact }: Omit<Props, "setup">) {
+function Screen({ copy, packageName, suggested, news, back, contact, others }: Omit<Props, "setup">) {
   const t = useTranslations("packages");
   const locale = useLocale() as "en" | "bn";
   const { draft, edit, config, locks } = useBuilder();
@@ -102,6 +108,7 @@ function Screen({ copy, packageName, suggested, news, back, contact }: Omit<Prop
             <ServicesEditor required={copy.base.services.filter((s) => s.required).map((s) => s.serviceId)} suggested={suggested} />
             <ExtrasEditor />
             {copy.rules.decorationTheme ? <ThemePicker /> : null}
+            <CheaperPackages others={others} />
             <NotesField />
             <SendCard contact={contact} />
           </>
@@ -109,6 +116,32 @@ function Screen({ copy, packageName, suggested, news, back, contact }: Omit<Prop
       </BuilderColumns>
       <UndoLine className="bottom-24 md:bottom-4 md:max-w-md" serviceName={serviceName} />
     </BuilderPage>
+  );
+}
+
+/** Another package may cost less for the same guests (§14.2). This version stays as it is. */
+function CheaperPackages({ others }: { others: OtherPackage[] }) {
+  const t = useTranslations("packages.cheaper");
+  const locale = useLocale() as "en" | "bn";
+  const { config, draft, result, setup } = useBuilder();
+  const found = React.useMemo(
+    () => cheaperPackages(config, { guests: draft.guests, eventDate: draft.eventDate, result }, others, setup.today),
+    [config, draft.guests, draft.eventDate, result, others, setup.today],
+  );
+  if (found.length === 0) return null;
+  return (
+    <PlanCard id="cheaper-packages" title={t("title")} help={t("help", { count: draft.guests })}>
+      <ul className="divide-y divide-line border-y border-line" data-testid="cheaper-packages">
+        {found.map((p) => (
+          <li key={p.slug} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-3">
+            <Link href={`/packages/${p.slug}`} prefetch={false} className="flex min-h-11 items-center font-medium text-forest underline underline-offset-4">
+              {p.name[locale] || p.name.en}
+            </Link>
+            <span className="tabular-nums">{t("less", { amount: formatINR(p.savingPaise) })}</span>
+          </li>
+        ))}
+      </ul>
+    </PlanCard>
   );
 }
 

@@ -47,7 +47,7 @@ export function Savings() {
       <div className="flex flex-col gap-5" data-testid="savings">
         {together ? (
           <div className="flex flex-col gap-3 rounded-crisp border border-gold bg-ivory p-4" data-testid="savings-together">
-            <h4 className="font-medium">{t("together")}</h4>
+            <h3 className="font-medium">{t("together")}</h3>
             <ul className="list-disc pl-5">
               {together.changes.map((change, i) => (
                 <li key={i}>
