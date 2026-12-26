@@ -98,7 +98,8 @@ test("a vendor fills in days, rates, areas and photos, and the owner decides", a
   await page.goto(`/${appLocale}/vendor/portfolio`);
   await page.getByLabel(t.portfolio.captionEn).fill("Marigold stage in Howrah");
   await page.locator("input[type=file]").setInputFiles({ name: "stage.jpg", mimeType: "image/jpeg", buffer: await photo(page) });
-  await expect(page.getByText(t.portfolio.added)).toBeVisible();
+  // The browser makes the large photo smaller first, then sends it.
+  await expect(page.getByText(t.portfolio.added)).toBeVisible({ timeout: 20_000 });
   const picture = page.getByRole("img", { name: "Marigold stage in Howrah" });
   await expect(picture).toBeVisible();
   await expect.poll(() => picture.evaluate((img: HTMLImageElement) => [img.naturalWidth, img.naturalHeight])).toEqual([1600, 1200]);
