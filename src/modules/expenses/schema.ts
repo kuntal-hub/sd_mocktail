@@ -18,6 +18,10 @@ const expense = {
   notes: emptyableText(2000),
   /** An uploaded bill, or "". */
   billAssetId: recordId,
+  /** the booking it was for, or "" for the business in general */
+  bookingId: recordId,
+  /** ticked after the warning that a vendor of this booking may already cover it (EXP-04) */
+  doubleCountOk: z.boolean(),
 };
 /** What the form still holds for a choice that does not ask for it. It is never read. */
 const notAsked = { paidAmount: z.number().nullable() };
@@ -38,7 +42,7 @@ export const expenseForm = z
     }),
   ])
   .transform((form) => {
-    const { category, description, amount, date, notes, billAssetId } = form;
+    const { category, description, amount, date, notes, billAssetId, bookingId, doubleCountOk } = form;
     return {
       category,
       description,
@@ -46,6 +50,8 @@ export const expenseForm = z
       date,
       notes,
       billAssetId,
+      bookingId,
+      doubleCountOk,
       payment:
         form.paid === "unpaid"
           ? null

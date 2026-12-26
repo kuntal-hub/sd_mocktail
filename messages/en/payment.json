@@ -1,0 +1,102 @@
+{
+  "title": "Payments",
+  "back": "Back to the booking",
+  "open": "Payments and receipts",
+  "payNow": "Pay by UPI",
+  "agreed": "Agreed price",
+  "charge": "Cancellation charge",
+  "reduction": "Price reduction",
+  "received": "Received",
+  "refunded": "Returned to you",
+  "due": "Still to pay",
+  "allPaid": "Everything is paid. Thank you.",
+  "owed": "We will return this to you",
+  "waiting": "{amount} is waiting for our check. It counts as soon as we have confirmed it.",
+  "advanceDue": "Advance to hold your date",
+  "refundPending": "Your refund is on its way. You will see it here once it is sent.",
+  "refundDone": "Your refund has been sent.",
+  "upi": {
+    "title": "Pay by UPI",
+    "lead": "Scan the code with any UPI app, or pay to the UPI ID yourself.",
+    "amount": "Amount",
+    "id": "UPI ID",
+    "name": "Name",
+    "note": "Write this with the payment",
+    "openApp": "Open UPI app",
+    "copy": "Copy UPI ID",
+    "copied": "UPI ID copied.",
+    "copyYourself": "Your browser did not let us copy. Press and hold the UPI ID to copy it.",
+    "qr": "QR code to pay {amount} by UPI",
+    "notReady": "Please contact us and we will tell you how to pay."
+  },
+  "paid": {
+    "title": "I have paid",
+    "lead": "Send us the reference number after you have paid. Your payment will be confirmed after we verify it.",
+    "amount": "Amount you paid",
+    "date": "Paid on",
+    "reference": "UPI reference number",
+    "referenceHelp": "Your UPI app shows it in the payment details. It is also called UTR and usually has 12 digits.",
+    "proof": "Screenshot of the payment",
+    "proofHelp": "Only you and we can see it.",
+    "types": "JPG, PNG or WebP",
+    "ready": "{name} is ready",
+    "another": "Choose another",
+    "unreadable": "This picture cannot be opened. Take a new screenshot and try again.",
+    "send": "Send for checking",
+    "sent": "Sent. Your payment will be confirmed after we verify it."
+  },
+  "list": {
+    "title": "Your payments",
+    "empty": "No payments yet.",
+    "receipt": "Receipt",
+    "receiptNamed": "Receipt {number} (opens in a new tab)",
+    "proof": "Your screenshot",
+    "reason": "Reason: {reason}"
+  },
+  "kinds": {
+    "advance": "Advance",
+    "partial": "Part payment",
+    "final": "Final payment",
+    "due": "Remaining amount",
+    "tasting": "Food tasting"
+  },
+  "refunds": {
+    "cancellation": "Refund after cancelling",
+    "price_reduction": "Price reduction",
+    "overpayment": "Overpayment returned"
+  },
+  "status": {
+    "awaiting_verification": "Awaiting verification",
+    "verified": "Confirmed",
+    "rejected": "Not confirmed",
+    "sent": "Sent to you",
+    "lower": "Taken off the price"
+  },
+  "methods": {
+    "cash": "Cash",
+    "upi": "UPI",
+    "bank_transfer": "Bank transfer",
+    "other": "Other"
+  },
+  "errors": {
+    "sameReference": "You have already sent us this reference number.",
+    "tooMany": "Five payments are already waiting for our check. Please wait until we have looked at them.",
+    "reference": "Enter the reference number from your UPI app. It has at least 6 digits or letters."
+  },
+  "receipt": {
+    "title": "Receipt",
+    "print": "Print or save as PDF",
+    "printHint": "In the print window you can also choose “Save as PDF”.",
+    "number": "Receipt number",
+    "date": "Date of payment",
+    "from": "Received from",
+    "for": "For",
+    "event": "Event",
+    "booking": "Booking",
+    "method": "Paid by",
+    "reference": "Reference",
+    "amount": "Amount received",
+    "notTax": "This is not a tax invoice.",
+    "made": "This receipt was made by computer and is valid without a signature."
+  }
+}

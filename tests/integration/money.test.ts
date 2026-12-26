@@ -98,6 +98,8 @@ const expenseInput = ({ amount = "1200", paidAmount = null, ...over }: Record<st
     partnerId: "",
     notes: "",
     billAssetId: "",
+    bookingId: "",
+    doubleCountOk: false,
     ...over,
   });
 

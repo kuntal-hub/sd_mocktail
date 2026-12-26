@@ -1,3 +1,4 @@
+import { Types } from "mongoose";
 import { limits } from "@/config/limits";
 import type { LocalDate } from "@/core/dates";
 import {
@@ -16,6 +17,7 @@ import type { PaymentMethod } from "@/core/payment-methods";
 import { objectIdString } from "@/core/validation";
 import { connectDb } from "@/lib/db/mongoose";
 import { type BusinessContext, scoped } from "@/lib/db/scoped";
+import { bookingNumbers } from "@/modules/bookings/queries";
 import { mediaNames } from "@/modules/media/queries";
 import { partnerNames } from "@/modules/partnership/queries";
 import { Expense, type ExpenseDoc } from "./model";
@@ -105,6 +107,8 @@ export interface ExpenseRecord extends ExpenseListItem {
   paidPaise: Paise;
   /** `name` is null when the stored file is gone. */
   bill: { id: string; name: string | null } | null;
+  /** the booking it was for */
+  booking: { id: string; number: string } | null;
   voidReason: string | null;
   voidedAt: Date | null;
   createdAt: Date;
@@ -112,9 +116,10 @@ export interface ExpenseRecord extends ExpenseListItem {
 }
 
 async function toRecords(ctx: BusinessContext, rows: ExpenseDoc[]): Promise<ExpenseRecord[]> {
-  const [partners, bills] = await Promise.all([
+  const [partners, bills, bookings] = await Promise.all([
     partnerNames(ctx, rows.flatMap((r) => r.payments.flatMap((p) => p.partnerId ?? []))),
     mediaNames(ctx, rows.flatMap((r) => r.billAssetId ?? [])),
+    bookingNumbers(ctx, rows.flatMap((r) => r.bookingId ?? [])),
   ]);
   return rows.map((row) => ({
     ...toListItem(row),
@@ -132,6 +137,7 @@ async function toRecords(ctx: BusinessContext, rows: ExpenseDoc[]): Promise<Expe
     bill: row.billAssetId
       ? { id: row.billAssetId.toHexString(), name: bills.get(row.billAssetId.toHexString())?.name ?? null }
       : null,
+    booking: row.bookingId ? { id: row.bookingId.toHexString(), number: bookings.get(row.bookingId.toHexString()) ?? "" } : null,
     voidReason: row.voidReason ?? null,
     voidedAt: row.voidedAt ?? null,
     createdAt: row.createdAt,
@@ -150,4 +156,10 @@ export async function getExpense(ctx: BusinessContext, id: string): Promise<Expe
 export async function allExpenses(ctx: BusinessContext, filter: ExpenseFilter): Promise<ExpenseRecord[]> {
   await connectDb();
   return toRecords(ctx, await scoped(Expense, ctx).find(matching(filter)).sort({ date: 1, _id: 1 }));
+}
+
+/** What was spent on one booking, for its page. */
+export async function listBookingExpenses(ctx: BusinessContext, bookingId: string): Promise<ExpenseListItem[]> {
+  await connectDb();
+  return (await scoped(Expense, ctx).find({ bookingId: new Types.ObjectId(bookingId), status: "active" }).sort({ date: 1, _id: 1 })).map(toListItem);
 }

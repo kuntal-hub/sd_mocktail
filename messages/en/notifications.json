@@ -92,6 +92,22 @@
       "title": "We have received {amount}",
       "body": "Your payment of {amount} for booking {number} is checked and entered. Thank you."
     },
+    "paymentRejected": {
+      "title": "We could not confirm your payment of {amount}",
+      "body": "Booking {number}. Reason: {reason}"
+    },
+    "refundSent": {
+      "title": "We have returned {amount} to you",
+      "body": "The money for booking {number} has been sent. You will find it under Payments."
+    },
+    "priceReduced": {
+      "title": "Your price is lower by {amount}",
+      "body": "We have reduced the price of booking {number}. You will find it under Payments."
+    },
+    "paymentDue": {
+      "title": "{amount} is still to be paid",
+      "body": "For your {event} on {date}. Booking number {number}. You can pay by UPI from your booking."
+    },
     "bookingConfirmed": {
       "title": "Your booking is confirmed",
       "body": "{event} on {date} is confirmed. Your booking number is {number}."
@@ -127,6 +143,14 @@
     "newBooking": {
       "title": "{name} accepted your quotation",
       "body": "{event}, booking {number}, agreed at {amount}. The next step is the advance."
+    },
+    "paymentSubmitted": {
+      "title": "{name} has paid {amount}: please check",
+      "body": "For {number}. Look in your account, then verify or reject the payment. Until then it does not count."
+    },
+    "paymentOverdue": {
+      "title": "{name} still has {amount} to pay",
+      "body": "{number}, {event}. The date to pay by has passed."
     },
     "changesRequested": {
       "title": "{name} asks for changes in {number}",
@@ -179,6 +203,10 @@
     "assignmentCancelled": {
       "title": "Cancelled: {event} on {date}",
       "body": "You are free on this day again. Reason: {reason}"
+    },
+    "vendorPaid": {
+      "title": "You have been paid {amount}",
+      "body": "For {event} on {date}. You will find it under Payments."
     },
     "jobReminder": {
       "title": "Reminder: {event} on {date}",

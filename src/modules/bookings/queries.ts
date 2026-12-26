@@ -1,5 +1,6 @@
 import { Types } from "mongoose";
 import { limits } from "@/config/limits";
+import { formatDate } from "@/core/dates";
 import { sum } from "@/core/money";
 import { objectIdString } from "@/core/validation";
 import {
@@ -369,4 +370,27 @@ export async function getMyBooking(customer: BusinessContext & { customerId: Typ
     canAskForChange: CHANGEABLE.has(b.status) && b.cancellation?.status !== "requested",
     canAskToCancel: CANCEL_REQUESTS.has(b.status) && b.cancellation?.status !== "requested",
   };
+}
+
+/** Booking numbers by id; the request number until there is one. */
+export async function bookingNumbers(ctx: BusinessContext, ids: Types.ObjectId[]): Promise<Map<string, string>> {
+  if (ids.length === 0) return new Map();
+  const rows = (await scoped(Booking, ctx).find({ _id: { $in: ids } })) as BookingDoc[];
+  return new Map(rows.map((b) => [b._id.toHexString(), b.bookingNumber ?? b.enquiryNumber]));
+}
+
+/** Bookings with an accepted price, newest event first, to choose one from. `chosen` is always in the list. */
+export async function bookingChoices(owner: BusinessContext, chosen?: string): Promise<{ id: string; label: string }[]> {
+  await connectDb();
+  const priced = { agreedPricePaise: { $ne: null } };
+  const rows = (await scoped(Booking, owner).find(priced).sort({ eventDate: -1, _id: -1 }).limit(200)) as BookingDoc[];
+  if (chosen && Types.ObjectId.isValid(chosen) && !rows.some((b) => b._id.equals(chosen))) {
+    const row = (await scoped(Booking, owner).findById(chosen)) as BookingDoc | null;
+    if (row) rows.unshift(row);
+  }
+  const names = await customerNames(owner, rows.map((b) => b.customerId));
+  return rows.map((b) => ({
+    id: b._id.toHexString(),
+    label: [b.bookingNumber ?? b.enquiryNumber, names.get(b.customerId.toHexString()), b.eventDate ? formatDate(b.eventDate, "en") : null].filter(Boolean).join(", "),
+  }));
 }

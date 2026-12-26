@@ -35,7 +35,7 @@
   "advance": "Advance",
   "paid": "Paid so far",
   "left": "Still to pay",
-  "payAdvance": "Your date is held once the advance of {amount} has reached us. We tell you how to pay; there is no payment on this website.",
+  "payAdvance": "Your date is held once the advance of {amount} has reached us and we have checked it.",
   "changes": {
     "title": "Something to change?",
     "lead": "Ask here. Your agreed price stays as it is until you accept a new one.",

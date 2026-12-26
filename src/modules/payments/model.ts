@@ -3,13 +3,13 @@ import { PAYMENT_METHODS } from "@/core/payment-methods";
 import { type BaseFields, basePlugin, paiseField } from "@/lib/db/base-plugin";
 import { financialRecord } from "@/lib/db/financial";
 import { defineModel } from "@/lib/db/model";
-import { PAYMENT_KINDS } from "./constants";
+import { PAYMENT_KINDS, REFUND_KINDS } from "./constants";
 
 /**
  * payments (PAY-01 to PAY-08, D-018): money from a customer, and later refunds to one. Only
  * `verified` rows count anywhere. How much, when and for which booking never changes after saving;
- * a mistake is voided with a reason. Phase 7 writes payments that the owner has checked; Phase 8 adds
- * what customers send in (`awaiting_verification`, `rejected`) and refunds.
+ * a mistake is voided with a reason. What a customer sends in waits (`awaiting_verification`) until the
+ * owner verifies or rejects it. A refund that waits is a price reduction without money going back.
  */
 const paymentSchema = new Schema(
   {
@@ -19,7 +19,7 @@ const paymentSchema = new Schema(
     /** of a payment */
     kind: { type: String, enum: [...PAYMENT_KINDS, null], default: null, immutable: true },
     /** of a refund */
-    refundKind: { type: String, enum: ["cancellation", "price_reduction", "overpayment", null], default: null, immutable: true },
+    refundKind: { type: String, enum: [...REFUND_KINDS, null], default: null, immutable: true },
     amountPaise: { ...paiseField({ required: true }), min: 1, immutable: true },
     date: { type: String, required: true, immutable: true },
     method: { type: String, enum: PAYMENT_METHODS, required: true, immutable: true },
@@ -33,6 +33,8 @@ const paymentSchema = new Schema(
     notes: { type: String, default: null },
     reason: { type: String, default: null },
     submittedBy: { type: String, enum: ["customer", "owner"], required: true, immutable: true },
+    /** names one sending of the customer's form, so sending it twice is one payment */
+    submissionKey: { type: String, default: null, immutable: true },
     verifiedBy: { type: Schema.Types.ObjectId, ref: "User", default: null },
     verifiedAt: { type: Date, default: null },
     rejectReason: { type: String, default: null },

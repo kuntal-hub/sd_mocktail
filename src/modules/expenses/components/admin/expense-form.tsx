@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { Controller, useWatch } from "react-hook-form";
+import { CheckField } from "@/components/admin/fields";
 import { ChoiceSelect, optionsFrom } from "@/components/forms/choice-select";
 import { FormMessage } from "@/components/forms/form-message";
 import { useActionForm } from "@/components/forms/use-action-form";
@@ -20,7 +21,18 @@ import { BillField } from "./bill-upload";
 import { type PartnerChoice, PaymentFields } from "./payment-fields";
 
 /** Records one expense (EXP-02). Every amount is checked and added up on the server. */
-export function ExpenseForm({ partners, today }: { partners: PartnerChoice[]; today: string }) {
+export function ExpenseForm({
+  partners,
+  bookings,
+  bookingId = "",
+  today,
+}: {
+  partners: PartnerChoice[];
+  bookings: { id: string; label: string }[];
+  /** chosen already, when the owner comes from the page of a booking */
+  bookingId?: string;
+  today: string;
+}) {
   const router = useRouter();
   const once = useRequestKey();
   const { form, submit, formError, errorFor, busy } = useActionForm({
@@ -37,10 +49,13 @@ export function ExpenseForm({ partners, today }: { partners: PartnerChoice[]; to
       partnerId: "",
       notes: "",
       billAssetId: "",
+      bookingId,
+      doubleCountOk: false,
     },
     action: (values) => once((key) => addExpenseAction(key, values)),
     onSuccess: ({ id, billSaved }) => router.push(`/admin/expenses/${id}${billSaved ? "" : "?bill=failed"}`),
   });
+  const doubleCount = errorFor("doubleCountOk");
   const paid = useWatch({ control: form.control, name: "paid" });
   return (
     <form onSubmit={submit} noValidate className="flex max-w-xl flex-col gap-5">
@@ -55,6 +70,15 @@ export function ExpenseForm({ partners, today }: { partners: PartnerChoice[]; to
               options={optionsFrom(EXPENSE_CATEGORIES, EXPENSE_CATEGORY_LABELS)}
               placeholder="Choose one"
             />
+          </Field>
+        )}
+      />
+      <Controller
+        control={form.control}
+        name="bookingId"
+        render={({ field }) => (
+          <Field label="Booking" help="It then counts in the profit of that booking." error={errorFor("bookingId")}>
+            <ChoiceSelect value={field.value} onValueChange={field.onChange} options={[{ value: "", label: "Not for one booking" }, ...bookings.map((b) => ({ value: b.id, label: b.label }))]} />
           </Field>
         )}
       />
@@ -126,6 +150,13 @@ export function ExpenseForm({ partners, today }: { partners: PartnerChoice[]; to
           </Field>
         )}
       />
+      {doubleCount || form.watch("doubleCountOk") ? (
+        <Controller
+          control={form.control}
+          name="doubleCountOk"
+          render={({ field }) => <CheckField label="It is not part of what a vendor charges" error={doubleCount} value={field.value} onValueChange={field.onChange} />}
+        />
+      ) : null}
       <FormMessage>{formError}</FormMessage>
       <Button type="submit" loading={busy} className="self-start">
         Save expense

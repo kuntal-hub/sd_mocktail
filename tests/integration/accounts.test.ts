@@ -1,0 +1,319 @@
+import { Types } from "mongoose";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { toLocalDate } from "@/core/dates";
+import { fromRupees as rs } from "@/core/money";
+import { newRequestKey } from "@/core/money-form";
+import type { ServiceKey } from "@/core/service-types";
+import { workKey } from "@/modules/assignments/constants";
+import { VendorAssignment } from "@/modules/assignments/model";
+import { answerRequest, asVendor, decideQuote, submitQuote } from "@/modules/assignments/service";
+import { getCaseMoney } from "@/modules/bookings/money";
+import { advanceStage, cancelCase, completeCase } from "@/modules/bookings/stages";
+import { ServicePricingRule } from "@/modules/catalog/model";
+import { servicePriceInput } from "@/modules/catalog/schema";
+import { saveServicePrice } from "@/modules/catalog/service";
+import { Commission } from "@/modules/commissions/model";
+import { commissionForm } from "@/modules/commissions/schema";
+import { addCommission, markCommissionPaid, voidCommission } from "@/modules/commissions/service";
+import { expenseForm } from "@/modules/expenses/schema";
+import { addExpense } from "@/modules/expenses/service";
+import { Notification } from "@/modules/notifications/model";
+import { Payment } from "@/modules/payments/model";
+import { getMyMoney, getReceipt, listBookingPayments } from "@/modules/payments/queries";
+import { paidForm, refundForm } from "@/modules/payments/schema";
+import { recordRefund, rejectPayment, submitPayment, verifyPayment, voidPayment } from "@/modules/payments/service";
+import { netProfitFor } from "@/modules/reports/queries";
+import { createOwner } from "@/modules/users/service";
+import { VendorPayment } from "@/modules/vendorPayments/model";
+import { getMyMoney as getVendorMoney, listBookingVendorAccounts } from "@/modules/vendorPayments/queries";
+import { vendorPaymentForm } from "@/modules/vendorPayments/schema";
+import { recordVendorPayment, settleVendor, voidVendorPayment } from "@/modules/vendorPayments/service";
+import { clearAccounts } from "../setup/auth";
+import { accept, ask, caseOf, clearBookings, EVENT_DAY, newCustomer, newVendor, ownerCase, pay, price, sendQuotation, type TestCustomer, type TestVendor, work, workRow } from "../setup/bookings";
+import { rule, serviceId, servicePrice, setupCatalogue, type TestOwner } from "../setup/pricing";
+
+vi.mock("@/lib/email", async () => (await import("../setup/outbox")).emailMock);
+
+const today = toLocalDate();
+const ALL = { from: null, to: null };
+let owner: TestOwner;
+let mandap: string;
+let me: TestCustomer;
+
+beforeAll(async () => {
+  owner = await setupCatalogue();
+  mandap = await serviceId("mandap");
+});
+beforeEach(async () => {
+  await clearAccounts();
+  await clearBookings();
+  owner = { ...owner, userId: await createOwner(owner, { name: "Owner", email: "owner@example.com", password: "owner password 1" }) };
+  await ServicePricingRule.collection.deleteMany({});
+  await saveServicePrice(owner, servicePriceInput.parse(servicePrice(mandap, { rule: rule({ type: "FIXED", price: "200000" }), vendorRate: "120000" })));
+  me = await newCustomer(owner);
+});
+
+const at = async (id: string) => ({ id, version: (await caseOf(id)).version });
+const figures = async (id: string) => (await getCaseMoney(owner, id))!;
+const told = async (who: { userId: Types.ObjectId }) => (await Notification.find({ recipientUserId: who.userId }).sort({ createdAt: 1, _id: 1 }).lean()).map((n) => n.type);
+
+/** The booking of §16.2: 2,00,000 less 10,000, advance 50,000. */
+async function agreed(): Promise<string> {
+  const booking = await ownerCase(owner, me);
+  const revision = await sendQuotation(owner, booking, mandap, {
+    discount: { kind: "fixed", valueBp: null, valuePaise: rs(10_000), nameEn: "Festival", nameBn: "" },
+    advance: { kind: "fixed", paise: rs(50_000) },
+  });
+  await accept(me, revision);
+  return booking;
+}
+async function withVendor(booking: string, rupees = 120_000): Promise<TestVendor> {
+  const need: ServiceKey = workKey((await caseOf(booking)).services[0]!.key);
+  const vendor = await newVendor(owner, [need], "Asha Flowers");
+  await ask(owner, booking, [vendor], [need]);
+  await answerRequest(asVendor(vendor), { ...(await work(vendor)), accept: true });
+  await submitQuote(asVendor(vendor), { ...(await work(vendor)), ...price(rupees) });
+  await decideQuote(owner, { ...(await work(vendor)), decision: "approve", expectedPaise: rs(rupees) });
+  return vendor;
+}
+const payVendor = async (vendor: TestVendor, rupees: number, over: object = {}, key: string = newRequestKey()) =>
+  recordVendorPayment(
+    owner,
+    key,
+    vendorPaymentForm.parse({
+      assignmentId: (await workRow(vendor))._id.toHexString(), type: "payment", kind: "partial", amount: rs(rupees), paidOn: today, method: "upi",
+      reference: "", notes: "for the owner only", overAgreedOk: false, ...over,
+    }),
+  );
+const refund = (bookingId: string, rupees: number, kind: string, over: object = {}, key: string = newRequestKey()) =>
+  recordRefund(owner, key, refundForm.parse({ bookingId, kind, paid: true, amount: rs(rupees), paidOn: today, method: "upi", reference: "R-100200", reason: "As agreed", ...over }));
+const commission = (bookingId: string, over: object = {}, key: string = newRequestKey()) =>
+  addCommission(owner, key, commissionForm.parse({ basis: "fixed", bookingId, direction: "payable", vendorId: "", partyName: "Hall manager", dueDate: "", notes: "", amount: rs(5_000), rate: "", base: "", ...over }));
+const expense = (bookingId: string, rupees: number, over: object = {}) =>
+  addExpense(
+    owner,
+    newRequestKey(),
+    expenseForm.parse({
+      category: "operational", description: "Permission", amount: rs(rupees), date: today, paid: "paid", paidAmount: null, paidOn: today, method: "cash", partnerId: "",
+      notes: "", billAssetId: "", bookingId, doubleCountOk: false, ...over,
+    }),
+  );
+const sent = (bookingId: string, rupees: number, reference: string, over: object = {}) =>
+  paidForm.parse({ bookingId, amount: rs(rupees), paidOn: today, reference, proofAssetId: "", ...over });
+const lastPayment = async () => {
+  const row = (await Payment.findOne().sort({ _id: -1 }).lean())!;
+  return { id: row._id.toHexString(), version: row.version };
+};
+const verify = async (over: object = {}) => verifyPayment(owner, { ...(await lastPayment()), sameReferenceOk: false, overpaymentOk: false, ...over });
+
+describe("the example of §16.2", () => {
+  it("comes out exactly, step by step", async () => {
+    const booking = await agreed();
+    expect(await figures(booking)).toMatchObject({ agreedPaise: rs(190_000), outstandingPaise: rs(190_000) });
+    const vendor = await withVendor(booking);
+    await pay(owner, booking, "50000");
+    await pay(owner, booking, "60000", { kind: "partial" });
+    expect(await figures(booking)).toMatchObject({ receivedPaise: rs(110_000), outstandingPaise: rs(80_000) });
+    await pay(owner, booking, "80000", { kind: "final" });
+    expect(await figures(booking)).toMatchObject({ outstandingPaise: 0 });
+
+    await payVendor(vendor, 70_000);
+    const [account] = await listBookingVendorAccounts(owner, { id: booking, status: (await caseOf(booking)).status });
+    expect(account).toMatchObject({ costPaise: rs(120_000), paidPaise: rs(70_000), duePaise: rs(50_000) });
+    expect(await figures(booking)).toMatchObject({ vendorCostPaise: rs(120_000), vendorPaidPaise: rs(70_000), grossMarginPaise: rs(70_000) });
+
+    await expense(booking, 8_000);
+    await commission(booking);
+    await refund(booking, 3_000, "price_reduction");
+    expect(await figures(booking)).toMatchObject({ grossMarginPaise: rs(67_000), leftPaise: rs(54_000), outstandingPaise: 0, refundedPaise: rs(3_000) });
+
+    // Nothing counts in the accounts before the event is completed; until then it is a projection.
+    expect(await netProfitFor(owner, ALL)).toMatchObject({ bookings: 0, revenuePaise: 0 });
+    expect(await netProfitFor(owner, ALL, "projection")).toMatchObject({ bookings: 1, netProfitPaise: rs(54_000) });
+    await VendorAssignment.collection.updateMany({}, { $set: { status: "completed" } });
+    await advanceStage(owner, { ...(await at(booking)), to: "PREPARATION" });
+    await advanceStage(owner, { ...(await at(booking)), to: "IN_PROGRESS" });
+    await completeCase(owner, await at(booking));
+    expect(await netProfitFor(owner, ALL)).toMatchObject({ bookings: 1, grossMarginPaise: rs(67_000), netProfitPaise: rs(54_000), vendorDuePaise: rs(50_000) });
+    expect(await netProfitFor(owner, { from: EVENT_DAY, to: EVENT_DAY })).toMatchObject({ bookings: 1 });
+  });
+});
+
+describe("a payment sent in by the customer (PAY-03, PAY-04)", () => {
+  it("changes nothing until the owner has verified it, and then confirms the booking", async () => {
+    const booking = await agreed();
+    const key = newRequestKey();
+    await submitPayment(me, key, sent(booking, 50_000, "4123 5678 9012"));
+    await submitPayment(me, key, sent(booking, 50_000, "4123 5678 9012"));
+    expect(await Payment.countDocuments()).toBe(1);
+    expect(await caseOf(booking)).toMatchObject({ status: "AWAITING_ADVANCE" });
+    expect(await figures(booking)).toMatchObject({ receivedPaise: 0, outstandingPaise: rs(190_000) });
+    expect(await getMyMoney(me, booking)).toMatchObject({ receivedPaise: 0, waitingPaise: rs(50_000), payments: [{ status: "awaiting_verification", kind: "advance", receiptNumber: null }] });
+    expect(await told(owner)).toContain("paymentSubmitted");
+    const { id } = await lastPayment();
+    expect(await getReceipt(owner, new Types.ObjectId(id)), "no receipt for unchecked money").toBeNull();
+
+    expect(await verify()).toEqual({ confirmed: true });
+    expect(await caseOf(booking)).toMatchObject({ status: "CONFIRMED", bookingNumber: expect.stringMatching(/^SD-BK-/) });
+    expect(await figures(booking)).toMatchObject({ receivedPaise: rs(50_000) });
+    const receipt = await getReceipt({ ...owner, customerId: me.customerId }, new Types.ObjectId(id));
+    expect(receipt).toMatchObject({ amountPaise: rs(50_000), number: expect.stringMatching(/^SD-RC-/), customer: "Test Customer", taxOn: false });
+    const other = await newCustomer(owner);
+    expect(await getReceipt({ ...owner, customerId: other.customerId }, new Types.ObjectId(id))).toBeNull();
+    await expect(verify(), "only once").rejects.toMatchObject({ code: "ILLEGAL_TRANSITION" });
+  });
+
+  it("is refused with a reason that the customer can read", async () => {
+    const booking = await agreed();
+    await submitPayment(me, newRequestKey(), sent(booking, 50_000, "412356789012"));
+    await rejectPayment(owner, { ...(await lastPayment()), reason: "It has not arrived" });
+    expect(await getMyMoney(me, booking)).toMatchObject({ receivedPaise: 0, waitingPaise: 0, payments: [{ status: "rejected", reason: "It has not arrived" }] });
+    expect(await told(me)).toContain("paymentRejected");
+    await submitPayment(me, newRequestKey(), sent(booking, 50_000, "412356789012"));
+    expect(await Payment.countDocuments({ status: "awaiting_verification" }), "they may try the same reference again").toBe(1);
+  });
+
+  it("warns about a used reference and about too much money, and lets the owner decide", async () => {
+    const booking = await agreed();
+    await pay(owner, booking, "50000", { method: "upi", reference: "UTR-777888999" });
+    await expect(submitPayment(me, newRequestKey(), sent(booking, 1_000, "utr 777888999"))).rejects.toMatchObject({ fieldErrors: { reference: "payment.errors.sameReference" } });
+
+    const second = await newCustomer(owner);
+    const theirs = await ownerCase(owner, second);
+    await accept(second, await sendQuotation(owner, theirs, mandap));
+    await submitPayment(second, newRequestKey(), sent(theirs, 250_000, "UTR777888999"));
+    await expect(verify()).rejects.toMatchObject({ fieldErrors: { overpaymentOk: "money.errors.overpayment" } });
+    await expect(verify({ overpaymentOk: true })).rejects.toMatchObject({ fieldErrors: { sameReferenceOk: "money.errors.sameReference" } });
+    await verify({ overpaymentOk: true, sameReferenceOk: true });
+    expect(await figures(theirs)).toMatchObject({ receivedPaise: rs(250_000), outstandingPaise: -rs(50_000) });
+  });
+
+  it("can be sent only for their own booking with a price, five at a time", async () => {
+    const booking = await agreed();
+    const stranger = await newCustomer(owner);
+    await expect(submitPayment(stranger, newRequestKey(), sent(booking, 1_000, "ABC123456"))).rejects.toMatchObject({ code: "NOT_FOUND" });
+    const noPrice = await ownerCase(owner, me);
+    await expect(submitPayment(me, newRequestKey(), sent(noPrice, 1_000, "ABC123456"))).rejects.toMatchObject({ code: "ILLEGAL_TRANSITION" });
+    for (let i = 0; i < 5; i++) await submitPayment(me, newRequestKey(), sent(booking, 1_000, `ABC12345${i}`));
+    await expect(submitPayment(me, newRequestKey(), sent(booking, 1_000, "ABC123459"))).rejects.toMatchObject({ messageKey: "payment.errors.tooMany" });
+  });
+
+  it("is counted once when the owner verifies it twice at the same moment", async () => {
+    const booking = await agreed();
+    await submitPayment(me, newRequestKey(), sent(booking, 50_000, "412356789012"));
+    const row = { ...(await lastPayment()), sameReferenceOk: false, overpaymentOk: false };
+    const results = await Promise.allSettled([verifyPayment(owner, row), verifyPayment(owner, row)]);
+    expect(results.filter((r) => r.status === "fulfilled")).toHaveLength(1);
+    expect(await figures(booking)).toMatchObject({ receivedPaise: rs(50_000) });
+  });
+});
+
+describe("refunds (PAY-06)", () => {
+  it("after cancelling: 30,000 received, 10,000 kept, 20,000 back, and then it is Refunded", async () => {
+    const booking = await agreed();
+    await pay(owner, booking, "30000");
+    await cancelCase(owner, { ...(await at(booking)), chargePaise: rs(10_000), reason: "They asked", note: "" });
+    expect(await caseOf(booking)).toMatchObject({ status: "REFUND_PENDING" });
+    expect(await getMyMoney(me, booking)).toMatchObject({ toPayPaise: rs(10_000), duePaise: -rs(20_000) });
+    await expect(refund(booking, 20_001, "cancellation")).rejects.toMatchObject({ fieldErrors: { amount: "money.errors.moreThanOwed" } });
+    await refund(booking, 5_000, "cancellation");
+    expect(await caseOf(booking)).toMatchObject({ status: "REFUND_PENDING" });
+    const key = newRequestKey();
+    await refund(booking, 15_000, "cancellation", {}, key);
+    await refund(booking, 15_000, "cancellation", {}, key);
+    expect(await caseOf(booking)).toMatchObject({ status: "REFUNDED" });
+    expect(await figures(booking)).toMatchObject({ refundedPaise: rs(20_000), outstandingPaise: 0 });
+    expect(await netProfitFor(owner, ALL)).toMatchObject({ revenuePaise: rs(10_000), netProfitPaise: rs(10_000), owedToCustomersPaise: 0 });
+    expect((await told(me)).filter((t) => t === "refundSent")).toHaveLength(2);
+  });
+
+  it("a price reduction without money going back lowers what is still to pay", async () => {
+    const booking = await agreed();
+    await pay(owner, booking, "50000");
+    await refund(booking, 3_000, "price_reduction", { paid: false });
+    expect(await figures(booking)).toMatchObject({ outstandingPaise: rs(137_000), refundedPaise: 0, priceReductionPaise: rs(3_000) });
+    expect(await getMyMoney(me, booking)).toMatchObject({ toPayPaise: rs(187_000), duePaise: rs(137_000) });
+    const [, reduction] = await listBookingPayments(owner, booking);
+    await voidPayment(owner, { id: reduction!.id, reason: "Agreed otherwise" });
+    expect(await figures(booking)).toMatchObject({ outstandingPaise: rs(140_000) });
+    await expect(refund(booking, 60_000, "price_reduction"), "never more than came in").rejects.toMatchObject({ fieldErrors: { amount: "money.errors.moreThanReceived" } });
+  });
+
+  it("an overpayment goes back, and nothing else under that name", async () => {
+    const booking = await agreed();
+    await expect(refund(booking, 1, "overpayment")).rejects.toMatchObject({ code: "VALIDATION" });
+    await pay(owner, booking, "200000", { overpaymentOk: true });
+    await refund(booking, 10_000, "overpayment");
+    expect(await figures(booking)).toMatchObject({ outstandingPaise: 0, priceReductionPaise: 0 });
+    await expect(refund(booking, 1, "cancellation")).rejects.toMatchObject({ code: "ILLEGAL_TRANSITION" });
+  });
+});
+
+describe("vendors (PAY-07, PAY-09)", () => {
+  it("asks before paying more than agreed, counts one sending once, and takes back what was returned", async () => {
+    const booking = await agreed();
+    const vendor = await withVendor(booking);
+    const key = newRequestKey();
+    await payVendor(vendor, 70_000, {}, key);
+    await payVendor(vendor, 70_000, {}, key);
+    await expect(payVendor(vendor, 60_000)).rejects.toMatchObject({ fieldErrors: { overAgreedOk: "money.errors.overAgreed" } });
+    await payVendor(vendor, 60_000, { overAgreedOk: true });
+    await expect(payVendor(vendor, 130_001, { type: "return" })).rejects.toMatchObject({ fieldErrors: { amount: "money.errors.moreThanPaid" } });
+    await payVendor(vendor, 10_000, { type: "return" });
+    expect(await figures(booking)).toMatchObject({ vendorCostPaise: rs(120_000), vendorPaidPaise: rs(120_000) });
+
+    const mine = await getVendorMoney(vendor);
+    expect(mine).toMatchObject({ agreedPaise: rs(120_000), paidPaise: rs(120_000), duePaise: 0 });
+    expect(JSON.stringify(mine)).not.toContain("for the owner only");
+    expect(await told(vendor)).toContain("vendorPaid");
+
+    const row = (await VendorPayment.findOne({ amountPaise: rs(70_000) }).lean())!;
+    await voidVendorPayment(owner, { id: row._id.toHexString(), reason: "Wrong vendor" });
+    expect(await figures(booking)).toMatchObject({ vendorPaidPaise: rs(50_000) });
+    await expect(voidVendorPayment(owner, { id: row._id.toHexString(), reason: "Again" })).rejects.toMatchObject({ messageKey: "money.errors.alreadyVoid" });
+  });
+
+  it("after a cancellation costs what they were paid, until the owner settles it", async () => {
+    const booking = await agreed();
+    const vendor = await withVendor(booking);
+    await pay(owner, booking, "50000");
+    await payVendor(vendor, 20_000);
+    await cancelCase(owner, { ...(await at(booking)), chargePaise: rs(50_000), reason: "They asked", note: "" });
+    expect(await figures(booking)).toMatchObject({ vendorCostPaise: rs(20_000), leftPaise: rs(30_000) });
+    const { _id, version } = await workRow(vendor);
+    await settleVendor(owner, { assignmentId: _id.toHexString(), version, amount: rs(15_000) });
+    expect(await figures(booking)).toMatchObject({ vendorCostPaise: rs(15_000), leftPaise: rs(35_000) });
+    const [account] = await listBookingVendorAccounts(owner, { id: booking, status: (await caseOf(booking)).status });
+    expect(account).toMatchObject({ duePaise: -rs(5_000) });
+  });
+
+  it("warns when an expense may be the vendor's work a second time (EXP-04)", async () => {
+    const booking = await agreed();
+    await withVendor(booking);
+    const doubt = { fieldErrors: { doubleCountOk: "money.errors.doubleCount" } };
+    await expect(expense(booking, 500, { category: "decoration" }), "the same kind of work").rejects.toMatchObject(doubt);
+    await expect(expense(booking, 120_000), "the same amount").rejects.toMatchObject(doubt);
+    await expense(booking, 500, { category: "decoration", doubleCountOk: true });
+    await expense(booking, 500);
+    expect(await figures(booking)).toMatchObject({ expensesPaise: rs(1_000) });
+  });
+});
+
+describe("commissions (FIN-03)", () => {
+  it("works out a percentage from the stated base and keeps the amount", async () => {
+    const booking = await agreed();
+    await expect(commission(booking, { basis: "percent", amount: null, rate: "10", base: "vendor_cost" }), "no vendor yet").rejects.toMatchObject({ fieldErrors: { base: "money.errors.baseUnknown" } });
+    await withVendor(booking);
+    await commission(booking, { basis: "percent", amount: null, rate: "10", base: "vendor_cost", direction: "receivable" });
+    const id = await commission(booking, { basis: "percent", amount: null, rate: "2.5", base: "agreed_price_ex_tax" });
+    expect((await Commission.findById(id).lean())!).toMatchObject({ amountPaise: rs(4_750), basePaise: rs(190_000), rateBp: 250 });
+    expect(await figures(booking)).toMatchObject({ commissionsReceivablePaise: rs(12_000), commissionsPayablePaise: rs(4_750), leftPaise: rs(77_250) });
+
+    const version = (await Commission.findById(id).lean())!.version;
+    const paid = { id, version, paidOn: today, method: "cash" as const, reference: "" };
+    await markCommissionPaid(owner, paid);
+    await expect(markCommissionPaid(owner, paid)).rejects.toMatchObject({ code: "CONFLICT" });
+    await voidCommission(owner, { id, reason: "Not agreed" });
+    expect(await figures(booking)).toMatchObject({ commissionsPayablePaise: 0, leftPaise: rs(82_000) });
+  });
+});

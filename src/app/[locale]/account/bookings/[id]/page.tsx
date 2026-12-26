@@ -13,6 +13,7 @@ import { AskToCancel } from "@/modules/bookings/components/ask-to-cancel";
 import { ChangeForm } from "@/modules/bookings/components/change-form";
 import { getMyBooking, listChanges } from "@/modules/bookings/queries";
 import { MyRequestParts } from "@/modules/enquiries/components/my-request";
+import { getMyMoney } from "@/modules/payments/queries";
 import { getMyQuotation } from "@/modules/quotations/queries";
 
 export const instant = false;
@@ -27,9 +28,11 @@ export default async function MyBookingPage({ params }: PageProps<"/[locale]/acc
   const { id } = await params;
   const booking = await getMyBooking(customer, id);
   if (!booking) notFound();
-  const [offer, changes, t, steps, current] = await Promise.all([
+  const [offer, changes, money, pay, t, steps, current] = await Promise.all([
     getMyQuotation(customer, id),
     listChanges(customer, id),
+    getMyMoney(customer, id),
+    getTranslations("payment"),
     getTranslations("booking"),
     getTranslations("workflow.timeline"),
     getLocale(),
@@ -77,6 +80,13 @@ export default async function MyBookingPage({ params }: PageProps<"/[locale]/acc
             </dl>
           ) : null}
           {booking.step === "advance_due" && advanceRequiredPaise && cancellation?.status !== "requested" ? <p>{t("payAdvance", { amount: formatINR(advanceRequiredPaise) })}</p> : null}
+          {money && money.duePaise < 0 ? <p className="font-medium">{`${pay("owed")}: ${formatINR(-money.duePaise)}`}</p> : null}
+          {booking.step === "refunded" ? <p className="font-medium text-success">{pay("refundDone")}</p> : null}
+          {money ? (
+            <Button asChild variant={money.duePaise > 0 && !waiting && cancellation?.status !== "approved" ? "primary" : "secondary"}>
+              <Link href={`/account/bookings/${id}/payments`}>{money.duePaise > 0 && cancellation?.status !== "approved" ? pay("payNow") : pay("open")}</Link>
+            </Button>
+          ) : null}
           {waiting ? <p className="font-medium">{agreedPaise === null ? t("waiting") : t("waitingChange")}</p> : null}
           {offer ? (
             <Button asChild variant={waiting ? "primary" : "secondary"}>

@@ -19,6 +19,8 @@ const expenseSchema = new Schema(
     date: { type: String, required: true, immutable: true },
     /** Linked from wave 3, when bookings exist. */
     bookingId: { type: Schema.Types.ObjectId, ref: "Booking", default: null },
+    /** the owner was told that a vendor of this booking may already cover it, and said it is something else (EXP-04) */
+    doubleCountConfirmed: { type: Boolean, default: false },
     notes: { type: String, default: null, immutable: true },
     billAssetId: { type: Schema.Types.ObjectId, ref: "MediaAsset", default: null },
     payments: {

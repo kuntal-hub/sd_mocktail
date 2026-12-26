@@ -8,10 +8,12 @@ import { TrackerUpdate, VendorAssignment } from "@/modules/assignments/model";
 import { requestQuotes } from "@/modules/assignments/service";
 import { Booking, BookingSnapshot, CalendarBlock, ChangeRequest, StatusHistory } from "@/modules/bookings/model";
 import { findCaseChoices } from "@/modules/bookings/queries";
+import { Commission } from "@/modules/commissions/model";
 import { Customer } from "@/modules/customers/model";
 import { Enquiry } from "@/modules/enquiries/model";
 import { ownerEnquiryForm, quickQuoteForm } from "@/modules/enquiries/schema";
 import { recordEnquiry, submitQuickQuote } from "@/modules/enquiries/service";
+import { Expense } from "@/modules/expenses/model";
 import { ReminderKey } from "@/modules/notifications/model";
 import { Payment } from "@/modules/payments/model";
 import { paymentForm } from "@/modules/payments/schema";
@@ -20,6 +22,7 @@ import { Quotation, QuotationRevision } from "@/modules/quotations/model";
 import { getQuotation } from "@/modules/quotations/queries";
 import type { QuoteInput } from "@/modules/quotations/schema";
 import { answerQuotation, saveDraft, sendDraft, startDraft } from "@/modules/quotations/service";
+import { VendorPayment } from "@/modules/vendorPayments/model";
 import { Vendor, VendorAvailability } from "@/modules/vendors/model";
 import { registerCustomer, registerVendor, setVendorStatus } from "./auth";
 import type { TestOwner } from "./pricing";
@@ -30,6 +33,7 @@ export const EVENT_DAY = addDays(toLocalDate(), 60);
 const MODELS = [
   Booking, StatusHistory, Enquiry, Quotation, QuotationRevision, BookingSnapshot, ChangeRequest, CalendarBlock,
   VendorAssignment, TrackerUpdate, VendorAvailability, Payment, ReminderKey,
+  VendorPayment, Commission, Expense,
 ];
 export async function clearBookings(): Promise<void> {
   await Promise.all(MODELS.map((m) => m.init()));

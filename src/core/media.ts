@@ -43,6 +43,13 @@ export const MEDIA_PURPOSES = {
     types: ["image/jpeg", "image/png", "image/webp"],
     maxBytes: 4 * MB,
   },
+  /** A customer's screenshot of a UPI payment (PAY-03): for that customer and the owner, through /api/photos. */
+  payment_proof: {
+    by: "customer",
+    visibility: "private",
+    types: ["image/jpeg", "image/png", "image/webp"],
+    maxBytes: 4 * MB,
+  },
   bill: {
     by: "owner",
     visibility: "private",

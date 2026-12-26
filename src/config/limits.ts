@@ -63,6 +63,8 @@ export const limits = {
     shareCreate: { max: 30, windowSeconds: 60 * 60 },
     /** Looking at private links, per address: a whole family may share one connection. */
     shareView: { max: 120, windowSeconds: 10 * 60 },
+    /** "I have paid" from a customer; each one is checked by the owner. */
+    paymentSubmit: { max: 20, windowSeconds: 60 * 60 },
     shareOpened: { max: 60, windowSeconds: 10 * 60 },
     ai: { max: 10, windowSeconds: 60 * 60 },
     /** Builders save by themselves after changes, so an hour of work needs room. */

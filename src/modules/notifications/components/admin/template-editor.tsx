@@ -37,6 +37,10 @@ const NAMES: Record<NotificationType, string> = {
   quotationReady: "Quotation ready",
   quotationRevised: "Quotation revised",
   advanceReceived: "Payment received",
+  paymentRejected: "Payment not confirmed",
+  refundSent: "Refund sent",
+  priceReduced: "Price reduced",
+  paymentDue: "Reminder to pay",
   bookingConfirmed: "Booking confirmed",
   teamReady: "Everyone for the event is arranged",
   eventProgress: "Progress on the event day",
@@ -46,6 +50,8 @@ const NAMES: Record<NotificationType, string> = {
   cancellationDeclined: "Cancellation not accepted",
   changeDeclined: "Change not possible",
   newBooking: "Quotation accepted",
+  paymentSubmitted: "Customer says they have paid",
+  paymentOverdue: "Payment overdue",
   changesRequested: "Customer asks for changes",
   quotationRejected: "Quotation rejected",
   renewalRequested: "Customer asks for a renewed quotation",
@@ -59,6 +65,7 @@ const NAMES: Record<NotificationType, string> = {
   jobConfirmed: "Work confirmed",
   jobChanged: "Another day for the work",
   assignmentCancelled: "Work cancelled",
+  vendorPaid: "Vendor paid",
   jobReminder: "Reminder before the work",
 };
 const READERS = { owner: "To you", vendor: "To the vendor", customer: "To the customer" } as const;

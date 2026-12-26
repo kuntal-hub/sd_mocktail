@@ -52,7 +52,8 @@ async function moveWork(
   return updateVersioned<VendorAssignmentDoc>(VendorAssignment, ctx, work._id, work.version, { $set: { ...set, status: to } });
 }
 
-async function tellVendor(
+/** Tells the vendor, if they have an account. Call inside the transaction. */
+export async function tellVendor(
   ctx: BusinessContext,
   booking: BookingDoc,
   work: Pick<VendorAssignmentDoc, "_id" | "vendorId">,

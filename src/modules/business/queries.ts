@@ -110,6 +110,13 @@ export async function getBusinessProfile(ctx: BusinessContext): Promise<Business
   };
 }
 
+/** Where customers pay (PAY-03). It is meant to be shown to a customer who has something to pay; null until the owner sets it. */
+export async function getUpi(ctx: BusinessContext): Promise<{ id: string; name: string } | null> {
+  await connectDb();
+  const row = await Business.findById(ctx.businessId, { upiId: 1, upiName: 1, name: 1 }).lean();
+  return row?.upiId ? { id: row.upiId, name: row.upiName || (row.name?.en ?? "") } : null;
+}
+
 /** The rules that quotations and bookings follow. Server only; customers see their effect, not the numbers. */
 export interface BookingRules {
   quotationValidityDays: number;

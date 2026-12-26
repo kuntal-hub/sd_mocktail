@@ -56,6 +56,18 @@ export default async function ExpensePage({ params, searchParams }: PageProps<"/
               { label: "Whole amount", value: <span className="font-semibold tabular-nums">{formatINR(expense.amountPaise)}</span> },
               { label: "Date", value: formatDate(expense.date, "en") },
               { label: "Category", value: EXPENSE_CATEGORY_LABELS[expense.category] },
+              ...(expense.booking
+                ? [
+                    {
+                      label: "Booking",
+                      value: (
+                        <Link href={`/admin/bookings/${expense.booking.id}`} className="inline-flex min-h-11 items-center text-forest underline underline-offset-4">
+                          {expense.booking.number}
+                        </Link>
+                      ),
+                    },
+                  ]
+                : []),
               ...(expense.notes ? [{ label: "Notes", value: expense.notes }] : []),
             ]}
           />

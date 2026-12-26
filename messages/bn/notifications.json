@@ -92,6 +92,22 @@
       "title": "আমরা {amount} পেয়েছি",
       "body": "বুকিং {number}-এর জন্য আপনার {amount} মিলিয়ে নেওয়া হয়েছে। ধন্যবাদ।"
     },
+    "paymentRejected": {
+      "title": "আপনার {amount} জমা নিশ্চিত করা যায়নি",
+      "body": "বুকিং {number}। কারণ: {reason}"
+    },
+    "refundSent": {
+      "title": "আপনাকে {amount} ফেরত দেওয়া হয়েছে",
+      "body": "বুকিং {number}-এর টাকা পাঠানো হয়েছে। টাকাপয়সা পাতায় দেখতে পাবেন।"
+    },
+    "priceReduced": {
+      "title": "আপনার দাম {amount} কমেছে",
+      "body": "বুকিং {number}-এর দাম কমানো হয়েছে। টাকাপয়সা পাতায় দেখতে পাবেন।"
+    },
+    "paymentDue": {
+      "title": "{amount} দেওয়া বাকি আছে",
+      "body": "{date} তারিখে আপনার {event}-এর জন্য। বুকিং নম্বর {number}। বুকিংয়ের পাতা থেকে UPI দিয়ে টাকা দিতে পারেন।"
+    },
     "bookingConfirmed": {
       "title": "আপনার বুকিং পাকা হয়েছে",
       "body": "{date} তারিখের {event} পাকা। আপনার বুকিং নম্বর {number}।"
@@ -127,6 +143,14 @@
     "newBooking": {
       "title": "{name} আপনার কোটেশন মেনে নিয়েছেন",
       "body": "{event}, বুকিং {number}, ঠিক হয়েছে {amount}। এর পরে অগ্রিম।"
+    },
+    "paymentSubmitted": {
+      "title": "{name} {amount} দিয়েছেন: মিলিয়ে দেখুন",
+      "body": "{number}-এর জন্য। আপনার অ্যাকাউন্ট দেখে টাকাটি নিশ্চিত বা বাতিল করুন। তার আগে হিসাবে ধরা হবে না।"
+    },
+    "paymentOverdue": {
+      "title": "{name}-এর {amount} দেওয়া বাকি",
+      "body": "{number}, {event}। টাকা দেওয়ার তারিখ পেরিয়ে গেছে।"
     },
     "changesRequested": {
       "title": "{name} {number}-এ বদল চেয়েছেন",
@@ -179,6 +203,10 @@
     "assignmentCancelled": {
       "title": "বাতিল: {event}, {date}",
       "body": "ওই দিন আপনি আবার খালি। কারণ: {reason}"
+    },
+    "vendorPaid": {
+      "title": "আপনাকে {amount} দেওয়া হয়েছে",
+      "body": "{date} তারিখের {event}-এর জন্য। টাকাপয়সা পাতায় দেখতে পাবেন।"
     },
     "jobReminder": {
       "title": "মনে করিয়ে দিচ্ছি: {event}, {date}",

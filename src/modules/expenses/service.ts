@@ -1,12 +1,16 @@
 import { Types } from "mongoose";
 import { AppError, conflict, notFound } from "@/core/errors";
-import { expenseDue } from "@/core/finance";
-import type { BusinessContext } from "@/lib/db/scoped";
+import { type ExpenseCategory, expenseDue } from "@/core/finance";
+import type { ServiceKey } from "@/core/service-types";
+import { type BusinessContext, scoped } from "@/lib/db/scoped";
 import { withTransaction } from "@/lib/db/transaction";
 import { cleanText } from "@/lib/sanitize";
+import { VendorAssignment } from "@/modules/assignments/model";
+import { Booking } from "@/modules/bookings/model";
 import { finishUpload, type MediaOwner, removeAsset } from "@/modules/media/service";
 import { creditExpensePayment, refuseFutureDate, voidExpenseCredits } from "@/modules/partnership/service";
 import { issueNumber, recordAudit, runIdempotent } from "@/modules/system/service";
+import { VendorPayment } from "@/modules/vendorPayments/model";
 import { Expense, type ExpenseDoc } from "./model";
 import type { ExpenseInput, ExpensePaymentInput } from "./schema";
 
@@ -24,12 +28,16 @@ export async function addExpense(owner: Owner, key: string, input: ExpenseInput)
   if (input.payment) refuseFutureDate(input.payment.date, "paidOn");
   const { resultRef } = await withTransaction(() =>
     runIdempotent(owner, { scope: "expense", key, userId: owner.userId }, async () => {
+      const doubt = input.bookingId ? await mayBeVendorWork(owner, new Types.ObjectId(input.bookingId), input) : false;
+      if (doubt && !input.doubleCountOk) throw new AppError("VALIDATION", { fieldErrors: { doubleCountOk: "money.errors.doubleCount" } });
       const { number } = await issueNumber(owner, "EX");
       const [expense] = await Expense.create([
         {
           businessId: owner.businessId,
           createdBy: owner.userId,
           number,
+          bookingId: input.bookingId ? new Types.ObjectId(input.bookingId) : null,
+          doubleCountConfirmed: doubt,
           category: input.category,
           description: cleanText(input.description),
           amountPaise: input.amount,
@@ -50,6 +58,29 @@ export async function addExpense(owner: Owner, key: string, input: ExpenseInput)
     }),
   );
   return resultRef;
+}
+
+/** The work of vendors that an expense of this category could be about. */
+const VENDOR_WORK: Partial<Record<ExpenseCategory, readonly ServiceKey[]>> = {
+  catering: ["catering", "mocktail-beverage"],
+  decoration: ["decoration", "flower-decoration", "tent-furniture"],
+  lighting: ["lighting"],
+  photography: ["photography-videography"],
+  transport: ["transport"],
+  staff: ["hospitality-staff"],
+  equipment: ["tent-furniture", "dj-sound"],
+};
+
+/**
+ * EXP-04: what a vendor costs already counts in the profit, so entering it as an expense too would
+ * count it twice. It looks like that when a vendor of this booking does the same kind of work, or
+ * agreed to or received exactly this amount.
+ */
+async function mayBeVendorWork(owner: Owner, bookingId: Types.ObjectId, expense: Pick<ExpenseInput, "category" | "amount">): Promise<boolean> {
+  if (!(await scoped(Booking, owner).findById(bookingId))) throw notFound();
+  const work = await scoped(VendorAssignment, owner).find({ bookingId, agreedCostPaise: { $ne: null } });
+  if (work.some((w) => w.agreedCostPaise === expense.amount || w.serviceKeys.some((k) => VENDOR_WORK[expense.category]?.includes(k)))) return true;
+  return (await VendorPayment.exists({ businessId: owner.businessId, bookingId, status: "recorded", amountPaise: expense.amount })) !== null;
 }
 
 type Payment = NonNullable<ExpenseInput["payment"]>;

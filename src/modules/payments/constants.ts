@@ -11,3 +11,21 @@ export const PAYMENT_KIND_LABELS: Readonly<Record<PaymentKind, string>> = {
 };
 /** What the owner may choose when writing down a payment. */
 export const RECORDABLE_KINDS = ["advance", "partial", "final", "due"] as const satisfies readonly PaymentKind[];
+
+/** Why money goes back (PAY-06). */
+export const REFUND_KINDS = ["cancellation", "price_reduction", "overpayment"] as const;
+export type RefundKind = (typeof REFUND_KINDS)[number];
+
+export const REFUND_KIND_LABELS: Readonly<Record<RefundKind, string>> = {
+  cancellation: "Refund after cancelling",
+  price_reduction: "Price reduction",
+  overpayment: "Overpayment returned",
+};
+
+export type PaymentStatus = "awaiting_verification" | "verified" | "rejected" | "void";
+
+/** So many unchecked payments a customer can have waiting on one booking. */
+export const MAX_WAITING_PER_BOOKING = 5;
+
+export const PAYMENT_VIEWS = ["check", "all", "vendors"] as const;
+export type PaymentView = (typeof PAYMENT_VIEWS)[number];

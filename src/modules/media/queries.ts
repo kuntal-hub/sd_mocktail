@@ -32,7 +32,7 @@ export async function fileLink(reader: FileReader, assetId: Types.ObjectId): Pro
  * for the owner of the business and for approved photos, which are for everyone.
  */
 export type PhotoReader = BusinessContext & {
-  purpose: readonly Extract<MediaPurpose, "vendor_portfolio" | "design_photo" | "tracker_photo">[];
+  purpose: readonly Extract<MediaPurpose, "vendor_portfolio" | "design_photo" | "tracker_photo" | "payment_proof">[];
   belongsTo?: { kind: MediaAssetDoc["ownerKind"]; id: Types.ObjectId };
 };
 

@@ -14,6 +14,7 @@ import { findVendorAccessByUser, isPublicPortfolioPhoto } from "@/modules/vendor
  * itself is private in storage, so who may see it is decided here on every request:
  * - a portfolio photo: its vendor, the owner, and everyone once the owner has approved it;
  * - a vendor's photo of the work on the day (VEN-09): that vendor and the owner;
+ * - the screenshot of a payment (PAY-03): the customer who sent it and the owner;
  * - an invitation photo: its customer, and whoever holds a working private link (`?t=`) to that card.
  * It is sent by us, not by a redirect: a page may then show and save it (the content policy allows
  * pictures only from this website and the public storage address).
@@ -35,10 +36,10 @@ export async function GET(request: Request, ctx: RouteContext<"/api/photos/[asse
 async function readerByAccount(actor: Actor | null): Promise<PhotoReader | null> {
   if (!actor) return null;
   const { businessId } = actor;
-  if (actor.role === "owner") return { businessId, purpose: ["vendor_portfolio", "tracker_photo"] };
+  if (actor.role === "owner") return { businessId, purpose: ["vendor_portfolio", "tracker_photo", "payment_proof"] };
   if (actor.role === "customer") {
     const id = await findCustomerIdByUser(actor, actor.userId);
-    return id ? { businessId, purpose: ["design_photo"], belongsTo: { kind: "customer", id } } : null;
+    return id ? { businessId, purpose: ["design_photo", "payment_proof"], belongsTo: { kind: "customer", id } } : null;
   }
   const vendor = await findVendorAccessByUser(actor, actor.userId);
   return vendor?.status === "approved"

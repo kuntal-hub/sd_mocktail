@@ -59,6 +59,7 @@ const BUILDERS: Record<CsvExport, (ctx: BusinessContext, params: URLSearchParams
       { header: "Date", value: (r) => r.date },
       { header: "Category", value: (r) => EXPENSE_CATEGORY_LABELS[r.category] },
       { header: "Description", value: (r) => r.description },
+      { header: "Booking", value: (r) => r.booking?.number ?? null },
       { header: "Amount", value: (r) => csvRupees(r.amountPaise) },
       { header: "Paid", value: (r) => csvRupees(r.paidPaise) },
       { header: "Still to pay", value: (r) => csvRupees(r.duePaise) },

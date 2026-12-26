@@ -50,6 +50,8 @@ const INPUT: Record<string, unknown[]> = {
       partnerId: "",
       notes: "",
       billAssetId: "",
+      bookingId: "",
+      doubleCountOk: false,
     },
   ],
   addExpensePaymentAction: [{ id, version: 0, amount: 1, paidOn: today, method: "cash", partnerId: "" }],
@@ -180,10 +182,10 @@ it("no public, customer or vendor file uses the money modules (SEC-03)", () => {
       return statSync(full).isDirectory() ? files(full) : [full];
     });
   const using = files(src)
-    .filter((f) => /@\/modules\/(expenses|partnership|reports|backup)\/|components\/admin\/owner-messages/.test(readFileSync(f, "utf8")))
+    .filter((f) => /@\/modules\/(expenses|partnership|reports|backup|commissions)\/|components\/admin\/owner-messages/.test(readFileSync(f, "utf8")))
     .map((f) => path.relative(src, f).replaceAll("\\", "/"));
   // bookings/money.ts adds up what a booking leaves for the owner. Only the files below may use it.
-  const allowed = /^(app\/admin\/|app\/api\/export\/|modules\/(expenses|partnership|reports|backup)\/|modules\/bookings\/money\.ts$)/;
+  const allowed = /^(app\/admin\/|app\/api\/export\/|modules\/(expenses|partnership|reports|backup|commissions)\/|modules\/bookings\/money\.ts$)/;
   expect(using.length).toBeGreaterThan(5);
   expect(using.filter((f) => !allowed.test(f))).toEqual([]);
 
@@ -191,7 +193,7 @@ it("no public, customer or vendor file uses the money modules (SEC-03)", () => {
     .filter((f) => /modules\/bookings\/money"/.test(readFileSync(f, "utf8")) || (/modules.bookings.[^\\/]+$/.test(f) && /"\.\/money"/.test(readFileSync(f, "utf8"))))
     .map((f) => path.relative(src, f).replaceAll("\\", "/"));
   // The two services return nothing of it: they decide whether an advance is enough or a refund is owed.
-  const owners = /^(app\/admin\/|modules\/(reports|backup)\/|modules\/bookings\/stages\.ts$|modules\/payments\/service\.ts$)/;
+  const owners = /^(app\/admin\/|modules\/(reports|backup|commissions)\/|modules\/bookings\/stages\.ts$|modules\/payments\/service\.ts$)/;
   expect(sums.length).toBeGreaterThan(2);
   expect(sums.filter((f) => !owners.test(f))).toEqual([]);
 });

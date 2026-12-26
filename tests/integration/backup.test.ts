@@ -86,6 +86,8 @@ beforeEach(async () => {
         partnerId,
         notes: "",
         billAssetId: "",
+        bookingId: "",
+        doubleCountOk: false,
       }),
     );
   await expense("=HYPERLINK(1)", ravi);
