@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { getViewer } from "@/lib/auth/viewer";
 import { PackageCustomiser } from "@/modules/events/components/package-customiser";
+import { sendContact } from "@/modules/events/start";
 import { builderSetup, planChoices } from "@/modules/menus/builder-setup";
 import { draftFromBase } from "@/modules/packages/base";
 import { getPackageToCustomise } from "@/modules/packages/queries";
@@ -16,11 +17,11 @@ export async function generateMetadata(): Promise<Metadata> {
 
 /** Making a package one's own (PKG-05). The package is only read; saving makes the customer's copy (PKG-06). */
 export default async function CustomisePackagePage({ params }: PageProps<"/[locale]/build/package/[slug]">) {
-  const { ctx, viewer } = await getViewer();
+  const { ctx, viewer, customer } = await getViewer();
   const { slug } = await params;
   const pkg = await getPackageToCustomise(ctx, slug);
   if (!pkg) notFound();
-  const [setup, choices] = await Promise.all([builderSetup(ctx, null), planChoices(ctx, null)]);
+  const [setup, choices, contact] = await Promise.all([builderSetup(ctx, null), planChoices(ctx, null), customer && sendContact(customer)]);
   return (
     <PackageCustomiser
       setup={{
@@ -38,6 +39,7 @@ export default async function CustomisePackagePage({ params }: PageProps<"/[loca
       suggested={pkg.suggested}
       news="none"
       back={`/packages/${slug}`}
+      contact={contact}
     />
   );
 }

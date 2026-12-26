@@ -19,6 +19,8 @@ import { Actions, Notice, Notices } from "@/modules/menus/components/builder/sav
 import { fitDraft, type PackageCopy, packageToPrice } from "@/modules/packages/base";
 import { keepPackageDraftAction, refreshPackageDraftAction, savePackageDraftAction } from "../actions";
 import type { PackageDraft } from "../queries";
+import { DayNotice, PlaceFields, TimeFields } from "./event-fields";
+import { type Contact, SendCard } from "./send-plan";
 
 interface Props {
   setup: BuilderSetup;
@@ -28,6 +30,7 @@ interface Props {
   suggested: string[];
   news: PackageDraft["news"];
   back: string;
+  contact: Contact | null;
 }
 
 /** A customer's own version of a package (PKG-05), with the difference in price for every change (PKP-07). */
@@ -54,7 +57,7 @@ export function PackageCustomiser({ setup, copy, ...rest }: Props) {
   );
 }
 
-function Screen({ copy, packageName, suggested, news, back }: Omit<Props, "setup">) {
+function Screen({ copy, packageName, suggested, news, back, contact }: Omit<Props, "setup">) {
   const t = useTranslations("packages");
   const locale = useLocale() as "en" | "bn";
   const { draft, edit, config, locks } = useBuilder();
@@ -83,7 +86,10 @@ function Screen({ copy, packageName, suggested, news, back }: Omit<Props, "setup
         <GuestsField help={guestsHelp(t, copy)} />
         <TypeField />
         <EventFields />
+        <TimeFields />
+        <PlaceFields />
       </BuilderFacts>
+      <DayNotice />
       <BuilderColumns price={<PricePanel />} showDishes={!locks.menu} planLabel={t("planTab", { count: draft.sections.reduce((n, s) => n + s.slots.length, 0) })}>
         {(toDishes) => (
           <>
@@ -97,6 +103,7 @@ function Screen({ copy, packageName, suggested, news, back }: Omit<Props, "setup
             <ExtrasEditor />
             {copy.rules.decorationTheme ? <ThemePicker /> : null}
             <NotesField />
+            <SendCard contact={contact} />
           </>
         )}
       </BuilderColumns>

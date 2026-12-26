@@ -9,6 +9,7 @@ import { Link, useRouter } from "@/lib/i18n/navigation";
 import type { Locale } from "@/lib/i18n/routing";
 import type { DraftKind } from "@/modules/menus/draft";
 import { useBuilder } from "@/modules/menus/components/builder/builder-context";
+import { PlanCard } from "@/modules/menus/components/builder/plan-parts";
 import { SignInToSave } from "@/modules/menus/components/builder/save-control";
 import { sendPlanAction } from "../actions";
 import type { EventKind } from "../constants";
@@ -21,6 +22,18 @@ export interface Contact {
   email: string;
 }
 const KIND: Record<Exclude<DraftKind, "menu">, EventKind> = { event: "wizard", service: "single_service", catering: "catering", package: "package" };
+
+/** The last card of a catering, package or service plan. */
+export function SendCard({ contact }: { contact: Contact | null }) {
+  const t = useTranslations("event.send");
+  const { setup } = useBuilder();
+  if (setup.viewer === "other") return null;
+  return (
+    <PlanCard id="send" title={t("cardTitle")} help={t("help")}>
+      <SendPlan contact={contact} />
+    </PlanCard>
+  );
+}
 
 /**
  * Asks for a quotation (BME-06): the last changes are saved first, then exactly that version is sent.

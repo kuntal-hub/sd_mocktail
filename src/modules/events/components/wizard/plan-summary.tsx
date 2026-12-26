@@ -10,6 +10,7 @@ import { useBuilder } from "@/modules/menus/components/builder/builder-context";
 import { PlanCard, useServiceName } from "@/modules/menus/components/builder/plan-parts";
 import { partOf, type StepKey } from "../../wizard";
 import { BudgetMeter } from "../budget-meter";
+import { GoneServices } from "../service-checklist";
 
 /** What the lines of one part cost together; null as soon as one of them has no price. */
 const together = (lines: PriceLine[]) =>
@@ -19,7 +20,7 @@ const together = (lines: PriceLine[]) =>
 export function PlanSummary({ go }: { go: (step: StepKey) => void }) {
   const t = useTranslations("event.summary");
   const price = useTranslations("ui.price");
-  const { draft, edit, result, setup } = useBuilder();
+  const { draft, edit, result, setup, config } = useBuilder();
   const nameOf = useServiceName();
   const { categories, services } = setup.choices!;
   const ofService = (id: string) => result.lines.filter((l) => l.id.startsWith(`service:${id}`));
@@ -37,6 +38,7 @@ export function PlanSummary({ go }: { go: (step: StepKey) => void }) {
     edit((d) => ({ optionalIds: optional ? [...new Set([...d.optionalIds, id])] : d.optionalIds.filter((x) => x !== id) }));
   return (
     <>
+      <GoneServices />
       <PlanCard id="against-budget" title={t("budgetTitle")}>
         {draft.budget.mode === "" ? (
           <div className="flex flex-wrap items-center gap-3">
@@ -58,7 +60,7 @@ export function PlanSummary({ go }: { go: (step: StepKey) => void }) {
               {amount(food)}
             </li>
           ) : null}
-          {draft.services.map(({ serviceId }) => {
+          {draft.services.filter((s) => config.services[s.serviceId]).map(({ serviceId }) => {
             const name = nameOf(serviceId);
             return (
               <li key={serviceId} className="flex flex-col gap-2 py-3">

@@ -163,5 +163,10 @@
     "whatsapp": "Write to us on WhatsApp",
     "whatsappText": "Hello, my request number is {number}.",
     "again": "Plan another event"
+  },
+  "service": {
+    "title": "Book {name}",
+    "description": "Choose what you want, see the estimate and ask for a quotation. No other service is needed.",
+    "name": "Name of this plan"
   }
 }
