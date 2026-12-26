@@ -90,7 +90,7 @@ test("an expense with its bill: saved, paid in parts, exported and voided", asyn
   await shot(page, info, "admin-expenses");
   const [file] = await Promise.all([page.waitForEvent("download"), page.getByRole("link", { name: "Export CSV" }).click()]);
   expect(file.suggestedFilename()).toMatch(/^expenses-\d{4}-\d{2}-\d{2}\.csv$/);
-  expect(await readFile(await file.path(), "utf8")).toContain(`${what},12500.00,12500.00,0.00`);
+  expect(await readFile(await file.path(), "utf8")).toContain(`${what},,12500.00,12500.00,0.00`);
 
   await page.getByRole("link", { name: new RegExp(what) }).filter({ visible: true }).click();
   await page.getByRole("button", { name: "Void expense" }).click();

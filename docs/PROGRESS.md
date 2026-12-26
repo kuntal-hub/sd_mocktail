@@ -9,17 +9,16 @@
 | 5 | Menu builder and packages | DONE | 2026-12-26 | merge: menu builder and packages (wave 2, p5) |
 | 6 | Event builder and customer panel | DONE | 2026-12-26 | merge: event builder and customer panel (wave 4, p6) |
 | 7 | Quotations, bookings and vendor panel | DONE | 2026-12-26 | merge: quotations, bookings and vendor work (wave 3, p9) |
-| 8 | Payments, expenses and accounts | IN PROGRESS (everything built; phase gate running) | | |
+| 8 | Payments, expenses and accounts | DONE | 2026-12-26 | phase-8: phase gate (acceptance) |
 | 9 | Customer attraction features | IN PROGRESS (menu cards and invitations) | | |
 | 10 | Hardening, full testing and launch | NOT STARTED | | |
 
 Status values: `NOT STARTED`, `IN PROGRESS`, `DONE` (phase gate passed, §0.3), `BLOCKED`.
 
 ## Current phase
-None is running. The parallel build ended on 2026-12-26: the user asked to finish Phases 6 and 7 and then stop, and continues
-in normal sessions on `main`, one phase at a time. Everything built so far is in `main`; no work is waiting on another branch.
+None is running. Everything built so far is on `main`, one phase at a time; no work is waiting on another branch.
 
-Next step: **Phase 8** (`docs/phases/phase-8.md`), unless the user asks for the home page first. Do not start finished parts again.
+Next step: **Phase 9** (`docs/phases/phase-9.md`), unless the user asks for the home page first. Do not start finished parts again.
 
 ### Open work, in this order
 1. **New design of the home page (user, 2026-12-26: rejected).** They asked for a 3D website with 3D objects and got one glass. Wanted:
@@ -27,8 +26,7 @@ Next step: **Phase 8** (`docs/phases/phase-8.md`), unless the user asks for the 
    Also seen: drawings labelled "Sample picture" instead of photos; "What we do" is a bare list; "How a booking goes" is nearly
    empty; small text and much empty space; the floating language button covers "See all services" and the gallery button; Packages
    and the event builder are missing from the top menu (PUB-18). The limits of requirements.md for 3D and speed still apply.
-2. **Phase 8.** Done: 8.1, 8.6, 8.8, 8.13, and the owner's form for a verified payment (Phase 7). Left: 8.2 to 8.5, 8.7, 8.9 to 8.12,
-   8.14 to 8.16. Notes for it: `docs/wave/p8.md` and `docs/wave/p9.md`.
+2. **Phase 8** is done (2026-12-26). How it works and why: D-270 to D-283, `docs/DATA-MODEL.md` §8 "As built in Phase 8".
 3. **Phase 9.** Menu cards (9.3) and invitations (9.4) are built, see `docs/wave/p7.md`; the RSVP link of an invitation needs 9.5. Left: 9.1, 9.2,
    9.5 to 9.13. `preferredVendorIds` on enquiries is ready for the comparison of vendors (9.8).
 4. **Phase 10.** The table "Known gaps" below, then the full tests and the launch.
@@ -76,6 +74,7 @@ Local site: `pnpm db:local` keeps one data folder per port, because a replica se
 | 5 | pass | pass | pass: 101 files, 1,017 tests (657 unit and components, 360 integration) | pass; landing page 189.0 KB (limit 200) | On the branch 248 passed, 40 skipped by design, 0 failing. The other files on main (c476101): 252 tests, 138 passed, 110 skipped by design, 4 failed; the three files again, all sizes: 73 passed, 23 skipped, 0 failing | 2026-12-26. The four failures were steps over the time limit while the computer stood still for about 5 seconds; in the second run 2 of 313 saves took over 2 seconds, both right after the start. Limits are now 10 seconds a step and 60 a test. |
 | 3, loading speed | pass | pass | pass: 1,021 tests (661 unit and components, 360 integration) | pass; landing page 187.5 KB (limit 200) | 570 tests in one run: 395 passed, 175 skipped by design, 0 failing | 2026-12-26, on `wave3/speed` (08298ca) with Phase 5 in it. Speed targets met; the method for the largest paint was chosen by the user (D-245). |
 | 6 and 7 together | pass | pass | pass: 1,187 tests (734 unit and components, 453 integration) | pass; landing page 187.6 KB (limit 200) | 629 tests in one run (27.8 minutes): 443 passed, 186 skipped by design, 0 failing, with `prices` and `last` | 2026-12-26, on `wave4/phase-6` with Phase 7 joined in; `main` has the same files. New screens looked at in both languages at 360, 768 and 1440, but not every screen in each combination |
+| 8 | pass | pass | pass: 1,228 tests (747 unit and components, 481 integration; one outdated list in a security test corrected, that file then passed) | pass; landing page 187.6 KB (limit 200) | 647 tests: 441 passed, 186 skipped by design, 3 failed, 17 not run (41.3 minutes). The three were one test in three sizes that expected the expense download without its new Booking column; corrected, then the whole file in all three sizes 12 of 12, `prices` 16 of 16, `last` 1 of 1 on the same build | 2026-12-26. New screens looked at in both languages at 360, 768 and 1440, but not every screen in each combination |
 
 ## Known gaps
 | Item | Reason | Planned phase |

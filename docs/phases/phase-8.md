@@ -1,7 +1,7 @@
 # Phase 8: Payments, expenses and accounts
 
 Status: see `docs/PROGRESS.md`.
-Next step: the phase gate (full tests, build, browser run, screens), then 8.16.
+Next step: none, the phase is done. Phase 9 is next.
 Prerequisites: Phase 7 DONE.
 Read (requirements.md): §2 (IMP-05, 06, 08), §15.1 (dashboard), §15.4, §16, §20 (Finance), §22.
 Also read: `docs/ARCHITECTURE.md` §6.5; `docs/DATA-MODEL.md` §8 (all), §6 (bookings money fields, bookingSnapshots).
@@ -27,12 +27,12 @@ Correct money: customer payments with UPI and verification, receipts, refunds, v
 - [x] 8.13 Backup & Export screen: CSV per module, JSON backup; `pnpm backup` / `pnpm restore` scripts. Files: `src/app/admin/backup/*`, `src/app/api/export/*`, `scripts/{backup,restore}.ts`
 - [x] 8.14 Setup guide items: UPI ID. Customer dashboard payment summary and due. Customer refund status (CUS-09.R).
 - [x] 8.15 Tests: TP-04 finance list; journeys J-03 and J-04; an unverified payment changes nothing.
-- [ ] 8.16 At the end: remind the user of assumptions A-1…A-7 (§22).
+- [x] 8.16 At the end: remind the user of assumptions A-1…A-7 (§22).
 
 ## Acceptance (§23)
 
-- [ ] Every example in §16.2 and §16.4 passes exactly.
-- [ ] All reports agree with each other for the same period.
-- [ ] An unverified payment changes nothing.
-- [ ] Journeys 3 and 4 pass.
-- [ ] Phase gate (§0.3).
+- [x] Every example in §16.2 and §16.4 passes exactly. (`src/core/finance/*.test.ts`)
+- [x] All reports agree with each other for the same period. (`tests/integration/accounts.test.ts`)
+- [x] An unverified payment changes nothing. (`tests/integration/bookings.test.ts`, `e2e/flows/payments.spec.ts`)
+- [x] Journeys 3 and 4 pass. (`e2e/flows/payments.spec.ts`)
+- [x] Phase gate (§0.3), see the log in `docs/PROGRESS.md`.
