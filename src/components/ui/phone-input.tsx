@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import type * as React from "react";
-import { normaliseIndianMobile } from "@/core/validation";
+import { normaliseIndianMobile } from "@/core/phone";
 import { cn } from "@/lib/utils";
 import { fieldBase } from "./input";
 

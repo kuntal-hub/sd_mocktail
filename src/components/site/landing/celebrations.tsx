@@ -15,7 +15,7 @@ export async function Celebrations({ eventTypes, gallery, locale }: { eventTypes
   if (eventTypes.length === 0) return null;
   const t = await getTranslations("site");
   return (
-    <section aria-labelledby="celebrations">
+    <section aria-labelledby="celebrations" className="[--far-height:82rem] max-lg:far-down">
       <MeniscusEdge from="ivory" to="forest" />
       <div className="surface-forest overflow-x-clip pt-10 pb-10 [--illustration-accent:var(--color-gold)] lg:pt-14 lg:pb-14">
         <Journey rowClassName={cn(WRAP, "grid grid-cols-2 gap-x-4 gap-y-10 sm:grid-cols-3 sm:gap-x-6 lg:flex lg:max-w-none lg:snap-x lg:gap-16 lg:overflow-x-auto lg:pl-[max(2.5rem,calc((100vw-80rem)/2+2.5rem))]")}>
