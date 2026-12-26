@@ -79,7 +79,8 @@ export function ThemePicker() {
         aria-labelledby="plan-theme"
         value={draft.themeId || "none"}
         onValueChange={(id) => edit(() => ({ themeId: id === "none" ? "" : id }))}
-        className="sm:grid-cols-2"
+        // By the width of the card, not of the window: at 768 px the price panel stands beside it.
+        className="grid-cols-[repeat(auto-fill,minmax(min(100%,15rem),1fr))]"
       >
         {themes.map((theme) => (
           <label key={theme.id} className={tile}>

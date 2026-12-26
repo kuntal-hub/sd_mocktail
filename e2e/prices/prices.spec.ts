@@ -146,6 +146,14 @@ for (const [appLocale, viewport] of [["en", { width: 1440, height: 900 }], ["bn"
     /** The number that counts up and the one that is read out must both have arrived. */
     const total = (page: Page, amount: string) =>
       expect(builderPage(page, appLocale as AppLocale).total.locator('[data-slot="price"]').last()).toHaveText(new RegExp(`^(${amount}){1,2}$`));
+    /** The new screens at every size (§0.3); this project itself runs once for each language. */
+    const everySize = async (page: Page, name: string) => {
+      for (const [width, height] of [[360, 780], [768, 1024], [1440, 900]] as const) {
+        await page.setViewportSize({ width, height });
+        await shot(page, test.info(), `${name}-${appLocale}-${width}`);
+      }
+      await page.setViewportSize(viewport);
+    };
     const type = async (page: Page, to: keyof typeof names) => {
       const { t } = builderPage(page, appLocale);
       await page.getByRole("combobox", { name: t.basics.type, exact: true }).click();
@@ -156,7 +164,7 @@ for (const [appLocale, viewport] of [["en", { width: 1440, height: 900 }], ["bn"
       const phone = viewport.width < 768;
       if (phone) await page.locator('[data-slot="price-summary-bar"] button').first().click();
       await check(phone ? page.getByRole("dialog") : page.locator("aside").filter({ visible: true }).last());
-      await shot(page, test.info(), name);
+      await shot(page, test.info(), `${name}-${appLocale}`);
       if (phone) await page.keyboard.press("Escape");
     };
 
@@ -233,7 +241,7 @@ for (const [appLocale, viewport] of [["en", { width: 1440, height: 900 }], ["bn"
       await expect(page.getByRole("heading", { level: 1, name: t.title })).toBeVisible();
       await expect(link).toBeVisible();
       await expect(page.getByText("₹1,35,000").first()).toBeVisible();
-      await shot(page, test.info(), "site-packages-list");
+      await everySize(page, "site-packages-list");
       await page.goto(`/${appLocale}/packages?guests=300&budget=1-3l&event=wedding`);
       await expect(link).toBeVisible();
       await page.goto(`/${appLocale}/packages?budget=over-10l`);
@@ -244,7 +252,7 @@ for (const [appLocale, viewport] of [["en", { width: 1440, height: 900 }], ["bn"
       await expect(page.getByRole("heading", { level: 1, name: PACKAGE })).toBeVisible();
       await expect(page.getByText("₹1,35,000").first()).toBeVisible();
       await expect(page.getByText(dishName("doi-katla", appLocale)).first()).toBeVisible();
-      await shot(page, test.info(), "site-package");
+      await everySize(page, "site-package");
       await page.getByRole("link", { name: t.customise }).click();
       await expect(page).toHaveURL(/\/build\/package\/case-12-package$/);
       await total(page, "₹1,35,000");
@@ -265,8 +273,10 @@ for (const [appLocale, viewport] of [["en", { width: 1440, height: 900 }], ["bn"
       await amount("₹60,000"); // the counter costs ₹5,000 and is no menu item
       await page.getByLabel(t.guests, { exact: true }).selectOption("200");
       await amount("₹1,11,000"); // 530 × 200 + 5,000
-      await page.getByRole("heading", { name: t.title }).scrollIntoViewIfNeeded();
-      await shot(page, test.info(), "site-plate-priced");
+      for (const width of [768, 1440, 360]) {
+        await page.setViewportSize({ width, height: 900 });
+        await page.locator("section[aria-labelledby=plate]").screenshot({ path: `e2e/.screenshots/site-plate-priced-${appLocale}-${width}.png` });
+      }
     });
 
     test("a package made one's own: cases 12 and 13, services, save and reopen (TP-02)", async ({ page }) => {
@@ -313,7 +323,7 @@ for (const [appLocale, viewport] of [["en", { width: 1440, height: 900 }], ["bn"
 
       const theme = page.getByRole("radiogroup", { name: t.theme.title }).getByRole("radio").first();
       await theme.check();
-      await shot(page, test.info(), "builder-package-theme");
+      await everySize(page, "builder-package-theme");
 
       await page.getByRole("button", { name: t.save.save, exact: true }).filter({ visible: true }).click();
       await expect(b.status).toHaveText(t.save.saved);
