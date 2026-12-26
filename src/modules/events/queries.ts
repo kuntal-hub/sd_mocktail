@@ -66,6 +66,31 @@ export async function getCateringDraft(customer: CustomerContext, id: string): P
   return row && record(row);
 }
 
+/** The event builder's own drafts, and drafts of one service. */
+export async function getEventDraft(customer: CustomerContext, id: string): Promise<DraftRecord | null> {
+  const row = await findDraft(customer, id, "wizard");
+  return row && record(row);
+}
+export async function getServiceDraft(customer: CustomerContext, id: string): Promise<DraftRecord | null> {
+  const row = await findDraft(customer, id, "single_service");
+  return row && record(row);
+}
+
+/** A request this customer has sent from a builder, by the number they were given. */
+export async function findMyRequest(customer: CustomerContext, enquiryNumber: string): Promise<{ number: string; bookingId: string } | null> {
+  await connectDb();
+  const row = await scoped(EventPlan, customer).findOne({ customerId: customer.customerId, enquiryNumber });
+  return row?.bookingId ? { number: enquiryNumber, bookingId: row.bookingId.toHexString() } : null;
+}
+
+/** The booking a plan has become, for the address of a draft that was sent. */
+export async function findSentPlan(customer: CustomerContext, id: string): Promise<string | null> {
+  if (!/^[a-f0-9]{24}$/i.test(id)) return null;
+  await connectDb();
+  const row = await scoped(EventPlan, customer).findOne({ _id: id, customerId: customer.customerId, status: { $in: ["submitted", "booked"] } });
+  return row?.bookingId?.toHexString() ?? null;
+}
+
 export interface PackageDraft {
   record: DraftRecord;
   packageName: Text2;

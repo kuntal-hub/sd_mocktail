@@ -165,6 +165,7 @@ const own = <T extends OwnDraftFields>(customer: CustomerContext, filter: object
  * - A first save that is repeated because its answer got lost finds the record by `draftKey`.
  * - A later save must know the newest version, or come from the same open page (its own last answer got
  *   lost). Anything else means another device changed it: CONFLICT, and nothing is overwritten.
+ * `only`: which records still are drafts. One that was sent meanwhile is never written to.
  */
 export async function storeOwnDraft<T extends OwnDraftFields>(
   model: Model<T>,
@@ -173,11 +174,12 @@ export async function storeOwnDraft<T extends OwnDraftFields>(
   values: object,
   /** Fields that a later save never touches, such as the package copy. */
   onCreate: object = {},
+  only: object = {},
 ): Promise<Pick<DraftSaved, "id" | "version" | "clientRev">> {
   const { draftKey, clientRev, editorId } = input;
   const done = (row: OwnDraftFields) => ({ id: row._id.toHexString(), version: row.version, clientRev });
   if (!input.id && !(await model.exists(own<T>(customer, { draftKey })))) {
-    if ((await model.countDocuments(own<T>(customer))) >= limits.drafts.perCustomer) {
+    if ((await model.countDocuments(own<T>(customer, only))) >= limits.drafts.perCustomer) {
       throw new AppError("QUOTA_EXCEEDED", { messageKey: "builder.errors.tooMany", values: { max: limits.drafts.perCustomer } });
     }
     try {
@@ -197,7 +199,7 @@ export async function storeOwnDraft<T extends OwnDraftFields>(
       if ((error as { code?: unknown }).code !== 11000) throw error; // the same first save arrived twice at once
     }
   }
-  const mine = own<T>(customer, input.id ? { _id: input.id } : { draftKey });
+  const mine = own<T>(customer, { ...(input.id ? { _id: input.id } : { draftKey }), ...only });
   const newest = { $or: [{ version: input.version }, { editorId, clientRev: { $lte: clientRev } }] };
   const row = await model
     .findOneAndUpdate(
@@ -228,9 +230,15 @@ export async function saveOwnMenu(customer: Customer, input: DraftSaveInput): Pr
 }
 
 /** A change from outside the builder: a page that still has the draft open is told, instead of undoing it. */
-export async function changeOwnDraft<T extends OwnDraftFields>(model: Model<T>, customer: Customer, id: string, set: object): Promise<void> {
+export async function changeOwnDraft<T extends OwnDraftFields>(
+  model: Model<T>,
+  customer: Customer,
+  id: string,
+  set: object,
+  only: object = {},
+): Promise<void> {
   const change = { $set: { ...set, editorId: "" }, $inc: { version: 1 } } as object;
-  if (!(await model.findOneAndUpdate(own<T>(customer, { _id: id }), change, { runValidators: true }))) throw notFound();
+  if (!(await model.findOneAndUpdate(own<T>(customer, { _id: id, ...only }), change, { runValidators: true }))) throw notFound();
 }
 
 export const renameOwnMenu = (customer: Customer, id: string, name: string) =>

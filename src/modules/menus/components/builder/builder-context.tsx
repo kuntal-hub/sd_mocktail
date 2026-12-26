@@ -91,6 +91,10 @@ interface Builder {
   /** Keeps the draft here, to be saved by itself after signing in. */
   keepForSignIn: () => void;
   openServerVersion: () => void;
+  /** Saves what is left and waits for it. Null: the notices say why it did not work. */
+  flush: () => Promise<{ id: string; version: number } | null>;
+  /** The plan has been sent: nothing is saved any more, and this browser keeps no copy. */
+  close: () => void;
 }
 
 const BuilderContext = React.createContext<Builder | null>(null);
@@ -136,10 +140,13 @@ export function BuilderProvider({
     const mirror = readMirror(kind, scope);
     const origin = !mirror ? null : start && !record ? "waiting" : "restored";
     store.dispatch(actions.opened({ scope, record, draft: start ?? fallback, unsaved: mirror ?? undefined, origin }));
+    // A signed-in customer's event is saved from the first change on (BME-07).
+    const auto = viewer === "customer" && (kind === "event" || kind === "service");
     const current = createDraftSync({
       store,
       kind,
       save,
+      auto,
       shown: () => {
         const { status, totalPaise } = priceDraft(priced.current.config, draftOf(kind)(store.getState()).draft, today, priced.current.pkg);
         return { status, totalPaise };
@@ -147,7 +154,7 @@ export function BuilderProvider({
       onSaved: ({ id, priceChanged }, first) => {
         if (!priceChanged) setPriceUpdated(false);
         // The address now names the record, so reloading or sharing the tab opens it again.
-        if (first) window.history.replaceState(null, "", `/${locale}${recordPath}/${id}`);
+        if (first) window.history.replaceState(null, "", `/${locale}${recordPath}/${id}${window.location.search}`);
       },
       onPriceChanged: (next) => {
         setConfig(next);
@@ -155,7 +162,7 @@ export function BuilderProvider({
       },
     });
     sync.current = current;
-    if (mirror && viewer === "customer" && (mirror.claim || mirror.recordId)) void current.saveNow();
+    if (mirror && viewer === "customer" && (mirror.claim || mirror.recordId || auto)) void current.saveNow();
     return () => current.stop();
   }, [store, actions, kind, scope, save, today, locale]);
 
@@ -195,6 +202,11 @@ export function BuilderProvider({
         void sync.current?.saveNow();
       },
       keepForSignIn: () => void sync.current?.keepForSignIn(),
+      flush: async () => (await sync.current?.flush()) ?? null,
+      close: () => {
+        sync.current?.stop();
+        dropMirror(kind, draftOf(kind)(store.getState()).scope ?? scope);
+      },
       openServerVersion: () => {
         const { scope: now, recordId } = draftOf(kind)(store.getState());
         sync.current?.stop();

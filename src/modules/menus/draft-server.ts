@@ -27,6 +27,8 @@ export const cleanDraft = (draft: PlanDraft): PlanDraft => ({
   ...draft,
   name: cleanText(draft.name),
   notes: cleanText(draft.notes, { multiline: true }),
+  venue: cleanText(draft.venue),
+  place: cleanText(draft.place),
   sections: draft.sections.map((s) => ({
     ...s,
     title: { en: cleanText(s.title.en) || "Menu", bn: cleanText(s.title.bn) },

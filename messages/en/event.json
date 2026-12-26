@@ -1,0 +1,167 @@
+{
+  "title": "Plan your event",
+  "description": "Choose what you need step by step, see the estimate as you go, and ask for a quotation when it feels right.",
+  "unnamed": "My event",
+  "name": "Name of this event",
+  "continue": "Continue",
+  "previous": "Back",
+  "steps": {
+    "label": "Steps",
+    "all": "All steps",
+    "position": "Step {number} of {count}",
+    "names": {
+      "details": "Your event",
+      "budget": "Budget",
+      "services": "What you need",
+      "catering": "Food",
+      "decoration": "Decoration",
+      "other": "Other services",
+      "extras": "Add-ons",
+      "summary": "Cost and budget",
+      "preview": "Look it over",
+      "send": "Ask for a quotation"
+    },
+    "help": {
+      "details": "The occasion and the number of guests are enough to start. The rest can wait.",
+      "budget": "Tell us what you want to spend, and we show how the estimate compares. You can skip this.",
+      "services": "Tick everything you want us to take care of. The next steps follow from it.",
+      "catering": "Choose the kind of catering and put your menu together.",
+      "decoration": "Pick a look and the work you want done. What you leave open, we discuss with you.",
+      "other": "Choose the services you want. What you leave open, we discuss with you.",
+      "extras": "Small things that make a difference: return gifts, invitation cards, extra counters.",
+      "summary": "What each part costs, and what you could do without.",
+      "preview": "This is what we will read. Change anything that is not right.",
+      "send": "We look at your plan ourselves and send you a quotation."
+    }
+  },
+  "details": {
+    "venue": "Venue",
+    "place": "Area or address",
+    "placeHelp": "For example: Salt Lake, Kolkata",
+    "startTime": "Starts at",
+    "endTime": "Ends at",
+    "lasts": "{hours, plural, =0 {} one {# hour} other {# hours}} {minutes, plural, =0 {} other {# minutes}}",
+    "overnight": "ends the next day",
+    "setting": "Indoors or outdoors",
+    "settings": {
+      "indoor": "Indoors",
+      "outdoor": "Outdoors",
+      "both": "Both"
+    },
+    "diet": "Food for your guests",
+    "diets": {
+      "veg": "Vegetarian",
+      "nonveg": "Non-vegetarian",
+      "both": "Both"
+    },
+    "notChosen": "Not chosen yet",
+    "needEventType": "Choose the occasion to go on.",
+    "needGuests": "Enter the number of guests to go on. A rough number is enough."
+  },
+  "day": {
+    "ask": "Please check with us for this date. You can still send your request, and we will tell you what is possible.",
+    "too_soon": "This day is too soon for us to prepare. Choose a later one, or call us.",
+    "past": "This day has already passed. Choose a later one."
+  },
+  "budget": {
+    "title": "What would you like to spend?",
+    "help": "Your budget is never treated as the price. It only helps you compare.",
+    "modes": {
+      "exact": "One amount",
+      "range": "From … to …",
+      "per_person": "For each guest",
+      "none": "I do not know yet"
+    },
+    "amount": "Your budget",
+    "from": "From",
+    "to": "Up to",
+    "each": "For each guest",
+    "total": "{amount} for {count} guests",
+    "order": "This should not be less than the first amount.",
+    "strict": "I cannot spend more than this",
+    "strictHelp": "We warn you clearly when the estimate goes over it. You can still send your request."
+  },
+  "services": {
+    "title": "Services",
+    "nothingToChoose": "We work this out with you. It is part of your request, and we send you a price for it."
+  },
+  "meter": {
+    "budget": "Your budget",
+    "strict": "Your maximum",
+    "within": "{amount} below your budget",
+    "over": "{amount} over your budget",
+    "overStrict": "{amount} over your maximum",
+    "open": "Some prices are still open, so we cannot say yet whether this fits your budget.",
+    "notIncluded": "Not in this estimate yet: {names}"
+  },
+  "summary": {
+    "budgetTitle": "Against your budget",
+    "noBudget": "You have not set a budget.",
+    "setBudget": "Set a budget",
+    "chosenTitle": "What you have chosen",
+    "chosenHelp": "Mark what you could do without. We never remove anything by ourselves.",
+    "nothing": "Nothing is chosen yet. You can still send your request, and we suggest something.",
+    "food": "Food",
+    "need": "How important is {name}?",
+    "needed": "I want this",
+    "optional": "Could do without"
+  },
+  "overview": {
+    "change": "Change",
+    "changeNamed": "Change: {name}",
+    "times": "Time",
+    "noDate": "Not fixed yet",
+    "noBudget": "You have not set a budget.",
+    "about": "{amount}",
+    "each": "{amount} for each guest",
+    "range": "{from} to {to}",
+    "strict": "(not more than this)",
+    "theme": "Theme: {name}",
+    "menuOpen": "You have not made a menu yet. We suggest one with the quotation.",
+    "open": "Nothing chosen yet. We discuss this with you.",
+    "none": "No add-ons.",
+    "undecided": "We also send you a price for: {names}."
+  },
+  "send": {
+    "title": "Send it to us",
+    "cardTitle": "Ask for a quotation",
+    "help": "We check your date, work out the final price and send you a quotation. Asking costs nothing.",
+    "missingTitle": "Before you can send it:",
+    "missing": {
+      "eventType": "Choose the occasion.",
+      "guests": "Enter the number of guests.",
+      "place": "Tell us the venue or the area.",
+      "date": "The date has already passed. Choose a later one, or leave it open.",
+      "times": "Enter both the start and the end, or neither.",
+      "services": "Choose at least one service.",
+      "choices": "Something in your plan needs a change. The estimate shows what."
+    },
+    "signInFirst": "Sign in or create an account, so that we can send you the quotation. Everything you have planned stays as it is.",
+    "signIn": "Sign in to send",
+    "reach": "We will answer {name} on {phone}.",
+    "changeContact": "Change contact details",
+    "noObligation": "This is a request, not a booking. Nothing is agreed until you accept our quotation.",
+    "button": "Send my request",
+    "errors": {
+      "notSaved": "Your last changes could not be saved, so nothing was sent. The message at the top of the page says why.",
+      "incomplete": "Something is still missing. Reload the page to see what.",
+      "tooSoon": "This date is too soon for us to prepare. Choose a later one, or call us.",
+      "changed": "Something you chose has just been taken off our website. Reload the page to see what is left."
+    }
+  },
+  "submitted": {
+    "title": "We have your request",
+    "number": "Your request number is {number}",
+    "body": "Keep this number. You find your request under Bookings in your account.",
+    "nextTitle": "What happens now",
+    "next": {
+      "read": "We read your plan and check the date.",
+      "quote": "We send you a quotation with the final price. You get a message when it is ready.",
+      "answer": "You accept it, ask for changes, or say no. Only then is anything agreed."
+    },
+    "open": "Open my request",
+    "whatsapp": "Write to us on WhatsApp",
+    "whatsappText": "Hello, my request number is {number}.",
+    "again": "Plan another event"
+  }
+}

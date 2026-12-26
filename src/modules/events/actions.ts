@@ -1,12 +1,27 @@
 "use server";
 
 import { refresh } from "next/cache";
+import { headers } from "next/headers";
+import { z } from "zod";
+import type { DayAnswer } from "@/core/availability";
 import { type Result, toResult } from "@/core/result";
-import { objectIdString } from "@/core/validation";
+import { localDate, objectIdString } from "@/core/validation";
 import { type CustomerActor, requireCustomer } from "@/lib/auth/guards";
+import { requestInfo } from "@/lib/auth/request";
 import { enforceRateLimit } from "@/lib/rate-limit";
+import { checkDate } from "@/modules/bookings/availability";
+import { getBusinessContext } from "@/modules/business/queries";
 import { type DraftSaved, draftSaveInput } from "@/modules/menus/draft";
-import { deletePlanDraft, keepPackageDraft, refreshPackageDraft, saveCateringDraft, savePackageDraft } from "./service";
+import { type PlanSent, sendPlan } from "./send";
+import {
+  deletePlanDraft,
+  keepPackageDraft,
+  refreshPackageDraft,
+  saveCateringDraft,
+  saveEventPlan,
+  savePackageDraft,
+  saveServicePlan,
+} from "./service";
 
 /* The signed-in customer's own plans. No customer id and no amount is ever taken from the browser. */
 
@@ -18,6 +33,38 @@ const saving = <T>(work: (customer: CustomerActor) => Promise<T>) =>
     await enforceRateLimit("draftSave", "user", customer.userId.toHexString());
     return work(customer);
   });
+
+export async function saveEventPlanAction(input: unknown): Promise<Result<DraftSaved>> {
+  return saving((customer) => saveEventPlan(customer, draftSaveInput.parse(input)));
+}
+export async function saveServicePlanAction(input: unknown): Promise<Result<DraftSaved>> {
+  return saving((customer) => saveServicePlan(customer, draftSaveInput.parse(input)));
+}
+
+const sendInput = z.object({
+  id: objectIdString,
+  version: z.number().int().nonnegative(),
+  shown: draftSaveInput.shape.shown,
+  locale: z.enum(["en", "bn"]),
+});
+/** Asks for a quotation (BME-06). Repeating it returns the first answer. */
+export async function sendPlanAction(input: unknown): Promise<Result<PlanSent>> {
+  return customerWork(async (customer) => {
+    const values = sendInput.parse(input);
+    await enforceRateLimit("enquiry", "user", customer.userId.toHexString());
+    return sendPlan(customer, values);
+  });
+}
+
+/** Open to everyone, like the builder (BME-05). It says only whether to ask, never why. */
+export async function checkDayAction(date: unknown): Promise<Result<DayAnswer>> {
+  return toResult(async () => {
+    const day = localDate.parse(date);
+    const { ip } = requestInfo(await headers());
+    if (ip) await enforceRateLimit("draftSave", "ip", ip);
+    return checkDate(await getBusinessContext(), day);
+  });
+}
 
 export async function saveCateringDraftAction(input: unknown): Promise<Result<DraftSaved>> {
   return saving((customer) => saveCateringDraft(customer, draftSaveInput.parse(input)));

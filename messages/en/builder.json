@@ -1,7 +1,8 @@
 {
   "errors": {
     "tooMany": "You already have {max} saved here. Delete one you no longer need, then save again.",
-    "locked": "This part of the package cannot be changed."
+    "locked": "This part of the package cannot be changed.",
+    "sent": "This was sent to us and does not change any more. To plan something else, save it as new."
   },
   "account": "My account",
   "signIn": "Sign in",
@@ -83,7 +84,8 @@
     "retry": "Try again",
     "copyName": "{name} (2)",
     "restored": "We brought back changes that were not saved last time.",
-    "customersOnly": "Plans are saved to a customer account. You are signed in with another kind of account."
+    "customersOnly": "Plans are saved to a customer account. You are signed in with another kind of account.",
+    "openBookings": "See my bookings"
   },
   "signInDialog": {
     "title": "Save it to your account",
@@ -194,7 +196,8 @@
     "updatedOnRequest": "The price was updated. It is now on request.",
     "since": "Prices have changed since you last saved this. It was {before}.",
     "why": "Why does it say “Price on Request”?",
-    "whyBody": "We have not set a price for this yet. Send us your plan and we will give you one in your quotation."
+    "whyBody": "We have not set a price for this yet. Send us your plan and we will give you one in your quotation.",
+    "addServices": "Choose what you need to see a price."
   },
   "hints": {
     "itemsLeft": "{count, plural, one {# more dish keeps the same rate.} other {# more dishes keep the same rate.}}",

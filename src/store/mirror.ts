@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { requestKey } from "@/core/money-form";
 import { recordId } from "@/core/validation";
-import { type DraftKind, planDraft } from "@/modules/menus/draft";
+import { DRAFT_KINDS, type DraftKind, planDraft } from "@/modules/menus/draft";
 import type { DraftState } from "./draft-slice";
 
 /**
@@ -57,12 +57,14 @@ export function writeMirror(kind: DraftKind, scope: string, state: DraftState, c
 
 export const dropMirror = (kind: DraftKind, scope: string): void => storage()?.removeItem(keyOf(kind, scope));
 
+const KEY = new RegExp(`^${PREFIX}:(${DRAFT_KINDS.join("|")}):v1:(.+)$`);
+
 /** Drafts that wait for their person to sign in, for the notice on the account's start page. */
 export function waitingDrafts(): { kind: DraftKind; scope: string; name: string }[] {
   const store = storage();
   if (!store) return [];
   return Array.from({ length: store.length }, (_, i) => store.key(i) ?? "")
-    .map((key) => /^sd:draft:(menu|catering|package):v1:(.+)$/.exec(key))
+    .map((key) => KEY.exec(key))
     .flatMap((m) => {
       if (!m) return [];
       const kind = m[1] as DraftKind;

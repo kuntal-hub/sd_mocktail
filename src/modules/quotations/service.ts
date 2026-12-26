@@ -16,6 +16,7 @@ import { type BookingDoc, ChangeRequest, type ChangeRequestDoc } from "@/modules
 import { caseNumber, tellCustomer, tellOwner } from "@/modules/bookings/notices";
 import { type CaseActor, changeCase, loadCase, moveCase, type OwnerContext, recordAcceptedPrice } from "@/modules/bookings/service";
 import { getBookingRules } from "@/modules/business/queries";
+import { getRequestedPlan } from "@/modules/enquiries/queries";
 import { findPersonName } from "@/modules/customers/queries";
 import { sendQueuedEmails } from "@/modules/notifications/service";
 import { createShareLink, forgetShareLinks } from "@/modules/shares/service";
@@ -43,13 +44,16 @@ const byOwner = (owner: OwnerContext): CaseActor => ({ role: "owner", userId: ow
  * selection here, as another way to fill the same input; the builder needs no change for it.
  */
 async function startingInput(owner: BusinessContext, booking: BookingDoc): Promise<QuoteInput> {
-  const rules = await getBookingRules(owner);
+  const [rules, asked] = await Promise.all([getBookingRules(owner), getRequestedPlan(owner, booking.enquiryId)]);
   return {
     guests: booking.guestCount ?? 1,
-    cateringType: "",
-    menu: [],
-    components: [],
-    services: booking.services.flatMap((s) => (s.serviceId ? [{ serviceId: s.serviceId.toHexString(), ruleId: "" as const, qty: null }] : [])),
+    // From a builder: exactly what the customer chose. A package is a price of its own ("from a package").
+    cateringType: asked?.choices.cateringType ?? "",
+    menu: asked?.choices.menu.map(({ key, rule, dishIds }) => ({ key, rule, dishIds: [...dishIds] })) ?? [],
+    components: asked?.choices.components.map(({ key, qty }) => ({ key, qty })) ?? [],
+    services:
+      asked?.choices.services.map(({ serviceId, ruleId, qty }) => ({ serviceId, ruleId, qty })) ??
+      booking.services.flatMap((s) => (s.serviceId ? [{ serviceId: s.serviceId.toHexString(), ruleId: "" as const, qty: null }] : [])),
     zoneId: booking.zoneId?.toHexString() ?? "",
     overrides: [],
     lines: [],

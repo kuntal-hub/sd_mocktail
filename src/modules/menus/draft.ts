@@ -1,5 +1,6 @@
 import { z } from "zod";
-import { isLocalDate, type LocalDate } from "@/core/dates";
+import { isLocalDate, isLocalTime, type LocalDate } from "@/core/dates";
+import { BUDGET_MODES, type EventBudget, MAX_BUDGET_PAISE } from "@/core/event-budget";
 import { requestKey } from "@/core/money-form";
 import {
   CATERING_TYPES,
@@ -18,8 +19,8 @@ import { SLOT_RULES } from "./constants";
 import { toSelectedSlots } from "./selection";
 
 /**
- * What a customer is putting together: a menu, a catering booking or their own copy of a package. One
- * shape for all of them, so they share the editor, the price panel, the browser copy and the saving.
+ * What a customer is putting together: a menu, a catering booking, their own copy of a package, one
+ * service or a whole event. One shape for all of them, so they share the editor, the price panel, the browser copy and the saving.
  * It never holds an amount: prices come from the engine every time. Safe for browsers.
  */
 
@@ -51,6 +52,11 @@ const sections = z
 
 const unique = <T>(list: T[], id: (item: T) => string) => new Set(list.map(id)).size === list.length;
 
+const time = z.string().refine((v) => v === "" || isLocalTime(v));
+const budgetAmount = z.number().int().min(0).max(MAX_BUDGET_PAISE).nullable();
+const ids = (max: number) => z.array(objectIdString).max(max).refine((list) => unique(list, (id) => id));
+export const NO_BUDGET: EventBudget = { mode: "", minPaise: null, maxPaise: null, strict: false };
+
 export const planDraft = z.object({
   /** What the customer calls it; "" until they give a name. */
   name: emptyableText(80),
@@ -74,6 +80,32 @@ export const planDraft = z.object({
   notes: emptyableText(2000),
   /** The menu template it was started from, if any */
   templateId: recordId,
+
+  // Everything below came with the event builder. The defaults open a browser copy from before it.
+  /**
+   * Whether food belongs to it. "open" (event builder): wanted, and priced as soon as there is a menu.
+   * Everywhere else it is "required", or "none" for a single service.
+   */
+  catering: z.enum(["required", "open", "none"]).default("required"),
+  /** Categories of services the customer wants, also those for which nothing is chosen yet */
+  categoryIds: ids(40).default([]),
+  /** Chosen services the customer could do without; suggestions for saving start with them (BME-08) */
+  optionalIds: ids(40).default([]),
+  startTime: time.default(""),
+  endTime: time.default(""),
+  venue: emptyableText(100).default(""),
+  place: emptyableText(100).default(""),
+  setting: z.enum(["", "indoor", "outdoor", "both"]).default(""),
+  diet: z.enum(["", "veg", "nonveg", "both"]).default(""),
+  budget: z.object({ mode: z.enum(BUDGET_MODES), minPaise: budgetAmount, maxPaise: budgetAmount, strict: z.boolean() }).default(NO_BUDGET),
+  /** The customer's own division of the budget (BGT-01) */
+  allocations: z
+    .array(z.object({ categoryId: objectIdString, paise: z.number().int().min(0).max(MAX_BUDGET_PAISE) }))
+    .max(40)
+    .refine((list) => unique(list, (a) => a.categoryId))
+    .default([]),
+  /** The step of the event builder to go on with */
+  step: z.number().int().min(1).max(10).default(1),
 });
 export type PlanDraft = z.output<typeof planDraft>;
 export type DraftSection = PlanDraft["sections"][number];
@@ -93,10 +125,22 @@ export const emptyDraft = (over: Partial<PlanDraft> = {}): PlanDraft => ({
   themeId: "",
   notes: "",
   templateId: "",
+  catering: "required",
+  categoryIds: [],
+  optionalIds: [],
+  startTime: "",
+  endTime: "",
+  venue: "",
+  place: "",
+  setting: "",
+  diet: "",
+  budget: NO_BUDGET,
+  allocations: [],
+  step: 1,
   ...over,
 });
 
-export const DRAFT_KINDS = ["menu", "catering", "package"] as const;
+export const DRAFT_KINDS = ["menu", "catering", "package", "event", "service"] as const;
 export type DraftKind = (typeof DRAFT_KINDS)[number];
 
 /** The price as the customer saw it when they saved. Compared with the server's, never stored (PRC-02). */
@@ -158,12 +202,16 @@ export const draftCatering = (draft: Pick<PlanDraft, "cateringType" | "guests" |
   components: draft.components.map((c) => ({ key: c.key, qty: c.qty ?? undefined })),
 });
 
+/** Whether there is food to price. An event may want catering long before it has a menu; serving alone needs none. */
+export const hasFood = ({ catering, cateringType, sections }: Pick<PlanDraft, "catering" | "cateringType" | "sections">): boolean =>
+  catering === "required" || (catering === "open" && (cateringType === "SERVING_ONLY" || sections.some((s) => s.slots.length > 0)));
+
 const draftSelection = (draft: PlanDraft, today: LocalDate): PricingSelection => ({
   guests: draft.guests,
   today,
   eventDate: draft.eventDate || null,
   eventTypeId: draft.eventTypeId || null,
-  catering: draftCatering(draft),
+  catering: hasFood(draft) ? draftCatering(draft) : null,
   services: draft.services.map((s) => ({ serviceId: s.serviceId, ruleId: s.ruleId || undefined, qty: s.qty ?? undefined })),
   zoneId: draft.zoneId || null,
 });

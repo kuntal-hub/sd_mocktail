@@ -1,8 +1,10 @@
 import { Schema, type Types } from "mongoose";
-import type { LocalDate } from "@/core/dates";
+import type { LocalDate, LocalTime } from "@/core/dates";
+import { BUDGET_MODES, type EventBudget } from "@/core/event-budget";
 import { CATERING_TYPES, type CateringType, type ComponentKey } from "@/core/pricing";
 import { basePlugin } from "@/lib/db/base-plugin";
 import { defineModel } from "@/lib/db/model";
+import type { PlanDraft } from "@/modules/menus/draft";
 import { type MenuSection, menuSectionSchema, type OwnDraftFields, ownDraftFields } from "@/modules/menus/model";
 import { componentFields, type PricedParts, pricedPartsFields, serviceChoiceFields } from "@/modules/packages/model";
 import { EVENT_KINDS, EVENT_STATUSES, type EventKind, type EventStatus } from "./constants";
@@ -38,8 +40,21 @@ export interface EventPlanDoc extends OwnDraftFields {
     /** 0 = not given yet */
     guestCount: number;
     specialRequirements: string;
+    startTime: LocalTime | null;
+    endTime: LocalTime | null;
+    venue: string;
+    place: string;
+    setting: PlanDraft["setting"];
+    diet: PlanDraft["diet"];
   };
+  /** The customer's own amounts; never a price */
+  budget: EventBudget;
+  allocations: { categoryId: Types.ObjectId; paise: number }[];
   selection: {
+    catering: PlanDraft["catering"];
+    categoryIds: Types.ObjectId[];
+    /** serviceIds the customer could do without */
+    optionalIds: Types.ObjectId[];
     cateringType: CateringType;
     menu: { sections: MenuSection[] };
     components: { key: ComponentKey; qty: number | null }[];
@@ -48,6 +63,11 @@ export interface EventPlanDoc extends OwnDraftFields {
   };
   /** Only for kind "package" */
   package: OwnPackage | null;
+  wizardStep: number;
+  /** Set when the plan is sent; from then on it does not change (BME-06). */
+  submittedAt: Date | null;
+  enquiryNumber: string | null;
+  bookingId: Types.ObjectId | null;
 }
 const eventPlanSchema = new Schema(
   {
@@ -61,8 +81,27 @@ const eventPlanSchema = new Schema(
       zoneId: { type: Schema.Types.ObjectId, ref: "ServiceZone", default: null },
       guestCount: { type: Number, required: true, default: 0, min: 0 },
       specialRequirements: { type: String, default: "" },
+      startTime: { type: String, default: null },
+      endTime: { type: String, default: null },
+      venue: { type: String, default: "" },
+      place: { type: String, default: "" },
+      setting: { type: String, enum: ["", "indoor", "outdoor", "both"], default: "" },
+      diet: { type: String, enum: ["", "veg", "nonveg", "both"], default: "" },
+    },
+    budget: {
+      mode: { type: String, enum: BUDGET_MODES, default: "" },
+      minPaise: { type: Number, default: null, min: 0 },
+      maxPaise: { type: Number, default: null, min: 0 },
+      strict: { type: Boolean, default: false },
+    },
+    allocations: {
+      type: [{ _id: false, categoryId: { type: Schema.Types.ObjectId, ref: "ServiceCategory", required: true }, paise: { type: Number, required: true, min: 0 } }],
+      default: [],
     },
     selection: {
+      catering: { type: String, enum: ["required", "open", "none"], required: true, default: "required" },
+      categoryIds: { type: [{ type: Schema.Types.ObjectId, ref: "ServiceCategory" }], default: [] },
+      optionalIds: { type: [{ type: Schema.Types.ObjectId, ref: "Service" }], default: [] },
       cateringType: { type: String, enum: CATERING_TYPES, required: true },
       menu: { sections: { type: [menuSectionSchema], default: [] } },
       components: { type: [componentFields()], default: [] },
@@ -70,6 +109,10 @@ const eventPlanSchema = new Schema(
       decoration: { themeId: { type: Schema.Types.ObjectId, ref: "Theme", default: null } },
     },
     package: { type: ownPackageSchema, default: null },
+    wizardStep: { type: Number, default: 1, min: 1, max: 10 },
+    submittedAt: { type: Date, default: null },
+    enquiryNumber: { type: String, default: null },
+    bookingId: { type: Schema.Types.ObjectId, ref: "Booking", default: null },
   },
   { collection: "events" },
 );
