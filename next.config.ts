@@ -1,11 +1,7 @@
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
 
-const withNextIntl = createNextIntlPlugin({
-  requestConfig: "./src/lib/i18n/request.ts",
-  // The texts are taken apart during the build, so no page has to load the code that does it (D-242).
-  experimental: { messages: { path: "./messages", format: "json", locales: ["en", "bn"], sourceLocale: "en", precompile: true } },
-});
+const withNextIntl = createNextIntlPlugin("./src/lib/i18n/request.ts");
 
 /**
  * One Content Security Policy for every page (D-099). Next.js prepares part of each page in advance,
