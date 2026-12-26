@@ -5,15 +5,10 @@ import * as React from "react";
 import { ChoiceSelect } from "@/components/forms/choice-select";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { typedNumber } from "@/core/digits";
 import { CATERING_TYPES, MAX_COUNT } from "@/core/pricing";
 import { useBuilder } from "./builder-context";
 
-/** Digits as people type them, Bengali ones included; anything else is left out. */
-export const typedNumber = (text: string): string =>
-  text
-    .replace(/[০-৯]/g, (d) => String(d.charCodeAt(0) - 0x09e6))
-    .replace(/\D/g, "")
-    .slice(0, 6);
 
 /** A count that may be empty while typing. `value` 0 means "not given". */
 export function CountInput({ value, onValueChange, ...field }: { value: number; onValueChange: (value: number) => void } & Omit<React.ComponentProps<"input">, "value" | "onChange">) {

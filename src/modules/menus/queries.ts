@@ -140,11 +140,31 @@ export async function getSavedMenu(customer: CustomerContext, id: string): Promi
   return { id, version: row.version, clientRev: row.clientRev, draft: menuDraft(row), price: priceOut(row.lastPrice) };
 }
 
+/** A menu to read: sections with the dishes of each place. */
+export interface MenuWords {
+  title: Text2;
+  places: Text2[][];
+}
+
+/** `served`: the dishes that will be served. `offered`: every dish a place lets people choose from. */
+export async function menuWords(ctx: BusinessContext, sections: readonly DraftSection[], show: "served" | "offered"): Promise<MenuWords[]> {
+  const { dishes } = await listPublicDishes(ctx);
+  const here = new Set(dishes.map((d) => d.id));
+  const gone = await listGoneDishes(ctx, menuDishIds(sections).filter((dish) => !here.has(dish)));
+  const names = new Map([...dishes, ...gone].map((d) => [d.id, d.name]));
+  return sections.map((s) => ({
+    title: s.title,
+    places: s.slots
+      .map((slot) => slot.options.filter((o) => o.isDefault || show === "offered").flatMap((o) => names.get(o.menuItemId) ?? []))
+      .filter((place) => place.length > 0),
+  }));
+}
+
 /** What someone with a private link reads: the dishes that will be served, and nothing about price or person. */
 export interface SharedMenuView {
   name: string;
   guests: number;
-  sections: { title: Text2; places: Text2[][] }[];
+  sections: MenuWords[];
 }
 
 /** The caller has found the id behind a working link (modules/shares). Null when the menu was deleted. */
@@ -152,21 +172,7 @@ export async function getSharedMenu(ctx: BusinessContext, id: Types.ObjectId): P
   await connectDb();
   const row = await scoped(SavedMenu, ctx).findOne({ _id: id });
   if (!row) return null;
-  const sections = draftSections(row.sections);
-  const { dishes } = await listPublicDishes(ctx);
-  const here = new Set(dishes.map((d) => d.id));
-  const gone = await listGoneDishes(ctx, menuDishIds(sections).filter((dish) => !here.has(dish)));
-  const names = new Map([...dishes, ...gone].map((d) => [d.id, d.name]));
-  return {
-    name: row.name,
-    guests: row.guestCount,
-    sections: sections.map((s) => ({
-      title: s.title,
-      places: s.slots
-        .map((slot) => slot.options.filter((o) => o.isDefault).flatMap((o) => names.get(o.menuItemId) ?? []))
-        .filter((place) => place.length > 0),
-    })),
-  };
+  return { name: row.name, guests: row.guestCount, sections: await menuWords(ctx, draftSections(row.sections), "served") };
 }
 
 /** One of the customer's own menus, for the words of a printed menu card (MENU-07). */

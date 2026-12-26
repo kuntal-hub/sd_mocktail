@@ -9,11 +9,12 @@ import type { PublicEventType, Text2 } from "@/modules/catalog/dto";
 import { text2 } from "@/modules/catalog/dto";
 import { listEventTypes, listPublicServices } from "@/modules/catalog/queries";
 import { getPictures, type Picture } from "@/modules/media/queries";
-import { type DraftSection, priceDraft } from "@/modules/menus/draft";
+import { priceDraft } from "@/modules/menus/draft";
 import { countPlaces } from "@/modules/menus/edit";
+import { type MenuWords, menuWords } from "@/modules/menus/queries";
 import { getPublicPricingConfig } from "@/modules/pricing/queries";
 import { draftFromBase, type PackageCopy, packageToPrice } from "./base";
-import type { PackageCategory } from "./constants";
+import { PACKAGE_PARTS, type PackageCategory, type PackagePart } from "./constants";
 import { copyOf } from "./copy";
 import { Package } from "./model";
 
@@ -40,7 +41,10 @@ export interface PublicPackage {
   price: Pick<PriceResult, "status" | "totalPaise">;
   servicesValuePaise: Paise | null;
   dishes: number;
-  sections: DraftSection[];
+  /** The menu to read, with every dish a place lets people choose from */
+  menu: MenuWords[];
+  /** What a customer may change (PKG-04) */
+  changeable: PackagePart[];
   services: { id: string; name: Text2; required: boolean }[];
   suggested: { id: string; slug: string; categorySlug: string; name: Text2 }[];
   inclusions: Text2[];
@@ -88,7 +92,8 @@ async function offeredPackages(businessId: string): Promise<Offered[]> {
         price: { status, totalPaise },
         servicesValuePaise: r.includedServiceValuePaise,
         dishes: countPlaces(base.sections),
-        sections: base.sections,
+        menu: await menuWords(ctx, base.sections, "offered"),
+        changeable: PACKAGE_PARTS.filter((part) => copy.rules[part]),
         services: base.services.flatMap((s) => {
           const service = services.find((x) => x.id === s.serviceId);
           return service ? [{ id: service.id, name: service.name, required: s.required }] : [];

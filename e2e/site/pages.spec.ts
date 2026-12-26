@@ -11,6 +11,7 @@ const PAGES = {
   "service-category": "/services/decoration",
   service: "/services/decoration/mandap",
   catering: "/catering",
+  packages: "/packages",
   gallery: "/gallery",
   themes: "/themes",
   theme: "/themes/bengali-traditional",
@@ -58,7 +59,7 @@ for (const [name, path] of Object.entries(PAGES)) {
  */
 test("unknown services and themes say so and stay out of search engines", async ({ page, gotoLocale, appLocale }, info) => {
   test.skip(!info.project.name.endsWith("1440"), "the same at every size");
-  for (const path of ["/services/none", "/services/catering/none", "/themes/none"]) {
+  for (const path of ["/services/none", "/services/catering/none", "/themes/none", "/packages/none"]) {
     await gotoLocale(path);
     await expect(page.getByRole("heading", { level: 1 }), path).toHaveText(appLocale === "en" ? "This page could not be found" : /[\u0980-\u09ff]/);
     await expect(page.locator('meta[name="robots"][content*="noindex"]').first()).toBeAttached();

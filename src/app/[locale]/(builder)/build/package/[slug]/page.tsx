@@ -37,7 +37,7 @@ export default async function CustomisePackagePage({ params }: PageProps<"/[loca
       copy={pkg.copy}
       suggested={pkg.suggested}
       news="none"
-      back={viewer === "customer" ? "/account/menus" : "/"}
+      back={`/packages/${slug}`}
     />
   );
 }

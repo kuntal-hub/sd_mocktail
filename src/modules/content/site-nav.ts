@@ -1,5 +1,6 @@
 import type { BusinessContext } from "@/lib/db/scoped";
 import { listPublicGallery } from "@/modules/gallery/queries";
+import { listPublicPackages } from "@/modules/packages/queries";
 import { listPublicZones } from "@/modules/pricing/queries";
 import { listPublicReviews } from "@/modules/reviews/queries";
 import { listPublicThemes } from "@/modules/themes/queries";
@@ -10,7 +11,8 @@ export type { SiteNavKey } from "./site-paths";
 
 /** The pages worth a visit right now: a page without content is left out of every menu (PUB-12). */
 export async function getSiteNav(ctx: BusinessContext): Promise<SiteNavKey[]> {
-  const [gallery, themes, reviews, zones, team, faq] = await Promise.all([
+  const [packages, gallery, themes, reviews, zones, team, faq] = await Promise.all([
+    listPublicPackages(ctx),
     listPublicGallery(ctx),
     listPublicThemes(ctx),
     listPublicReviews(ctx),
@@ -19,6 +21,7 @@ export async function getSiteNav(ctx: BusinessContext): Promise<SiteNavKey[]> {
     getPublicBlock(ctx, "faq"),
   ]);
   const empty: Partial<Record<SiteNavKey, boolean>> = {
+    packages: packages.length === 0,
     gallery: gallery.length === 0,
     themes: themes.length === 0,
     reviews: reviews.items.length === 0,
