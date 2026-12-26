@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { BusinessTabs } from "@/components/admin/business-tabs";
 import { PanelSection } from "@/components/panel/section";
 import { PageHeader } from "@/components/ui/page-header";
 import { ownerPage } from "@/lib/auth/page-guards";
@@ -15,6 +16,7 @@ export default async function BusinessProfilePage() {
   return (
     <>
       <PageHeader title="Business Profile" description="Your name, logo and contact details." />
+      <BusinessTabs current="details" />
       <PanelSection
         title="Logo"
         description="Used on the sign-in pages and in the panels. The browser tab icon and the picture for shared links stay as they are."

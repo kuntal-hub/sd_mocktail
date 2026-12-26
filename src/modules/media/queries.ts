@@ -62,6 +62,48 @@ export async function mediaNames(
   return new Map(rows.map((r) => [r._id.toHexString(), { name: r.name, bytes: r.bytes }]));
 }
 
+/** One photo as the website shows it: sizes for <picture>, its shape, and a tiny blurred stand-in. */
+export interface Picture {
+  src: string;
+  avif: string;
+  webp: string;
+  width: number;
+  height: number;
+  blur: string | null;
+}
+
+/** The website's copies of these photos, by id. A photo that is missing is simply not in the map. */
+export async function getPictures(
+  ctx: BusinessContext,
+  ids: readonly (Types.ObjectId | null | undefined)[],
+): Promise<Map<string, Picture>> {
+  const wanted = ids.filter((id): id is Types.ObjectId => Boolean(id));
+  if (wanted.length === 0) return new Map();
+  await connectDb();
+  const rows = await scoped(MediaAsset, ctx).find({ _id: { $in: wanted }, visibility: "public", status: "ready" });
+  const storage = getStorage();
+  const set = (row: (typeof rows)[number], type: string) =>
+    row.variants
+      .filter((v) => v.contentType === type)
+      .map((v) => `${storage.publicUrl(v.key)} ${v.width}w`)
+      .join(", ");
+  return new Map(
+    rows
+      .filter((row) => row.width && row.height)
+      .map((row) => [
+        row._id.toHexString(),
+        {
+          src: storage.publicUrl(row.key),
+          avif: set(row, "image/avif"),
+          webp: set(row, "image/webp"),
+          width: row.width!,
+          height: row.height!,
+          blur: row.blurDataUrl ?? null,
+        },
+      ]),
+  );
+}
+
 /** The address of a public file, or null when it is not there (any more). */
 export async function publicMediaUrl(ctx: BusinessContext, assetId: Types.ObjectId): Promise<string | null> {
   await connectDb();

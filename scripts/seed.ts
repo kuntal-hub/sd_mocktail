@@ -3,7 +3,7 @@
  *
  * Creates the business record and its settings (FUT-01), then the starting data in lib/seed-steps.ts.
  * This is real starting data, not demo data, so it is safe to run in production and safe to run more
- * than once (D-024). An optional `--demo` flag is for development sample data marked isDemo: true.
+ * than once (D-024). `--demo` also adds labelled sample pictures for development, marked isDemo: true.
  * The demo flag is refused when APP_ENV=production (HON-06).
  */
 import { loadEnvFiles } from "./lib/load-env";
@@ -22,7 +22,6 @@ async function main(): Promise<void> {
     const env = getEnv();
     if (args.has("--demo")) {
       assertDemoAllowed(env.appEnv);
-      console.log("No demo data exists yet: it is added in later phases. Nothing to do for --demo.");
     }
     console.log(`Seeding database "${env.mongodbDb}" (APP_ENV=${env.appEnv})…`);
     const result = await ensureBusiness();
@@ -32,6 +31,10 @@ async function main(): Promise<void> {
         : `The business already exists (id ${result.businessId.toHexString()}). Nothing changed.`,
     );
     await runSeedSteps({ businessId: result.businessId });
+    if (args.has("--demo")) {
+      const { addSamplePictures } = await import("./sample-pictures");
+      console.log(`Sample pictures: ${await addSamplePictures({ businessId: result.businessId })} added.`);
+    }
   } catch (error) {
     if (error instanceof EnvError) {
       console.error(error.message);

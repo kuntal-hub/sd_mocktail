@@ -17,7 +17,8 @@ const contentSecurityPolicy = [
   "media-src 'self' blob: https://res.cloudinary.com",
   "font-src 'self'",
   "connect-src 'self' https://api.cloudinary.com", // uploads go straight there
-  "frame-src https://www.google.com", // the map on the contact page (Phase 3)
+  // The map on the contact page and the owner's YouTube videos; both load only after a tap.
+  "frame-src https://www.google.com https://www.youtube-nocookie.com",
   "worker-src 'self' blob:",
   "object-src 'none'",
   "base-uri 'self'",

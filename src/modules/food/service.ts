@@ -5,7 +5,7 @@ import type { BusinessContext } from "@/lib/db/scoped";
 import { withTransaction } from "@/lib/db/transaction";
 import { updateVersioned } from "@/lib/db/versioned";
 import { cleanText, searchKey } from "@/lib/sanitize";
-import { finishUpload, type MediaOwner, removeAsset } from "@/modules/media/service";
+import { finishPhoto, type MediaOwner, removeAsset } from "@/modules/media/service";
 import { withNames } from "@/modules/pricing/log-names";
 import { type MoveInput, orderWrites } from "@/modules/pricing/order";
 import { archived, l10n, type OwnerContext, pick, recordPricingChange } from "@/modules/pricing/service";
@@ -169,10 +169,10 @@ const mediaOwner = (owner: OwnerContext): MediaOwner => ({
 /** Sets the dish's picture, or takes it away; the picture it replaces is deleted. */
 export async function setDishImage(owner: OwnerContext, dishId: string, assetId: Types.ObjectId | null): Promise<void> {
   if (!(await MenuItem.exists(own(owner, dishId)))) throw notFound();
-  if (assetId) await finishUpload(mediaOwner(owner), assetId, "dish");
+  const picture = assetId ? (await finishPhoto(mediaOwner(owner), assetId, "dish"))._id : null;
   // The form does not hold the picture, so its version stays: changing one never blocks the other.
-  const old = await MenuItem.findOneAndUpdate(own(owner, dishId), { $set: { imageAssetId: assetId } }).lean();
-  if (old?.imageAssetId && !old.imageAssetId.equals(assetId ?? undefined)) await removeAsset(mediaOwner(owner), old.imageAssetId);
+  const old = await MenuItem.findOneAndUpdate(own(owner, dishId), { $set: { imageAssetId: picture } }).lean();
+  if (old?.imageAssetId) await removeAsset(mediaOwner(owner), old.imageAssetId);
 }
 
 // --- CSV (FOOD-03) ---

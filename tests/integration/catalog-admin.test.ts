@@ -1,6 +1,7 @@
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import sharp from "sharp";
 import { Types } from "mongoose";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { price } from "@/core/pricing";
@@ -38,6 +39,7 @@ import {
   quickAddDish,
   saveDish,
   setDishArchived,
+  setDishImage,
 } from "@/modules/food/service";
 import { MediaAsset } from "@/modules/media/model";
 import { startUpload } from "@/modules/media/service";
@@ -113,15 +115,37 @@ describe("categories (SRV-01)", () => {
   });
 });
 
-const PNG = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2, 3]);
+/** A photo as a phone makes it, with the place where it was taken. */
+const phonePhoto = () =>
+  sharp({ create: { width: 60, height: 40, channels: 3, background: "#123D32" } })
+    .withExifMerge({
+      IFD0: { Make: "TestPhone" },
+      IFD3: { GPSLatitudeRef: "N", GPSLatitude: "22/1 34/1 21/1", GPSLongitudeRef: "E", GPSLongitude: "88/1 21/1 50/1" },
+    })
+    .jpeg()
+    .toBuffer();
 async function upload(purpose: "service" | "dish") {
+  const body = await phonePhoto();
+  expect(body.includes("TestPhone"), "the test photo carries details").toBe(true);
   const media = { ...owner, ownerKind: "business" as const, ownerId: owner.businessId };
-  const { assetId } = await startUpload(media, { purpose, name: "a.png", type: "image/png", size: PNG.length });
-  const { key } = (await MediaAsset.findById(assetId).lean())!;
-  await storage.put(PNG, { key, contentType: "image/png", visibility: "public" });
-  return new Types.ObjectId(assetId);
+  const { assetId } = await startUpload(media, { purpose, name: "a.jpg", type: "image/jpeg", size: body.length });
+  const asset = (await MediaAsset.findById(assetId).lean())!;
+  expect(asset.visibility, "the original can carry a place").toBe("private");
+  await storage.put(body, { key: asset.key, contentType: "image/jpeg", visibility: "private" });
+  return { id: new Types.ObjectId(assetId), key: asset.key };
 }
-
+/** The picture is public without any trace of the phone, and the original is gone. Returns its key. */
+async function expectClean(pictureId: unknown, originalKey: string): Promise<string> {
+  const picture = (await MediaAsset.findById(pictureId).lean())!;
+  expect(picture).toMatchObject({ visibility: "public", status: "ready" });
+  expect(picture.variants.length).toBeGreaterThan(0);
+  for (const { key } of picture.variants) {
+    const body = Buffer.from((await storage.read(key, "public"))!);
+    for (const trace of ["Exif", "GPS", "TestPhone"]) expect(body.includes(trace), `${trace} in ${key}`).toBe(false);
+  }
+  expect(await storage.inspect(originalKey, "private")).toBeNull();
+  return picture.key;
+}
 describe("services (SRV-02, SRV-07)", () => {
   const form = async (over: object = {}) =>
     serviceInput.parse({ ...(await getServiceRecord(owner, await serviceId("mandap")))!.form, ...over });
@@ -160,11 +184,14 @@ describe("services (SRV-02, SRV-07)", () => {
 
   it("have pictures in the owner's order; a removed one is deleted from storage", async () => {
     const id = await serviceId("mandap");
-    const [a, b] = [await upload("service"), await upload("service")];
-    await addServiceImage(owner, id, a);
-    await addServiceImage(owner, id, b);
+    const uploads = [await upload("service"), await upload("service")];
+    for (const u of uploads) await addServiceImage(owner, id, u.id);
+    const pictures = (await Service.findById(id).lean())!.imageAssetIds;
+    expect(pictures).toHaveLength(2);
+    const [a, b] = [pictures[0]!, pictures[1]!];
+    await expectClean(a, uploads[0]!.key);
+    const key = await expectClean(b, uploads[1]!.key);
     await makeMainServiceImage(owner, id, b);
-    const { key } = (await MediaAsset.findById(b).lean())!;
     expect((await getPublicService(owner, "decoration", "mandap"))!.imageUrl).toContain(key);
     await removeServiceImage(owner, id, b);
     expect(await storage.inspect(key, "public")).toBeNull();
@@ -188,6 +215,20 @@ describe("dishes (FOOD-01 to FOOD-04)", () => {
     expect((await listDishes(owner, { q: "কষা মাংস", view: "all", categoryId: "", page: 1 })).total).toBe(1);
   });
 
+  it("have a picture without the place it was taken; a new one replaces the old one", async () => {
+    const id = await dishId("mutton-kosha");
+    const pictureId = async () => (await MenuItem.findById(id).lean())!.imageAssetId!;
+    const first = await upload("dish");
+    await setDishImage(owner, id, first.id);
+    const oldKey = await expectClean(await pictureId(), first.key);
+    const second = await upload("dish");
+    await setDishImage(owner, id, second.id);
+    await expectClean(await pictureId(), second.key);
+    expect(await storage.inspect(oldKey, "public")).toBeNull();
+    await setDishImage(owner, id, null);
+    expect((await getDishRecord(owner, id))!.imageUrl).toBeNull();
+    expect(await MediaAsset.countDocuments({ purpose: "dish" })).toBe(0);
+  });
   it("a premium dish without a surcharge is on request, 0 is included; a normal one keeps none", async () => {
     const id = await dishId("mutton-kosha");
     const surcharge = async () => (await getPricingConfig(owner)).dishes[id];

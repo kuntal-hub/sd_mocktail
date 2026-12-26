@@ -13,7 +13,9 @@ import { createServer } from "node:http";
 import { createInterface } from "node:readline";
 import { E2E_OWNER, OUTBOX_PORT } from "../e2e/helpers/server-config";
 import { startReplicaSet } from "./lib/memory-db";
+import { keepSeed, readSeed, restoreSeed } from "./lib/seed-snapshot";
 import { runSeedSteps } from "./lib/seed-steps";
+import { addSamplePictures } from "./sample-pictures";
 
 const PORT = process.env.E2E_PORT ?? "3100";
 
@@ -71,10 +73,17 @@ async function main(): Promise<void> {
   const { businessId } = await ensureBusiness();
   await createOwner({ businessId }, E2E_OWNER);
   await runSeedSteps({ businessId });
+  const skipBuild = process.env.E2E_SKIP_BUILD === "1";
+  // Pages prepared by the last build name the documents of the last build.
+  if (!skipBuild || !(await restoreSeed())) await addSamplePictures({ businessId });
+  const seed = await readSeed();
   await disconnectDb();
 
-  if (process.env.E2E_SKIP_BUILD !== "1") {
-    await run("pnpm", ["exec", "next", "build"], { ...env, NODE_ENV: "production" });
+  if (!skipBuild) {
+    // E2E_DEBUG_BUILD=1 shows the full text of errors in prepared pages; never test the site on such a build.
+    const debug = process.env.E2E_DEBUG_BUILD === "1" ? ["--debug-prerender"] : [];
+    await run("pnpm", ["exec", "next", "build", ...debug], { ...env, NODE_ENV: "production" });
+    await keepSeed(seed);
   }
   const server = spawn("pnpm", ["exec", "next", "start", "-p", PORT], {
     env: { ...env, NODE_ENV: "production" },

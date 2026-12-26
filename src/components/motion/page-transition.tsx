@@ -1,7 +1,6 @@
 "use client";
 
 import * as React from "react";
-import { DUR, EASE, gsap, useGSAP } from "./gsap";
 import { useReducedMotion } from "./use-reduced-motion";
 
 /**
@@ -10,23 +9,32 @@ import { useReducedMotion } from "./use-reduced-motion";
  * - The first page of a visit is not animated, so the first paint and LCP are never delayed.
  * - It starts after the new page has rendered, so it never holds navigation back.
  * - Reduced motion: no animation.
+ * - A plain CSS transition: it is on every public page, so it must not bring GSAP along (§5.7).
  */
 let firstPageShown = false;
 
 export function PageTransition({ children, className }: { children: React.ReactNode; className?: string }) {
   const ref = React.useRef<HTMLDivElement>(null);
   const reduced = useReducedMotion();
-  useGSAP(
-    () => {
-      if (!firstPageShown) {
-        firstPageShown = true;
-        return;
-      }
-      if (reduced || !ref.current) return;
-      gsap.from(ref.current, { opacity: 0, y: 8, duration: DUR.page, ease: EASE.out, clearProps: "opacity,transform" });
-    },
-    { scope: ref },
-  );
+  React.useLayoutEffect(() => {
+    if (!firstPageShown) {
+      firstPageShown = true;
+      return;
+    }
+    const el = ref.current;
+    if (!el || reduced) return;
+    el.style.cssText = "opacity:0;transform:translateY(8px)";
+    void el.offsetHeight; // the browser has to see the start before it can move to the end
+    el.style.cssText = "opacity:1;transform:none;transition:opacity var(--dur-page) var(--ease-out),transform var(--dur-page) var(--ease-out)";
+    const clear = () => el.removeAttribute("style");
+    const done = window.setTimeout(clear, 400);
+    return () => {
+      window.clearTimeout(done);
+      clear();
+    };
+    // Once per mounted page; a later change of the motion setting must not play it again.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   return (
     <div ref={ref} className={className} data-page-transition="">
       {children}
