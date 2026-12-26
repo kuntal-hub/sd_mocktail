@@ -8,7 +8,7 @@
 | 4 | Catalogue and pricing engine | DONE | 2026-12-26 | merge: public website (wave 1, p3) |
 | 5 | Menu builder and packages | DONE | 2026-12-26 | merge: menu builder and packages (wave 2, p5) |
 | 6 | Event builder and customer panel | IN PROGRESS | | |
-| 7 | Quotations, bookings and vendor panel | IN PROGRESS | | |
+| 7 | Quotations, bookings and vendor panel | IN PROGRESS (in main and tested; the whole browser suite in one run comes with Phase 6) | 2026-12-26 | merge: quotations, bookings and vendor work (wave 3, p9) |
 | 8 | Payments, expenses and accounts | IN PROGRESS | | |
 | 9 | Customer attraction features | IN PROGRESS | | |
 | 10 | Hardening, full testing and launch | NOT STARTED | | |

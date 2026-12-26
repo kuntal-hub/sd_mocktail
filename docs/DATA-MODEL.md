@@ -346,6 +346,15 @@ Keyed blocks for owner-edited text.
 
 ---
 
+### As built (2026-12-26, D-210 to D-227), with quotations, payments and vendor assignments; where it differs, this is right
+- `bookings`: `cancellation { status, requestedAt, requestedBy, reason, chargePaise, decidedAt, decidedBy, note }`; `services[] { key, categoryId, serviceId, name, fulfilment }`.
+- `quotationRevisions`: `kind`, `input` (choices of the owner), `document` (what the customer reads, frozen on sending), `costs` (owner only, frozen), `displayNumber`, `response`.
+- `quotationRevisions.input.packageId` (text, "" = none); `document.packageServices` (services inside the package's price).
+- `changeRequests`: `status: open | quoted | accepted | declined`, `answer`.
+- `vendorAssignments`: `quotes[]` with `rev, breakdown, status, ownerNote`; `agreedCostPaise` can be set once; `allowCustomerPhone`; `completionApprovedAt`.
+- `trackerUpdates`: `step`, `note`, `photoAssetId` (media purpose `tracker_photo`, private).
+- `vendors.zoneIds`. `settings.quotationTerms`. `reminderKeys` as planned (TTL 400 days). `calendarBlocks`: unique among days that are not archived.
+
 ## 7. Vendor work
 
 ### `vendorAssignments` (WF-07, WF-08, VEN-07, VEN-08)

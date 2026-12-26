@@ -250,6 +250,29 @@ Last reviewed: 2026-12-22 (Phase 1A).
 | D-246 | Until our Bengali files arrive, Bengali text stands in the device's own font (Nirmala on Windows, Noto on Android), set to the same average word length and line height as ours (`Anek device`, `Tiro device` in globals.css). It is joined correctly from the first paint, and the page does not jump when our font takes over (CLS 0). A device with neither font shows its usual fallback without this fitting. | Accepted |
 | D-247 | Each font has three files: basic Latin (letters, digits, usual signs, ₹), the rest of Latin, and Bengali. Only basic Latin is fetched before anything else, because both languages need it. The rest of Latin loads only if a page shows such a letter. Tiro Bangla is therefore cut here too and no longer comes through `next/font/google`; both use `next/font/local`. Fonts of a Bengali page: 190 to 176 KB, of an English page: 46 to 33 KB. Tried and dropped: basic Latin inside the Bengali file. The spacing table for pairs of the two scripts makes that file 30 KB larger. A trap found by `compare-fonts.py`: Tiro uses general rules (`calt`, `rclt` and others) for some Bengali conjuncts, so the Bengali file has to keep those as well. | Accepted |
 
+## Added in the parallel build: quotations, bookings and vendor work
+
+| ID | Decision and reason | Status |
+|---|---|---|
+| D-210 | **The owner may write down a request.** A request by phone becomes the same enquiry and case as one from the website, already under review. This is also how a quotation without an enquiry begins. The booking number is given together with the enquiry number. (7.4 "blank", Q-1) | Accepted |
+| D-211 | **A silent vendor does not stop the owner.** Vendor Quote Requested may go to Quotation Prepared by the owner. (§15.2 had no way on when no vendor answers) | Accepted |
+| D-212 | **One quotation number per booking, with revisions** (SD-QT-2026-0001-R2). A revision is an initial offer, a revision, a renewal or a change order. A draft holds only choices; prices are worked out on every read and frozen on sending. A draft that is put away leaves a gap in the revision numbers. (QT-03, D-019) | Accepted |
+| D-213 | **The owner may write down what a guest or a vendor without a login said by phone.** The history and the audit log say who wrote it. Vendors with a login answer themselves; the server refuses anything else. For a customer with an account the owner can still write down a phone call; it is marked as told to the owner. (Guests cannot sign in) | Accepted |
+| D-214 | **Sending names the total the owner saw.** If a rate changed since, nothing is sent and the new total is shown. A line without a price blocks sending. (PR rules, QT-02) | Accepted |
+| D-215 | **Change orders leave the status alone.** The agreed price, guests and snapshot change only when the customer accepts; the advance that was agreed stays. (IMP-07) | Accepted |
+| D-216 | **The last day of a quotation counts**, and it is never later than the event. Expired is worked out on read; the daily job only writes it down. (WF-04) | Accepted |
+| D-217 | **A verified payment confirms by itself** when it completes the advance. A repeated reference and more money than is owed each need a tick. Voiding a payment never moves the booking back; the owner decides that. (7.8, PAY-04, PAY-08) | Accepted |
+| D-218 | **The cancellation charge is always typed by the owner.** The policy lines only propose an amount. When more was paid than the charge, the booking waits for the refund. Vendors read a general reason, never the customer's words. (D-038) | Accepted |
+| D-219 | **"Not decided yet" counts as "needs a vendor"** for a service, so a booking is not called fully arranged by mistake. (WF-07) | Accepted |
+| D-220 | **Vendors get the job in two steps.** Approving a price freezes the cost; the job, the calendar mark and (with permission) the phone number come with the confirmation of the booking. (WF-08, VEN-08) | Accepted |
+| D-221 | **The customer sees steps, not words.** Of what a vendor reports, the customer sees the standard steps with their times. Notes and photos go to the owner, through `/api/photos` (D-128). (VEN-09, SEC-03) | Accepted |
+| D-222 | **Margin beside a vendor's price** compares it with what the customer pays for the same services in the newest quotation, before discount and tax. (QT-04) | Accepted |
+| D-223 | **The day itself**: the daily job moves a booking to In Progress on the event date (or the day after, when a run was missed) when all vendors are arranged. A vendor's "arrived" does it earlier, and the owner can do it by hand. (§15.2) | Accepted |
+| D-224 | **Reminders go out 7 days and 1 day before**, with two days and one day of slack, so one missed run loses nothing. (§17.4) | Accepted |
+| D-225 | **The daily job also answers GET**, because the scheduler behind `vercel.json` can only send GET. The secret is needed either way. (§4.3) | Accepted |
+| D-226 | **A full or closed day never refuses a request.** The customer reads "Please check with us for this date"; the owner sees the reason on the booking. Only confirmed bookings count. (BME-05, D-074) | Accepted |
+| D-227 | **A quotation from a package uses the package of today** and the same calculation by difference as the website (§9.6): base price, one line for each kind of change, and only the package's own offers. The limits for customers (a required service, the numbers of guests) do not bind the owner. The cost of everything inside sits on the package's own line and is "not known" while one part is missing. A vendor's price for something inside the package has no selling price beside it ("In the package price"). (QT-01, PKG-06, QT-04) | Accepted |
+
 ## Assumptions to confirm with the client (requirements §22)
 
 Remind the user at the end of Phases 4, 7 and 8. Build with these defaults until the client answers.
