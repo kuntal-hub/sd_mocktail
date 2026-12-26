@@ -18,7 +18,7 @@ const LINK = "inline-flex min-h-11 items-center underline-offset-4 hover:underli
 export async function SiteFooter({ profile, nav, locale }: { profile: SiteProfile; nav: SiteNavKey[]; locale: Locale }) {
   const t = await getTranslations("site");
   return (
-    <footer className="max-lg:far-down">
+    <footer className="[--far-height:78rem] max-lg:far-down">
       <MeniscusEdge from="ivory" to="forest" />
       <div className="surface-forest">
         <div className="mx-auto max-w-content px-4 pb-28 sm:px-6 lg:px-10">

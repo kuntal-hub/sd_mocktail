@@ -281,9 +281,10 @@
 /*
  * A part of a long page further down: the browser works out its layout only when it comes near the
  * screen, so the first screen of a phone does not wait for all the others (D-241). `auto` keeps the real
- * height once it is known. Not on wide screens, where the celebrations measure the page above them.
+ * height once it is known; `--far-height` is a guess close to it, so the scroll bar hardly moves.
+ * Not on wide screens, where the celebrations measure the page above them.
  */
 @utility far-down {
   content-visibility: auto;
-  contain-intrinsic-block-size: auto 40rem;
+  contain-intrinsic-block-size: auto var(--far-height, 44rem);
 }

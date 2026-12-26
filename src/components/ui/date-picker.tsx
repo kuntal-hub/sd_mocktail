@@ -15,18 +15,45 @@ import { Popover, PopoverContent, PopoverTrigger } from "./popover";
  * `min` and `blocked` stop past or unavailable dates from being chosen; the server checks again.
  */
 
-const loadCalendar = () => import("./calendar");
-const LazyCalendar = React.lazy(() => loadCalendar().then((m) => ({ default: m.Calendar })));
+type Month = typeof import("./calendar").Calendar;
+let month: Month | null = null;
+const loadMonth = async () => (month = (await import("./calendar")).Calendar);
+const early = () => void loadMonth().catch(() => null);
 
-/** The month is fetched when somebody turns to the field, so a page with a form does not wait for it (D-243). */
-function Calendar(props: React.ComponentProps<typeof LazyCalendar>) {
-  return (
-    <React.Suspense fallback={<div className="h-96 w-83" aria-busy="true" />}>
-      <LazyCalendar {...props} />
-    </React.Suspense>
-  );
+/**
+ * The month is fetched when somebody turns to the field, so a page with a form does not wait for it
+ * (D-243). It is usually there before the popover opens; without a connection the popover says so.
+ */
+function Calendar(props: React.ComponentProps<Month>) {
+  const t = useTranslations("errors");
+  const [View, setView] = React.useState<Month | null>(() => month);
+  const [failed, setFailed] = React.useState(false);
+  const box = React.useRef<HTMLDivElement>(null);
+  React.useEffect(() => {
+    if (View) return;
+    let open = true;
+    loadMonth().then(
+      (loaded) => open && setView(() => loaded),
+      () => open && setFailed(true),
+    );
+    return () => {
+      open = false;
+    };
+  }, [View]);
+  // The popover took the focus while it was still empty: hand it on, as if the month had been there.
+  React.useEffect(() => {
+    const focused = document.activeElement;
+    if (View && focused !== document.body && focused?.contains(box.current)) box.current?.querySelector("button")?.focus();
+  }, [View]);
+  if (failed) {
+    return (
+      <p role="alert" className="w-83 p-4 text-small text-danger">
+        {t("offline")}
+      </p>
+    );
+  }
+  return <div ref={box}>{View ? <View {...props} /> : <div className="h-96 w-83" aria-busy="true" />}</div>;
 }
-const early = { onPointerEnter: () => void loadCalendar(), onFocus: () => void loadCalendar() };
 
 /** A LocalDate as a Date at noon in Kolkata, so the calendar shows the same day everywhere. */
 function toDate(d: LocalDate): Date {
@@ -75,7 +102,7 @@ export function DatePicker({
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <button type="button" className={cn(triggerClass, !value && "text-charcoal-muted", className)} {...early} {...rest}>
+        <button type="button" className={cn(triggerClass, !value && "text-charcoal-muted", className)} onPointerEnter={early} onFocus={early} {...rest}>
           <CalendarIcon className="size-4 shrink-0 text-charcoal-muted" aria-hidden="true" />
           <span className="truncate">{value ? formatDate(value, locale, "long") : (placeholder ?? t("pickDate"))}</span>
         </button>
@@ -120,7 +147,7 @@ export function DateRangePicker({
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <button type="button" className={cn(triggerClass, !value.from && "text-charcoal-muted", className)} {...early} {...rest}>
+        <button type="button" className={cn(triggerClass, !value.from && "text-charcoal-muted", className)} onPointerEnter={early} onFocus={early} {...rest}>
           <CalendarIcon className="size-4 shrink-0 text-charcoal-muted" aria-hidden="true" />
           <span className="truncate">{label}</span>
         </button>
