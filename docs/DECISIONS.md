@@ -348,6 +348,7 @@ Last reviewed: 2026-12-22 (Phase 1A).
 | D-315 | An answer from outside is refused as a whole when it has a field we did not ask for, a price in any text, an unknown area or the wrong language. Unknown services are only left out. The customer then gets the planner with a neutral sentence. | Accepted (AI-04, AI-06) |
 | D-316 | The limits for ideas (one customer in a day, everybody in a day) are settings of the owner; 0 turns ideas off. Failed tries count too, because they also use up the free allowance. | Accepted (AI-07) |
 | D-317 | Using a look starts a new plan. Theme, occasion, setting and services that can still be booked are filled in; the words go into the wishes. Prices appear only there, from the pricing engine. | Accepted (AI-05) |
+| D-318 | On Vercel the app runs in Mumbai (`regions: ["bom1"]` in `vercel.json`), beside the Atlas cluster in Mumbai. The default is Washington: in the first test there, pages that read the database took 7 to 12 seconds. The setting is only read by Vercel, so the code stays host-neutral. | Accepted (2026-12-28) |
 
 ## Assumptions to confirm with the client (requirements §22)
 

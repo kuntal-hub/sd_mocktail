@@ -18,6 +18,8 @@ Status values: `NOT STARTED`, `IN PROGRESS`, `DONE` (phase gate passed, §0.3), 
 ## Current phase
 **Phase 9 is done** (2026-12-27), on `main`. Nothing is in progress.
 
+**Demo on Vercel** (2026-12-28, asked for by the user before Phase 10): https://sd-mocktail.vercel.app, project `sd-mocktail` on the Hobby plan, live database `sd_mocktail` on Atlas in Mumbai with `pnpm seed` run once, Cloudinary cloud `d4dc4a5s`, email through Zoho (`smtp.zoho.in`). The values are in the git-ignored `.env.vercel`. Phase 10 is still to be done.
+
 Next step: **Phase 10**. The new design of the home page (below) is not part of a phase and waits for the user's yes on a picture.
 
 ### Open work, in this order
