@@ -20,14 +20,14 @@ Status values: `NOT STARTED`, `IN PROGRESS`, `DONE` (phase gate passed, §0.3), 
 
 **Demo on Vercel** (2026-12-28, asked for by the user before Phase 10): https://sd-mocktail.vercel.app, project `sd-mocktail` on the Hobby plan, live database `sd_mocktail` on Atlas in Mumbai with `pnpm seed` run once, Cloudinary cloud `d4dc4a5s`, email through Zoho (`smtp.zoho.in`). The values are in the git-ignored `.env.vercel`. Phase 10 is still to be done.
 
-Next step: **Phase 10**. The new design of the home page (below) is not part of a phase and waits for the user's yes on a picture.
+Next step: **Phase 10**. The new design of the home page (below) is not part of a phase.
 
 ### Open work, in this order
-1. **New design of the home page (user, 2026-12-26: rejected).** They asked for a 3D website with 3D objects and got one glass. Wanted:
-   more real 3D objects through the page, not only in the hero. Show pictures of the design and get a yes before writing code.
-   Also seen: drawings labelled "Sample picture" instead of photos; "What we do" is a bare list; "How a booking goes" is nearly
-   empty; small text and much empty space; the floating language button covers "See all services" and the gallery button; Packages
-   and the event builder are missing from the top menu (PUB-18). The limits of requirements.md for 3D and speed still apply.
+1. **New design of the home page: done (2026-12-29).** A turning 3D stage, a 3D thali, a street of arches and booking steps, with GSAP
+   and three.js (D-319 to D-322, DESIGN-SYSTEM.md §5.3). The glass is removed. In progress, asked for by the user: **the other public
+   pages of Phase 3**, by the plan in `docs/PAGES-REDESIGN.md`. Still open: Packages and the event builder are missing from the top
+   menu (PUB-18). Browser tests: stop the development server first (memory), and never reuse a build (`E2E_SKIP_BUILD`) after a run
+   that was stopped: its cache keeps that run's reviews, whose photos the next database does not have.
 2. **Phase 8** is done (2026-12-26). How it works and why: D-270 to D-283, `docs/DATA-MODEL.md` §8 "As built in Phase 8".
 3. **Phase 9** is done (2026-12-27). Guests, reply links and family (9.5, 9.9): D-284 to D-293. Timeline (9.6): D-294 to D-297. Reviews (9.11): D-298 to D-301. Tracker (9.10): D-302 to D-304. Comparison (9.8): D-305 to D-308. Food tasting (9.7): D-309 to D-311. Design studio (9.1, 9.2): D-312 to D-317.
 4. **Phase 10.** The table "Known gaps" below, then the full tests and the launch.

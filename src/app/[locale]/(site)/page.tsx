@@ -2,15 +2,16 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { AreaMessages } from "@/components/area-messages";
 import { MeniscusEdge } from "@/components/brand/alpona";
-import { PourLineDraw } from "@/components/motion/pour-line-draw";
-import { CategoryIndex } from "@/components/site/landing/category-index";
-import { Celebrations } from "@/components/site/landing/celebrations";
-import { HeroGlass } from "@/components/site/landing/hero-glass";
+import { BookingSteps } from "@/components/site/landing/booking-steps";
+import { DaysStreet } from "@/components/site/landing/days-street";
 import { Plate } from "@/components/site/landing/plate";
+import { StageStill } from "@/components/site/landing/stage-still";
+import { StageStory } from "@/components/site/landing/stage-story";
+import { STEP_KEYS } from "@/components/site/landing/step-keys";
 import { PictureGrid } from "@/components/site/lightbox";
 import { PackageRow } from "@/components/site/package-row";
 import { ReviewQuote } from "@/components/site/review-quote";
-import { Section, SectionTitle, WRAP } from "@/components/site/section";
+import { Section, SectionTitle } from "@/components/site/section";
 import { JsonLd, pageMetadata } from "@/components/site/seo";
 import { ServiceCard } from "@/components/site/service-card";
 import { Button } from "@/components/ui/button";
@@ -39,8 +40,6 @@ export async function generateMetadata({ params }: PageProps<"/[locale]">): Prom
   return { ...pageMetadata({ locale, path: "", title: "", description: t("description") }), title: { absolute: `${name[locale]}: ${t("title")}` } };
 }
 
-const STEPS = ["plan", "customise", "quotation", "advance", "celebrate"] as const;
-
 /** The landing page (LP-01 to LP-13). A section with nothing true to show is left out. */
 export default async function HomePage({ params }: PageProps<"/[locale]">) {
   const locale = (await params).locale as Locale;
@@ -66,53 +65,38 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
   });
   const featured = packages.filter((p) => p.featured).slice(0, 3);
   const art = (slug: string) => categories.find((c) => c.slug === slug)?.illustrationKey ?? null;
-  const pictures = [...gallery].sort((a, b) => Number(b.featured) - Number(a.featured)).slice(0, 5);
+  // Only pictures of real events: a drawn sample says nothing here that the 3D stage does not say better.
+  const real = gallery.filter((g) => !g.sample);
+  const pictures = [...real].sort((a, b) => Number(b.featured) - Number(a.featured)).slice(0, 5);
   const quotes = reviews.items.slice(0, 3);
   return (
     <>
       <JsonLd data={localBusiness(profile, locale)} />
 
-      <section className="surface-forest overflow-x-clip">
-        <div className={cn(WRAP, "grid gap-6 pt-10 lg:min-h-[min(46rem,calc(100svh-8.5rem))] lg:grid-cols-[6fr_5fr] lg:items-center lg:gap-10 lg:pt-6")}>
-          <div className="lg:py-10">
-            <h1 className="font-display text-hero text-balance">{hero.heading[locale] || t("home.hero.title")}</h1>
-            <p className="mt-6 max-w-lg text-lead text-ivory/85">{hero.text[locale] || t("home.hero.lead")}</p>
-            <div className="mt-8 flex flex-wrap gap-4">
-              <Button asChild size="lg">
-                <Link href="/quote">{t("nav.quote")}</Link>
-              </Button>
-              <Button asChild size="lg" variant="secondary">
-                <Link href="/services">{t("home.hero.second")}</Link>
-              </Button>
-            </div>
-          </div>
-          <HeroGlass className="mx-auto aspect-4/5 w-full max-w-88 lg:max-w-none lg:self-stretch">
-            <picture>
-              <source type="image/avif" srcSet="/hero/glass-480.avif 480w, /hero/glass-960.avif 960w" sizes="(min-width: 1024px) 34rem, 22rem" />
-              <img
-                src="/hero/glass-960.webp"
-                alt={t("home.hero.still")}
-                width={960}
-                height={1200}
-                decoding="async"
-                fetchPriority="high"
-                className="size-full object-contain"
-              />
-            </picture>
-          </HeroGlass>
-        </div>
-      </section>
+      <StageStory
+        title={hero.heading[locale] || t("home.hero.title")}
+        lead={hero.text[locale] || t("home.hero.lead")}
+        actions={
+          <>
+            <Button asChild size="lg">
+              <Link href="/quote">{t("nav.quote")}</Link>
+            </Button>
+            <Button asChild size="lg" variant="secondary">
+              <Link href="/services">{t("home.hero.second")}</Link>
+            </Button>
+          </>
+        }
+        services={categories.map((c) => ({ id: c.id, slug: c.slug, art: c.illustrationKey, name: c.name[locale], summary: c.summary[locale] }))}
+        texts={{ still: t("home.stage.still"), hint: t("home.stage.hint"), what: t("home.services.title"), whatLead: t("home.services.lead"), all: t("home.services.all") }}
+      />
       <MeniscusEdge from="forest" to="ivory" />
-
-      <CategoryIndex categories={categories} locale={locale} />
-
       {popular.length > 0 ? (
         <Section labelledBy="popular" className="pt-0 lg:pt-0">
           <SectionTitle id="popular">{t("home.popular.title")}</SectionTitle>
           <div className="mt-8 grid gap-8 lg:mt-12 lg:grid-cols-[7fr_5fr] lg:grid-rows-2 lg:gap-x-12">
             {popular.slice(0, 3).map((s, i) => (
               <div key={s.id} className={cn(i === 0 && "lg:row-span-2")}>
-                <ServiceCard service={s} art={art(s.category.slug)} note={i === 0 ? t("common.illustration") : undefined} locale={locale} large={i === 0} />
+                <ServiceCard service={s} art={art(s.category.slug)} still={<StageStill name={art(s.category.slug) ?? "custom"} sizes="(min-width: 1024px) 50vw, 100vw" className="absolute inset-0 m-auto h-full w-full p-4" />} locale={locale} large={i === 0} />
               </div>
             ))}
           </div>
@@ -120,7 +104,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
       ) : null}
 
       {onPlate.length > 0 ? (
-        <div className="bg-ivory-deep">
+        <div>
           <Section labelledBy="plate">
             <SectionTitle id="plate" lead={t("home.plate.lead")}>
               {t("home.plate.title")}
@@ -150,11 +134,28 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
         </Section>
       ) : null}
 
-      <Celebrations eventTypes={eventTypes} gallery={gallery} locale={locale} />
+      {eventTypes.length > 0 ? (
+        <section aria-labelledby="celebrations">
+          <MeniscusEdge from="ivory" to="forest" />
+          <DaysStreet
+            title={t("home.celebrations.title")}
+            lead={t("home.celebrations.lead")}
+            days={eventTypes.map((e) => ({
+              id: e.id,
+              slug: e.slug,
+              art: e.illustrationKey,
+              name: e.name[locale],
+              text: e.illustrationKey ? t(`home.celebrations.${e.illustrationKey}`) : "",
+              gallery: real.some((g) => g.eventType?.slug === e.slug && g.picture) ? t("home.celebrations.gallery", { name: e.name[locale] }) : null,
+            }))}
+          />
+          <MeniscusEdge from="forest" to="ivory" />
+        </section>
+      ) : null}
 
       {pictures.length > 0 ? (
         <Section labelledBy="pictures">
-          <SectionTitle id="pictures">{pictures.some((p) => p.sample) ? t("home.gallery.sampleTitle") : t("home.gallery.title")}</SectionTitle>
+          <SectionTitle id="pictures">{t("home.gallery.title")}</SectionTitle>
           <AreaMessages only={["site.gallery", "site.common"]}>
             <PictureGrid
               items={await forLightbox(pictures, locale)}
@@ -186,20 +187,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
 
       <Section labelledBy="process">
         <SectionTitle id="process">{t("home.process.title")}</SectionTitle>
-        <div className="relative mt-10 lg:mt-14">
-          <PourLineDraw className="hidden text-gold-ink lg:block" />
-          <ol className="grid gap-8 max-lg:border-l max-lg:border-gold max-lg:pl-6 lg:grid-cols-5 lg:gap-8 lg:pt-4">
-            {STEPS.map((step, i) => (
-              <li key={step}>
-                <p className="font-display text-h3 text-gold-ink" aria-hidden="true">
-                  {i + 1}
-                </p>
-                <h3 className="font-display text-h4 text-forest">{t(`home.process.steps.${step}.title`)}</h3>
-                <p className="mt-1 text-charcoal-muted">{t(`home.process.steps.${step}.text`)}</p>
-              </li>
-            ))}
-          </ol>
-        </div>
+        <BookingSteps steps={STEP_KEYS.map((key) => ({ key, title: t(`home.process.steps.${key}.title`), text: t(`home.process.steps.${key}.text`) }))} />
         <Button asChild variant="secondary" className="mt-10">
           <Link href="/build/event">{t("common.planEvent")}</Link>
         </Button>

@@ -1,3 +1,4 @@
+import type * as React from "react";
 import { ServiceIllustration } from "@/components/brand/illustrations";
 import type { ServiceKey } from "@/core/service-types";
 import { Link } from "@/lib/i18n/navigation";
@@ -14,6 +15,7 @@ export function ServiceCard({
   note,
   locale,
   large = false,
+  still,
 }: {
   service: PublicService;
   /** drawing of its category, used while there is no photo */
@@ -22,12 +24,16 @@ export function ServiceCard({
   note?: string;
   locale: Locale;
   large?: boolean;
+  /** drawn picture of the 3D object, in place of the line drawing (landing page) */
+  still?: React.ReactNode;
 }) {
   return (
     <article className={cn("group/card relative flex h-full flex-col", large && "lg:min-h-full")}>
       <div className={cn("relative overflow-hidden rounded-panel bg-ivory-deep text-forest", large ? "aspect-4/3 lg:aspect-auto lg:min-h-80 lg:flex-1" : "aspect-16/10")}>
         {service.imageUrl ? (
           <UrlPicture src={service.imageUrl} className="absolute inset-0 size-full object-cover transition-transform duration-(--dur-panel) ease-out group-hover/card:scale-[1.02]" />
+        ) : still ? (
+          still
         ) : art ? (
           <>
             <ServiceIllustration kind={art} className="absolute inset-0 m-auto h-4/5 w-4/5" />

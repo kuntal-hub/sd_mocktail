@@ -11,6 +11,7 @@ import { formatINR } from "@/core/money";
 import type { PlateDish } from "@/modules/enquiries/plate";
 import type { pricePlate } from "@/modules/menus/plate-price";
 import { totalView } from "@/modules/pricing/view";
+import { ThaliView } from "./thali-view";
 
 /** Rounded: browsers and the server differ in the last digits, and React would report a mismatch. */
 const cos = (a: number) => Math.round(Math.cos(a) * 1000) / 1000;
@@ -52,11 +53,14 @@ export function Plate({ dishes, config, typeName }: { dishes: PlateItem[]; confi
     wake();
     setChosen((now) => (now.includes(key) ? now.filter((k) => k !== key) : [...now, key]));
   };
+  const names = React.useMemo(() => dishes.map((d) => d.key), [dishes]);
   const onPlate = chosen.flatMap((key) => dishes.find((d) => d.key === key) ?? []);
   const result = engine && onPlate.length > 0 ? engine.pricePlate(config, onPlate.map((d) => d.id), guests) : null;
   return (
-    <div className="mt-8 grid items-center gap-8 lg:mt-12 lg:grid-cols-[5fr_7fr] lg:gap-16" onPointerEnter={wake} onFocus={wake}>
-      <Thali chosen={chosen} />
+    <div className="mt-8 grid items-center gap-8 lg:mt-12 lg:grid-cols-[6fr_6fr] lg:gap-16" onPointerEnter={wake} onFocus={wake}>
+      <ThaliView chosen={chosen} dishes={names}>
+        <Thali chosen={chosen} />
+      </ThaliView>
       <div>
         {GROUPS.filter((group) => dishes.some((d) => d.group === group)).map((group) => (
           <div key={group} role="group" aria-labelledby={`plate-${group}`} className="mb-6">

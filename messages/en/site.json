@@ -67,8 +67,11 @@
     "hero": {
       "title": "From the first sip to the last plate",
       "lead": "Mocktails, catering, decoration, lights and music for weddings, birthdays, annaprashan and company evenings, planned in one place.",
-      "second": "See our services",
-      "still": "A tall glass with a gold rim, green and amber drink, and an orange wheel"
+      "second": "See our services"
+    },
+    "stage": {
+      "still": "A round stage with a mandap in the middle, and around it catering, flowers, lights, a camera, a dhak, a wedding car and gifts",
+      "hint": "Drag to turn the stage. Tap anything on it."
     },
     "services": {
       "title": "What we do",

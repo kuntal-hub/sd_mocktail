@@ -16,8 +16,8 @@ const WRITE_METHODS =
   "create|insertMany|insertOne|updateOne|updateMany|findOneAndUpdate|findByIdAndUpdate|deleteOne|deleteMany|findOneAndDelete|findByIdAndDelete|replaceOne|findOneAndReplace|bulkWrite|save";
 
 const noWrites = {
-  // Object.create and GSAP's CustomEase.create share a method name with Model.create; they are not writes.
-  selector: `CallExpression[callee.property.name=/^(${WRITE_METHODS})$/]:not([callee.object.name=/^(Object|CustomEase)$/])`,
+  // Object.create and GSAP's CustomEase.create and ScrollTrigger.create share a method name with Model.create; they are not writes.
+  selector: `CallExpression[callee.property.name=/^(${WRITE_METHODS})$/]:not([callee.object.name=/^(Object|CustomEase|ScrollTrigger)$/])`,
   message:
     "Database writes belong in modules/<name>/service.ts (ARCHITECTURE §3). Call a service instead.",
 };

@@ -349,6 +349,10 @@ Last reviewed: 2026-12-22 (Phase 1A).
 | D-316 | The limits for ideas (one customer in a day, everybody in a day) are settings of the owner; 0 turns ideas off. Failed tries count too, because they also use up the free allowance. | Accepted (AI-07) |
 | D-317 | Using a look starts a new plan. Theme, occasion, setting and services that can still be booked are filled in; the words go into the wishes. Prices appear only there, from the pricing engine. | Accepted (AI-05) |
 | D-318 | On Vercel the app runs in Mumbai (`regions: ["bom1"]` in `vercel.json`), beside the Atlas cluster in Mumbai. The default is Washington: in the first test there, pages that read the database took 7 to 12 seconds. The setting is only read by Vercel, so the code stays host-neutral. | Accepted (2026-12-28) |
+| D-319 | The 3D glass is gone from the home page (user, 2026-12-29). In its place: a round stage with a Bengali mandap and one object for each of the 12 services, a brass thali, an arch for each kind of day, and an object for each booking step. All shapes are made in code, so there are no model files. | Accepted (LP-01, LP-02, LP-04, LP-06, LP-09) |
+| D-320 | The 3D code of the home page starts to load at once, not when the visitor first moves. The user allows up to 3.5 s. The headline is HTML and paints first. | Accepted (MOT-11) |
+| D-321 | Pictures marked as samples are no longer shown on the home page. The section "Recent events" appears there when the owner has published real photos. | Accepted (LP-07) |
+| D-322 | Plain three.js with GSAP's ticker draws these scenes, not React Three Fiber: one clock for scrolling and drawing, and a smaller download. | Accepted |
 
 ## Assumptions to confirm with the client (requirements §22)
 

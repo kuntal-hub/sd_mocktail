@@ -10,13 +10,13 @@ Brief (requirements §5): a high-end hospitality brand, not a software template,
 
 The public site is organised as a drink seen from inside:
 
-- **Forest surfaces are "inside the glass".** Deep green, light passing through, gold catching the edges. The hero, Celebrations, the final call to action and the footer live here.
-- **Ivory surfaces are "above the surface": the celebration hall.** Calm, generous, where the content is read: services, the thali, packages, gallery, reviews.
-- The hero camera sinks through the drink and the page **surfaces on ivory** (§5.5). Every forest-to-ivory change uses the same **meniscus edge**: a soft curved horizon with a fine gold alpona line along it. The transition between surfaces is the brand's signature.
+- **Forest surfaces are "inside the glass".** Deep green, light passing through, gold catching the edges. The hero, What we do, Celebrations, the final call to action and the footer live here.
+- **Ivory surfaces are "above the surface": the celebration hall.** Calm, generous, where the content is read: the thali, packages, gallery, reviews.
+- The camera flies down to the stage, passes each service, and the page **surfaces on ivory** (§5.5). Every forest-to-ivory change uses the same **meniscus edge**: a soft curved horizon with a fine gold alpona line along it. The transition between surfaces is the brand's signature.
 
 ### 1.2 The one memorable thing
 
-Spend the boldness on **the pour**: the 3D glass in the hero, and one continuous gold line that reappears through the page. It becomes the meniscus edge, the alpona frame on featured images, and the line that draws itself through the booking steps. Everything around it stays quiet: flat surfaces, disciplined type, no decorative gradients, no floating glass cards.
+Spend the boldness on **the stage** (D-319): a round, turning stage with an alpona floor, a mandap in the middle and one object for each service. Beside it, one continuous gold line reappears through the page. It becomes the meniscus edge, the alpona frame on featured images, and the line that draws itself through the booking steps. Everything around it stays quiet: flat surfaces, disciplined type, no decorative gradients, no floating glass cards.
 
 ### 1.3 Alpona as structure, not wallpaper
 
@@ -210,11 +210,14 @@ Original SVG components with `currentColor` strokes, 1.25–1.5 px at 1×, `aria
 - Use `useGSAP` with scoped cleanup; `ScrollTrigger.refresh()` after `document.fonts.ready` and image loads.
 - All content is readable and every button works with JavaScript animation disabled.
 
-### 5.3 The hero 3D (Phase 3; §5.5, §5.6, §5.7)
+### 5.3 The 3D scenes of the home page (D-319 to D-322; §5.5, §5.6, §5.7)
 
-- Procedural glass (lathe geometry, transmission material), gold rim, citrus wheel garnish, liquid surface with a soft pointer/tilt wobble in the shader. No large model files; a small environment map (or procedural gradient environment).
-- Loads only after the main content paints, on idle, and only if WebGL2 is available, `navigator.connection.saveData` is false and reduced motion is off. Otherwise a pre-rendered still (AVIF/WebP, arched frame).
-- Pauses when off-screen (IntersectionObserver) or the tab is hidden; pixel ratio capped at 1.75.
+- Four scenes in `src/components/three/stage`: the stage (hero and "What we do"), the thali, the street of arches, the booking steps. Shapes are made in code; no model files; the light for reflections is made in code too.
+- Colours: forest, gold and ivory, with alta red and marigold only on the objects.
+- Every object can be used: drag turns the stage, a tap on an object goes to its service, a dish chip drops the dish on the thali.
+- The drawn pictures in `public/stage` come from the same objects: `node scripts/stage-stills.mjs` after changing one.
+- Loads right after the page itself (D-320), and only if WebGL2 is available, `navigator.connection.saveData` is false and reduced motion is off. Otherwise drawn pictures (AVIF/WebP) in a layout of their own.
+- Pauses when off-screen (IntersectionObserver) or the tab is hidden; pixel ratio capped at 1.75 and lowered on slow devices.
 - Budget: 3D bundle + assets under 450 KB compressed; never part of panel bundles (checked by `scripts/check-bundles.mjs`).
 - The LCP element is the headline text, never the canvas.
 
@@ -272,6 +275,8 @@ Original SVG components with `currentColor` strokes, 1.25–1.5 px at 1×, `aria
 ## 7. Text sketches
 
 ### 7.1 Landing page (390 px and 1440 px)
+
+First sketch, from Phase 1A. The hero, "What we do", the plate, the celebrations and the booking steps now look as in §5.3.
 
 ```text
 DESKTOP 1440                                                      MOBILE 390

@@ -143,15 +143,15 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 | TYPE-04 | No character-level animation on Bengali (word/line only) | 5.4 | 1, 3 | IN PROGRESS | `components/motion/split-words.tsx` | `motion.test.tsx`, `rules.test.ts` |
 | TYPE-05 | Tabular figures for prices (companion font if needed) | 5.4 | 1 | DONE | `PriceDisplay` | visual |
 | TYPE-06 | Bengali up to 40% longer: no fixed-width buttons or truncation of important text | 5.4 | 1, every | IN PROGRESS | components | e2e at 320 px in `bn` |
-| LP-01 | Hero "The Pour": 3D glass, two buttons, camera sinks and page surfaces on ivory | 5.5 | 3 | DONE | `(site)/page.tsx`, `components/three/hero` | `e2e/site/pages.spec.ts`, `e2e/site/hero.spec.ts` |
-| LP-02 | What we do: 12 categories as interactive index; swipe list on mobile | 5.5 | 3 | DONE | `CategoryIndex` | `e2e/site/pages.spec.ts`, `e2e/smoke/home.spec.ts` |
+| LP-01 | Hero: turning 3D stage with mandap and 12 service objects, two buttons, camera flies down (D-319) | 5.5 | 3 | DONE | `StageStory`, `three/stage/grand-stage.ts` | `e2e/site/pages.spec.ts`, `e2e/site/hero.spec.ts` |
+| LP-02 | What we do: 12 categories as 3D objects that turn to the front while scrolling | 5.5 | 3 | DONE | `StageStory` | `e2e/site/pages.spec.ts`, `e2e/smoke/home.spec.ts`, `e2e/site/hero.spec.ts` |
 | LP-03 | Popular services | 5.5 | 3, 4 | DONE | landing section (hidden if none) | `e2e/site/pages.spec.ts`; hidden until the owner marks popular services |
-| LP-04 | Build your plate: interactive thali; live count and slab via engine; POR; carries over to Menu Builder | 5.5 | 3, 5 | DONE | `ThaliBuilder` | `src/modules/menus/plate-price.test.ts`, `e2e/prices/prices.spec.ts` |
+| LP-04 | Build your plate: interactive thali; live count and slab via engine; POR; carries over to Menu Builder | 5.5 | 3, 5 | DONE | `ThaliBuilder`, `ThaliView` | `src/modules/menus/plate-price.test.ts`, `e2e/prices/prices.spec.ts` |
 | LP-05 | Featured packages | 5.5 | 5 | DONE | landing section (hidden if none) | `e2e/prices/prices.spec.ts`, `src/modules/packages/filter.test.ts` |
-| LP-06 | Celebrations: pinned horizontal journey (desktop), vertical list (mobile), real photos | 5.5 | 3 | DONE | `CelebrationJourney` | `e2e/site/pages.spec.ts`, `e2e/site/hero.spec.ts` |
+| LP-06 | Celebrations: pinned horizontal journey (desktop), vertical list (mobile), real photos | 5.5 | 3 | DONE | `DaysStreet` | `e2e/site/pages.spec.ts`, `e2e/site/hero.spec.ts` |
 | LP-07 | Recent event gallery with expand-to-lightbox | 5.5 | 3 | DONE | `GalleryMosaic`, `Lightbox` | `e2e/site/pages.spec.ts`, `e2e/smoke/home.spec.ts` |
 | LP-08 | Why choose us: owner-editable statements, no numbers | 5.5 | 3 | DONE | `siteContent home.whyChooseUs` | `e2e/site/pages.spec.ts`, `e2e/smoke/home.spec.ts` |
-| LP-09 | Booking process line drawing through Plan, Customise, Quotation, Advance, Celebrate | 5.5 | 3 | DONE | `ProcessLine` | `e2e/site/pages.spec.ts`, `e2e/site/hero.spec.ts` |
+| LP-09 | Booking process line drawing through Plan, Customise, Quotation, Advance, Celebrate | 5.5 | 3 | DONE | `BookingSteps` | `e2e/site/pages.spec.ts`, `e2e/site/hero.spec.ts` |
 | LP-10 | Reviews and testimonials: approved only | 5.5 | 3, 9 | DONE | landing section | `e2e/site/pages.spec.ts`, `e2e/site/owner-website.spec.ts`, `tests/integration/reviews.test.ts` |
 | LP-11 | Final call to action: quote, contact, WhatsApp | 5.5 | 3 | DONE | landing section | `e2e/site/pages.spec.ts`, `e2e/smoke/home.spec.ts` |
 | LP-12 | Footer: address, map link, service areas, social, policies | 5.5 | 3 | DONE | `SiteFooter` | `e2e/site/pages.spec.ts`, `e2e/smoke/home.spec.ts` |
@@ -166,8 +166,8 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 | MOT-08 | Motion intensity by area (public expressive; customer calm; vendor/admin minimal) | 5.6 | 1, every | IN PROGRESS | DESIGN-SYSTEM §1.5 | review |
 | MOT-09 | `prefers-reduced-motion`: no scroll effects, no 3D motion, instant transitions | 5.6 | 1, 3 | IN PROGRESS | `useReducedMotion` | `e2e/a11y/reduced-motion.spec.ts` |
 | MOT-10 | `useGSAP` with cleanup; refresh ScrollTrigger after fonts and images | 5.6 | 1, 3 | IN PROGRESS | `components/motion` | review |
-| MOT-11 | 3D after main paint, capability-gated, still image fallback (data-saver, reduced motion, no WebGL) | 5.6 | 3 | PLANNED | `components/three/HeroGate` | screenshots (3) |
-| MOT-12 | Pause 3D off-screen or when hidden; pixel ratio ≤1.75 | 5.6 | 3 | PLANNED | `components/three` | unit + manual |
+| MOT-11 | 3D after main paint, capability-gated, still image fallback (data-saver, reduced motion, no WebGL) | 5.6 | 3 | DONE | `landing/use-stage.ts` | `e2e/site/hero.spec.ts` |
+| MOT-12 | Pause 3D off-screen or when hidden; pixel ratio ≤1.75 | 5.6 | 3 | PLANNED | `three/stage/view.ts` | unit + manual |
 | MOT-13 | All content readable and buttons working without JS animation | 5.6 | 3 | PLANNED | progressive enhancement | `e2e/site/no-js.spec.ts` |
 | PERF-01 | Mobile Lighthouse landing: Perf 85+, A11y 95+, SEO 95+, BP 95+ | 5.7 | 3, 10 | IN PROGRESS | — | Lighthouse 2026-12-26, median of three: /en 92, /bn 86; accessibility and best practices 100; SEO 100 on an open copy; again before launch (10) |
 | PERF-02 | LCP < 2.5 s, CLS < 0.1 on simulated 4G; LCP element text or image | 5.7 | 3 | DONE | — | Lighthouse 2026-12-26 on a really slowed connection (D-245): 1.1 to 2.2 s on five pages, CLS at most 0.001 |
