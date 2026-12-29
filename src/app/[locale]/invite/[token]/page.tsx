@@ -45,7 +45,7 @@ export default async function InvitePage({ params }: PageProps<"/[locale]/invite
       <header className="mx-auto flex w-full max-w-3xl items-center justify-between gap-3 px-4 py-3">
         <div className="flex min-w-0 items-center gap-3">
           <BrandMark logo={brand.logo} surface="light" size={36} className="shrink-0" />
-          <span className="min-w-0 font-display text-body text-forest">{brandName(brand, locale)}</span>
+          <span className="min-w-0 font-display text-caption leading-tight text-forest sm:text-body">{brandName(brand, locale)}</span>
         </div>
         <LanguageSwitch className="shrink-0 whitespace-nowrap" />
       </header>

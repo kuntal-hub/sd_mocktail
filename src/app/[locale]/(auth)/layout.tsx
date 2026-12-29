@@ -16,7 +16,7 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
     surface: "dark",
     size: 44,
     fallbackName: t("brand.name"),
-    nameClassName: "font-display text-body leading-snug lg:text-h4",
+    nameClassName: "font-display text-caption leading-tight max-[359px]:sr-only sm:text-body sm:leading-snug lg:text-h4",
   } as const;
   return (
     <div className="grid min-h-dvh grid-rows-[auto_1fr] bg-ivory lg:grid-cols-[2fr_3fr] lg:grid-rows-1">

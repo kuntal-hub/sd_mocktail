@@ -135,6 +135,8 @@ Rules:
 - Public grid: 12 columns, max content width 1280 px, gutters 24 px (16 px under 768). Content is **left-aligned**; asymmetric splits (5/7, 4/8) are the default. Centring is reserved for the final call to action and empty states.
 - Panels: sidebar 264 px (desktop), content max 1200 px, 16–24 px padding; bottom navigation under 1024 px.
 - Section rhythm on public pages: 96–128 px vertical on desktop, 64 px on mobile.
+- Shape, not only width (D-326), three variants in `globals.css`: `side` (wider than high, a phone on its side included: words beside the picture), `roomy` (`side` with space for a long list), `low` (a small phone, or one on its side: smaller titles, shorter pictures).
+- Checked at 320 × 568, 844 × 390 and 1024 × 1366 besides the three usual sizes (`e2e/site/shapes.spec.ts`).
 
 ### 3.4 Shape (radius by role, not one radius everywhere)
 
@@ -195,7 +197,7 @@ Original SVG components with `currentColor` strokes, 1.25–1.5 px at 1×, `aria
 | `dur-fast` | 120ms | 0.12 | Hover, press, toggles |
 | `dur-base` | 180ms | 0.18 | Buttons, chips, small reveals |
 | `dur-panel` | 240ms | 0.24 | Dialogs, drawers, sheets, expand/collapse (200–300 ms band) |
-| `dur-page` | 220ms | 0.22 | Page transition fade + 8 px rise (never delays navigation > 250 ms) |
+| `dur-page` | 360ms | 0.36 | Page transition fade + 12 px rise (never delays navigation > 250 ms) |
 | `ease-out` | `cubic-bezier(.22,1,.36,1)` | `"expo.out"`-like custom | Entrances |
 | `ease-pour` | `cubic-bezier(.65,0,.35,1)` | custom `"pour"` | Pour line, meniscus, thali landing |
 | `stagger` | 60ms | 0.06 | First-view card entrance only |
@@ -209,6 +211,8 @@ Original SVG components with `currentColor` strokes, 1.25–1.5 px at 1×, `aria
 - `prefers-reduced-motion: reduce` → no scroll effects, no 3D motion, no Lenis, instant transitions; counters jump to the value.
 - Use `useGSAP` with scoped cleanup; `ScrollTrigger.refresh()` after `document.fonts.ready` and image loads.
 - All content is readable and every button works with JavaScript animation disabled.
+- Movement tied to scrolling outside the 3D scenes is plain CSS (`rise` for cards, `matra` for the line over a title, D-328): the browser runs it without a script. It moves place only, never opacity, so text keeps its contrast.
+- Soft wheel scrolling (Lenis) for a mouse only. A finger scrolls the page itself. Code that moves the page calls `glide()` in `motion/scroll.ts`, which gives way to the visitor.
 
 ### 5.3 The 3D scenes of the home page (D-319 to D-322; §5.5, §5.6, §5.7)
 
@@ -218,6 +222,8 @@ Original SVG components with `currentColor` strokes, 1.25–1.5 px at 1×, `aria
 - Inner pages: `PageStage` or `ServiceParade` in `PageTop` (D-323, `docs/PAGES-REDESIGN.md`). One scene for each page, never two.
 - The drawn pictures in `public/stage` come from the same objects: `node scripts/stage-stills.mjs` after changing one.
 - Loads right after the page itself (D-320), and only if WebGL2 is available, `navigator.connection.saveData` is false and reduced motion is off. Otherwise drawn pictures (AVIF/WebP) in a layout of their own.
+- The camera measures the room the words leave free and puts the scene in it (`landing/layout.ts`, D-326). `side` there and in `globals.css` must stay the same rule.
+- Between two services the stage turns along with the scrolling and rests at each one (D-327).
 - Pauses when off-screen (IntersectionObserver) or the tab is hidden; pixel ratio capped at 1.75 and lowered on slow devices.
 - Budget: 3D bundle + assets under 450 KB compressed; never part of panel bundles (checked by `scripts/check-bundles.mjs`).
 - The LCP element is the headline text, never the canvas.

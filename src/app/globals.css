@@ -7,6 +7,16 @@
  * (tests/design/contrast.test.ts checks both). No dark mode: the brand uses forest surfaces instead.
  */
 
+/*
+ * Shape of the screen, where width alone says too little (DESIGN-SYSTEM §3.3):
+ * side: wider than high, a phone on its side included: words beside the picture instead of above it;
+ * roomy: the same with space for a long list; low: a small phone, or one on its side.
+ * `side` is also read by the 3D scenes (src/components/site/landing/layout.ts).
+ */
+@custom-variant side (@media (min-aspect-ratio: 1/1) and (min-width: 35rem));
+@custom-variant roomy (@media (min-aspect-ratio: 1/1) and (min-width: 64rem) and (min-height: 40rem));
+@custom-variant low (@media (max-width: 63.99rem) and (max-height: 41.99rem));
+
 @theme {
   /* Brand (§2.1) */
   --color-forest: #123D32;
@@ -36,7 +46,7 @@
   --font-sans: var(--font-anek), "Anek device 1", "Anek device 2", "Noto Sans Bengali", system-ui, sans-serif;
 
   /* Type scale (§3.2), English line heights; Bengali overrides below */
-  --text-hero: clamp(3rem, 8vw, 6.5rem);
+  --text-hero: clamp(3rem, min(8vw, 14svh), 6.5rem);
   --text-hero--line-height: 1.02;
   --text-display: clamp(2.25rem, 5vw, 4rem);
   --text-display--line-height: 1.08;
@@ -172,9 +182,16 @@
   --dur-fast: 120ms;
   --dur-base: 180ms;
   --dur-panel: 240ms;
-  --dur-page: 220ms;
+  --dur-page: 360ms;
   /* focus ring colour; dark surfaces switch it to gold */
   --focus-ring: var(--color-forest);
+}
+
+@media (max-width: 63.99rem) and (max-height: 41.99rem) {
+  :root {
+    --text-hero: 2.375rem;
+    --text-display: 2rem;
+  }
 }
 
 /* Bengali line heights (§3.2). Custom properties inherit, so the nearest lang attribute wins. */
@@ -264,6 +281,41 @@
     background-color: var(--color-ivory);
     color: var(--color-charcoal);
     --focus-ring: var(--color-forest);
+  }
+}
+
+/*
+ * Movement tied to scrolling, done by the browser itself without a script (MOT-02): it stays smooth on a
+ * phone while the page is busy. `rise`: a card comes up as it enters. `matra`: the gold line over a title
+ * is drawn. Only their place changes, never how well they can be read; a browser without it shows both still.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .rise {
+      animation: sd-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 90%;
+    }
+
+    .matra {
+      transform-origin: left;
+      animation: sd-matra linear both;
+      animation-timeline: view();
+      animation-range: entry 100% cover 28%;
+    }
+  }
+}
+
+@keyframes sd-rise {
+  from {
+    translate: 0 1.75rem;
+    scale: 0.97;
+  }
+}
+
+@keyframes sd-matra {
+  from {
+    scale: 0 1;
   }
 }
 

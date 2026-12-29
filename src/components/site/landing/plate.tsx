@@ -58,6 +58,7 @@ export function Plate({ dishes, config, typeName }: { dishes: PlateItem[]; confi
   const result = engine && onPlate.length > 0 ? engine.pricePlate(config, onPlate.map((d) => d.id), guests) : null;
   return (
     <div className="mt-8 grid items-center gap-8 lg:mt-12 lg:grid-cols-[6fr_6fr] lg:gap-16" onPointerEnter={wake} onFocus={wake}>
+      {/* On a narrow screen the plate stays in sight while the dishes under it are chosen. */}
       <ThaliView chosen={chosen} dishes={names}>
         <Thali chosen={chosen} />
       </ThaliView>
@@ -158,7 +159,7 @@ const BOWLS: Partial<Record<PlateDish, { at: number; food: string; bits: string 
 function Thali({ chosen }: { chosen: PlateDish[] }) {
   const on = (key: PlateDish) => chosen.includes(key);
   return (
-    <svg viewBox="0 0 400 400" className="mx-auto w-full max-w-md" aria-hidden="true" focusable="false">
+    <svg viewBox="0 0 400 400" className="mx-auto w-full max-w-md max-lg:h-full" aria-hidden="true" focusable="false">
       <defs>
         <radialGradient id="brass" cx="38%" cy="30%" r="80%">
           <stop offset="0" stopColor="#F3DDA6" />

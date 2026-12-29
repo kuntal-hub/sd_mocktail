@@ -25,7 +25,8 @@ Next step: **Phase 10**. The new design of the home page (below) is not part of 
 ### Open work, in this order
 1. **New design of the home page and the other public pages of Phase 3: done (2026-12-29).** Home: a turning 3D stage, a 3D thali, a
    street of arches and booking steps, with GSAP and three.js (D-319 to D-322, DESIGN-SYSTEM.md §5.3). The other pages: a 3D object at the
-   top and drawn objects in the lists (D-323 to D-325, `docs/PAGES-REDESIGN.md`). The glass is removed. Still open: Packages and the event builder are missing from the top
+   top and drawn objects in the lists (D-323 to D-325, `docs/PAGES-REDESIGN.md`). The glass is removed. Then made to fit every screen shape and to move more smoothly
+   (D-326 to D-329, `e2e/site/shapes.spec.ts`). Still open: Packages and the event builder are missing from the top
    menu (PUB-18). Browser tests: stop the development server first (memory), and never reuse a build (`E2E_SKIP_BUILD`) after a run
    that was stopped: its cache keeps that run's reviews, whose photos the next database does not have.
 2. **Phase 8** is done (2026-12-26). How it works and why: D-270 to D-283, `docs/DATA-MODEL.md` §8 "As built in Phase 8".

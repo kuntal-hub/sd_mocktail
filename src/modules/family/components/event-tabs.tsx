@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import * as React from "react";
 import { Link, usePathname } from "@/lib/i18n/navigation";
 import { cn } from "@/lib/utils";
 
@@ -16,8 +17,17 @@ export function EventTabs({ eventId }: { eventId: string }) {
   const t = useTranslations("family.tabs");
   const here = usePathname();
   const base = `/account/events/${eventId}`;
+  const row = React.useRef<HTMLElement>(null);
+  // On a narrow phone the row is wider than the screen: the part that is open must not stand cut off at its end.
+  React.useEffect(() => {
+    const nav = row.current;
+    const tab = nav?.querySelector("[aria-current=page]");
+    if (!nav || !tab) return;
+    const [a, b] = [nav.getBoundingClientRect(), tab.getBoundingClientRect()];
+    nav.scrollLeft += b.left + b.width / 2 - (a.left + a.width / 2);
+  }, [here]);
   return (
-    <nav aria-label={t("label")} className="mb-8 flex max-w-full gap-1 overflow-x-auto border-b border-line [scrollbar-width:none]">
+    <nav ref={row} aria-label={t("label")} className="mb-8 flex max-w-full gap-1 overflow-x-auto border-b border-line [scrollbar-width:none]">
       {TABS.map(({ key, path }) => {
         const active = here === base + path;
         return (

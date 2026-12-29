@@ -18,7 +18,7 @@ const LINK = "inline-flex min-h-11 items-center underline-offset-4 hover:underli
 export async function SiteFooter({ profile, nav, locale }: { profile: SiteProfile; nav: SiteNavKey[]; locale: Locale }) {
   const t = await getTranslations("site");
   return (
-    <footer className="[--far-height:78rem] max-lg:far-down">
+    <footer className="[--far-height:62rem] max-lg:far-down">
       <MeniscusEdge from="ivory" to="forest" />
       <div className="surface-forest">
         <div className="mx-auto max-w-content px-4 pb-28 sm:px-6 lg:px-10">
@@ -38,8 +38,8 @@ export async function SiteFooter({ profile, nav, locale }: { profile: SiteProfil
               ) : null}
             </div>
           </section>
-          <div className="grid gap-10 pt-12 sm:grid-cols-2 lg:grid-cols-[4fr_2fr_3fr_3fr]">
-            <div className="flex flex-col gap-4">
+          <div className="grid grid-cols-2 gap-x-6 gap-y-10 pt-12 sm:gap-x-10 lg:grid-cols-[4fr_2fr_3fr_3fr]">
+            <div className="flex flex-col gap-4 max-sm:col-span-2">
               <BrandMark logo={profile.logo} surface="dark" size={56} />
               <p className="max-w-64 font-display text-h4">{profile.name[locale]}</p>
               {profile.address[locale] ? <address className="max-w-72 whitespace-pre-line text-ivory/85 not-italic">{profile.address[locale]}</address> : null}

@@ -12,7 +12,7 @@ import { CustomEase } from "gsap/CustomEase";
 gsap.registerPlugin(useGSAP, CustomEase);
 
 /** Durations in seconds, matching the CSS tokens in globals.css. */
-export const DUR = { fast: 0.12, base: 0.18, panel: 0.24, page: 0.22, draw: 0.9 } as const;
+export const DUR = { fast: 0.12, base: 0.18, panel: 0.24, page: 0.36, draw: 0.9 } as const;
 export const STAGGER = 0.06;
 
 // cubic-bezier(.22,1,.36,1) and cubic-bezier(.65,0,.35,1) as GSAP eases.

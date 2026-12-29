@@ -33,11 +33,22 @@ const subscribe = (tell: () => void) => {
 export function BengaliPrompt({ label, yes, no }: { label: string; yes: string; no: string }) {
   const pathname = usePathname();
   const hidden = React.useSyncExternalStore(subscribe, asked, () => true);
+  // It belongs to the first screen: it steps aside while the visitor reads on, and is back at the top.
+  const [away, setAway] = React.useState(false);
+  React.useEffect(() => {
+    if (hidden) return;
+    const look = () => setAway(window.scrollY > window.innerHeight * 0.5);
+    look();
+    window.addEventListener("scroll", look, { passive: true });
+    return () => window.removeEventListener("scroll", look);
+  }, [hidden]);
   if (hidden) return null;
   return (
     <section
       aria-label={label}
-      className="surface-ivory fixed bottom-4 left-4 z-30 flex items-center gap-1 rounded-pill border border-line p-1 pl-2 shadow-float"
+      data-language-prompt=""
+      data-away={away || undefined}
+      className="surface-ivory fixed bottom-4 left-4 z-30 flex items-center gap-1 rounded-pill border border-line p-1 pl-2 shadow-float transition-[translate,visibility] duration-300 ease-out data-away:invisible data-away:translate-y-24 low:side:hidden"
     >
       <Link href={pathname} locale="bn" lang="bn" hrefLang="bn" onClick={remember} className="inline-flex min-h-11 items-center rounded-pill bg-forest px-4 font-medium text-ivory">
         {yes}

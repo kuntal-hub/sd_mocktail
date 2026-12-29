@@ -356,6 +356,10 @@ Last reviewed: 2026-12-22 (Phase 1A).
 | D-323 | Every inner public page except the policy pages has a 3D object at its top (user, 2026-12-29). Contact and quote show it on wide screens only, so that on a phone the form comes first. | Accepted (docs/PAGES-REDESIGN.md) |
 | D-324 | The line drawings of services and themes are replaced by drawn pictures of the 3D objects on the public site and in the list of services in the customer panel. Panels never load the 3D code. The line drawings stay in the code for the builders. | Accepted |
 | D-325 | The colours of a theme dress the same mandap: the lightest colour goes on the pillars, the first other colour on the roof, the rest are flowers. The cards use pictures drawn from the starting colours; the page of a theme uses the colours in the database. | Accepted (PUB-09) |
+| D-326 | The layout of the 3D sections follows the shape of the screen (`side`, `roomy`, `low`), not only its width, and the camera fits the scene into the space between the words. Before, width decided about the words and shape about the camera, so they overlapped on phones held sideways, small phones and upright tablets (user, 2026-12-29). | Accepted (RESP-01) |
+| D-327 | The stage turns continuously with the scrolling, with a rest at every service, instead of jumping when a threshold is passed. | Accepted (MOT-10) |
+| D-328 | Entrances of cards and title lines are CSS scroll-driven animations. No script, so they stay smooth on phones; browsers without them show everything still. | Accepted (MOT-02) |
+| D-329 | On a narrow screen the plate stays under the header while dishes are chosen, so the visitor sees them land. | Accepted (LP-04) |
 
 ## Assumptions to confirm with the client (requirements §22)
 

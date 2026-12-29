@@ -77,7 +77,7 @@ export function PageStage({ cast, palettes = [], className }: { cast: readonly C
     return handle(el, stage, stage.poke);
   });
   return (
-    <div data-page-stage={mode} data-ready={ready || undefined} className={cn("relative h-72 sm:h-80 lg:h-104", className)} aria-hidden="true">
+    <div data-page-stage={mode} data-ready={ready || undefined} className={cn("relative h-72 sm:h-80 lg:h-104 low:h-60", className)} aria-hidden="true">
       {mode === "still" ? <StageStill name={cast[0] ?? "custom"} eager sizes="(min-width: 1024px) 26rem, 20rem" className="absolute inset-0 size-full" /> : null}
       <div ref={host} className={cn(HOST, "-inset-x-4 sm:-inset-x-6 lg:-inset-x-10", mode === "still" && "hidden", !ready && "opacity-0")} />
     </div>
@@ -120,7 +120,7 @@ export function ServiceParade({ items }: { items: readonly { slug: string; name:
     });
   });
   return (
-    <div data-page-stage={mode} data-ready={ready || undefined} className="relative h-80 overflow-clip lg:h-104" aria-hidden="true">
+    <div data-page-stage={mode} data-ready={ready || undefined} className="relative h-80 overflow-clip lg:h-104 low:h-64" aria-hidden="true">
       {mode === "still" ? (
         <div className="flex h-full items-center justify-center gap-6">
           {items.slice(0, 6).map((s) => (

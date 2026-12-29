@@ -38,7 +38,7 @@ export default async function ThemesPage({ params }: PageProps<"/[locale]/themes
             return (
               // The right column hangs lower, so the page reads as pairs and not as a grid of boxes.
               <li key={theme.id} className={cn(i % 2 === 1 && "sm:translate-y-12 lg:translate-y-20")}>
-                <article className="group/theme relative">
+                <article className="rise group/theme relative">
                   <div className="relative flex aspect-4/3 items-center justify-center overflow-hidden rounded-panel bg-forest">
                     <StageStill name={themeStill(theme.slug)} sizes="(min-width: 640px) 45vw, 100vw" className="size-full p-3 transition-transform duration-(--dur-panel) ease-out group-hover/theme:scale-[1.04]" />
                     <PictureNote>{t("common.inspiration")}</PictureNote>

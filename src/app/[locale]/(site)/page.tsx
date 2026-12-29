@@ -77,10 +77,10 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
         lead={hero.text[locale] || t("home.hero.lead")}
         actions={
           <>
-            <Button asChild size="lg">
+            <Button asChild size="lg" className="low:min-h-11 low:px-3.5 low:text-small">
               <Link href="/quote">{t("nav.quote")}</Link>
             </Button>
-            <Button asChild size="lg" variant="secondary">
+            <Button asChild size="lg" variant="secondary" className="low:min-h-11 low:px-3.5 low:text-small">
               <Link href="/services">{t("home.hero.second")}</Link>
             </Button>
           </>

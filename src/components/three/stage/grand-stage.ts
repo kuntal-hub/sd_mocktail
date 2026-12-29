@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { gsap } from "@/components/motion/gsap";
+import type { Room } from "@/components/site/landing/layout";
 import type { ServiceKey } from "@/core/service-types";
 import { alpona, EDGE } from "./alpona";
 import { mandap } from "./event-models";
@@ -14,11 +15,15 @@ import { breathe, lights, melted, mountView, type Size, type View } from "./view
 
 const TAU = Math.PI * 2;
 const RING = 6.5;
+/** How quickly the stage follows: higher is quicker. */
+const PULL = 7;
 
 export interface GrandStage {
   /** 0 = the whole stage, 1 = close to the service in front */
   shot: { value: number };
-  /** Turns the stage until service `i` stands in front. */
+  /** The words stand beside the stage, or above and below it, where they leave this room. */
+  fit: (words: "side" | { whole: Room; near: Room }) => void;
+  /** Turns the stage until service `i` stands in front; 1.5 is halfway from the second to the third, -1 is none. */
   focus: (i: number) => void;
   /** The service under a point of the screen, or -1. */
   at: (x: number, y: number) => number;
@@ -37,7 +42,10 @@ export async function grandStage(host: HTMLElement, keys: (ServiceKey | null)[],
   const turn = { value: 0.35 };
   const spin = { value: 0 };
   const intro = { value: 0, light: 0 };
-  let active = -1;
+  let front = -1;
+  let side = true;
+  let whole: Room = [0.45, 0.95];
+  let near: Room = [0.2, 0.65];
   let hovered = -1;
   let dragging = false;
   let size: Size = { w: 1, h: 1 };
@@ -52,10 +60,10 @@ export async function grandStage(host: HTMLElement, keys: (ServiceKey | null)[],
       const far = melted(COLOURS.forest);
       scene.fog = new THREE.Fog(far, 30, 60);
       const key = lights(scene, 11, small);
-      const front = new THREE.SpotLight("#FFF0DC", 0, 26, 0.34, 0.75, 1.1);
-      front.position.set(0.8, 9.5, RING + 6.5);
-      front.target.position.set(0, 0.8, RING);
-      scene.add(front, front.target, table);
+      const spot = new THREE.SpotLight("#FFF0DC", 0, 26, 0.34, 0.75, 1.1);
+      spot.position.set(0.8, 9.5, RING + 6.5);
+      spot.target.position.set(0, 0.8, RING);
+      scene.add(spot, spot.target, table);
 
       // The stage itself
       const map = kit.own(alpona(small ? 1024 : 2048));
@@ -80,10 +88,10 @@ export async function grandStage(host: HTMLElement, keys: (ServiceKey | null)[],
       table.add(lamps);
       await breathe();
 
-      const middle = mandap(kit);
-      middle.group.position.y = 0.01;
+      const pavilion = mandap(kit);
+      pavilion.group.position.y = 0.01;
       const heart = new THREE.Group();
-      heart.add(middle.group);
+      heart.add(pavilion.group);
       table.add(heart);
       const warm = new THREE.PointLight("#FFB45A", 26, 9, 1.6);
       warm.position.y = 2.7;
@@ -145,17 +153,22 @@ export async function grandStage(host: HTMLElement, keys: (ServiceKey | null)[],
         frame(time, dt) {
           const s = smooth(shot.value);
           const aspect = size.w / size.h;
-          const wide = aspect > 1.05;
           // Hand, then a slow turn of its own, only while the whole stage is seen
           if (!dragging) {
+            if (front >= 0) {
+              // Pulled to the service in front like by a spring that never swings over
+              const off = -(front / n) * TAU - turn.value;
+              spin.value += (PULL * PULL * Math.atan2(Math.sin(off), Math.cos(off)) - 2 * PULL * spin.value) * dt;
+            } else spin.value = mix(spin.value, s < 0.25 && intro.value > 0.6 ? -0.075 : 0, Math.min(1, dt * 2.2));
             turn.value += spin.value * dt;
-            spin.value = mix(spin.value, s < 0.25 && intro.value > 0.6 ? -0.075 : 0, Math.min(1, dt * 2.2));
           }
           table.rotation.y = turn.value;
 
           const perHeight = 2 * Math.tan((camera.fov * Math.PI) / 360);
-          const farAway = wide ? Math.max(16.8 / perHeight, 26.5 / (perHeight * aspect)) : 13.4 / (perHeight * aspect);
-          const close = wide ? 5.1 / perHeight : Math.max(4.6 / (perHeight * aspect), 6.4 / perHeight);
+          const free = (room: Room) => perHeight * Math.max(0.28, room[1] - room[0]);
+          const middle = (room: Room) => (room[0] + room[1]) / 2 - 0.5;
+          const farAway = side ? Math.max((aspect > 2 ? 13.4 : 16.8) / perHeight, 26.5 / (perHeight * aspect)) : Math.max(13.4 / (perHeight * aspect), 10.4 / free(whole));
+          const close = side ? 5.1 / perHeight : Math.max(4.6 / (perHeight * aspect), 3.2 / free(near));
           ease.x = mix(ease.x, pointer.x, Math.min(1, dt * 3));
           ease.y = mix(ease.y, pointer.y, Math.min(1, dt * 3));
           const lift = 0.3 + (1 - intro.value) * 0.32;
@@ -164,21 +177,21 @@ export async function grandStage(host: HTMLElement, keys: (ServiceKey | null)[],
           camera.position.set(mix(sunk.x, aim.x, s), mix(sunk.y, 2.35 + ease.y * 0.25, s), mix(sunk.z, aim.z, s));
           aim.set(0, mix(2.0, 1.12, s), mix(0, RING, s));
           camera.lookAt(aim);
-          // Words stand on the left on wide screens; on phones above the stage, then below the object.
-          const sx = wide ? mix(0.205, 0.2, s) : 0;
-          const sy = wide ? mix(0.012, -0.03, s) : mix(0.2, -0.13, s);
+          // Words on the left, or else above the stage and later around the object: it stands in the middle of the rest.
+          const sx = side ? mix(0.205, 0.2, s) : 0;
+          const sy = side ? mix(0.012, -0.03, s) : mix(middle(whole) - 1.6 / (perHeight * farAway), middle(near), s);
           camera.setViewOffset(size.w, size.h, -sx * size.w, -sy * size.h, size.w, size.h);
 
           const fog = scene.fog as THREE.Fog;
           fog.near = mix(farAway + 5, close + 1.2, s);
           fog.far = mix(farAway + 30, close + 10.5, s);
           key.intensity = 2.5 * intro.light * mix(1, 0.62, s);
-          front.intensity = 80 * s * intro.light;
+          spot.intensity = 80 * s * intro.light;
           warm.intensity = 26 * intro.light * (1 + Math.sin(time * 5) * 0.03);
-          middle.tick?.(time, 1);
+          pavilion.tick?.(time, 1);
 
           slots.forEach((slot, i) => {
-            const chosen = i === active && s > 0.4;
+            const chosen = i === Math.round(front) && s > 0.4;
             const goal = chosen || i === hovered ? 1 : mix(0.35, 0, s);
             slot.on.value = mix(slot.on.value, goal, Math.min(1, dt * 3.4));
             const rest = mix(1.12, 0.74, s);
@@ -189,13 +202,13 @@ export async function grandStage(host: HTMLElement, keys: (ServiceKey | null)[],
             slot.model.tick?.(time, slot.on.value);
           });
 
-          strings.visible = wide;
+          strings.visible = side;
           const run = Math.floor(time * 9);
           for (let i = 0; i < lamps.count; i++) lamps.setColorAt(i, tint.set("#FFD27A").multiplyScalar(((i + run) % 4 === 0 ? 1.7 : 0.42) * intro.light));
           if (lamps.instanceColor) lamps.instanceColor.needsUpdate = true;
           for (const l of sky) {
             const k = (l.from + time * l.pace) % 1;
-            l.g.position.set(l.x + Math.sin(time * 0.3 + l.x) * 0.6, -4 + k * (wide ? 22 : 13), l.z);
+            l.g.position.set(l.x + Math.sin(time * 0.3 + l.x) * 0.6, -4 + k * (side ? 22 : 13), l.z);
             l.g.scale.setScalar(l.size * intro.light * clamp01((1 - k) * 5));
           }
         },
@@ -216,7 +229,7 @@ export async function grandStage(host: HTMLElement, keys: (ServiceKey | null)[],
   );
   options.signal.addEventListener("abort", () => {
     for (const t of tweens) t.kill();
-    gsap.killTweensOf([turn, spin, intro, ...slots.flatMap((s) => [s.hop, s.grow])]);
+    gsap.killTweensOf([intro, ...slots.flatMap((s) => [s.hop, s.grow])]);
   });
 
   const poke = (i: number) => {
@@ -235,16 +248,12 @@ export async function grandStage(host: HTMLElement, keys: (ServiceKey | null)[],
     shot,
     view,
     poke,
+    fit(words) {
+      side = words === "side";
+      if (words !== "side") ({ whole, near } = words);
+    },
     focus(i) {
-      if (i === active) return;
-      active = i;
-      if (i < 0) return;
-      // The short way round
-      const goal = -(i / n) * TAU;
-      const now = turn.value;
-      const to = now + Math.atan2(Math.sin(goal - now), Math.cos(goal - now));
-      spin.value = 0;
-      gsap.to(turn, { value: to, duration: 0.95, ease: "power3.inOut", overwrite: true });
+      front = i;
     },
     at(x, y) {
       mouse.set((x / size.w) * 2 - 1, 1 - (y / size.h) * 2);
@@ -269,7 +278,6 @@ export async function grandStage(host: HTMLElement, keys: (ServiceKey | null)[],
     },
     drag(dx) {
       dragging = true;
-      gsap.killTweensOf(turn);
       turn.value += (dx / size.w) * 3.4;
     },
     release(speed) {

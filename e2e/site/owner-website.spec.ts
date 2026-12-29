@@ -1,3 +1,4 @@
+import { randomBytes } from "node:crypto";
 import sharp from "sharp";
 import { ownAddress, signInOwner } from "../helpers/accounts";
 import { expect, test } from "../helpers/fixtures";
@@ -121,8 +122,9 @@ test("an area the owner shows gets a page and a place in the menus", async ({ pa
 
 test("a testimonial needs permission and shows without a rating", async ({ page }, info) => {
   test.skip(info.project.name !== "en-1440", "one change to the shared site is enough");
+  const words = `The kosha was the talk of the evening. ${randomBytes(3).toString("hex")}`; // its own, so the test can be repeated
   await page.goto("/admin/reviews/new");
-  await page.getByLabel("Their words").fill("The kosha was the talk of the evening.");
+  await page.getByLabel("Their words").fill(words);
   await page.getByLabel("Name to show").fill("S. Das");
   await page.getByLabel("How they gave permission").fill("PLANTED phone call");
   await page.getByRole("button", { name: "Save testimonial" }).click();
@@ -134,12 +136,15 @@ test("a testimonial needs permission and shows without a rating", async ({ page 
   await page.getByRole("button", { name: "Save testimonial" }).click();
   await expect(page).toHaveURL(/\/admin\/reviews$/);
   await shot(page, info, "admin-reviews");
-  await page.goto("/en/reviews");
-  await expect(page.getByText("The kosha was the talk of the evening.")).toBeVisible();
+  // A page that another visitor asked for during the save may hold the old text until the second refresh (D-126).
+  await expect(async () => {
+    await page.goto("/en/reviews");
+    await expect(page.getByText(words)).toBeVisible({ timeout: 2_000 });
+  }).toPass({ timeout: 20_000 });
   expect(await page.content()).not.toContain("PLANTED");
   await shot(page, info, "site-reviews-filled");
   await page.goto("/admin/reviews");
-  const mine = page.getByRole("listitem").filter({ hasText: "The kosha was the talk of the evening." }); // customers' reviews stand here too
+  const mine = page.getByRole("listitem").filter({ hasText: words }); // customers' reviews stand here too
   await mine.getByRole("button", { name: "Hide", exact: true }).click();
   await expect(mine.getByRole("button", { name: "Show on the website", exact: true })).toBeVisible();
 });

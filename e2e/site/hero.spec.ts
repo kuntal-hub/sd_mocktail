@@ -57,6 +57,29 @@ test("draws the stage in 3D, and scrolling brings each service to the front", as
   await expect(names.last().getByRole("link")).toHaveAttribute("href", "/en/services/custom");
 });
 
+test("the words of a service never stand on each other, whatever the shape of the screen", async ({ page, gotoLocale }, info) => {
+  test.skip(info.project.name !== "en-360", "sets its own sizes");
+  test.setTimeout(180_000);
+  await allowSlowDrawing(page);
+  for (const size of [{ width: 320, height: 568 }, { width: 844, height: 390 }, { width: 1024, height: 1366 }]) {
+    await page.setViewportSize(size);
+    await gotoLocale("/");
+    await expect(stage(page)).toHaveAttribute("data-ready", "true", { timeout: 90_000 });
+    await page.evaluate(() => {
+      const s = document.querySelector<HTMLElement>("main section[data-stage]")!;
+      window.scrollTo({ top: s.offsetTop + (s.offsetHeight - window.innerHeight) * 0.55, behavior: "instant" });
+    });
+    const active = stage(page).locator("li[data-active]");
+    await expect(active).toHaveCSS("opacity", "1", { timeout: 30_000 });
+    await expect(stage(page).locator("[data-panel]")).toHaveCSS("opacity", "1", { timeout: 30_000 });
+    const [title, name, more] = await Promise.all([stage(page).locator("[data-head]"), active, stage(page).getByRole("link", { name: "All services" })].map((l) => l.boundingBox()));
+    const at = `${size.width} × ${size.height}`;
+    expect(name!.y, `the title ends above the service, ${at}`).toBeGreaterThanOrEqual(title!.y + title!.height);
+    expect(more!.y, `the service ends above the button, ${at}`).toBeGreaterThanOrEqual(name!.y + name!.height - 1);
+    expect(more!.y + more!.height, `the button is on the screen, ${at}`).toBeLessThanOrEqual(size.height);
+  }
+});
+
 test("shows drawn pictures without a graphics chip, and never fetches the 3D code", async ({ page, gotoLocale }, info) => {
   const files = threeFiles(page);
   await noGraphicsChip(page);

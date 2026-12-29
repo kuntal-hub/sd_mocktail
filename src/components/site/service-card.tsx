@@ -22,15 +22,15 @@ export function ServiceCard({
   large?: boolean;
 }) {
   return (
-    <article className={cn("group/card relative flex h-full flex-col", large && "lg:min-h-full")}>
+    <article className={cn("rise group/card relative flex h-full flex-col", large && "lg:min-h-full")}>
       <div className={cn("relative overflow-hidden rounded-panel bg-forest", large ? "aspect-4/3 lg:aspect-auto lg:min-h-80 lg:flex-1" : "aspect-16/10")}>
         {service.imageUrl ? (
-          <UrlPicture src={service.imageUrl} className="absolute inset-0 size-full object-cover transition-transform duration-(--dur-panel) ease-out group-hover/card:scale-[1.02]" />
+          <UrlPicture src={service.imageUrl} className="absolute inset-0 size-full object-cover transition-transform duration-500 ease-out group-hover/card:scale-[1.04]" />
         ) : (
           <StageStill
             name={serviceCast(service.slug, art)}
             sizes={large ? "(min-width: 1024px) 50vw, 100vw" : "(min-width: 1024px) 25vw, 50vw"}
-            className="absolute inset-0 m-auto size-full p-3 transition-transform duration-(--dur-panel) ease-out scale-[1.22] group-hover/card:scale-[1.3]"
+            className="absolute inset-0 m-auto size-full p-3 transition-transform duration-500 ease-out scale-[1.22] group-hover/card:scale-[1.32]"
           />
         )}
       </div>

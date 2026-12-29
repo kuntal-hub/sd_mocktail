@@ -178,7 +178,7 @@ Whichever host you choose, set every production variable from section 6, and set
 
 **Region.** Run the app in the same region as the database, or every page is slow. `vercel.json` asks for Mumbai (`bom1`), to match an Atlas cluster in Mumbai. If the cluster is somewhere else, change it there; on another host, choose the region nearest the database.
 
-**If Vercel says "Checks Failed" but the build passed**, open Deployment Checks. A check from an add-on can fail only because its free quota is used up ("Check limit on Hobby plan exceeded"); the public address is then not connected. Test the build on its own address, then press Skip.
+**If Vercel says "Checks Failed" but the build passed**, open Deployment Checks. A check from an add-on can fail only because its free quota is used up ("Check limit on Hobby plan exceeded"); the public address is then not connected. Test the build on its own address, then open its menu (⋯) and press Promote; Skip alone did not connect the address. On 2026-12-29 the add-on Checkly was taken away from this project (Integrations, Checkly, Manage Access) because of this.
 
 **Daily job.** Once a day something must call `/api/cron/daily` with the header `Authorization: Bearer <CRON_SECRET>`. It marks quotations that ran out, sends event reminders, starts the events of the day, tries failed emails again and removes old private links. Calling it twice does no harm, and a missed day is caught up.
 - Vercel: `vercel.json` already asks for it at 02:30 UTC (08:00 in India). Set `CRON_SECRET` in the project; Vercel sends it by itself.

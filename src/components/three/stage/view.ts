@@ -125,7 +125,11 @@ export async function mountView(
 
   const watch = new IntersectionObserver(([e]) => (seen = e?.isIntersecting ?? true), { rootMargin: options.margin ?? "80px" });
   watch.observe(host);
-  const size = new ResizeObserver(fit);
+  // A new size empties the canvas: draw again before the browser paints, or the picture would blink.
+  const size = new ResizeObserver(() => {
+    fit();
+    if (seen && start >= 0) renderer.render(scene, camera);
+  });
   size.observe(host);
   const move = (e: PointerEvent) => {
     if (e.pointerType === "touch") return;

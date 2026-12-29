@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import type { EventTypeKey } from "@/components/brand/illustrations/event-types";
 import { gsap } from "@/components/motion/gsap";
+import type { DaysWords } from "@/components/site/landing/layout";
 import type { StepKey } from "@/components/site/landing/step-keys";
 import type { ThaliControls } from "@/components/site/landing/thali-view";
 import type { PlateDish } from "@/modules/enquiries/plate";
@@ -19,15 +20,14 @@ export interface DaysStage {
   along: { value: number };
 }
 
-/** `stride` is the width of one stop as a part of the window, the same as the words use. */
-export async function daysStage(host: HTMLElement, keys: (EventTypeKey | null)[], stride: () => number, options: Options): Promise<DaysStage | null> {
+export async function daysStage(host: HTMLElement, keys: (EventTypeKey | null)[], words: DaysWords, options: Options): Promise<DaysStage | null> {
   const along = { value: 0 };
   const camera = new THREE.PerspectiveCamera(28, 1, 0.5, 80);
   let size: Size = { w: 1, h: 1 };
   const view = await mountView(
     host,
     async ({ kit, scene, pointer, small }) => {
-      scene.fog = new THREE.Fog(melted(COLOURS.forest), 20, 40);
+      const fog = (scene.fog = new THREE.Fog(melted(COLOURS.forest), 20, 40));
       const key = lights(scene, 6, small);
       const stops: { model: Model; group: THREE.Group; on: number; inner: THREE.Group }[] = [];
       for (const name of keys) {
@@ -55,17 +55,19 @@ export async function daysStage(host: HTMLElement, keys: (EventTypeKey | null)[]
           camera.aspect = next.w / next.h;
         },
         frame(time, dt) {
-          const wide = size.w >= 1024;
+          const { side, room } = words;
           const per = 2 * Math.tan((camera.fov * Math.PI) / 360);
           const aspect = size.w / size.h;
-          const d = wide ? Math.max(5.3 / per, 8.6 / (per * aspect)) : Math.max(4.7 / (per * aspect), 8.1 / per);
+          const d = side ? Math.max(5.3 / per, 8.6 / (per * aspect)) : Math.max(4.7 / (per * aspect), 4.5 / (per * Math.max(0.28, room[1] - room[0])));
+          fog.near = d + 4;
+          fog.far = d + 24;
           ease.x = mix(ease.x, pointer.x, Math.min(1, dt * 3));
           ease.y = mix(ease.y, pointer.y, Math.min(1, dt * 3));
-          const spacing = stride() * per * d * aspect;
+          const spacing = words.stride * per * d * aspect;
           const x = along.value * spacing;
           camera.position.set(x + ease.x * 0.55, 2.1 + ease.y * 0.3, d);
           camera.lookAt(x, 1.62, 0);
-          camera.setViewOffset(size.w, size.h, wide ? -0.19 * size.w : 0, wide ? 0 : 0.105 * size.h, size.w, size.h);
+          camera.setViewOffset(size.w, size.h, side ? -0.19 * size.w : 0, side ? 0 : (0.5 - (room[0] + room[1]) / 2 - 0.2 / (per * d)) * size.h, size.w, size.h);
           key.position.set(x - 3.3, 8.1, 6.3);
           key.target.position.set(x, 0, 0);
           stops.forEach((stop, i) => {

@@ -4,7 +4,7 @@ import * as React from "react";
 import { useReducedMotion } from "./use-reduced-motion";
 
 /**
- * Page transition (MOT-01): a 220 ms fade and 8 px rise when a page is reached by in-app
+ * Page transition (MOT-01): a 360 ms fade and 12 px rise when a page is reached by in-app
  * navigation. Use it in a route `template.tsx`, which remounts on every navigation.
  * - The first page of a visit is not animated, so the first paint and LCP are never delayed.
  * - It starts after the new page has rendered, so it never holds navigation back.
@@ -23,11 +23,11 @@ export function PageTransition({ children, className }: { children: React.ReactN
     }
     const el = ref.current;
     if (!el || reduced) return;
-    el.style.cssText = "opacity:0;transform:translateY(8px)";
+    el.style.cssText = "opacity:0;transform:translateY(12px)";
     void el.offsetHeight; // the browser has to see the start before it can move to the end
     el.style.cssText = "opacity:1;transform:none;transition:opacity var(--dur-page) var(--ease-out),transform var(--dur-page) var(--ease-out)";
     const clear = () => el.removeAttribute("style");
-    const done = window.setTimeout(clear, 400);
+    const done = window.setTimeout(clear, 500);
     return () => {
       window.clearTimeout(done);
       clear();

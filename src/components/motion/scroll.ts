@@ -2,6 +2,7 @@
 
 import type { ScrollTrigger as ScrollTriggerType } from "gsap/ScrollTrigger";
 import { gsap } from "./gsap";
+import { smoother } from "./smoother";
 
 /**
  * ScrollTrigger, loaded only by public pages that scroll-animate (Phase 3). Registers the plugin
@@ -20,4 +21,19 @@ export function loadScrollTrigger() {
     return ScrollTrigger;
   });
   return loading;
+}
+
+/** Scrolls the page softly to `y`. The visitor's own scrolling always wins. */
+export function glide(y: number, seconds = 1.1) {
+  if (smoother.lenis) {
+    smoother.lenis.scrollTo(y, { duration: seconds, easing: gsap.parseEase("power2.inOut") });
+    return;
+  }
+  const at = { y: window.scrollY };
+  const stop = () => {
+    tween.kill();
+    for (const name of ["touchstart", "wheel", "keydown"]) window.removeEventListener(name, stop);
+  };
+  const tween = gsap.to(at, { y, duration: seconds, ease: "power2.inOut", onUpdate: () => window.scrollTo(0, at.y), onComplete: stop });
+  for (const name of ["touchstart", "wheel", "keydown"]) window.addEventListener(name, stop, { passive: true });
 }

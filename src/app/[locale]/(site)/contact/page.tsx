@@ -39,7 +39,7 @@ export default async function ContactPage({ params }: PageProps<"/[locale]/conta
   const known = Boolean(profile.phone || profile.whatsapp || profile.email || address);
   return (
     <div data-no-call="">
-      <PageTop title={t("contact.title")} lead={t("contact.lead")} stage={<PageStage cast={["letter"]} className="max-lg:hidden" />} />
+      <PageTop title={t("contact.title")} lead={t("contact.lead")} stage={<PageStage cast={["letter"]} className="max-md:hidden" />} />
       <Section className="grid gap-14 py-10 lg:grid-cols-[7fr_5fr] lg:gap-20 lg:py-16">
         <section aria-labelledby="write">
           <SectionTitle id="write" className="mb-8">

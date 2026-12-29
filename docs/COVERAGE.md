@@ -156,8 +156,8 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 | LP-11 | Final call to action: quote, contact, WhatsApp | 5.5 | 3 | DONE | landing section | `e2e/site/pages.spec.ts`, `e2e/smoke/home.spec.ts` |
 | LP-12 | Footer: address, map link, service areas, social, policies | 5.5 | 3 | DONE | `SiteFooter` | `e2e/site/pages.spec.ts`, `e2e/smoke/home.spec.ts` |
 | LP-13 | Always visible: header with language switch and sign-in menu, WhatsApp button, "Get a Quote" | 5.5 | 3 | DONE | `SiteHeader`, `WhatsAppButton` | `e2e/site/pages.spec.ts`, `e2e/smoke/home.spec.ts` |
-| MOT-01 | Page transitions: short fade and rise, ≤250 ms delay | 5.6 | 1, 3 | IN PROGRESS | `PageTransition` | e2e timing |
-| MOT-02 | Card entrance staggered on first view only | 5.6 | 1, 3 | IN PROGRESS | `StaggerGroup` | visual |
+| MOT-01 | Page transitions: short fade and rise, ≤250 ms delay | 5.6 | 1, 3 | IN PROGRESS | `PageTransition` | `motion.test.tsx` |
+| MOT-02 | Card entrance staggered on first view only | 5.6 | 1, 3 | IN PROGRESS | `StaggerGroup`, `rise` (D-328) | visual |
 | MOT-03 | Hover/button 120–200 ms, transform and opacity only | 5.6 | 1 | DONE | tokens | visual |
 | MOT-04 | Modal, drawer, expand/collapse 200–300 ms, interruptible | 5.6 | 1 | DONE | `Dialog`, `Drawer` | visual |
 | MOT-05 | Progress animation: wizard steps, booking timeline | 5.6 | 1, 6, 7 | DONE | `Stepper`, `Timeline` | `e2e/flows/event.spec.ts`, `e2e/flows/bookings.spec.ts` |
@@ -179,7 +179,7 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 | A11Y-03 | Labels on all controls | 5.7 | 1 | DONE | form kit | axe |
 | A11Y-04 | Live-region announcements for price changes | 5.7 | 4, 5 | DONE | `PriceBreakdown` | `e2e/prices/prices.spec.ts`, `e2e/flows/builder.spec.ts` |
 | A11Y-05 | Touch targets ≥ 44 px | 5.7 | 1 | DONE | tokens | e2e size check |
-| RESP-01 | Works at 320, 360, 375, 390, 430, 768, 1024, 1440 px | 5.8 | every | PLANNED | — | Playwright viewports |
+| RESP-01 | Works at 320, 360, 375, 390, 430, 768, 1024, 1440 px | 5.8 | every | IN PROGRESS | Public, builder and customer pages done, also sideways phones and upright tablets (D-326); owner and vendor panels at 360, 768, 1440 | `e2e/site/shapes.spec.ts`, every screen test |
 | RESP-02 | Panels: bottom nav ≤5 items + "More" sheet on mobile | 5.8 | 2 | DONE | `components/panel/panel-shell.tsx` (bottom bar; the "More" sheet comes when a panel has more than five sections, Phase 6) | `event.spec.ts`, `designs.spec.ts` (through "More" on small screens) |
 | RESP-03 | Tables become cards on mobile | 5.8 | 1 | DONE | `ResponsiveTable` | e2e |
 | RESP-04 | Price summary: sticky bottom bar expanding to full breakdown | 5.8 | 1, 5 | DONE | `PriceSummaryBar` | `e2e/prices/prices.spec.ts`, `e2e/flows/builder.spec.ts` |

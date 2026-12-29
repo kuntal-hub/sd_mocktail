@@ -26,8 +26,8 @@ export async function SiteHeader({ profile, nav, locale }: { profile: SiteProfil
   const menuLink = "flex min-h-11 items-center rounded-crisp px-3 hover:bg-forest/6 aria-[current=page]:font-semibold";
   return (
     <header className="surface-forest sticky top-0 z-40">
-      <div className="mx-auto flex h-16 max-w-content items-center gap-4 px-4 sm:px-6 lg:h-18 lg:px-10">
-        <Link href="/" className="mr-auto flex min-h-11 min-w-0 items-center gap-3 rounded-crisp">
+      <div className="mx-auto flex h-16 max-w-content items-center gap-2 px-4 sm:gap-4 sm:px-6 lg:h-18 lg:px-10">
+        <Link href="/" className="mr-auto flex min-h-11 min-w-0 items-center gap-2 rounded-crisp sm:gap-3">
           <BrandMark logo={profile.logo} surface="dark" size={40} className="shrink-0" />
           <span className="line-clamp-3 max-w-52 font-display text-caption leading-tight sm:line-clamp-2 sm:text-body sm:leading-tight">{profile.name[locale]}</span>
         </Link>
@@ -50,7 +50,7 @@ export async function SiteHeader({ profile, nav, locale }: { profile: SiteProfil
           {t("signIn")}
           <ChevronDownIcon />
         </Button>
-        <Button asChild size="sm" className="shrink-0 sm:min-h-11 sm:text-body">
+        <Button asChild size="sm" className="shrink-0 max-[359px]:hidden sm:min-h-11 sm:text-body">
           <Link href="/quote">{t("quote")}</Link>
         </Button>
         <Button variant="quiet" size="icon" className="-mr-2 xl:hidden" popoverTarget="site-menu" aria-label={t("menu")}>
@@ -68,7 +68,7 @@ export async function SiteHeader({ profile, nav, locale }: { profile: SiteProfil
           ))}
         </ul>
       </PopoverPanel>
-      <PopoverPanel id="site-menu" className="surface-ivory top-16 right-0 h-[calc(100dvh-4rem)] w-full max-w-sm overflow-y-auto shadow-float lg:top-18">
+      <PopoverPanel id="site-menu" className="surface-ivory top-16 right-0 h-[calc(100dvh-4rem)] w-full max-w-sm translate-x-full overflow-y-auto overscroll-contain shadow-float transition-[translate,display,overlay] transition-discrete duration-300 ease-out open:translate-x-0 lg:top-18 lg:h-[calc(100dvh-4.5rem)] starting:open:translate-x-full">
         <nav aria-label={t("menu")} className="flex flex-col gap-4 p-4 pb-24">
           <ul className="font-display text-h4 text-forest">
             {nav.map((key) => (
@@ -79,6 +79,9 @@ export async function SiteHeader({ profile, nav, locale }: { profile: SiteProfil
               </li>
             ))}
           </ul>
+          <Button asChild className="min-[360px]:hidden">
+            <Link href="/quote">{t("quote")}</Link>
+          </Button>
           <ul className="border-t border-line pt-4">
             {ACCOUNT_LINKS.map((l) => (
               <li key={l.key}>

@@ -13,7 +13,7 @@ export function SectionTitle({ id, children, lead, className }: { id?: string; c
   return (
     <div className={cn("max-w-measure", className)}>
       <h2 id={id} className="relative inline-block pt-3 font-display text-h2 text-forest in-[.surface-forest]:text-ivory">
-        <span className="absolute inset-x-0 top-0 h-px bg-gold" aria-hidden="true" />
+        <span className="matra absolute inset-x-0 top-0 h-px bg-gold" aria-hidden="true" />
         {children}
       </h2>
       {lead ? <p className="mt-3 text-lead text-charcoal-muted in-[.surface-forest]:text-ivory/85">{lead}</p> : null}
@@ -37,7 +37,7 @@ export function PageTop({ title, lead, stage, band, children }: { title: string;
   return (
     <>
       <div className="surface-forest overflow-x-clip">
-        <div className={cn(WRAP, "pt-10 pb-6 lg:pt-16 lg:pb-8", stage && "lg:grid lg:grid-cols-[6fr_5fr] lg:items-center lg:gap-x-10 lg:pt-6 lg:pb-2")}>
+        <div className={cn(WRAP, "pt-10 pb-6 lg:pt-16 lg:pb-8", stage && "md:grid md:grid-cols-[6fr_5fr] md:items-center md:gap-x-6 md:pt-4 md:pb-2 lg:gap-x-10 lg:pt-6 lg:pb-2 side:grid side:grid-cols-[6fr_5fr] side:items-center side:gap-x-6 low:pt-6")}>
           <div>
             <h1 className="max-w-4xl font-display text-display">{title}</h1>
             {lead ? <p className="mt-4 max-w-measure text-lead text-ivory/85">{lead}</p> : null}

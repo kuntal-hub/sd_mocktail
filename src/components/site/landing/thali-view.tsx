@@ -64,9 +64,12 @@ export function ThaliView({ chosen, dishes, children }: { chosen: PlateDish[]; d
   });
   const is3d = mode === "3d";
   return (
-    <div data-stage={mode} className="relative mx-auto w-full max-w-md lg:max-w-none">
-      <div className={cn("transition-opacity duration-300", is3d && ready && "opacity-0")}>{children}</div>
-      <div ref={host} aria-hidden="true" className={cn("absolute -inset-x-4 -top-28 -bottom-6 touch-pan-y transition-opacity duration-500 sm:-inset-x-24 lg:-inset-x-10", is3d ? "cursor-grab active:cursor-grabbing" : "hidden", !ready && "opacity-0")} />
+    <div
+      data-stage={mode}
+      className="relative lg:mx-auto lg:w-full max-lg:sticky max-lg:top-16 max-lg:z-10 max-lg:-mx-4 max-lg:h-60 max-lg:bg-ivory max-lg:px-4 max-lg:after:absolute max-lg:after:inset-x-0 max-lg:after:top-full max-lg:after:h-5 max-lg:after:bg-linear-to-b max-lg:after:from-ivory max-lg:after:to-transparent sm:max-lg:-mx-6 md:max-lg:h-80 low:relative low:top-0 low:h-56"
+    >
+      <div className={cn("transition-opacity duration-300 max-lg:h-full", is3d && ready && "opacity-0")}>{children}</div>
+      <div ref={host} aria-hidden="true" className={cn("absolute -inset-x-4 -top-28 -bottom-6 touch-pan-y max-lg:inset-x-0 transition-opacity duration-500 lg:-inset-x-10", is3d ? "cursor-grab active:cursor-grabbing" : "hidden", !ready && "opacity-0")} />
     </div>
   );
 }

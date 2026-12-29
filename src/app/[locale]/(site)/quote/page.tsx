@@ -44,7 +44,7 @@ export default async function QuotePage({ params }: PageProps<"/[locale]/quote">
   };
   return (
     <div data-no-call="">
-      <PageTop title={t("quote.title")} lead={t("quote.lead")} stage={<PageStage cast={["quotation"]} className="max-lg:hidden" />} />
+      <PageTop title={t("quote.title")} lead={t("quote.lead")} stage={<PageStage cast={["quotation"]} className="max-md:hidden" />} />
       <Section className="grid gap-14 py-10 lg:grid-cols-[8fr_4fr] lg:gap-20 lg:py-16">
         <AreaMessages only={["enquiry"]}>
           <div>
