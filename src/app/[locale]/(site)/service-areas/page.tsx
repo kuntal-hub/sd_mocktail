@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { PageTop, Section, SectionTitle } from "@/components/site/section";
 import { pageMetadata } from "@/components/site/seo";
+import { PageStage } from "@/components/site/stage/page-stage";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/lib/i18n/navigation";
 import type { Locale } from "@/lib/i18n/routing";
@@ -22,7 +23,7 @@ export default async function ServiceAreasPage({ params }: PageProps<"/[locale]/
   const [t, zones] = await Promise.all([getTranslations("site"), listPublicZones(await siteContext())]);
   return (
     <>
-      <PageTop title={t("areas.title")} lead={t("areas.lead")} />
+      <PageTop title={t("areas.title")} lead={t("areas.lead")} stage={<PageStage cast={["places"]} />} />
       {zones.length > 0 ? (
         <Section className="py-10 lg:py-16">
           <ul className="border-t border-line">

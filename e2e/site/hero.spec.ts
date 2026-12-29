@@ -82,3 +82,36 @@ test("shows drawn pictures for reduced motion and for data saver", async ({ page
   await page.waitForTimeout(1500);
   expect(files).toEqual([]);
 });
+
+/* The other pages: an object beside the title, or all services passing by (docs/PAGES-REDESIGN.md). */
+
+const top = (page: Page) => page.locator("[data-page-stage]").first();
+
+test("the inner pages draw their object in 3D, and a tap on a service opens it", async ({ page, gotoLocale }, info) => {
+  test.skip(info.project.name !== "en-1440", "one size is enough for drawing");
+  test.setTimeout(180_000);
+  await allowSlowDrawing(page);
+  for (const path of ["/catering", "/themes", "/service-areas", "/contact"]) {
+    await gotoLocale(path);
+    await expect(top(page), path).toHaveAttribute("data-ready", "true", { timeout: 60_000 });
+    await expect(top(page).locator("canvas")).toHaveCount(1);
+  }
+  await gotoLocale("/services");
+  await expect(top(page)).toHaveAttribute("data-ready", "true", { timeout: 60_000 });
+  await page.waitForTimeout(2500); // the objects take their places
+  const box = (await top(page).boundingBox())!;
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height * 0.5);
+  await expect(page).toHaveURL(/\/en\/services\/[a-z-]+$/, { timeout: 30_000 });
+});
+
+test("the inner pages show a drawn picture without a graphics chip", async ({ page, gotoLocale }) => {
+  const files = threeFiles(page);
+  await noGraphicsChip(page);
+  for (const path of ["/services", "/catering", "/themes/royal"]) {
+    await gotoLocale(path);
+    await expect(top(page), path).toHaveAttribute("data-page-stage", "still");
+    await expect(top(page).locator("img").first()).toBeVisible();
+    await expect(page.locator("main canvas")).toHaveCount(0);
+  }
+  expect(files).toEqual([]);
+});

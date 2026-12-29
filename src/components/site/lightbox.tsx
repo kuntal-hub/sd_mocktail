@@ -3,6 +3,8 @@
 import { ChevronLeftIcon, ChevronRightIcon, PlayIcon, XIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import * as React from "react";
+import type * as Motion from "@/components/motion/gsap";
+import { useReducedMotion } from "@/components/motion/use-reduced-motion";
 import { cn } from "@/lib/utils";
 import type { Picture } from "@/modules/media/queries";
 import { SampleNote, SitePicture } from "./site-picture";
@@ -32,20 +34,45 @@ export function PictureGrid({ items, sizes, className, itemClassName, firstClass
   const dialog = React.useRef<HTMLDialogElement>(null);
   const [at, setAt] = React.useState<number | null>(null);
   const item = at === null ? undefined : items[at];
-  const open = (index: number) => {
+  // The picture grows out of the small one that was tapped. GSAP comes when the pointer nears the pictures;
+  // if it is not there yet, the picture simply opens.
+  const reduced = useReducedMotion();
+  const motion = React.useRef<Pick<typeof Motion, "gsap"> | null>(null);
+  const from = React.useRef<DOMRect | null>(null);
+  const prepare = () => {
+    if (!reduced && !motion.current) void import("@/components/motion/gsap").then((m) => (motion.current = m), () => {});
+  };
+  const open = (index: number, small: HTMLElement) => {
+    from.current = small.getBoundingClientRect();
     setAt(index);
     dialog.current?.showModal();
   };
+  React.useLayoutEffect(() => {
+    const start = from.current;
+    from.current = null;
+    const large = dialog.current?.querySelector("figure img");
+    if (at === null || !start || !large || !motion.current || reduced) return;
+    const end = large.getBoundingClientRect();
+    if (end.width < 1 || end.height < 1) return;
+    motion.current.gsap.from(large, {
+      x: start.left + start.width / 2 - end.left - end.width / 2,
+      y: start.top + start.height / 2 - end.top - end.height / 2,
+      scale: Math.max(start.width / end.width, start.height / end.height),
+      duration: 0.5,
+      ease: "power3.out",
+      clearProps: "transform",
+    });
+  }, [at, reduced]);
   const move = (by: number) => setAt((now) => (now === null ? now : Math.min(items.length - 1, Math.max(0, now + by))));
   const name = (i: LightboxItem) => i.title || t("untitled");
   return (
     <>
-      <ul className={className}>
+      <ul className={className} onPointerEnter={prepare} onFocus={prepare}>
         {items.map((i, index) => (
           <li key={i.id} className={cn("relative", index === 0 ? firstClassName : itemClassName)}>
             <button
               type="button"
-              onClick={() => open(index)}
+              onClick={(e) => open(index, e.currentTarget)}
               aria-label={i.videoUrl || i.youtubeId ? t("playVideo", { title: name(i) }) : t("open", { title: name(i) })}
               className="group/pic relative block size-full overflow-hidden rounded-crisp bg-forest"
             >

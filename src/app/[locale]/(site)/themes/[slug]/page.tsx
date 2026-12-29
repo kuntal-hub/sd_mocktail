@@ -2,11 +2,10 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { AreaMessages } from "@/components/area-messages";
-import { THEME_ILLUSTRATION_KEYS, ThemeIllustration } from "@/components/brand/illustrations";
 import { PictureGrid } from "@/components/site/lightbox";
 import { PageTop, Section, SectionTitle } from "@/components/site/section";
 import { pageMetadata } from "@/components/site/seo";
-import { PictureNote } from "@/components/site/site-picture";
+import { PageStage } from "@/components/site/stage/page-stage";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/lib/i18n/navigation";
 import type { Locale } from "@/lib/i18n/routing";
@@ -34,11 +33,10 @@ export default async function ThemePage({ params }: PageProps<"/[locale]/themes/
   const [t, themes, categories, gallery] = await Promise.all([getTranslations("site"), listPublicThemes(ctx), listPublicCategories(ctx), listPublicGallery(ctx, { theme: slug })]);
   const theme = themes.find((x) => x.slug === slug);
   if (!theme) notFound();
-  const kind = THEME_ILLUSTRATION_KEYS.find((k) => k === slug);
   const suits = categories.filter((c) => theme.matchingCategories.includes(c.slug));
   return (
     <>
-      <PageTop title={theme.name[locale]}>
+      <PageTop title={theme.name[locale]} stage={<PageStage cast={["mandap"]} palettes={theme.palette.length > 0 ? [theme.palette.map((c) => c.hex)] : []} />}>
         <div className="mt-6 flex flex-wrap gap-3">
           <Button asChild size="lg">
             <Link href={{ pathname: "/build/event", query: { theme: slug } }}>{t("themes.use")}</Link>
@@ -48,27 +46,21 @@ export default async function ThemePage({ params }: PageProps<"/[locale]/themes/
           </Button>
         </div>
       </PageTop>
-      <Section className="grid gap-10 py-10 lg:grid-cols-[5fr_7fr] lg:gap-16 lg:py-16">
-        <div className="relative flex aspect-4/5 max-h-136 w-full items-center justify-center rounded-arch bg-ivory-deep text-forest">
-          {kind ? <ThemeIllustration kind={kind} className="h-3/5 w-4/5" /> : null}
-          <PictureNote className="top-auto bottom-4">{t("common.inspiration")}</PictureNote>
-        </div>
-        <div className="self-center">
-          <p className="max-w-measure text-lead whitespace-pre-line">{theme.story[locale]}</p>
-          {theme.palette.length > 0 ? (
-            <>
-              <h2 className="mt-10 font-display text-h3 text-forest">{t("themes.colours")}</h2>
-              <ul className="mt-4 flex flex-wrap gap-x-6 gap-y-4">
-                {theme.palette.map((c) => (
-                  <li key={c.hex} className="w-24">
-                    <span className="block h-16 rounded-crisp border border-line" style={{ backgroundColor: c.hex }} aria-hidden="true" />
-                    <span className="mt-2 block text-small">{c.name[locale]}</span>
-                  </li>
-                ))}
-              </ul>
-            </>
-          ) : null}
-        </div>
+      <Section className="grid gap-10 py-10 lg:grid-cols-[7fr_5fr] lg:gap-20 lg:py-16">
+        <p className="max-w-measure text-lead whitespace-pre-line">{theme.story[locale]}</p>
+        {theme.palette.length > 0 ? (
+          <div>
+            <h2 className="font-display text-h3 text-forest">{t("themes.colours")}</h2>
+            <ul className="mt-4 divide-y divide-line border-y border-line">
+              {theme.palette.map((c) => (
+                <li key={c.hex} className="flex items-center gap-5 py-3">
+                  <span className="h-10 w-20 shrink-0 rounded-crisp border border-line" style={{ backgroundColor: c.hex }} aria-hidden="true" />
+                  {c.name[locale]}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
       </Section>
       {theme.ideas.length > 0 ? (
         <div className="bg-ivory-deep">

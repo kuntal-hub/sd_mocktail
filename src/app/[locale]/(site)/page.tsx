@@ -5,7 +5,6 @@ import { MeniscusEdge } from "@/components/brand/alpona";
 import { BookingSteps } from "@/components/site/landing/booking-steps";
 import { DaysStreet } from "@/components/site/landing/days-street";
 import { Plate } from "@/components/site/landing/plate";
-import { StageStill } from "@/components/site/landing/stage-still";
 import { StageStory } from "@/components/site/landing/stage-story";
 import { STEP_KEYS } from "@/components/site/landing/step-keys";
 import { PictureGrid } from "@/components/site/lightbox";
@@ -96,7 +95,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
           <div className="mt-8 grid gap-8 lg:mt-12 lg:grid-cols-[7fr_5fr] lg:grid-rows-2 lg:gap-x-12">
             {popular.slice(0, 3).map((s, i) => (
               <div key={s.id} className={cn(i === 0 && "lg:row-span-2")}>
-                <ServiceCard service={s} art={art(s.category.slug)} still={<StageStill name={art(s.category.slug) ?? "custom"} sizes="(min-width: 1024px) 50vw, 100vw" className="absolute inset-0 m-auto h-full w-full p-4" />} locale={locale} large={i === 0} />
+                <ServiceCard service={s} art={art(s.category.slug)} locale={locale} large={i === 0} />
               </div>
             ))}
           </div>

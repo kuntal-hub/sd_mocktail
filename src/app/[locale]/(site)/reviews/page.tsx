@@ -3,6 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { ReviewQuote } from "@/components/site/review-quote";
 import { PageTop, Section } from "@/components/site/section";
 import { pageMetadata } from "@/components/site/seo";
+import { PageStage } from "@/components/site/stage/page-stage";
 import { EmptyState } from "@/components/ui/states";
 import type { Locale } from "@/lib/i18n/routing";
 import { siteContext } from "@/modules/business/site";
@@ -22,7 +23,7 @@ export default async function ReviewsPage({ params }: PageProps<"/[locale]/revie
   const [t, reviews] = await Promise.all([getTranslations("site.reviews"), listPublicReviews(await siteContext())]);
   return (
     <>
-      <PageTop title={t("title")} lead={t("lead")} />
+      <PageTop title={t("title")} lead={t("lead")} stage={<PageStage cast={["flower-decoration"]} />} />
       <Section className="py-10 lg:py-16">
         {reviews.average ? (
           <p className="mb-12">

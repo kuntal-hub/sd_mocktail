@@ -32,15 +32,30 @@ function chala(w: number, height: number, droop: number, thickness: number): THR
   return g;
 }
 
-export function mandap(kit: Kit): Model {
+const light = (hex: string) => new THREE.Color(hex).getHSL({ h: 0, s: 0, l: 0 }).l;
+
+/** Which colour of a theme goes where: the lightest on the pillars, the first other one on the roof, the rest are flowers. */
+function look(palette: readonly string[]) {
+  const pillars = [...palette].sort((a, b) => light(b) - light(a))[0] ?? COLOURS.ivory;
+  const others = palette.filter((c) => c !== pillars);
+  const roof = others[0] ?? COLOURS.alta;
+  const blooms = [...others.slice(1), pillars].filter((c) => light(c) > 0.2);
+  return { pillars, roof, blooms };
+}
+
+/** The mandap in its red and marigold, or in the colours of a theme; `wear` changes them. */
+export function mandap(kit: Kit, palette?: readonly string[]): Model & { wear: (palette: readonly string[]) => void } {
   const m = kit.build();
+  const first = palette ? look(palette) : null;
+  const ivory = first ? kit.own(kit.mat.ivory.clone()) : kit.mat.ivory;
+  const alta = first ? kit.own(kit.mat.alta.clone()) : kit.mat.alta;
   const W = 1.75;
   // Two steps
-  m.add("ivory", box(4.6, 0.2, 4.6, 0.05), [0, 0.1, 0]).add("gold", box(4.62, 0.03, 4.62, 0.01), [0, 0.15, 0]).add("alta", box(4.1, 0.2, 4.1, 0.05), [0, 0.3, 0]).add("gold", box(4.12, 0.03, 4.12, 0.01), [0, 0.35, 0]);
+  m.add(ivory, box(4.6, 0.2, 4.6, 0.05), [0, 0.1, 0]).add("gold", box(4.62, 0.03, 4.62, 0.01), [0, 0.15, 0]).add(alta, box(4.1, 0.2, 4.1, 0.05), [0, 0.3, 0]).add("gold", box(4.12, 0.03, 4.12, 0.01), [0, 0.35, 0]);
   const flowers: Flower[] = [];
   const corners: [number, number][] = [[-W, -W], [W, -W], [W, W], [-W, W]];
   for (const [x, z] of corners) {
-    m.add("ivory", lathe([[0, 0.4], [0.24, 0.4], [0.24, 0.56], [0.17, 0.62], [0.13, 0.72], [0.12, 1.6], [0.12, 2.6], [0.13, 2.95], [0.18, 3.05], [0.24, 3.12], [0.24, 3.26], [0, 3.26]], 28), [x, 0, z]);
+    m.add(ivory, lathe([[0, 0.4], [0.24, 0.4], [0.24, 0.56], [0.17, 0.62], [0.13, 0.72], [0.12, 1.6], [0.12, 2.6], [0.13, 2.95], [0.18, 3.05], [0.24, 3.12], [0.24, 3.26], [0, 3.26]], 28), [x, 0, z]);
     for (const y of [0.6, 0.74, 2.9, 3.08]) m.add("gold", hoop(y > 3 || y < 0.7 ? 0.2 : 0.145, 0.02), [x, y, z], [Math.PI / 2, 0, 0]);
     // Marigolds wound around the pillar
     for (let i = 0; i < 46; i++) {
@@ -48,9 +63,9 @@ export function mandap(kit: Kit): Model {
       flowers.push({ at: [x + Math.cos(k * 19) * 0.17, 0.85 + k * 1.95, z + Math.sin(k * 19) * 0.17], size: 0.066 });
     }
   }
-  m.add("ivory", box(4.1, 0.2, 0.26, 0.04), [0, 3.32, -W]).add("ivory", box(4.1, 0.2, 0.26, 0.04), [0, 3.32, W]).add("ivory", box(0.26, 0.2, 4.1, 0.04), [-W, 3.32, 0]).add("ivory", box(0.26, 0.2, 4.1, 0.04), [W, 3.32, 0]);
-  m.add("alta", chala(2.55, 1.15, 0.62, 0.1), [0, 3.62, 0]).add("gold", chala(2.62, 1.1, 0.64, 0.05), [0, 3.54, 0]);
-  m.add("ivory", chala(1.25, 0.95, 0.34, 0.08), [0, 4.62, 0]).add("gold", chala(1.31, 0.92, 0.35, 0.05), [0, 4.57, 0]).add("alta", box(1.3, 0.5, 1.3, 0.03), [0, 4.45, 0]);
+  m.add(ivory, box(4.1, 0.2, 0.26, 0.04), [0, 3.32, -W]).add(ivory, box(4.1, 0.2, 0.26, 0.04), [0, 3.32, W]).add(ivory, box(0.26, 0.2, 4.1, 0.04), [-W, 3.32, 0]).add(ivory, box(0.26, 0.2, 4.1, 0.04), [W, 3.32, 0]);
+  m.add(alta, chala(2.55, 1.15, 0.62, 0.1), [0, 3.62, 0]).add("gold", chala(2.62, 1.1, 0.64, 0.05), [0, 3.54, 0]);
+  m.add(ivory, chala(1.25, 0.95, 0.34, 0.08), [0, 4.62, 0]).add("gold", chala(1.31, 0.92, 0.35, 0.05), [0, 4.57, 0]).add(alta, box(1.3, 0.5, 1.3, 0.03), [0, 4.45, 0]);
   m.add("gold", lathe([[0, 0], [0.13, 0], [0.16, 0.08], [0.06, 0.16], [0.13, 0.28], [0.05, 0.4], [0.07, 0.46], [0.02, 0.6], [0, 0.72]]), [0, 5.52, 0]);
   // Swags between the pillars and strings hanging from them
   for (let i = 0; i < 4; i++) {
@@ -62,10 +77,11 @@ export function mandap(kit: Kit): Model {
       const long = 0.42 + Math.abs(k - 0.5) * 1.3;
       const x = ax + (bx - ax) * k;
       const z = az + (bz - az) * k;
-      for (let n = 0; n < long / 0.105; n++) flowers.push({ at: [x, 3.12 - n * 0.105, z], size: 0.05, colour: n % 4 === 3 ? COLOURS.alta : undefined });
+      for (let n = 0; n < long / 0.105; n++) flowers.push({ at: [x, 3.12 - n * 0.105, z], size: 0.05, colour: !first && n % 4 === 3 ? COLOURS.alta : undefined });
     }
   }
-  m.flowers(flowers);
+  const blooms = kit.flowers(flowers, first?.blooms);
+  m.put(blooms);
   // Two low seats, a lamp and a kalash inside
   for (const x of [-0.5, 0.5]) m.add("wood", box(0.72, 0.12, 0.62, 0.04), [x, 0.5, -0.45]).add(x < 0 ? "velvet" : "saffron", box(0.66, 0.12, 0.56, 0.05), [x, 0.6, -0.45]);
   for (const x of [-1.15, 1.15]) {
@@ -78,7 +94,17 @@ export function mandap(kit: Kit): Model {
   const light = kit.glow(3.6, "#FFBE5C", 0.6);
   light.position.y = -0.66;
   lamp.put(light);
+  const wear = (next: readonly string[]) => {
+    const { pillars, roof, blooms: colours } = look(next);
+    ivory.color.set(pillars);
+    alta.color.set(roof);
+    const c = new THREE.Color();
+    for (let i = 0; i < blooms.count; i++) blooms.setColorAt(i, c.set(colours[(i * 7) % colours.length] ?? COLOURS.marigold));
+    if (blooms.instanceColor) blooms.instanceColor.needsUpdate = true;
+  };
+  if (palette) wear(palette);
   return {
+    wear,
     group: m.done(),
     tick(time) {
       lamp.group.rotation.set(Math.sin(time * 0.9) * 0.03, time * 0.2, Math.sin(time * 1.2) * 0.03);

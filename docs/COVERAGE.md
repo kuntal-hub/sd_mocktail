@@ -207,14 +207,14 @@ One row per ID and per numbered feature in requirements.md. Each row has a phase
 |---|---|---|---|---|---|---|
 | PUB-00 | Public pages owner-editable, server-rendered, cached, refreshed on owner change | 7 | 3 | DONE | `"use cache"` + tags (D-060) | `src/lib/site-cache.test.ts`, `e2e/site/owner-website.spec.ts` |
 | PUB-01 | Home | 7 | 3 | DONE | `/[locale]` | `e2e/site/pages.spec.ts` |
-| PUB-02 | About Us: story, values, Our Team | 7 | 3 | DONE | `/[locale]/about` | `e2e/site/pages.spec.ts` |
-| PUB-03 | Services: 12 categories, filter and search | 7 | 3 | DONE | `/[locale]/services` | `e2e/site/pages.spec.ts` |
+| PUB-02 | About Us: story, values, Our Team | 7 | 3 | DONE | `/[locale]/about`, `PageStage` | `e2e/site/pages.spec.ts` |
+| PUB-03 | Services: 12 categories, filter and search | 7 | 3 | DONE | `/[locale]/services`, `ServiceParade` | `e2e/site/pages.spec.ts`, `e2e/site/hero.spec.ts` |
 | PUB-04 | Service detail: name, description, gallery, details, packages, pricing or POR, availability, locations, options, enquiry and booking buttons | 7 | 3, 4, 5 | IN PROGRESS | `/[locale]/services/[category]/[service]` | `e2e/site/pages.spec.ts`; booking a single service comes with Phase 6 |
-| PUB-05 | Catering: four types compared, sample menu, links to Menu Builder and Catering Base Package | 7 | 3, 5 | DONE | `/[locale]/catering` | `e2e/site/pages.spec.ts` |
+| PUB-05 | Catering: four types compared, sample menu, links to Menu Builder and Catering Base Package | 7 | 3, 5 | DONE | `/[locale]/catering`, `PageStage` | `e2e/site/pages.spec.ts`, `e2e/site/hero.spec.ts` |
 | PUB-06 | Packages: filters; detail with inclusions, exclusions, menu, add-ons, terms, "Customise" | 7 | 5 | DONE | `/[locale]/packages` | `e2e/prices/prices.spec.ts`, `src/modules/packages/filter.test.ts` |
 | PUB-07 | Build Your Own Event without an account; sign-in only to save, share, submit; draft survives sign-up | 7 | 6 | DONE | `/[locale]/build/event` | `event.spec.ts` (guest plans, registers, sends) |
 | PUB-08 | Gallery: real photos/videos; filter by event type, decoration, catering, photography, theme, budget | 7 | 3 | DONE | `/[locale]/gallery` | `e2e/site/pages.spec.ts` |
-| PUB-09 | Themes & Inspiration: six collections | 7 | 3 | DONE | `/[locale]/themes` | `e2e/site/pages.spec.ts` |
+| PUB-09 | Themes & Inspiration: six collections | 7 | 3 | DONE | `/[locale]/themes`, `PageStage` | `e2e/site/pages.spec.ts`, `e2e/site/hero.spec.ts` |
 | PUB-10 | Reviews: approved reviews with service ratings | 7 | 3, 9 | DONE | `/[locale]/reviews` | `e2e/site/pages.spec.ts`, `tests/integration/website.test.ts`, `tests/integration/reviews.test.ts` |
 | PUB-11 | Contact: form, phone, email, address, map, hours, WhatsApp | 7 | 3 | DONE | `/[locale]/contact` | `e2e/site/forms.spec.ts`, `tests/integration/website.test.ts` |
 | PUB-12 | Our Team, Service Areas, FAQ; hidden from navigation when empty | 7 | 3 | DONE | `/[locale]/team` etc. | `e2e/site/pages.spec.ts`, `e2e/site/owner-website.spec.ts` |

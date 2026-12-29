@@ -2,12 +2,13 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { AreaMessages } from "@/components/area-messages";
-import { ServiceIllustration } from "@/components/brand/illustrations";
 import { PictureGrid } from "@/components/site/lightbox";
 import { PageTop, Section, SectionTitle } from "@/components/site/section";
 import { pageMetadata } from "@/components/site/seo";
+import { PageStage } from "@/components/site/stage/page-stage";
+import { StageStill } from "@/components/site/landing/stage-still";
 import { ServiceCard } from "@/components/site/service-card";
-import { DrawingsNote, PictureNote, UrlPicture } from "@/components/site/site-picture";
+import { DrawingsNote, UrlPicture } from "@/components/site/site-picture";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/lib/i18n/navigation";
 import type { Locale } from "@/lib/i18n/routing";
@@ -21,7 +22,7 @@ export const instant = false;
 async function findCategory(slug: string) {
   const ctx = await siteContext();
   const categories = await listPublicCategories(ctx);
-  return { ctx, category: categories.find((c) => c.slug === slug) };
+  return { ctx, categories, category: categories.find((c) => c.slug === slug) };
 }
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/services/[category]">): Promise<Metadata> {
@@ -37,13 +38,14 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/services
 export default async function CategoryPage({ params }: PageProps<"/[locale]/services/[category]">) {
   const { locale: lang, category: slug } = await params;
   const locale = lang as Locale;
-  const { ctx, category } = await findCategory(slug);
+  const { ctx, categories, category } = await findCategory(slug);
   if (!category) notFound();
   const [t, services, gallery] = await Promise.all([getTranslations("site"), listPublicServices(ctx, { categorySlug: slug }), listPublicGallery(ctx, { category: slug })]);
   const quote = { pathname: "/quote", query: { category: slug } } as const;
+  const others = categories.filter((c) => c.slug !== slug);
   return (
     <>
-      <PageTop title={category.name[locale]} lead={category.summary[locale]}>
+      <PageTop title={category.name[locale]} lead={category.summary[locale]} stage={<PageStage cast={[category.illustrationKey ?? "custom"]} />}>
         <div className="mt-6 flex flex-wrap gap-3">
           <Button asChild size="lg">
             <Link href={category.illustrationKey === "catering" ? "/build/catering" : `/build/service/${slug}`}>{t("services.plan")}</Link>
@@ -66,17 +68,12 @@ export default async function CategoryPage({ params }: PageProps<"/[locale]/serv
           {services.some((s) => !s.imageUrl) ? <DrawingsNote>{t("common.drawings")}</DrawingsNote> : null}
           </div>
         ) : (
-          <div className="grid items-center gap-8 lg:grid-cols-2 lg:gap-16">
-            <div className="relative flex aspect-4/3 items-center justify-center overflow-hidden rounded-arch bg-ivory-deep text-forest">
-              {category.imageUrl ? (
+          <div className={category.imageUrl ? "grid items-center gap-8 lg:grid-cols-2 lg:gap-16" : "max-w-3xl"}>
+            {category.imageUrl ? (
+              <div className="aspect-4/3 overflow-hidden rounded-arch bg-ivory-deep">
                 <UrlPicture src={category.imageUrl} className="size-full object-cover" />
-              ) : category.illustrationKey ? (
-                <>
-                  <ServiceIllustration kind={category.illustrationKey} className="h-3/5 w-3/5" />
-                  <PictureNote className="top-auto bottom-3">{t("common.illustration")}</PictureNote>
-                </>
-              ) : null}
-            </div>
+              </div>
+            ) : null}
             <div>
               {category.subcategories.length > 0 ? (
                 <>
@@ -111,6 +108,23 @@ export default async function CategoryPage({ params }: PageProps<"/[locale]/serv
               />
             </AreaMessages>
           </section>
+        ) : null}
+        {others.length > 0 ? (
+          <nav aria-labelledby="others">
+            <SectionTitle id="others">{t("services.others")}</SectionTitle>
+            <ul className="mt-6 -mx-4 flex snap-x gap-4 overflow-x-auto px-4 pb-4 sm:-mx-6 sm:px-6 lg:mx-0 lg:px-0">
+              {others.map((c) => (
+                <li key={c.id} className="group/other relative w-32 shrink-0 snap-start text-center lg:w-40">
+                  <span className="block overflow-hidden rounded-arch bg-forest p-2">
+                    <StageStill name={c.illustrationKey ?? "custom"} sizes="10rem" className="aspect-square w-full transition-transform duration-(--dur-panel) ease-out group-hover/other:scale-[1.06]" />
+                  </span>
+                  <Link href={`/services/${c.slug}`} className="mt-2 inline-block font-medium text-forest underline-offset-4 after:absolute after:inset-0 group-hover/other:underline">
+                    {c.name[locale]}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
         ) : null}
       </Section>
     </>

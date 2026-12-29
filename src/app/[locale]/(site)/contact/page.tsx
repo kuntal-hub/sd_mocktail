@@ -5,6 +5,7 @@ import { AreaMessages } from "@/components/area-messages";
 import { MapCard } from "@/components/site/map-card";
 import { PageTop, Section, SectionTitle } from "@/components/site/section";
 import { pageMetadata } from "@/components/site/seo";
+import { PageStage } from "@/components/site/stage/page-stage";
 import type { Locale } from "@/lib/i18n/routing";
 import { getSiteProfile, phoneText, siteContext, telLink, whatsappLink } from "@/modules/business/site";
 import { ContactForm } from "@/modules/enquiries/components/contact-form";
@@ -38,7 +39,7 @@ export default async function ContactPage({ params }: PageProps<"/[locale]/conta
   const known = Boolean(profile.phone || profile.whatsapp || profile.email || address);
   return (
     <div data-no-call="">
-      <PageTop title={t("contact.title")} lead={t("contact.lead")} />
+      <PageTop title={t("contact.title")} lead={t("contact.lead")} stage={<PageStage cast={["letter"]} className="max-lg:hidden" />} />
       <Section className="grid gap-14 py-10 lg:grid-cols-[7fr_5fr] lg:gap-20 lg:py-16">
         <section aria-labelledby="write">
           <SectionTitle id="write" className="mb-8">

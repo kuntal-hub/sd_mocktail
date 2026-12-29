@@ -1,5 +1,6 @@
 /**
  * node scripts/stage-stills.mjs                  writes public/stage/*.avif and *.webp
+ * node scripts/stage-stills.mjs feast,letter     only these
  * node scripts/stage-stills.mjs sheet out.png    writes one picture with every object, to look at
  *
  * Draws every 3D object of the landing page once, from the same code the page uses. The pictures are
@@ -15,7 +16,7 @@ import sharp from "sharp";
 const require = createRequire(import.meta.url);
 const { build } = createRequire(require.resolve("tsx/package.json"))("esbuild");
 const sheet = process.argv[2] === "sheet" ? (process.argv[3] ?? "sheet.png") : null;
-const only = sheet ? process.argv[4]?.split(",") : undefined;
+const only = (sheet ? process.argv[4] : process.argv[2])?.split(",");
 
 const entry = `
 import * as THREE from "three";
@@ -23,6 +24,8 @@ import { Kit, roomLight } from "@/components/three/stage/kit";
 import { SERVICE_MODELS } from "@/components/three/stage/service-models";
 import { EVENT_MODELS, mandap } from "@/components/three/stage/event-models";
 import { STEP_MODELS } from "@/components/three/stage/step-models";
+import { feast, letter, places } from "@/components/three/stage/page-models";
+import { THEMES } from "@/modules/themes/seed";
 import { grandStage } from "@/components/three/stage/grand-stage";
 import { SERVICE_KEYS } from "@/core/service-types";
 export async function whole() {
@@ -32,7 +35,11 @@ export async function whole() {
   document.body.append(host);
   await grandStage(host, [...SERVICE_KEYS], { onLost() {}, signal: new AbortController().signal });
 }
-const all = { ...SERVICE_MODELS, ...EVENT_MODELS, ...STEP_MODELS, mandap };
+const all = { ...SERVICE_MODELS, ...EVENT_MODELS, ...STEP_MODELS, feast, letter, places, mandap: (kit) => mandap(kit) };
+// The mandap in the colours of each starting theme, for the cards on the themes page
+for (const theme of THEMES) all["theme-" + theme.slug] = (kit) => mandap(kit, theme.palette.map((c) => c.hex));
+// These two begin with things falling into place, so they are drawn later
+const LATER = { feast: 6, places: 6 };
 export const names = Object.keys(all);
 let shared;
 /** One renderer and one set of materials for all pictures: setting them up is the slow part. */
@@ -55,14 +62,14 @@ export function draw(name, size) {
   const { renderer, scene, kit } = studio(size);
   const model = all[name](kit);
   scene.add(model.group);
-  model.tick?.(1.24, 1);
+  model.tick?.(LATER[name] ?? 1.24, 1);
   const box = new THREE.Box3();
   model.group.updateMatrixWorld(true);
   model.group.traverse((o) => { if (o.isMesh && !(o.material.transparent)) box.expandByObject(o); });
   const s = box.getBoundingSphere(new THREE.Sphere());
   const cam = new THREE.PerspectiveCamera(26, 1, 0.1, 100);
   const d = (s.radius * 0.98) / Math.sin((13 * Math.PI) / 180);
-  cam.position.set(s.center.x + d * 0.22, s.center.y + d * 0.24, s.center.z + d * 0.94);
+  cam.position.set(s.center.x + d * 0.22, s.center.y + d * (name === "feast" ? 0.72 : 0.24), s.center.z + d * (name === "feast" ? 0.66 : 0.94));
   cam.lookAt(s.center);
   renderer.render(scene, cam);
   const url = renderer.domElement.toDataURL("image/png");
@@ -102,7 +109,7 @@ for (const name of names) {
   drawn.push({ name, png: Buffer.from(url.split(",")[1], "base64") });
 }
 let hero = null;
-if (!sheet) {
+if (!sheet && (!only || only.includes("hero"))) {
   await page.setViewportSize({ width: 2400, height: 1200 });
   await page.evaluate(() => stage.whole());
   await page.waitForTimeout(6000); // the objects take their places
@@ -118,7 +125,7 @@ if (sheet) {
     .toFile(sheet);
 } else {
   await mkdir("public/stage", { recursive: true });
-  await Promise.all([
+  if (hero) await Promise.all([
     sharp(hero).resize(720).avif({ quality: 55 }).toFile("public/stage/hero-720.avif"),
     sharp(hero).avif({ quality: 52 }).toFile("public/stage/hero-1440.avif"),
     sharp(hero).resize(1080).webp({ quality: 78 }).toFile("public/stage/hero-1080.webp"),

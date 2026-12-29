@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { PageTop, Section } from "@/components/site/section";
 import { JsonLd, pageMetadata } from "@/components/site/seo";
+import { PageStage } from "@/components/site/stage/page-stage";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/states";
 import { Link } from "@/lib/i18n/navigation";
@@ -22,7 +23,7 @@ export default async function FaqPage({ params }: PageProps<"/[locale]/faq">) {
   const [t, faq] = await Promise.all([getTranslations("site"), getPublicBlock(await siteContext(), "faq")]);
   return (
     <>
-      <PageTop title={t("faq.title")} lead={t("faq.lead")} />
+      <PageTop title={t("faq.title")} lead={t("faq.lead")} stage={<PageStage cast={["letter"]} />} />
       <Section className="py-10 lg:py-16">
         {faq.items.length === 0 ? (
           <EmptyState

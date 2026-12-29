@@ -195,6 +195,7 @@
     "pictures": "Pictures",
     "quote": "Ask for a quote",
     "book": "Request a booking",
+    "others": "Other services",
     "related": "More in {name}",
     "part": "Kinds of {name}"
   },

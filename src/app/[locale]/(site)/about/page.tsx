@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
+import { StaggerGroup } from "@/components/motion/reveal";
 import { PageTop, Section, SectionTitle } from "@/components/site/section";
 import { pageMetadata } from "@/components/site/seo";
+import { PageStage } from "@/components/site/stage/page-stage";
+import { StageStill } from "@/components/site/landing/stage-still";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/lib/i18n/navigation";
 import type { Locale } from "@/lib/i18n/routing";
@@ -34,7 +37,7 @@ export default async function AboutPage({ params }: PageProps<"/[locale]/about">
   ].filter((l) => l.items.length > 0);
   return (
     <>
-      <PageTop title={t("about.title")} lead={t("about.lead")} />
+      <PageTop title={t("about.title")} lead={t("about.lead")} stage={<PageStage cast={["mandap", "catering", "photography-videography"]} />} />
       <Section labelledBy="story" className="grid gap-6 lg:grid-cols-[4fr_8fr] lg:gap-16">
         <SectionTitle id="story">{t("about.story")}</SectionTitle>
         <p className="max-w-measure text-lead whitespace-pre-line">{about.text[locale] || t("about.empty")}</p>
@@ -53,17 +56,20 @@ export default async function AboutPage({ params }: PageProps<"/[locale]/about">
         </Section>
       ))}
       <div className="bg-ivory-deep">
-        <Section labelledBy="work" className="grid gap-8 lg:grid-cols-[4fr_8fr] lg:gap-16">
+        <Section labelledBy="work">
           <SectionTitle id="work">{t("about.workTitle")}</SectionTitle>
-          <ul className="flex flex-wrap gap-x-8 gap-y-1 font-display text-h3 text-forest">
+          <StaggerGroup as="ul" className="mt-8 grid grid-cols-3 gap-x-3 gap-y-6 sm:grid-cols-4 sm:gap-x-6 lg:mt-12 lg:grid-cols-6 lg:gap-y-10">
             {categories.map((c) => (
-              <li key={c.id}>
-                <Link href={`/services/${c.slug}`} className="inline-flex min-h-11 items-center underline-offset-8 hover:underline">
+              <li key={c.id} className="group/work relative text-center">
+                <span className="block overflow-hidden rounded-arch bg-forest p-2 sm:p-3">
+                  <StageStill name={c.illustrationKey ?? "custom"} sizes="(min-width: 1024px) 12rem, 30vw" className="aspect-square w-full transition-transform duration-(--dur-panel) ease-out group-hover/work:scale-[1.06]" />
+                </span>
+                <Link href={`/services/${c.slug}`} className="mt-3 inline-block font-medium text-forest underline-offset-4 after:absolute after:inset-0 group-hover/work:underline">
                   {c.name[locale]}
                 </Link>
               </li>
             ))}
-          </ul>
+          </StaggerGroup>
         </Section>
       </div>
       {team.items.length > 0 ? (

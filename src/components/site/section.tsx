@@ -29,16 +29,23 @@ export function Section({ id, labelledBy, className, children }: { id?: string; 
   );
 }
 
-/** The top of every inner page: still inside the glass, then the surface (§1.1). */
-export function PageTop({ title, lead, children }: { title: string; lead?: React.ReactNode; children?: React.ReactNode }) {
+/**
+ * The top of every inner page: still inside the glass, then the surface (§1.1). `stage` is a 3D object
+ * beside the title, `band` one across the whole width under it.
+ */
+export function PageTop({ title, lead, stage, band, children }: { title: string; lead?: React.ReactNode; stage?: React.ReactNode; band?: React.ReactNode; children?: React.ReactNode }) {
   return (
     <>
-      <div className="surface-forest">
-        <div className={cn(WRAP, "pt-10 pb-6 lg:pt-16 lg:pb-8")}>
-          <h1 className="max-w-4xl font-display text-display">{title}</h1>
-          {lead ? <p className="mt-4 max-w-measure text-lead text-ivory/85">{lead}</p> : null}
-          {children}
+      <div className="surface-forest overflow-x-clip">
+        <div className={cn(WRAP, "pt-10 pb-6 lg:pt-16 lg:pb-8", stage && "lg:grid lg:grid-cols-[6fr_5fr] lg:items-center lg:gap-x-10 lg:pt-6 lg:pb-2")}>
+          <div>
+            <h1 className="max-w-4xl font-display text-display">{title}</h1>
+            {lead ? <p className="mt-4 max-w-measure text-lead text-ivory/85">{lead}</p> : null}
+            {children}
+          </div>
+          {stage}
         </div>
+        {band}
       </div>
       <MeniscusEdge from="forest" to="ivory" />
     </>

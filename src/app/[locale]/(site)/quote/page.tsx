@@ -3,6 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { AreaMessages } from "@/components/area-messages";
 import { PageTop, Section } from "@/components/site/section";
 import { pageMetadata } from "@/components/site/seo";
+import { PageStage } from "@/components/site/stage/page-stage";
 import type { Locale } from "@/lib/i18n/routing";
 import { getSiteProfile, phoneText, siteContext, telLink } from "@/modules/business/site";
 import { listEventTypes, listPublicCategories, listPublicServices } from "@/modules/catalog/queries";
@@ -43,7 +44,7 @@ export default async function QuotePage({ params }: PageProps<"/[locale]/quote">
   };
   return (
     <div data-no-call="">
-      <PageTop title={t("quote.title")} lead={t("quote.lead")} />
+      <PageTop title={t("quote.title")} lead={t("quote.lead")} stage={<PageStage cast={["quotation"]} className="max-lg:hidden" />} />
       <Section className="grid gap-14 py-10 lg:grid-cols-[8fr_4fr] lg:gap-20 lg:py-16">
         <AreaMessages only={["enquiry"]}>
           <div>

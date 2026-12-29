@@ -4,6 +4,7 @@ import { connection } from "next/server";
 import { AreaMessages } from "@/components/area-messages";
 import { PageTop, Section, SectionTitle } from "@/components/site/section";
 import { pageMetadata } from "@/components/site/seo";
+import { PageStage } from "@/components/site/stage/page-stage";
 import { UrlPicture } from "@/components/site/site-picture";
 import { Button } from "@/components/ui/button";
 import { PriceDisplay } from "@/components/ui/price/price-display";
@@ -58,7 +59,7 @@ export default async function ComparePage({ params, searchParams }: PageProps<"/
 
   return (
     <>
-      <PageTop title={t("title")} lead={t("lead")}>
+      <PageTop title={t("title")} lead={t("lead")} stage={<PageStage cast={[service ?? "customise"]} />}>
         {event ? (
           <p className="mt-6 flex flex-wrap items-center gap-x-4">
             {t("forEvent", { name: event.name || t("unnamedEvent") })}

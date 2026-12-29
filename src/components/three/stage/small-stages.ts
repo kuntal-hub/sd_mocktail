@@ -111,7 +111,7 @@ function mound(kit: Kit, part: Part, colour: string, grain: string, seed: number
   }
 }
 
-function dish(kit: Kit, name: PlateDish): THREE.Group {
+export function dish(kit: Kit, name: PlateDish): THREE.Group {
   const m = kit.build();
   const own = (colour: string, roughness = 0.45) => kit.own(new THREE.MeshPhysicalMaterial({ color: colour, roughness, clearcoat: 0.5, clearcoatRoughness: 0.35 }));
   const bowl = BOWLS[name];
@@ -165,6 +165,32 @@ const FREE: Partial<Record<PlateDish, readonly [number, number]>> = {
   babycorn: [0.66, 1.36],
 };
 
+/** The brass thali on a banana leaf, empty. */
+export function plate(kit: Kit): THREE.Group {
+  const m = kit.build();
+  const leaf = Array.from({ length: 160 }, (_, i) => {
+    const a = (i / 160) * TAU;
+    const nick = 1 - 0.05 * Math.max(0, Math.sin(a * 9 + 1)) ** 12 + 0.012 * Math.sin(a * 23);
+    return [Math.cos(a) * 2.75 * nick, Math.sin(a) * 1.72 * nick] as [number, number];
+  });
+  m.add("leaf", slab(leaf, 0.012, 0.012, false), [0, -0.08, 0.05], [-Math.PI / 2, 0, 0.35]).add("leaf", tube([[-2.7, -0.055, 1.02], [0, -0.05, 0.05], [2.65, -0.055, -0.95]], 0.03));
+  m.add("gold", turned([[0, 0], [1.6, 0], [1.86, 0.03], [1.97, 0.14], [2.03, 0.22], [2.06, 0.22], [2.0, 0.1], [1.9, -0.04], [0, -0.05]].reverse() as [number, number][], 96));
+  // The floor is brushed, not polished: a mirror would only show the dark side of the room
+  m.add(kit.own(new THREE.MeshStandardMaterial({ color: "#E9BC66", metalness: 0.72, roughness: 0.42 })), disc(1.88, 0.02, 96), [0, 0.004, 0]);
+  m.around(24, (a, i) => m.add("brass", ball(0.05, 8), [Math.cos(a) * 1.1, 0.012, Math.sin(a) * 1.1], [0, -a, 0], [i % 2 ? 1.5 : 0.7, 0.18, i % 2 ? 0.6 : 0.7]));
+  m.add("brass", hoop(1.02, 0.012, TAU, 96), [0, 0.012, 0], [Math.PI / 2, 0, 0]).add("gold", hoop(2.045, 0.03, TAU, 120), [0, 0.22, 0], [Math.PI / 2, 0, 0]);
+  m.around(60, (a) => m.add("brass", ball(0.026, 8), [Math.cos(a) * 1.92, 0.125, Math.sin(a) * 1.92]));
+  return m.done();
+}
+
+/** Where a dish stands: bowls along the rim, the rest in the middle. */
+export function seat(name: PlateDish): readonly [number, number] {
+  const bowl = BOWLS[name];
+  if (!bowl) return FREE[name] ?? [0, 0];
+  const a = -Math.PI * 1.02 + (bowl.at / 6) * Math.PI * 1.04;
+  return [Math.cos(a) * 1.4, Math.sin(a) * 1.4];
+}
+
 export async function thaliStage(host: HTMLElement, names: readonly PlateDish[], options: Options): Promise<ThaliControls | null> {
   const camera = new THREE.PerspectiveCamera(26, 1, 0.5, 40);
   const turning = { value: 0 };
@@ -180,25 +206,10 @@ export async function thaliStage(host: HTMLElement, names: readonly PlateDish[],
       shade.position.y = -0.12;
       shade.receiveShadow = true;
       scene.add(shade, table);
-      const m = kit.build();
-      const leaf = Array.from({ length: 160 }, (_, i) => {
-        const a = (i / 160) * TAU;
-        const nick = 1 - 0.05 * Math.max(0, Math.sin(a * 9 + 1)) ** 12 + 0.012 * Math.sin(a * 23);
-        return [Math.cos(a) * 2.75 * nick, Math.sin(a) * 1.72 * nick] as [number, number];
-      });
-      m.add("leaf", slab(leaf, 0.012, 0.012, false), [0, -0.08, 0.05], [-Math.PI / 2, 0, 0.35]).add("leaf", tube([[-2.7, -0.055, 1.02], [0, -0.05, 0.05], [2.65, -0.055, -0.95]], 0.03));
-      m.add("gold", turned([[0, 0], [1.6, 0], [1.86, 0.03], [1.97, 0.14], [2.03, 0.22], [2.06, 0.22], [2.0, 0.1], [1.9, -0.04], [0, -0.05]].reverse() as [number, number][], 96));
-      // The floor is brushed, not polished: a mirror would only show the dark side of the room
-      m.add(kit.own(new THREE.MeshStandardMaterial({ color: "#E9BC66", metalness: 0.72, roughness: 0.42 })), disc(1.88, 0.02, 96), [0, 0.004, 0]);
-      m.around(24, (a, i) => m.add("brass", ball(0.05, 8), [Math.cos(a) * 1.1, 0.012, Math.sin(a) * 1.1], [0, -a, 0], [i % 2 ? 1.5 : 0.7, 0.18, i % 2 ? 0.6 : 0.7]));
-      m.add("brass", hoop(1.02, 0.012, TAU, 96), [0, 0.012, 0], [Math.PI / 2, 0, 0]).add("gold", hoop(2.045, 0.03, TAU, 120), [0, 0.22, 0], [Math.PI / 2, 0, 0]);
-      m.around(60, (a) => m.add("brass", ball(0.026, 8), [Math.cos(a) * 1.92, 0.125, Math.sin(a) * 1.92]));
-      table.add(m.done());
+      table.add(plate(kit));
       for (const [i, name] of names.entries()) {
         const group = dish(kit, name);
-        const bowl = BOWLS[name];
-        const a = bowl ? -Math.PI * 1.02 + (bowl.at / 6) * Math.PI * 1.04 : 0;
-        const [x, z] = bowl ? [Math.cos(a) * 1.4, Math.sin(a) * 1.4] : (FREE[name] ?? [0, 0]);
+        const [x, z] = seat(name);
         group.position.set(x, 0.02, z);
         group.visible = false;
         table.add(group);

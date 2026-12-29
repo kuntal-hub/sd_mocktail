@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { PageTop, Section } from "@/components/site/section";
 import { pageMetadata } from "@/components/site/seo";
+import { PageStage } from "@/components/site/stage/page-stage";
 import { SitePicture } from "@/components/site/site-picture";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/states";
@@ -24,7 +25,7 @@ export default async function TeamPage({ params }: PageProps<"/[locale]/team">) 
   const [t, team] = await Promise.all([getTranslations("site"), getPublicBlock(await siteContext(), "team")]);
   return (
     <>
-      <PageTop title={t("team.title")} lead={t("team.lead")} />
+      <PageTop title={t("team.title")} lead={t("team.lead")} stage={<PageStage cast={["hospitality-staff"]} />} />
       <Section className="py-10 lg:py-16">
         {team.items.length === 0 ? (
           <EmptyState

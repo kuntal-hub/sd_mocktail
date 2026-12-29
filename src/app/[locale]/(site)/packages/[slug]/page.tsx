@@ -5,6 +5,7 @@ import { getTranslations } from "next-intl/server";
 import type * as React from "react";
 import { PageTop, Section } from "@/components/site/section";
 import { pageMetadata } from "@/components/site/seo";
+import { PageStage } from "@/components/site/stage/page-stage";
 import { SitePicture } from "@/components/site/site-picture";
 import { Button } from "@/components/ui/button";
 import { PriceDisplay } from "@/components/ui/price/price-display";
@@ -53,7 +54,7 @@ export default async function PackagePage({ params }: PageProps<"/[locale]/packa
   const included = [...pkg.services.map((s) => ({ key: s.id, text: s.name[locale] })), ...pkg.inclusions.map((x) => ({ key: x.en, text: x[locale] }))];
   return (
     <>
-      <PageTop title={pkg.name[locale]} lead={pkg.description[locale]}>
+      <PageTop title={pkg.name[locale]} lead={pkg.description[locale]} stage={<PageStage cast={pkg.dishes > 0 ? ["custom", "catering"] : ["custom"]} />}>
         <p className="mt-4 flex flex-wrap items-center gap-x-6">
           <Link href="/packages" className="inline-flex min-h-11 items-center underline underline-offset-4">
             {t("back")}

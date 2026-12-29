@@ -353,6 +353,9 @@ Last reviewed: 2026-12-22 (Phase 1A).
 | D-320 | The 3D code of the home page starts to load at once, not when the visitor first moves. The user allows up to 3.5 s. The headline is HTML and paints first. | Accepted (MOT-11) |
 | D-321 | Pictures marked as samples are no longer shown on the home page. The section "Recent events" appears there when the owner has published real photos. | Accepted (LP-07) |
 | D-322 | Plain three.js with GSAP's ticker draws these scenes, not React Three Fiber: one clock for scrolling and drawing, and a smaller download. | Accepted |
+| D-323 | Every inner public page except the policy pages has a 3D object at its top (user, 2026-12-29). Contact and quote show it on wide screens only, so that on a phone the form comes first. | Accepted (docs/PAGES-REDESIGN.md) |
+| D-324 | The line drawings of services and themes are replaced by drawn pictures of the 3D objects on the public site and in the list of services in the customer panel. Panels never load the 3D code. The line drawings stay in the code for the builders. | Accepted |
+| D-325 | The colours of a theme dress the same mandap: the lightest colour goes on the pillars, the first other colour on the roof, the rest are flowers. The cards use pictures drawn from the starting colours; the page of a theme uses the colours in the database. | Accepted (PUB-09) |
 
 ## Assumptions to confirm with the client (requirements §22)
 

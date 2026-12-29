@@ -6,6 +6,7 @@ import { PageTop, Section, SectionTitle } from "@/components/site/section";
 import { pageMetadata } from "@/components/site/seo";
 import { DrawingsNote } from "@/components/site/site-picture";
 import { ServiceCard } from "@/components/site/service-card";
+import { ServiceParade } from "@/components/site/stage/page-stage";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { EmptyState } from "@/components/ui/states";
@@ -55,7 +56,11 @@ export default async function ServicesPage({ params, searchParams }: PageProps<"
   const searching = Boolean(q || kind);
   return (
     <>
-      <PageTop title={t("services.title")} lead={t("services.lead")}>
+      <PageTop
+        title={t("services.title")}
+        lead={t("services.lead")}
+        band={searching ? undefined : <ServiceParade items={categories.map((c) => ({ slug: c.slug, name: c.name[locale], art: c.illustrationKey ?? "custom" }))} />}
+      >
         <Button asChild size="lg" className="mt-6">
           <Link href="/build/event">{t("common.planEvent")}</Link>
         </Button>

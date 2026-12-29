@@ -215,6 +215,7 @@ Original SVG components with `currentColor` strokes, 1.25–1.5 px at 1×, `aria
 - Four scenes in `src/components/three/stage`: the stage (hero and "What we do"), the thali, the street of arches, the booking steps. Shapes are made in code; no model files; the light for reflections is made in code too.
 - Colours: forest, gold and ivory, with alta red and marigold only on the objects.
 - Every object can be used: drag turns the stage, a tap on an object goes to its service, a dish chip drops the dish on the thali.
+- Inner pages: `PageStage` or `ServiceParade` in `PageTop` (D-323, `docs/PAGES-REDESIGN.md`). One scene for each page, never two.
 - The drawn pictures in `public/stage` come from the same objects: `node scripts/stage-stills.mjs` after changing one.
 - Loads right after the page itself (D-320), and only if WebGL2 is available, `navigator.connection.saveData` is false and reduced motion is off. Otherwise drawn pictures (AVIF/WebP) in a layout of their own.
 - Pauses when off-screen (IntersectionObserver) or the tab is hidden; pixel ratio capped at 1.75 and lowered on slow devices.

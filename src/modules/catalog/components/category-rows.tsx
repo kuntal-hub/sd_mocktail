@@ -1,4 +1,4 @@
-import { ServiceIllustration } from "@/components/brand/illustrations";
+import { StageStill } from "@/components/site/landing/stage-still";
 import { UrlPicture } from "@/components/site/site-picture";
 import { Link } from "@/lib/i18n/navigation";
 import type { Locale } from "@/lib/i18n/routing";
@@ -11,12 +11,12 @@ export function CategoryRows({ categories, locale, hrefOf }: { categories: Publi
       {categories.map((c) => (
         <li key={c.id} className="border-b border-line">
           <article className="group/line relative grid grid-cols-[8.5rem_1fr] gap-x-4 py-5 sm:grid-cols-[12rem_1fr] sm:gap-x-8 sm:py-6">
-            <div className="relative flex row-span-2 aspect-16/10 items-center justify-center self-start overflow-hidden rounded-panel bg-ivory-deep text-forest">
+            <div className="relative flex row-span-2 aspect-16/10 items-center justify-center self-start overflow-hidden rounded-panel bg-forest">
               {c.imageUrl ? (
                 <UrlPicture src={c.imageUrl} className="size-full object-cover" />
-              ) : c.illustrationKey ? (
-                <ServiceIllustration kind={c.illustrationKey} className="h-4/5 w-4/5" />
-              ) : null}
+              ) : (
+                <StageStill name={c.illustrationKey ?? "custom"} sizes="12rem" className="size-full p-1.5 transition-transform duration-(--dur-panel) ease-out group-hover/line:scale-[1.06]" />
+              )}
             </div>
             <h2 className="font-display self-end text-h4 text-forest sm:text-h3">
               <Link href={hrefOf(c)} className="underline-offset-8 after:absolute after:inset-0 group-hover/line:underline">

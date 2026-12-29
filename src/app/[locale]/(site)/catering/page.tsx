@@ -2,12 +2,11 @@ import { CheckIcon, MinusIcon } from "lucide-react";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { AreaMessages } from "@/components/area-messages";
-import { ServiceIllustration } from "@/components/brand/illustrations";
 import { PictureGrid } from "@/components/site/lightbox";
 import { PackageRow } from "@/components/site/package-row";
 import { PageTop, Section, SectionTitle } from "@/components/site/section";
 import { pageMetadata } from "@/components/site/seo";
-import { PictureNote } from "@/components/site/site-picture";
+import { PageStage } from "@/components/site/stage/page-stage";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/lib/i18n/navigation";
 import type { Locale } from "@/lib/i18n/routing";
@@ -59,15 +58,9 @@ export default async function CateringPage({ params }: PageProps<"/[locale]/cate
   });
   return (
     <>
-      <PageTop title={t("catering.title")} lead={t("catering.lead")} />
+      <PageTop title={t("catering.title")} lead={t("catering.lead")} stage={<PageStage cast={["feast"]} />} />
       <Section labelledBy="types" className="py-10 lg:py-16">
-        <div className="grid gap-10 lg:grid-cols-[8fr_4fr] lg:items-end lg:gap-16">
-          <SectionTitle id="types">{t("catering.compare")}</SectionTitle>
-          <div className="relative hidden rounded-arch bg-ivory-deep p-8 text-forest lg:block">
-            <ServiceIllustration kind="catering" className="w-full" />
-            <PictureNote className="top-auto bottom-3">{t("common.illustration")}</PictureNote>
-          </div>
-        </div>
+        <SectionTitle id="types">{t("catering.compare")}</SectionTitle>
         <ul className="mt-8 border-t border-line lg:mt-12">
           {types.map((type) => (
             <li key={type.key} className="grid gap-x-10 gap-y-4 border-b border-line py-7 lg:grid-cols-[5fr_7fr] lg:py-9">
